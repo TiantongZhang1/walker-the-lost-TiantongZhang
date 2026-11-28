@@ -14,45 +14,45 @@ Every fact carries the file it came from. Check them; do not trust them.
 | Player | 16 px = 1 m; `SPEED = 96.0`, `JUMP_VELOCITY = -260.0`, `GRAVITY`, `health`, `signal died` | `godot/features/player/player.gd:32` `:42` `:43` `:44` `:51` `:35` |
 | Step-dust stride | `stride_px = 24.0` — the cycle's frame rate is derived from it | `godot/game/main.tscn:78` |
 | Trap timings | 0.40 + 0.18 + 0.22 + 0.60 = **1.40 s** | `godot/features/traps/spike_trap.gd:39` `:40` `:41` `:42` |
+| Guard, decision tick | behaviour tree, **every 6th physics frame = 0.100 s** | `godot/features/enemy/guard.gd`; `CHANGE-BRIEF.md` §4.4 |
 
-Scenes are referenced **by node name, never by line**; an editor save
-renumbers nodes. `tools/check_claude_refs.py` asserts these both ways.
+Scenes are referenced **by node name, never by line** — an editor save
+renumbers nodes; `tools/check_claude_refs.py` asserts both ways.
 
-### The two clips, and the state machine that plays them
+### The player's two clips (A7)
 
-`godot/animations/player.tres` (body, arm, hitbox) and `legs.tres` (the legs), on `player.tscn`. `CHANGE-BRIEF.md` §3–§7 plus revisions 7.0.1–7.0.10 hold the cells, cycle spec, phase table and transitions.
+`run` is a **2D cutout rig** on `LegAnim`; `swing` is a **`Sprite2D` frame
+track** on `AnimationPlayer` — 18 frames at 30 fps, `LOOP_NONE`, with
+`Hitbox:monitoring` true from **0.200 s to 0.333 s**. Both are in
+`godot/animations/{player,legs}.tres` on `player.tscn`; the sheet is
+**32 × 32, 4 × 2**, cut losslessly by `tools/make_sprites.py`. `player.gd`
+owns the state machine (`IDLE`, `RUN`, `AIRBORNE`, `SWING`, `DEAD`) and **a
+swing cannot be cancelled, restarted or TURNED**; `player_anim.gd` reads that
+state, plays both clips and writes no game state. **Cells, cycle spec and
+phase table are in the `a7` tag's brief** — this file carries standing
+facts, the current brief carries the current change.
 
-| | **`run` — the cycle** | **`swing` — the committing action** |
-|---|---|---|
-| Route | **2D cutout rig** — `Node2D` pivots, rotation and position | **`Sprite2D` + `hframes`/`vframes`, frame track** |
-| Plays on | **`LegAnim`**: both legs | `Rig/Body`, `Hitbox`, `Rig/SwordArm` (pos + rot) |
-| Rate, length | 0.500 s = **two steps**, `LOOP_LINEAR`, step **0.125** (rev 7.0.7) | **30 fps**, 18 frames, 0.600 s, `LOOP_NONE`, step **1/30** |
-| Shape | seam: every interpolated track ends where it started | startup 0–5, active 6–9, recovery 10–17 |
-
-Sheet `godot/assets/sprites/player_sheet.png`: **32 × 32 cells, 4 × 2**, CUT
-from the committed GPT-6 poses by `tools/make_sprites.py`, which asserts the
-cut is lossless; cell 7 is blank on purpose. `player.gd` owns the state
-machine (`IDLE`, `RUN`, `AIRBORNE`, `SWING`, `DEAD`) because committing is
-gameplay. **The lock narrowed three times (7.0.6 movement, 7.0.9 legs, 7.0.10
-jump); a swing still cannot be cancelled, restarted or TURNED.**
-`player_anim.gd` reads it, plays the clips, writes no game state, and
-**replaces `pose_driver.gd`**, which wrote `Sprite2D.texture` each `_process`.
-
-**Test commands.** Always through the wrapper: it is the only thing that fails
-on `SHADER ERROR`, `SCRIPT ERROR` or **`Failed loading resource`**, all of
-which Godot prints while exiting 0.
+**Test commands.** Always through the wrapper: it alone fails on
+`SHADER ERROR`, `SCRIPT ERROR` and `Failed loading resource`, which Godot
+prints while exiting 0.
 
 ```bash
-godot --headless --path godot --import          # once after cloning
+godot --headless --path godot --import          # once per project after cloning
 ./scripts/run-test.sh <test>.gd <fps|realtime> [timeout-seconds]
+GODOT_PROJECT=teach/solution ./scripts/run-test.sh <check>.gd 60   # all PASS
+GODOT_PROJECT=teach/starter  ./scripts/run-test.sh <check>.gd 60   # all FAIL
 ```
 
-At **60**: every `test_*_config.gd`, `test_input_map.gd`, `check_assets_3d.gd`,
-`test_materials.gd`, the read-backs, the pins, the edge tests, `measure_clocks.gd`.
-At **30, 60 and 144**: `test_trap_warning.gd`, `test_trap_shader_driver.gd`,
-`test_step_dust_state.gd`. `cost_effects.gd` as `60 300`; `realtime` for audio.
-`gpu_cost_effects.gd` is **windowed** (`scripts/run-gpu-cost.sh`), never
-headless. `godot` is not on PATH — `scripts/run-test.sh:51` resolves it.
+**Every exercise check runs against both and must disagree**: PASS on the
+solution, FAIL **on an assertion** on the starter. A `SCRIPT ERROR` there is
+the wrong reason. `teach/*/tests/<check>.gd` are byte-identical.
+
+At **60**: every `test_*_config.gd`, `test_input_map.gd`,
+`check_assets_3d.gd`, `test_materials.gd`, the read-backs, pins, edge tests,
+`measure_clocks.gd`, the guard suite. At **30, 60 and 144**: the two trap
+suites and `test_step_dust_state.gd`. Cost scripts as `60 300`; `realtime`
+for audio; `gpu_cost_effects.gd` is **windowed**. `godot` is not on PATH —
+`scripts/run-test.sh:69` resolves it.
 
 ### Headless facts
 
@@ -60,60 +60,60 @@ headless. `godot` is not on PATH — `scripts/run-test.sh:51` resolves it.
   structure** — whether the motion *reads* is not observable here.
 - **Key times are 32-bit floats; compare with a tolerance**, never `==`.
 - **Branch on track type.** `value_track_get_update_mode` is for value tracks
-  only — on a 3D transform track it errors and answers `UPDATE_CONTINUOUS`;
-  that track's subname is a **bone**, a blend-shape track's a **blend shape**.
-- **Frame strips come from a windowed Movie Maker run the author starts**, and
-  the verdict on one is theirs, never delegated. Uniform defaults are not
-  reported headlessly; never add `--rendering-driver`.
+  only; on a transform track it errors and answers `UPDATE_CONTINUOUS`.
+- **Frame strips come from a windowed Movie Maker run the author starts** and
+  the verdict is theirs. Uniform defaults are not reported headlessly; never
+  add `--rendering-driver`.
+- **An AI test drives the real loop** — never call a decision function
+  directly. Input through `Input.parse_input_event`, a seeded
+  `RandomNumberGenerator` **instance** per agent, `--fixed-fps`, decision
+  interval counted in physics frames so it cannot drift.
 
-## Current change
-
-@CHANGE-BRIEF.md
+## Current change — @CHANGE-BRIEF.md
 
 ## Ownership
 
-**`godot/shaders/` is hand-written by the human, never edited by an agent;** if
-one looks wrong, say so and stop. After any agent session
-`git diff --stat godot/shaders/` must print nothing, and `scripts/run-test.sh`
-is diffed too — A7 changed it once, in its own commit, for the
-`Failed loading resource` rule; nothing else may. **Clips live as resources**
-in `godot/animations/` or the scene that owns them, **never built in code at
-runtime**; effect settings live in `godot/effects/`. Every prediction and
-`TUNING.md` verdict is the human's.
+**`godot/shaders/` is hand-written by the human and never edited by an
+agent**; if one looks wrong, say so and stop. `git diff --stat
+godot/shaders/` must print nothing after any agent session; so must
+`scripts/run-test.sh`, changed twice ever, each time alone in its own commit.
+**Clips are resources** in `godot/animations/`, never built in code.
+
+**`teach/TUTORIAL.md`'s prose and `CHANGE-BRIEF.md` §3's objectives are the
+human's own words; an agent reviews them and never edits them.** Every
+prediction and `TUNING.md` verdict is theirs too. An adopted suggestion is
+recorded in `SOURCES.md`.
 
 ## One authority
 
-**Exactly one node writes to each animated node.** **TWO** `AnimationPlayer`s,
-partitioned BY NODE (revision 7.0.9): `LegAnim` owns `Rig/LegFront` and
-`Rig/LegBack`; `AnimationPlayer` owns `Rig:position:y`, `Rig/Body:frame`,
-`Rig/SwordArm`'s `position` AND `rotation_degrees`, `Blade:visible`,
-`Hitbox:monitoring`. No node is on both lists and `test_player_clips.gd`
-asserts the partition **both ways**. `Rig/Body.texture` is set once in the
-scene. `player_anim.gd` plays both and writes `Rig.scale.x` (facing), which
-**no clip keys**; both players and it are on the **physics** tick.
+**Exactly one node writes to each animated node**, and with TWO
+`AnimationPlayer`s that is a PARTITION: `LegAnim` owns `Rig/LegFront` and
+`Rig/LegBack`, `AnimationPlayer` owns everything else it touches
+(`Rig:position:y`, `Rig/Body:frame`, `Rig/SwordArm`, `Blade:visible`,
+`Hitbox:monitoring`). `test_player_clips.gd` asserts it **both ways** — a
+partition checked one way round is only a subset. `player_anim.gd` plays both
+and writes only `Rig.scale.x`, which no clip keys. All on the physics tick.
 
 ## Godot 4 names
 
-Use Godot 4 names for **4.7.2**. Godot 3's boolean `loop`, `playback_speed` and
-`AnimatedSprite` load without complaint and leave the setting at its default:
-use **`loop_mode`**, **`speed_scale`**, `AnimatedSprite2D` + `sprite_frames`.
-`ParticlesMaterial`/`Particles2D` fail loudly; the *property* names do not —
-use `initial_velocity_min/_max`, `scale_min/_max`, `damping_min/_max`. **If
-unsure a property exists here, say so instead of guessing**;
-`ClassDB.class_get_property_list()` settles it.
+Godot 3's boolean `loop`, `playback_speed` and `AnimatedSprite` load
+**without complaint** at the default: use `loop_mode`, `speed_scale`,
+`AnimatedSprite2D`. `ParticlesMaterial`/`Particles2D` fail loudly; their
+*property* names do not — `initial_velocity_min/_max`, `scale_min/_max`.
+**If unsure something exists here, probe it**; `ClassDB` settles it.
 
 ## Out of scope
 
-Do not touch: collision layers and existing shapes, `SPEED`, `JUMP_VELOCITY`,
-`GRAVITY`, the existing input bindings, the trap's state machine or its timings,
-any existing test's expectations except `test_input_map.gd`'s action count, the
-`.glb` files, `godot/shaders/`, every A6 effect scene, and `godot/assets/poses/`.
-Presentation reads game state, never writes it — the one exception A7 names is
-the `swing` clip writing `Hitbox.monitoring`, a gameplay fact on the timeline.
+Do not touch: existing collision layers and shapes, `SPEED`,
+`JUMP_VELOCITY`, `GRAVITY`, the existing input bindings, the trap's state
+machine or its timings, the `.glb` files, `godot/shaders/`, every A6 effect
+scene, `godot/assets/poses/`, and any existing test's expectations except
+`test_input_map.gd`'s action count. **Presentation and AI read game state and
+never write it** — A7's one exception is the `swing` clip writing
+`Hitbox.monitoring`, a gameplay fact that belongs on the timeline.
 
 ## Unconfirmed
 
-- `CHANGE-BRIEF.md` §6's phase numbers are **[proposal]** until the author
-  plays it. Keys come from the table; a change goes in the table.
-- The three `.glb` files have **`skins: 0`, no animations** (glTF probe,
-  2026-11-15): no imported rig to key. The hitbox **can hit nothing** — no enemy.
+- The three `.glb` files: **`skins: 0`, no animations** (glTF probe,
+  2026-11-15). Godot 4.7.2 ships **no** `BehaviorTree`, `BTNode`,
+  `Blackboard` or `StateMachine` (`ClassDB` probe, 2026-11-28).

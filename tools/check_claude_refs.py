@@ -24,6 +24,10 @@ import sys
 # path:line -> a substring the target line must contain. Text files only:
 # anything the Godot editor rewrites belongs in CONTAINS instead.
 EXPECT = {
+    # A9 moved this: adding GODOT_PROJECT support pushed the GODOT
+    # resolution from line 51 to 69, and this checker is what found it --
+    # a line reference in CLAUDE.md that the wrapper's own edit invalidated.
+    "scripts/run-test.sh:69": "GODOT:=",
     "godot/project.godot:14": "main_scene",
     "godot/project.godot:15": "Forward Plus",
     "godot/project.godot:19": "viewport_width",
@@ -68,7 +72,6 @@ EXPECT = {
     # moved it again, to 51. This entry has now drifted twice for the same
     # reason -- the wrapper's header grows -- and both times the checker
     # caught it rather than CLAUDE.md going quietly stale.
-    "scripts/run-test.sh:51": "GODOT:=",
 }
 
 # path -> substrings the file must contain somewhere. For scenes, shaders and
