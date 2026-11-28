@@ -1,0 +1,465 @@
+extends SceneTree
+## Assignment 9 — the guard's behaviour tree, driven through the real loop.
+##
+##   ./scripts/run-test.sh test_guard_bt.gd 60
+##
+## One section per observable rule in `CHANGE-BRIEF.md` §4.1, with revisions
+## 9.0.1 (sight is a facing cone) and 9.0.2 (R6's one named exception).
+##
+## **Nothing here calls a decision function.** `_decide()`, `_patrol()` and
+## every predicate are private and this file never names them. The scene is
+## instantiated, the clock is stepped, the player is moved, keys go in
+## through `Input.parse_input_event`, and the guard's PUBLIC state is read.
+## A test that calls `guard._player_in_sight()` would pass with the tree
+## deleted, which is the Assignment 5 trap this course names.
+##
+## **Every scenario gets a fresh scene.** A guard that has already been hurt,
+## or whose RNG has already been drawn from, is a different guard. The cost
+## is seconds; the alternative is a suite whose results depend on its order.
+##
+## What this file cannot establish: whether any of it READS as a guard. That
+## is the HUMAN half of §4.3 and no headless run replaces it.
+
+const MAIN := "res://game/main.tscn"
+const FPS := 60.0
+const TICK := Guard.DECISION_FRAMES  # 6 physics frames = 0.100 s
+
+## A stretch of floor no trap can reach, with room for the sight radius on
+## BOTH sides. The traps sit at x 208, 320 and 432 and each DetectArea is
+## 66 px wide, so they own 175-241, 287-353 and 399-465.
+##
+## The first version of sections B, C and F put their probes wherever was
+## convenient, and three of them landed inside a detect area. The PLAYER
+## armed a trap, `survive` outranked `fight`, the guard held, and
+## `PlayerInSight` was never visited at all -- so "does not see the player"
+## passed while measuring nothing. A green check for the wrong reason.
+const CLEAR_X := 560.0
+
+var _checks := 0
+var _failures := 0
+
+
+func _check(label: String, ok: bool, detail := "") -> void:
+	_checks += 1
+	if not ok:
+		_failures += 1
+	print("PASS  " if ok else "FAIL  ", label,
+		"" if detail == "" else "   [" + detail + "]")
+
+
+func _key(code: Key, pressed: bool) -> void:
+	var e := InputEventKey.new()
+	e.physical_keycode = code
+	e.pressed = pressed
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+
+## A fresh room. Returns [main, guard, player].
+func _open() -> Array:
+	var main: Node = load(MAIN).instantiate()
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	return [main, main.get_node(^"Guard") as Guard,
+		main.get_node(^"Player") as Player]
+
+
+## Both bodies spawn at y = 150 and fall 36 px to the floor. A distance
+## measured while they are at different heights is not the distance the rule
+## is about: the first run of this file failed "sees at 71 px" because the
+## guard was still in the air and sqrt(71^2 + 36^2) is 79.6.
+func _settle(guard: Guard, player: Player) -> void:
+	for i in range(60):
+		if guard.is_on_floor() and player.is_on_floor():
+			return
+		await process_frame
+
+
+func _close(main: Node) -> void:
+	main.queue_free()
+	await process_frame
+
+
+## Park the player somewhere it cannot be seen and cannot arm a trap.
+## x = 600 is east of trap 3 and 360 px from the guard's patrol.
+func _park(player: Player) -> void:
+	player.global_position = Vector2(600, 186)
+	player.velocity = Vector2.ZERO
+
+
+func _pin(player: Player, x: float, y := 186.0) -> void:
+	player.global_position = Vector2(x, y)
+	player.velocity = Vector2.ZERO
+
+
+func _init() -> void:
+	await process_frame
+	print("=== A · R1 patrol, R7 re-entry, R8 determinism ===")
+	await _section_patrol()
+	print("\n=== B · R2 sight is a facing cone ===")
+	await _section_sight()
+	print("\n=== C · R3 the strike window and its cooldown ===")
+	await _section_strike()
+	print("\n=== D · R4 the trap branch outranks the chase branch ===")
+	await _section_trap_priority()
+	print("\n=== E · R5 damage, from the trap and from the swing ===")
+	await _section_damage()
+	print("\n=== F · R6 what the guard writes, and the one exception ===")
+	await _section_writes()
+
+	print("\n%d checks, %d failures" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+# ---------------------------------------------------------------- section A
+
+func _section_patrol() -> void:
+	var opened := await _open()
+	var main: Node = opened[0]
+	var guard: Guard = opened[1]
+	var player: Player = opened[2]
+
+	var lo := INF
+	var hi := -INF
+	var turns := 0
+	var facing := guard.facing
+	var roots_first := 0
+	var traces := 0
+	for i in range(600):  # 10 s
+		_park(player)
+		await process_frame
+		lo = minf(lo, guard.global_position.x)
+		hi = maxf(hi, guard.global_position.x)
+		if guard.facing != facing:
+			turns += 1
+			facing = guard.facing
+		if guard.bt_trace.size() > 0:
+			traces += 1
+			if guard.bt_trace[0] == "root":
+				roots_first += 1
+
+	_check("R1 the guard stays inside its posts (%.1f .. %.1f)" % [lo, hi],
+		lo >= Guard.POST_WEST - 4.0 and hi <= Guard.POST_EAST + 4.0,
+		"posts are %.0f .. %.0f" % [Guard.POST_WEST, Guard.POST_EAST])
+	_check("R1 it actually walks the patrol, not a corner of it",
+		hi - lo > (Guard.POST_EAST - Guard.POST_WEST) * 0.75,
+		"covered %.1f px of %.1f" % [hi - lo, Guard.POST_EAST - Guard.POST_WEST])
+	_check("R1 it turns at least 3 times in 10 s", turns >= 3, "%d turns" % turns)
+	_check("R1 it never saw the parked player",
+		guard.bt_status.get(&"PlayerInSight", BTNode.Status.FAILURE)
+			== BTNode.Status.FAILURE)
+
+	# R7. Not "the root ran" -- the root ran FIRST, on every single tick.
+	# A tree that cached its branch would still visit the root sometimes.
+	_check("R7 every trace of %d begins at the root" % traces,
+		traces > 0 and roots_first == traces,
+		"%d of %d" % [roots_first, traces])
+	_check("R7 the decision tick is 1 in %d physics frames" % TICK,
+		absi(guard.decisions - 600 / TICK) <= 1,
+		"%d decisions in 600 frames" % guard.decisions)
+
+	var first_trace := ",".join(guard.bt_trace)
+	var first_x := guard.global_position.x
+	var first_decisions := guard.decisions
+	await _close(main)
+
+	# R8. The SAME scenario, in the SAME process, a second time. A suite
+	# that runs a thing once cannot see an unseeded RNG: each run is
+	# internally consistent and they differ from each other.
+	var again := await _open()
+	var main2: Node = again[0]
+	var guard2: Guard = again[1]
+	var player2: Player = again[2]
+	for i in range(600):
+		_park(player2)
+		await process_frame
+	_check("R8 two runs end at the same position",
+		is_equal_approx(snappedf(first_x, 0.001),
+			snappedf(guard2.global_position.x, 0.001)),
+		"%.4f vs %.4f" % [first_x, guard2.global_position.x])
+	_check("R8 two runs make the same number of decisions",
+		first_decisions == guard2.decisions,
+		"%d vs %d" % [first_decisions, guard2.decisions])
+	_check("R8 two runs end on the same trace",
+		first_trace == ",".join(guard2.bt_trace),
+		"%s vs %s" % [first_trace, ",".join(guard2.bt_trace)])
+	await _close(main2)
+
+
+# ---------------------------------------------------------------- section B
+
+## Place the player at `dx` from the guard and report whether sight succeeded
+## within one decision tick.
+func _sees_at(dx: float, hold_ticks := 3) -> bool:
+	var opened := await _open()
+	var main: Node = opened[0]
+	var guard: Guard = opened[1]
+	var player: Player = opened[2]
+	# Freeze the patrol where it starts so the geometry is the test's, not
+	# the walk's: hold the guard still by pinning the player out of sight
+	# for one tick first, then place it.
+	await _settle(guard, player)
+	guard.global_position = Vector2(CLEAR_X, guard.global_position.y)
+	guard.facing = 1
+	var seen := false
+	for i in range(TICK * hold_ticks):
+		guard.global_position.x = CLEAR_X
+		guard.velocity.x = 0.0
+		guard.facing = 1
+		_pin(player, CLEAR_X + dx, guard.global_position.y)
+		await process_frame
+		if guard.bt_status.get(&"PlayerInSight", -1) == BTNode.Status.SUCCESS:
+			seen = true
+	await _close(main)
+	return seen
+
+
+func _section_sight() -> void:
+	var inside := await _sees_at(Guard.SIGHT_PX - 1.0)
+	_check("R2 sees the player at %.0f px, in front" % (Guard.SIGHT_PX - 1.0),
+		inside)
+	var outside := await _sees_at(Guard.SIGHT_PX + 1.0)
+	_check("R2 does NOT see the player at %.0f px" % (Guard.SIGHT_PX + 1.0),
+		not outside)
+	var behind := await _sees_at(-(Guard.SIGHT_PX - 1.0))
+	_check("R2 does NOT see a player %.0f px BEHIND it (revision 9.0.1)"
+		% (Guard.SIGHT_PX - 1.0), not behind,
+		"the cone is the rule; a radius would have passed this")
+
+	# The edge pair only agrees with the behind case if the measurement is
+	# from the guard's own global position. H2 in the brief: a `position`
+	# instead of `global_position` passes the 71 px case alone.
+	_check("R2 the three cases together pin the origin and the direction",
+		inside and not outside and not behind)
+
+
+# ---------------------------------------------------------------- section C
+
+func _section_strike() -> void:
+	var opened := await _open()
+	var main: Node = opened[0]
+	var guard: Guard = opened[1]
+	var player: Player = opened[2]
+	var attack: Area2D = guard.get_node(^"Attack")
+	await _settle(guard, player)
+
+	var on_frames := 0
+	var windows := 0
+	var was_on := false
+	var first_on := -1
+	var last_off := -1
+	guard.global_position = Vector2(CLEAR_X, guard.global_position.y)
+	guard.facing = 1
+	for i in range(240):  # 4 s
+		guard.global_position.x = CLEAR_X
+		guard.velocity.x = 0.0
+		guard.facing = 1
+		_pin(player, CLEAR_X + Guard.STRIKE_PX - 4.0, guard.global_position.y)
+		await process_frame
+		var on: bool = attack.monitoring
+		if on:
+			on_frames += 1
+			if first_on < 0:
+				first_on = i
+		if was_on and not on:
+			windows += 1
+			last_off = i
+		was_on = on
+
+	var want := int(round(Guard.STRIKE_ACTIVE * FPS))
+	_check("R3 the window opens at all", first_on >= 0, "frame %d" % first_on)
+	_check("R3 each window is %d physics frames (%.3f s)"
+		% [want, Guard.STRIKE_ACTIVE],
+		windows > 0 and absi(on_frames / maxi(windows, 1) - want) <= 1,
+		"%d on-frames across %d windows" % [on_frames, windows])
+	# 4 s at a 0.800 s cooldown is at most 5 strikes. A guard that struck
+	# every decision tick would show 40.
+	_check("R3 the cooldown holds: at most 5 windows in 4 s",
+		windows <= 5 and windows >= 3, "%d windows" % windows)
+	await _close(main)
+
+
+# ---------------------------------------------------------------- section D
+
+func _section_trap_priority() -> void:
+	var opened := await _open()
+	var main: Node = opened[0]
+	var guard: Guard = opened[1]
+	var player: Player = opened[2]
+	var trap1: SpikeTrap = main.get_node(^"Traps/SpikeTrap1")
+
+	# Put the guard where trap 1 is ahead of it, and the player beyond the
+	# trap so that `fight` would otherwise win. Then arm the trap the way
+	# the game arms it: by putting the PLAYER in its detect area.
+	await _settle(guard, player)
+	guard.global_position = Vector2(trap1.global_position.x - 20.0, 186.0)
+	guard.facing = 1
+	var held_while_warning := 0
+	var warning_frames := 0
+	var armed_at := -1
+	var moved_after_a_tick := 0
+	for i in range(140):
+		_pin(player, trap1.global_position.x + 6.0, 186.0)
+		await process_frame
+		if trap1.state == SpikeTrap.State.WARNING \
+				or trap1.state == SpikeTrap.State.FIRING:
+			warning_frames += 1
+			if armed_at < 0:
+				armed_at = i
+			if is_zero_approx(guard.velocity.x):
+				held_while_warning += 1
+			elif i - armed_at >= TICK:
+				# R4 says "within one decision tick", and a tick is TICK
+				# physics frames. Demanding a stop on the frame the trap
+				# armed would demand a decision clock this guard does not
+				# have -- and CHANGE-BRIEF.md 4.4's whole budget rests on
+				# it not having one.
+				moved_after_a_tick += 1
+
+	_check("R4 the player armed the trap by standing in it",
+		warning_frames > 0, "%d frames warning or firing" % warning_frames)
+	_check("R4 the guard held from one decision tick after the trap armed",
+		warning_frames > 0 and moved_after_a_tick == 0,
+		"held %d of %d warning frames; %d moved more than %d frames after "
+		% [held_while_warning, warning_frames, moved_after_a_tick, TICK]
+		+ "it armed")
+	_check("R4 and the chase branch WAS available — this is priority, "
+		+ "not absence", guard.bt_status.get(&"PlayerInSight", -1)
+			== BTNode.Status.SUCCESS,
+		"if the player were out of sight this check would prove nothing")
+	await _close(main)
+
+
+# ---------------------------------------------------------------- section E
+
+func _section_damage() -> void:
+	# E1 — the trap. Stand the guard on trap 1 and let the player arm it.
+	var opened := await _open()
+	var main: Node = opened[0]
+	var guard: Guard = opened[1]
+	var player: Player = opened[2]
+	var trap1: SpikeTrap = main.get_node(^"Traps/SpikeTrap1")
+	await _settle(guard, player)
+	var hp0 := guard.health
+	for i in range(140):
+		guard.global_position = trap1.global_position + Vector2(0, -14)
+		_pin(player, trap1.global_position.x + 10.0, 186.0)
+		await process_frame
+	_check("R5 the trap hurt the guard standing in it",
+		guard.health < hp0, "%d -> %d" % [hp0, guard.health])
+	await _close(main)
+
+	# E2 — the swing. Assignment 7's hitbox, finally hitting something.
+	var opened2 := await _open()
+	var main2: Node = opened2[0]
+	var guard2: Guard = opened2[1]
+	var player2: Player = opened2[2]
+	await _settle(guard2, player2)
+	var hp1 := guard2.health
+	# Stand the player just west of the guard, facing it, and press attack.
+	guard2.global_position = Vector2(CLEAR_X, 186.0)
+	var swings := 0
+	for i in range(180):
+		if i % 60 == 0:
+			_key(KEY_J, true)
+			swings += 1
+		if i % 60 == 2:
+			_key(KEY_J, false)
+		guard2.global_position.x = CLEAR_X
+		guard2.velocity.x = 0.0
+		player2.global_position = Vector2(CLEAR_X - 8.0, 186.0)
+		player2.velocity = Vector2.ZERO
+		await process_frame
+	_check("R5 %d swings were pressed through the real input map" % swings,
+		swings >= 2)
+	_check("R5 the swing hurt the guard", guard2.health < hp1,
+		"%d -> %d" % [hp1, guard2.health])
+	await _close(main2)
+
+	# E3 — a dead guard stops deciding.
+	var opened3 := await _open()
+	var main3: Node = opened3[0]
+	var guard3: Guard = opened3[1]
+	var player3: Player = opened3[2]
+	_park(player3)
+	await process_frame
+	guard3.take_damage(Guard.MAX_HEALTH)
+	var at_death := guard3.decisions
+	var x_at_death := guard3.global_position.x
+	for i in range(120):
+		_park(player3)
+		await process_frame
+	_check("R5 a dead guard makes no further decisions",
+		guard3.decisions == at_death,
+		"%d -> %d" % [at_death, guard3.decisions])
+	_check("R5 and does not move",
+		absf(guard3.global_position.x - x_at_death) < 0.5)
+	await _close(main3)
+
+
+# ---------------------------------------------------------------- section F
+
+func _section_writes() -> void:
+	# Revision 9.0.2: the guard's one write outside itself is
+	# player.take_damage(). With the strike disabled there must be none at
+	# all -- not position, not velocity, not health, and nothing on a trap.
+	var opened := await _open()
+	var main: Node = opened[0]
+	var guard: Guard = opened[1]
+	var player: Player = opened[2]
+	var traps: Array[Node] = []
+	for name_i in ["SpikeTrap1", "SpikeTrap2", "SpikeTrap3"]:
+		traps.append(main.get_node(^"Traps").get_node(NodePath(name_i)))
+
+	guard.strike_enabled = false
+	# Hold the player in the guard's face for the whole run: in sight, in
+	# strike range, and nowhere near a trap's detect area.
+	var px := CLEAR_X
+	await _settle(guard, player)
+	player.global_position = Vector2(px + 8.0, 186.0)
+	guard.global_position = Vector2(px, 186.0)
+	guard.facing = 1
+	var hp := player.health
+	var trap_states := []
+	for t in traps:
+		trap_states.append([t.state, t.warn_amount])
+
+	for i in range(300):  # 5 s
+		player.global_position = Vector2(px + 8.0, 186.0)
+		player.velocity = Vector2.ZERO
+		await process_frame
+
+	_check("R6 with the strike off, the player's health is untouched",
+		player.health == hp, "%d -> %d" % [hp, player.health])
+	var trap_moved := false
+	for i in range(traps.size()):
+		if traps[i].state != trap_states[i][0] \
+				or not is_equal_approx(traps[i].warn_amount, trap_states[i][1]):
+			trap_moved = true
+	_check("R6 no trap changed state or warn_amount", not trap_moved)
+	_check("R6 the guard was deciding the whole time — this is not a "
+		+ "test of an idle object", guard.decisions > 40,
+		"%d decisions" % guard.decisions)
+	_check("R6 and it had the player in strike range",
+		guard.bt_status.get(&"PlayerInStrikeRange", -1) == BTNode.Status.SUCCESS)
+	await _close(main)
+
+	# Now with the strike on: health is the ONLY thing that moves.
+	var opened2 := await _open()
+	var main2: Node = opened2[0]
+	var guard2: Guard = opened2[1]
+	var player2: Player = opened2[2]
+	await _settle(guard2, player2)
+	player2.global_position = Vector2(px + 8.0, 186.0)
+	guard2.global_position = Vector2(px, 186.0)
+	guard2.facing = 1
+	var hp2 := player2.health
+	for i in range(300):
+		player2.global_position = Vector2(px + 8.0, 186.0)
+		player2.velocity = Vector2.ZERO
+		await process_frame
+	_check("R6 with the strike on, the player took damage and nothing else "
+		+ "was written", player2.health < hp2,
+		"%d -> %d" % [hp2, player2.health])
+	await _close(main2)

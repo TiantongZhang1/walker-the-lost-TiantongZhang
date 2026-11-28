@@ -1,0 +1,359 @@
+class_name Guard
+extends CharacterBody2D
+
+## The room's first enemy, decided by a behaviour tree written from scratch.
+##
+## Specified in `CHANGE-BRIEF.md` §4 and §5, with revisions 9.0.1 (sight is a
+## facing cone, because this room has nothing to hide behind) and 9.0.2 (R6's
+## one named exception).
+##
+## Rules this implements, by their numbers in the brief:
+##   R1  patrols POST_WEST..POST_EAST, turning within one decision tick of a
+##       post and dwelling DWELL_SECONDS plus a SEEDED jitter.
+##   R2  leaves Patrol for Chase within one decision tick when the player is
+##       within SIGHT_PX and on the side this guard faces.
+##   R3  strikes within STRIKE_PX: Attack.monitoring true for STRIKE_ACTIVE,
+##       and no second strike for STRIKE_COOLDOWN.
+##   R4  holds position while a trap within TRAP_LOOKAHEAD_PX ahead is
+##       WARNING or FIRING. This OUTRANKS chase, and the order of the root
+##       Selector's children is the only thing that says so.
+##   R5  takes damage from a trap firing under it and from the player's
+##       swing; at zero health it stops deciding.
+##   R6  writes no player or trap PROPERTY and calls no trap method. Its one
+##       write outside itself is player.take_damage(), the same public call
+##       spike_trap.gd already makes. Revision 9.0.2.
+##   R7  the tree is re-entered FROM THE ROOT every decision tick. Nothing
+##       here remembers which branch ran last; bt_trace[0] is the assertion.
+##   R8  same seed, same spawns, pinned frame rate -> identical trace.
+##
+## [b]The decision clock.[/b] Every DECISION_FRAMES-th physics frame, counted
+## in frames and not in accumulated delta, because an accumulator drifts and
+## a drifting decision interval makes R8 untestable. Movement is applied
+## every physics frame from the last decision; only the decision is throttled.
+
+signal damaged
+signal died
+
+const SPEED := 56.0
+const GRAVITY := 900.0
+
+const POST_WEST := 128.0
+const POST_EAST := 240.0
+const POST_EPS := 2.0
+const DWELL_SECONDS := 0.60
+const DWELL_JITTER := 0.20
+
+const SIGHT_PX := 72.0
+const STRIKE_PX := 16.0
+const STRIKE_ACTIVE := 0.100
+const STRIKE_COOLDOWN := 0.800
+const TRAP_LOOKAHEAD_PX := 40.0
+## How far behind the guard a trap may be and still count as "ahead": the
+## guard standing ON a trap must hold, and its dx is then about zero.
+const TRAP_BEHIND_SLACK := 8.0
+
+const DECISION_FRAMES := 6
+const MAX_HEALTH := 3
+
+## Seeded, never randomize(). R8 is untestable without this and a test that
+## runs a scenario once cannot see that it is missing.
+@export var rng_seed: int = 20261128
+@export var start_facing: int = 1
+## Turned off by the cost script and by the R6 snapshot test. The guard still
+## decides to strike; it just does not open the window or call take_damage.
+@export var strike_enabled: bool = true
+
+var health := MAX_HEALTH
+var facing := 1
+
+## Written by BTNode.run(), read by the tests and the debug view. Cleared at
+## the start of every decision, so bt_trace[0] is always the root.
+var bt_trace: PackedStringArray = []
+var bt_status: Dictionary = {}
+var decisions := 0
+
+var _rng := RandomNumberGenerator.new()
+var _root: BTNode
+var _frames_since_decision := 0
+var _dwell_left := 0.0
+var _strike_left := 0.0
+var _cooldown_left := 0.0
+var _move_dir := 0.0
+var _traps: Array[Node] = []
+var _player: Node2D = null
+
+@onready var _hurtbox: Area2D = $Hurtbox
+@onready var _attack: Area2D = $Attack
+
+
+func _ready() -> void:
+	_rng.seed = rng_seed
+	facing = signi(start_facing) if start_facing != 0 else 1
+	_root = _build_tree()
+	_attack.monitoring = false
+	_attack.body_entered.connect(_on_attack_body_entered)
+	_find_world()
+
+
+## The tree, in the shape CHANGE-BRIEF.md §5 draws.
+##
+## Read it top to bottom: the root Selector asks `survive` first, and only
+## asks `fight` if `survive` FAILED. That order is the guard's priority and
+## there is nothing else in this file that encodes it.
+func _build_tree() -> BTNode:
+	return BTSelector.new(&"root", [
+		BTSequence.new(&"survive", [
+			BTCondition.new(&"ArmedTrapAhead", _armed_trap_ahead),
+			BTAction.new(&"HoldPosition", _hold_position),
+		]),
+		BTSequence.new(&"fight", [
+			BTCondition.new(&"PlayerInSight", _player_in_sight),
+			BTSelector.new(&"engage", [
+				BTSequence.new(&"in range", [
+					BTCondition.new(&"PlayerInStrikeRange", _player_in_strike_range),
+					BTAction.new(&"Strike", _strike),
+				]),
+				BTAction.new(&"MoveToPlayer", _move_to_player),
+			]),
+		]),
+		BTAction.new(&"Patrol", _patrol),
+	])
+
+
+## Find the player and the traps BY TYPE, from the scene this guard is in.
+##
+## Not by group: neither `player.tscn` nor `spike_trap.tscn` is in one, and
+## adding a group to them would be editing scenes this assignment's
+## boundaries leave alone. Not by `NodePath` either: a scenario scene with
+## one trap and a guard has a different shape from the room, and the same
+## guard scene has to work in both.
+## The top node of whatever scene this guard is in.
+##
+## [b]Not `get_tree().current_scene`.[/b] That is null for a scene a test
+## instantiated itself and parented to `root`, which is how every test in
+## this repository builds its world — so the first version of `_find_world`
+## found no player and no traps, and the guard ran a tree whose every
+## condition answered FAILURE. In the editor it worked perfectly. Eleven
+## checks failed for one reason and none of the messages said so.
+func _scene_root() -> Node:
+	var node: Node = self
+	while node.get_parent() != null and node.get_parent() != get_tree().root:
+		node = node.get_parent()
+	return node
+
+
+func _find_world() -> void:
+	_traps.clear()
+	_player = null
+	for node in _all_descendants(_scene_root()):
+		if node is SpikeTrap:
+			_traps.append(node)
+		elif node is Player and _player == null:
+			_player = node
+	for trap in _traps:
+		if not trap.fired.is_connected(_on_trap_fired):
+			trap.fired.connect(_on_trap_fired.bind(trap))
+	_connect_player_hitbox()
+
+
+func _all_descendants(root: Node) -> Array[Node]:
+	var out: Array[Node] = []
+	if root == null:
+		return out
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		out.append(node)
+		for child in node.get_children():
+			stack.append(child)
+	return out
+
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y += GRAVITY * delta
+	else:
+		velocity.y = 0.0
+
+	_strike_left = maxf(_strike_left - delta, 0.0)
+	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
+	_dwell_left = maxf(_dwell_left - delta, 0.0)
+
+	if health > 0:
+		_frames_since_decision += 1
+		if _frames_since_decision >= DECISION_FRAMES:
+			_decide()
+	else:
+		_move_dir = 0.0
+
+	velocity.x = _move_dir * SPEED
+	_attack.monitoring = strike_enabled and _strike_left > 0.0
+	move_and_slide()
+
+
+## One decision. R7: the trace is cleared here, so its first entry is the
+## root on every single tick, and nothing survives between ticks except the
+## guard's own timers.
+func _decide() -> void:
+	_frames_since_decision = 0
+	bt_trace.clear()
+	bt_status.clear()
+	_root.run(self)
+	decisions += 1
+
+
+# ---------------------------------------------------------------- conditions
+# Each of these READS. If one of them ever writes, R6's snapshot test fails
+# and exercise E2's check fails with a message saying so.
+
+func _armed_trap_ahead(_ctx) -> bool:
+	for trap in _traps:
+		var dx: float = trap.global_position.x - global_position.x
+		if dx * float(facing) < -TRAP_BEHIND_SLACK:
+			continue
+		if absf(dx) > TRAP_LOOKAHEAD_PX:
+			continue
+		if trap.state == SpikeTrap.State.WARNING or trap.state == SpikeTrap.State.FIRING:
+			return true
+	return false
+
+
+func _player_in_sight(_ctx) -> bool:
+	if _player == null or _player.health <= 0:
+		return false
+	if global_position.distance_to(_player.global_position) > SIGHT_PX:
+		return false
+	# Revision 9.0.1: a facing cone, not a raycast. This room has no interior
+	# geometry, so a raycast could never be blocked and its test would pass
+	# for a reason unrelated to what it claims to check.
+	return (_player.global_position.x - global_position.x) * float(facing) >= 0.0
+
+
+func _player_in_strike_range(_ctx) -> bool:
+	if _player == null or _player.health <= 0:
+		return false
+	return global_position.distance_to(_player.global_position) <= STRIKE_PX
+
+
+# ------------------------------------------------------------------- actions
+
+func _hold_position(_ctx) -> BTNode.Status:
+	_move_dir = 0.0
+	return BTNode.Status.RUNNING
+
+
+func _strike(_ctx) -> BTNode.Status:
+	_move_dir = 0.0
+	if _strike_left > 0.0:
+		return BTNode.Status.RUNNING
+	if _cooldown_left > 0.0:
+		# Not yet. FAILURE, so the Selector above falls through to
+		# MoveToPlayer and the guard closes instead of standing still.
+		return BTNode.Status.FAILURE
+	_strike_left = STRIKE_ACTIVE
+	_cooldown_left = STRIKE_COOLDOWN
+	return BTNode.Status.RUNNING
+
+
+func _move_to_player(_ctx) -> BTNode.Status:
+	if _player == null:
+		return BTNode.Status.FAILURE
+	var dx: float = _player.global_position.x - global_position.x
+	if absf(dx) <= STRIKE_PX:
+		_move_dir = 0.0
+		return BTNode.Status.SUCCESS
+	facing = signi(int(signf(dx))) if not is_zero_approx(dx) else facing
+	_move_dir = float(facing)
+	return BTNode.Status.RUNNING
+
+
+func _patrol(_ctx) -> BTNode.Status:
+	if _dwell_left > 0.0:
+		_move_dir = 0.0
+		return BTNode.Status.RUNNING
+	var target: float = POST_EAST if facing > 0 else POST_WEST
+	var to_target: float = target - global_position.x
+	if absf(to_target) <= POST_EPS:
+		facing = -facing
+		_dwell_left = DWELL_SECONDS + _rng.randf_range(-DWELL_JITTER, DWELL_JITTER)
+		_move_dir = 0.0
+		return BTNode.Status.RUNNING
+	# Walk TOWARD the post, not in the direction we happen to face.
+	#
+	# The first version was `_move_dir = float(facing)`, which is identical
+	# inside the patrol and wrong everywhere else: a guard placed east of
+	# POST_EAST while facing east walks east forever, away from a post it
+	# will never reach. test_guard_bt.gd found it — section E put the guard
+	# at x = 300 to be hit by the sword and it had left the room's middle
+	# before the swing landed.
+	_move_dir = signf(to_target)
+	facing = int(_move_dir)
+	return BTNode.Status.RUNNING
+
+
+# -------------------------------------------------------------------- damage
+
+func take_damage(amount: int) -> void:
+	if health <= 0:
+		return
+	health = maxi(health - amount, 0)
+	damaged.emit()
+	if health == 0:
+		_move_dir = 0.0
+		velocity.x = 0.0
+		_attack.monitoring = false
+		died.emit()
+
+
+## R5, first source. The trap's HurtArea masks layer 2 only, so it cannot
+## reach the guard — and widening that mask is one number CLAUDE.md forbids.
+## So the guard asks ITS OWN area whether it is standing in the hurt cell at
+## the moment that trap says it fired. Same outcome, and the damage rule
+## lives with the thing being damaged.
+func _on_trap_fired(trap: Node) -> void:
+	if health <= 0:
+		return
+	var cell: Area2D = trap.get_node_or_null(^"HurtArea")
+	if cell != null and _hurtbox.overlaps_area(cell):
+		take_damage(1)
+
+
+## R5, second source: the swing Assignment 7 measured, finally hitting
+## something.
+##
+## [b]It arrives as `body_entered`, and that is forced.[/b] The first version
+## put a mask for layer 6 `PlayerAttack` on the guard's own `Hurtbox` and
+## waited for `area_entered`. It can never fire: `player.tscn`'s `Hitbox`
+## carries `monitorable = false`, so no area in this game can see it. The
+## hitbox is a one-way instrument — it detects and is not detected — and
+## changing that is a line in the player's scene, which the boundaries
+## forbid and which nothing here needs.
+##
+## So the detection runs the way the hitbox was built to run: `Hitbox` masks
+## layer 3 `Enemy`, the guard's BODY is on layer 3, and the guard subscribes
+## to the hitbox's own `body_entered`. Subscribing to another node's signal
+## is a read — the same thing `trap_warning_driver.gd` does to the trap — and
+## no player file changes.
+func _connect_player_hitbox() -> void:
+	if _player == null:
+		return
+	var hitbox: Area2D = _player.get_node_or_null(^"Hitbox")
+	if hitbox == null:
+		return
+	if not hitbox.body_entered.is_connected(_on_player_hitbox_body_entered):
+		hitbox.body_entered.connect(_on_player_hitbox_body_entered)
+
+
+func _on_player_hitbox_body_entered(body: Node2D) -> void:
+	if health <= 0 or body != self:
+		return
+	take_damage(1)
+
+
+## R6's one exception, named in revision 9.0.2: the player's own public
+## damage method, the same call spike_trap.gd makes.
+func _on_attack_body_entered(body: Node2D) -> void:
+	if health <= 0 or not strike_enabled:
+		return
+	if body.has_method("take_damage"):
+		body.take_damage(1)

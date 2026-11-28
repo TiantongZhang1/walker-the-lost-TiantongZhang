@@ -16,9 +16,29 @@ func _check(label: String, ok: bool) -> void:
 func _init() -> void:
 	# Assignment 7 adds `attack`, which CHANGE-BRIEF.md section 11 names as a
 	# predicted change to this test rather than letting it arrive as a
-	# surprise. Three actions became four.
-	for action in ["move_left", "move_right", "jump", "attack"]:
+	# surprise. Three actions became four. Assignment 9 adds
+	# `toggle_ai_debug` for the behaviour-tree debug view, predicted the same
+	# way in that brief's section 4.2, and four became five.
+	var expected := ["move_left", "move_right", "jump", "attack",
+		"toggle_ai_debug"]
+	for action in expected:
 		_check("InputMap has '%s'" % action, InputMap.has_action(action))
+
+	# A list is not a count. Every check above passes while the map carries
+	# a sixth action nobody meant to ship -- the same shape as the two gaps
+	# this file has already been bitten by: a hard-coded 5 that stayed 5, and
+	# an action that existed carrying no key. So the set is compared both
+	# ways. InputMap.get_actions() includes the engine's built-in ui_* set,
+	# which is not this project's business.
+	var ours: Array[String] = []
+	for action in InputMap.get_actions():
+		if not String(action).begins_with("ui_"):
+			ours.append(String(action))
+	ours.sort()
+	var want := expected.duplicate()
+	want.sort()
+	_check("the map's non-ui_ actions are exactly the %d expected (got %s)"
+		% [want.size(), ", ".join(ours)], ours == want)
 
 	# Synthesize a real key press and read it back as an action.
 	var ev := InputEventKey.new()
@@ -54,6 +74,22 @@ func _init() -> void:
 		Input.flush_buffered_events()
 		_check("releasing %s clears jump" % key[1],
 			not Input.is_action_pressed("jump"))
+
+	# F10 toggles the behaviour-tree debug view. Pressed, not assumed: this
+	# file's own history is an action that existed with no key on it.
+	var f := InputEventKey.new()
+	f.physical_keycode = KEY_F10
+	f.pressed = true
+	Input.parse_input_event(f)
+	Input.flush_buffered_events()
+	_check("physical F10 presses toggle_ai_debug",
+		Input.is_action_pressed("toggle_ai_debug"))
+	f = f.duplicate()
+	f.pressed = false
+	Input.parse_input_event(f)
+	Input.flush_buffered_events()
+	_check("releasing F10 clears toggle_ai_debug",
+		not Input.is_action_pressed("toggle_ai_debug"))
 
 	# The count was hard-coded as 5. It stayed 5 when a fourth action
 	# was added and the run grew to seven checks -- a summary that lied

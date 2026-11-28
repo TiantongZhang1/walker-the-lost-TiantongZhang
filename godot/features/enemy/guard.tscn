@@ -1,0 +1,41 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://features/enemy/guard.gd" id="1_guard"]
+[ext_resource type="Texture2D" path="res://assets/sprites/guard.png" id="2_tex"]
+[ext_resource type="Script" path="res://features/enemy/guard_debug.gd" id="3_debug"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(10, 28)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_strike"]
+size = Vector2(14, 18)
+
+[node name="Guard" type="CharacterBody2D" groups=["guards"]]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_guard")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 4
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Attack" type="Area2D" parent="."]
+position = Vector2(10, -2)
+monitoring = false
+collision_layer = 64
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Attack"]
+shape = SubResource("RectangleShape2D_strike")
+
+[node name="Debug" type="Node2D" parent="."]
+script = ExtResource("3_debug")
