@@ -104,7 +104,7 @@ func _build_tree() -> BTNode:
 	return BTSelector.new(&"root", [
 		BTSequence.new(&"survive", [
 			BTCondition.new(&"ArmedTrapAhead", _armed_trap_ahead),
-			BTAction.new(&"HoldPosition", _hold_position),
+			BTAction.new(&"KeepClear", _keep_clear),
 		]),
 		BTSequence.new(&"fight", [
 			BTCondition.new(&"PlayerInSight", _player_in_sight),
@@ -237,9 +237,42 @@ func _player_in_strike_range(_ctx) -> bool:
 
 # ------------------------------------------------------------------- actions
 
-func _hold_position(_ctx) -> BTNode.Status:
+## Stand still -- unless standing still is the problem.
+##
+## [b]This was `HoldPosition` and it was wrong.[/b] The trap cycles: 0.40 s
+## warning, 0.18 s firing, 0.22 s retracting, 0.60 s cooldown. During the
+## cooldown nothing is live, so the guard advances; 0.60 s at 56 px/s is
+## 33 px, which is enough to put it on the plate before the trap re-arms.
+## Then the trap warns, this branch wins, and the guard holds **on the
+## spikes** and is hit by the thing the branch exists to avoid.
+##
+## `teach/solution`'s own E3 check found it: the exercise is about priority
+## order, the order was right, and the agent still ended on 1 health.
+##
+## So: step off, then stand. The step is away from the hazard, one frame of
+## movement per decision tick, and the clear width is read from the trap's
+## OWN collision shape rather than copied into a constant here -- three
+## copies of one number is this repository's recurring fault.
+func _keep_clear(_ctx) -> BTNode.Status:
+	for trap in _traps:
+		if trap.state != SpikeTrap.State.WARNING \
+				and trap.state != SpikeTrap.State.FIRING:
+			continue
+		var dx: float = global_position.x - trap.global_position.x
+		if absf(dx) <= _lethal_half_width(trap) + 2.0:
+			_move_dir = signf(dx) if not is_zero_approx(dx) else -float(facing)
+			return BTNode.Status.RUNNING
 	_move_dir = 0.0
 	return BTNode.Status.RUNNING
+
+
+## Half the width of a trap's own hurt cell, read from its shape.
+func _lethal_half_width(trap: Node) -> float:
+	var shape: CollisionShape2D = trap.get_node_or_null(
+		^"HurtArea/CollisionShape2D")
+	if shape == null or shape.shape == null:
+		return 8.0
+	return (shape.shape as RectangleShape2D).size.x * 0.5
 
 
 func _strike(_ctx) -> BTNode.Status:

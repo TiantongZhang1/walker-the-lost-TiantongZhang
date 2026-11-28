@@ -1,0 +1,85 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://agent.gd" id="1_agent"]
+[ext_resource type="Script" path="res://target.gd" id="2_target"]
+[ext_resource type="Script" path="res://hazard.gd" id="3_hazard"]
+[ext_resource type="Script" path="res://arena.gd" id="4_arena"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(480, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(12, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pillar"]
+size = Vector2(8, 40)
+
+[node name="Arena" type="Node2D"]
+script = ExtResource("4_arena")
+
+[node name="Floor" type="StaticBody2D" parent="."]
+position = Vector2(240, 180)
+collision_layer = 1
+
+[node name="Plate" type="ColorRect" parent="Floor"]
+offset_left = -240.0
+offset_top = -20.0
+offset_right = 240.0
+offset_bottom = 20.0
+color = Color(0.17, 0.18, 0.2, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="Pillar" type="StaticBody2D" parent="."]
+position = Vector2(300, 140)
+collision_layer = 1
+visible = false
+
+[node name="Plate" type="ColorRect" parent="Pillar"]
+offset_left = -4.0
+offset_top = -20.0
+offset_right = 4.0
+offset_bottom = 20.0
+color = Color(0.3, 0.31, 0.34, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pillar"]
+shape = SubResource("RectangleShape2D_pillar")
+
+[node name="Hazard" type="Node2D" parent="."]
+position = Vector2(160, 158)
+script = ExtResource("3_hazard")
+
+[node name="Plate" type="ColorRect" parent="Hazard"]
+offset_left = -10.0
+offset_top = -2.0
+offset_right = 10.0
+offset_bottom = 2.0
+color = Color(0.5, 0.5, 0.54, 1)
+
+[node name="Agent" type="CharacterBody2D" parent="."]
+position = Vector2(100, 120)
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_agent")
+
+[node name="Plate" type="ColorRect" parent="Agent"]
+offset_left = -6.0
+offset_top = -12.0
+offset_right = 6.0
+offset_bottom = 12.0
+color = Color(0.68, 0.42, 0.3, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Agent"]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Target" type="Node2D" parent="."]
+position = Vector2(400, 148)
+script = ExtResource("2_target")
+
+[node name="Plate" type="ColorRect" parent="Target"]
+offset_left = -5.0
+offset_top = -12.0
+offset_right = 5.0
+offset_bottom = 12.0
+color = Color(0.4, 0.55, 0.78, 1)

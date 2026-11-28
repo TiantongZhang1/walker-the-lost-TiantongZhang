@@ -1,0 +1,21 @@
+; Written by scripts/build_teach_projects.py. Edit the generator.
+config_version=5
+
+[application]
+
+config/name="bt-starter"
+run/main_scene="res://arena.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=480
+window/size/viewport_height=270
+window/size/window_width_override=960
+window/size/window_height_override=540
+window/stretch/mode="canvas_items"
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.1, 0.1, 0.12, 1)
