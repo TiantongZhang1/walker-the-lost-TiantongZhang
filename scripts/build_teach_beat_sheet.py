@@ -258,7 +258,7 @@ def beats():
                           "was to step off first.",
             "detail": [
                 "6 files, 56 lines of tree",
-                "32 checks, 0 failures",
+                "38 checks, 0 failures",
             ],
             "measuredLabel": "measured 2026-11-28",
         },
@@ -510,14 +510,15 @@ def beats():
         "with the spread stated rather than the best number.",
         "The price. Three fresh processes, an empty-scene control, sixty "
         "warm-up frames, three hundred timed frames, debug view off, eight "
-        "guards. Between seven and eight ten-thousandths of a millisecond per "
-        "agent per decision tick, against a budget of one tenth. About twelve "
-        "times under. Two things this figure is not. It is wall time around "
-        "the whole frame, so it includes the guards' movement and their area "
+        "guards. Seven to nine microseconds per agent per decision tick, "
+        "against a budget of a hundred. Twelve times under at the worst "
+        "reading. Two things this figure is not. It is wall time around the "
+        "whole frame, so it includes the guards' movement and their area "
         "updates, which makes it an over-estimate of the tree. And when I "
-        "changed the guard today, the numbers came out lower - which is not a "
-        "result, it is the instrument telling me that the run-to-run spread "
-        "is wider than anything that change could have done.",
+        "changed the guard today the numbers came out LOWER, which is not a "
+        "result - it is the instrument telling me that the spread between "
+        "runs is wider than anything that change could have done. The honest "
+        "figure is the range, not the best number in it.",
         "media/B14.png", "Cost, and what it is not",
         "evidence/a9/cost.txt",
         "cost_behaviour_tree.gd - six runs, both sides of the change",
@@ -584,9 +585,14 @@ def beats():
         "there, and the tree has no defence at all. Exercise three is the one "
         "I would keep if I could only keep one. Swap survive and fight. Both "
         "branches are still correct. Every node still does exactly what it "
-        "says. And the guard walks onto a firing hazard and dies, because "
-        "fight answered first and the Selector never asked survive. The "
-        "answer to that exercise is not in the code. It is in the order.",
+        "says. And on all sixteen decisions where it could see a live hazard "
+        "ahead of it, the guard chased anyway, because fight answered first "
+        "and the Selector never asked survive. Now read the fourth line of "
+        "that run. The guard is unhurt. Three of three health. It walked onto "
+        "a firing trap sixteen times and got away with it - and an earlier "
+        "version of this check asserted exactly that, the consequence, so it "
+        "passed on the starter and taught nobody anything. It asserts the "
+        "chase now. Assert the behaviour, not the luck.",
         "media/B17.png", "E2 and E3", "teach/TUTORIAL.md",
         "the two exercises, and the one whose answer is not in the code",
         [
@@ -603,13 +609,17 @@ def beats():
         "is the measured capacity of this card.",
         "The verdict, split four ways. Working and observed on camera: the "
         "patrol, the cone, the strike and its cooldown, the priority hold, "
-        "and the death. Thirty-two headless checks, zero failures. Defects "
-        "found today: the guard's strike box pointed east no matter which way "
-        "it faced, and the debug overlay drew it on the other side - so the "
-        "overlay was showing a hitbox that did not exist. Fixed, and the "
-        "check that was missing is now in the suite. The player's sword has "
-        "the same defect and is not fixed, because that file belongs to a "
-        "tagged assignment. Untested: whether any of this teaches anyone "
+        "and the death. Thirty-eight headless checks, zero failures. Defects "
+        "found today, both on the wrong side of a guard facing west. The "
+        "strike box pointed east whichever way it faced, and the overlay "
+        "drew it on the other side - so the debug view this assignment "
+        "requires was showing a hitbox that did not exist. And the sight "
+        "cone's outline never mirrored at all, which I found by looking at "
+        "one of the cards in this film rather than by any check. Both fixed, "
+        "both now asserted. The player's sword has the same defect and is "
+        "NOT fixed, because that file belongs to a tagged assignment and "
+        "moving it needs a brief that is already written. Untested: whether "
+        "any of this teaches anyone "
         "anything. No learner has touched the tutorial. Every claim about "
         "what a learner will find hard is predicted, and labelled predicted. "
         "Planned, and not built: occlusion, and a flee branch.",
@@ -619,8 +629,9 @@ def beats():
             "subtitle": "The Lost - a behaviour tree from scratch",
             "artifactLines": [
                 "WORKS, FILMED   patrol / cone / strike + cooldown / priority hold / death",
-                "WORKS, HEADLESS 32 checks, 0 failures. Cost 0.0073-0.0087 ms vs 0.1000 budget",
+                "WORKS, HEADLESS 38 checks, 0 failures. Cost 7-9 us per agent per tick vs 100 us",
                 "FIXED TODAY     the strike box never mirrored; the overlay drew it mirrored anyway",
+                "FIXED TODAY     the sight cone's outline never mirrored either - found by LOOKING",
                 "DEFECT, LEFT    the player's sword only hits east. A7's file, tagged and shipped.",
                 "LIMIT           one guard, no occlusion, no blackboard, no RUNNING memory",
                 "UNTESTED        no tryout. Every teaching claim here is PREDICTED.",

@@ -67,7 +67,11 @@ hold the evidence for it.
 >   while I'm here" — is wrong in a way the tree cannot defend against.
 > - E3 last because it needs both of the others working before it shows
 >   anything at all, and because it is the only one whose answer is not in
->   the code. **Both branches are correct and the agent still dies.**
+>   the code. **Both branches are correct and the agent still walks onto a
+>   firing hazard** — on every one of the 16 decisions where it can see one
+>   ahead, per `evidence/a9/e3-starter.txt`. It is *unhurt* at the end of
+>   that run, which is the point: the check asserts the chase, not the
+>   funeral, because an earlier version asserted the funeral and passed.
 >
 > That last point is the one I would build the whole tutorial around if I
 > could only keep one.
@@ -127,16 +131,24 @@ hitbox overlap that kills it, and its decisions are all on physics.
 Three fresh processes, empty-scene control, 60 warm-up frames, 300 timed
 frames, debug view off:
 
-| | per agent per decision tick |
-|---|---|
-| Run 1 | 0.0083 ms |
-| Run 2 | 0.0084 ms |
-| Run 3 | 0.0087 ms |
-| **Budget** | **0.1000 ms** |
+| | before `_face()` | after `_face()` |
+|---|---|---|
+| Run 1 | 0.0083 ms | 0.0074 ms |
+| Run 2 | 0.0084 ms | 0.0075 ms |
+| Run 3 | 0.0087 ms | 0.0070 ms |
+| **Budget** | **0.1000 ms** | **0.1000 ms** |
 
-About twelve times under, at 8 agents on an RTX 5080 Laptop / Windows 11.
-400 decision ticks per run, which is 8 × 300 ÷ 6 exactly — all eight agents
-on the 1-in-6 clock, none drifting.
+**0.0070 – 0.0087 ms across the six**, about twelve times under at the worst
+reading, at 8 agents on an RTX 5080 Laptop / Windows 11. 400 decision ticks
+per run, which is 8 × 300 ÷ 6 exactly — all eight agents on the 1-in-6
+clock, none drifting.
+
+**The "after" column is the faster one, and that is not a result.**
+`_face()` added two property writes per physics frame per guard, so the
+change can only have cost time. The measurement says it came out quicker,
+which means the run-to-run spread is wider than the effect — so the honest
+figure is the whole range rather than the newer half of it, and this table
+prints both columns rather than replacing the first with the second.
 
 **The figure is an over-estimate of the tree.** It is wall time around
 `process_frame` with and without the guards, so it includes their movement

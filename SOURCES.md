@@ -378,3 +378,42 @@ agent.
    passed while measuring nothing.
 
 `teach/DEBUGGING.md` is built out of these.
+
+### Two more things Claude got wrong, both found while making the film
+
+Recorded beside the four above, because the pattern is now the point rather
+than the count. All six were Claude's, and the first four were caught by a
+check Claude also wrote. **These two were not caught by any check**, which
+is the new information.
+
+5. **The guard's strike box never mirrored**, and the debug overlay drew it
+   mirrored anyway — so the visualisation the assignment requires was
+   drawing a hitbox that did not exist. Twenty-nine checks had nothing to
+   say, because every strike assertion pinned `guard.facing = 1` first.
+   Found by *reading `guard_debug.gd` in order to film it.*
+6. **The sight cone's outline never mirrored at all.** Found by *looking at
+   evidence card B12 at 4K*, after 5 had already been fixed and two new
+   assertions were green. And the fix for 5 re-broke the overlay for one
+   commit, because `guard.gd` and `guard_debug.gd` were briefly mirroring
+   the same offset.
+
+The repair that matters is not either diff. It is that both geometry
+decisions came out of `_draw` and became functions — `cone_arc_angles()`
+and `strike_rect()` — so that `test_guard_bt.gd` section G can assert them.
+**A geometry decision inside `_draw` is a geometry decision nothing can
+assert**, and this repository had two of them in the one file whose whole
+job is to be looked at.
+
+### The film's own authorship
+
+| | |
+|---|---|
+| Beat sheet, narration, capture driver, evidence cards, render | Claude |
+| The decision not to run a tryout, and to label the consequence | the author |
+| Every sentence of `teach/TUTORIAL.md` and `CHANGE-BRIEF.md` §3 | the author |
+
+**No sentence of the author's is read aloud in the film.** That is
+deliberate rather than convenient: their prose is theirs, and a synthetic
+voice reading it would blur exactly the line `CLAUDE.md`'s Ownership section
+draws. The film points at the artefacts instead — the tutorial, the failure
+messages, the objectives — and lets a viewer open them.

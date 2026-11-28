@@ -1,0 +1,10 @@
+Six runs of cost_behaviour_tree.gd, three either side of the change
+that gave the guard _face(). Parsed from evidence/a9/cost.txt.
+
+  before   0.0083  0.0084  0.0087
+  after    0.0074  0.0075  0.0070
+  range    0.0070 - 0.0087 ms   budget 0.1000 ms
+
+The 'after' column is the FASTER one. That is not a result: it is
+the instrument saying the run-to-run spread is wider than two extra
+property writes per physics frame could possibly be.

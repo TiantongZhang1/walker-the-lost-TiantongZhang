@@ -1,0 +1,15 @@
+PASS  the guard tried to reach the target (240 chasing ticks)
+PASS  the hazard fired while the guard was near it (3 times)
+FAIL  on all 16 decisions where the guard saw a live hazard ahead, the chase branch never ran (16 did)
+      The guard chased the target onto a firing hazard. Check whether survive
+      comes before fight in _build_tree().
+PASS  and the guard is unhurt: 3 of 3 health
+
+4 checks, 1 failures
+
+PASS  the guard tried to reach the target (144 chasing ticks)
+PASS  the hazard fired while the guard was near it (3 times)
+PASS  on all 8 decisions where the guard saw a live hazard ahead, the chase branch never ran (0 did)
+PASS  and the guard is unhurt: 3 of 3 health
+
+4 checks, 0 failures

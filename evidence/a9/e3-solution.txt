@@ -1,0 +1,11 @@
+# GODOT_PROJECT=teach/solution ./scripts/run-test.sh test_e3_priority.gd 60
+# recorded 2026-11-28T22:23:12Z
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS  the guard tried to reach the target (144 chasing ticks)
+PASS  the hazard fired while the guard was near it (3 times)
+PASS  on all 8 decisions where the guard saw a live hazard ahead, the chase branch never ran (0 did)
+PASS  and the guard is unhurt: 3 of 3 health
+
+4 checks, 0 failures

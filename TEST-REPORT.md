@@ -2176,7 +2176,10 @@ reruns.
 
 ## 2. The technique, rule by rule
 
-`./scripts/run-test.sh test_guard_bt.gd 60 240` — **29 checks, 0 failures**.
+`./scripts/run-test.sh test_guard_bt.gd 60 240` — **38 checks, 0 failures**.
+Twenty-nine of them on the day the tree was built; section G's nine were
+added while the film was being made, and three of those nine FAILED on the
+code as committed. See "Section G" below.
 One section per observable rule in `CHANGE-BRIEF.md` §4.1.
 
 | § | Rule | Checks | What the output says |
@@ -2210,6 +2213,35 @@ frames, debug view off. Assignment 6's method exactly.
 about twelve times under.** Decision ticks counted: 400 in each run, which is
 8 agents × 300 frames ÷ 6 exactly — so all eight are on the 1-in-6 clock and
 none of them drifted.
+
+### Re-measured after `_face()`, and the honest finding is a null result
+
+`guard.gd` gained `_face()` while the film was being made — two property
+writes per physics frame per guard, which can only cost time. Three more
+fresh runs, same method, recorded in `evidence/a9/cost.txt`:
+
+| Run | control, 0 guards | 8 guards | difference | per agent | **per agent per decision tick** |
+|---|---|---|---|---|---|
+| 4 | 109.3 µs/frame | 188.3 | 79.0 | 9.9 | **0.0074 ms** |
+| 5 | 100.7 | 180.3 | 79.6 | 9.9 | **0.0075 ms** |
+| 6 | 109.4 | 183.8 | 74.4 | 9.3 | **0.0070 ms** |
+
+**The three runs after the change are all FASTER than the three before it.**
+That cannot be what the change did. What it means is that the run-to-run
+spread of this instrument — **0.0070 to 0.0087 ms across six runs, a 24%
+band** — is wider than two property writes per frame, so the change is below
+its resolution.
+
+Two things follow and both are stated rather than quietly adopted:
+
+- **the figure to quote is the range, 0.0070 – 0.0087 ms**, not the lowest
+  reading in it. `README.md`, `teach/REPORT.md` and the film's card B14 all
+  print both columns for that reason;
+- **the control is where the variance lives.** It moved 100.7 to 135.8 µs
+  across the six — more than the whole guard cost it is subtracted from.
+  A quieter machine would narrow the band; a profiler would remove the need
+  for the subtraction entirely, and `CHANGE-BRIEF.md` §4.4's method is the
+  one Assignment 6 established, so it is kept and its limit is named.
 
 **What this figure is not.** It is wall time around `process_frame` with and
 without the guards, so it includes their `move_and_slide`, their gravity and
@@ -2321,3 +2353,95 @@ after    starter test_e1_composites   5 checks, 4 failures
 
 All six teaching runs re-verified at 60 fps after this fix and after the
 `Agent` → `Guard` rename, `SCRIPT ERROR` 0 in all three starter logs.
+
+---
+
+## Section G — the assertions that were missing, and what they found
+
+Added while the film was being made, because the Show segment runs with the
+debug view on and `guard_debug.gd` was therefore the first file to read.
+Nine checks. **Three of them failed on the code as committed.**
+
+### What was wrong
+
+**1. The guard's strike box never mirrored.** `guard.tscn` gives `Attack` a
+`position` of `(10, -2)` — east — and nothing in `guard.gd` ever touched it.
+A guard facing west opened its window on the correct tick, for the correct
+duration, over empty floor behind the player.
+
+**2. The overlay drew that box on the other side.** `guard_debug.gd` drew it
+at `attack.position * Vector2(signf(facing), 1)`, mirrored. So the debug
+view this assignment requires was drawing a hitbox that did not exist.
+
+**3. The sight cone's outline never mirrored at all.** The filled half-disc
+scaled its points by `facing`; the `draw_arc` beneath it was hard-coded
+`-PI/2 .. PI/2`. A west-facing guard drew a shaded cone west and its red
+outline east. **Found by looking at evidence card B12 at full size**, after
+checks 1 and 2 were already fixed.
+
+**4. And the fix for 1 broke 2 again, for one commit.** `guard.gd` started
+mirroring `Attack.position` in `_face()` while `guard_debug.gd` was still
+mirroring it too. Two mirrors are an identity, so the overlay went back to
+drawing the box on the wrong side — inverted by its own repair, with
+section G passing throughout, because section G asserts the Area2D and had
+nothing to say about the drawing.
+
+### Why twenty-nine checks could not see any of it
+
+**Every strike assertion in this file pinned `guard.facing = 1` first.**
+Section C does it three times inside its own loop. So the suite agreed about
+a window that no west-facing guard had ever opened. Measured before the fix:
+
+```
+PASS  R3 the guard faced west and still opened a window   [7 windows, facing -1]
+FAIL  R3 the window is on the side the guard faces        [49 open frames had Attack on the wrong side]
+FAIL  R3 a player on that side takes the damage           [5 -> 5]
+```
+
+And the two drawing defects were invisible to any test because **both
+geometry decisions lived inside `_draw`**. They are functions now —
+`cone_arc_angles(facing)` and `strike_rect()` — which is the whole repair:
+a geometry decision inside `_draw` is a geometry decision nothing can
+assert.
+
+### After
+
+```
+PASS  R3 the guard faced west and still opened a window   [5 windows, facing -1]
+PASS  R3 the window is on the side the guard faces        [0 open frames had Attack on the wrong side]
+PASS  R3 a player on that side takes the damage           [5 -> 0]
+PASS  the sight arc's outline points the way a guard facing +1 does   [arc -1.57..1.57 rad, midpoint x 1.00]
+PASS  and it spans half a turn, like the filled cone                  [facing +1, 3.142 rad]
+PASS  the sight arc's outline points the way a guard facing -1 does   [arc 1.57..4.71 rad, midpoint x -1.00]
+PASS  and it spans half a turn, like the filled cone                  [facing -1, 3.142 rad]
+PASS  the overlay drew a strike box while the window was open         [21 frames]
+PASS  and the box it drew contains the Area2D it claims to show       [0 of 21 drawn frames were on the wrong side]
+
+38 checks, 0 failures
+```
+
+### The sprite had the same defect, wearing presentation clothes
+
+`tools/make_guard_sprite.py` puts the single red eye at x 11 and its own
+comment says *"facing right"*. Nothing flipped it, so a guard walking west
+looked east. `_face()` sets `flip_h` as well, in the same two lines, for the
+same reason — and because *does it read as a guard* is a HUMAN row in §6
+that a 4K film would otherwise have failed on camera.
+
+### A check that failed for the wrong reason, within ten minutes
+
+The first version of "the overlay drew a strike box" reused the scene
+section G had just finished with — where the loop had taken the player from
+5 health to 0. A dead player is not in sight, the fight branch is never
+reached, no window opens, and the check reported `no open window in 2 s`
+about a guard behaving perfectly. **A fresh scene per scenario is the rule
+stated at the top of this very file**, and the check added to catch a
+presentation bug broke it immediately. It gets its own room now.
+
+### What it cost
+
+All four 4K takes had already been rendered, encoded, hashed into
+`coverage.json` and committed. They showed an overlay that no longer exists,
+so **2899 frames were recorded again**. That is the price of a visual defect
+in a film whose subject is the visualisation, and it is still cheaper than
+shipping it.

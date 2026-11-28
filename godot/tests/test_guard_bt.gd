@@ -525,4 +525,62 @@ func _section_strike_side() -> void:
 		"%d open frames had Attack on the wrong side" % side_wrong)
 	_check("R3 a player on that side takes the damage",
 		player.health < hp, "%d -> %d" % [hp, player.health])
+
+	# --- and what the DEBUG VIEW draws, which is a separate claim ----------
+	#
+	# Two of the overlay's four drawings were on the wrong side of a
+	# west-facing guard and no test could see either, because both decisions
+	# lived inside `_draw`. They are functions now, so these are assertions
+	# rather than a thing somebody has to notice in a 4K frame -- which is
+	# how both were actually found.
+	var debug_node: Node2D = guard.get_node(^"Debug")
+	for f in [1, -1]:
+		var span: Vector2 = debug_node.call(&"cone_arc_angles", f)
+		var mid: float = (span.x + span.y) * 0.5
+		_check("the sight arc's outline points the way a guard facing %+d "
+			% f + "does", cos(mid) * float(f) > 0.5,
+			"arc %.2f..%.2f rad, midpoint x %.2f" % [span.x, span.y, cos(mid)])
+		_check("and it spans half a turn, like the filled cone",
+			is_equal_approx(span.y - span.x, PI),
+			"facing %+d, %.3f rad" % [f, span.y - span.x])
+
 	await _close(main)
+
+	# The strike box the overlay draws has to BE the Area2D, not a second
+	# opinion about where it is.
+	#
+	# **A FRESH ROOM.** The first version reused the scene above, where the
+	# loop had just taken the player from 5 health to 0 -- so `PlayerInSight`
+	# answered false, the fight branch was never reached, no window ever
+	# opened, and the check reported `no open window in 2 s` about a guard
+	# that was behaving perfectly. A test that fails because of what an
+	# earlier test did is the reason every scenario in this file gets its own
+	# scene.
+	var opened2 := await _open()
+	var main2: Node = opened2[0]
+	var guard2: Guard = opened2[1]
+	var player2: Player = opened2[2]
+	var attack2: Area2D = guard2.get_node(^"Attack")
+	var debug2: Node2D = guard2.get_node(^"Debug")
+	await _settle(guard2, player2)
+	guard2.global_position = Vector2(CLEAR_X, 186.0)
+	guard2.facing = -1
+	var drawn := 0
+	var misplaced := 0
+	for i in range(120):
+		guard2.global_position.x = CLEAR_X
+		guard2.velocity.x = 0.0
+		_pin(player2, CLEAR_X - (Guard.STRIKE_PX - 4.0), 186.0)
+		await process_frame
+		var box: Rect2 = debug2.call(&"strike_rect")
+		if box.size == Vector2.ZERO:
+			continue
+		drawn += 1
+		if not box.has_point(attack2.position):
+			misplaced += 1
+	_check("the overlay drew a strike box while the window was open",
+		drawn > 0, "%d frames" % drawn)
+	_check("and the box it drew contains the Area2D it claims to show",
+		drawn > 0 and misplaced == 0,
+		"%d of %d drawn frames were on the wrong side" % [misplaced, drawn])
+	await _close(main2)

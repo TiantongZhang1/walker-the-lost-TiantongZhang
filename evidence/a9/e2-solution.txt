@@ -1,0 +1,11 @@
+# GODOT_PROJECT=teach/solution ./scripts/run-test.sh test_e2_condition.gd 60
+# recorded 2026-11-28T22:23:12Z
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS  TargetInSight on a target 71 px in front: SUCCESS
+PASS  TargetInSight on a target 73 px in front: FAILURE
+PASS  TargetInSight on a target 71 px behind: FAILURE
+PASS  the guard patrols identically whether the unseen target is 300 px or 460 px away (200.8001 vs 200.8001)
+
+4 checks, 0 failures

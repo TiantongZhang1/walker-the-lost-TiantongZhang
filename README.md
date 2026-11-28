@@ -38,7 +38,7 @@ Now it does.
 | The guard | `godot/features/enemy/guard.gd`, deciding every **6th physics frame** (0.100 s) and moving every frame |
 | The debug view | **F10**. Shows the leaf that decided, its status, the sight cone, the trap lookahead and the strike window |
 | Teaching | [`teach/`](teach/) — two standalone Godot projects and three exercises, MIT licensed |
-| Evidence | **584 checks at 60 fps, 0 failures**, of which 29 are the guard's. Cost **0.0083–0.0087 ms per agent per decision tick** at 8 agents, against a 0.1000 ms budget |
+| Evidence | **593 checks at 60 fps, 0 failures**, of which 38 are the guard's (29 + the nine section G added when the strike box and the sight cone turned out to be drawn on the wrong side of a guard facing west). Cost **0.0070–0.0087 ms per agent per decision tick** across six runs at 8 agents, against a 0.1000 ms budget |
 
 **The behaviour worth watching**: the spike traps arm when the **player**
 walks over them, so a trap the guard must wait out is one you just armed.

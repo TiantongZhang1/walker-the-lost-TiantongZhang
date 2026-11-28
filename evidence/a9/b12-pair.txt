@@ -1,0 +1,38 @@
+The two decision ticks of take k that B11 films, from
+capture/logs/take-k-inputs.jsonl. Nothing below is typed.
+
+{
+ "armed": 1,
+ "facing": -1,
+ "guard_hp": 3,
+ "guard_x": 237.47,
+ "leaf": "MoveToPlayer",
+ "overlay": true,
+ "player_hp": 5,
+ "player_x": 166.4,
+ "sight": 0,
+ "status": 2,
+ "t": 1.55,
+ "tick": 16,
+ "trace": "root,survive,ArmedTrapAhead,fight,PlayerInSight,engage,in range,PlayerInStrikeRange,MoveToPlayer",
+ "trap1": 0
+}
+{
+ "armed": 0,
+ "facing": -1,
+ "guard_hp": 3,
+ "guard_x": 232.8,
+ "leaf": "KeepClear",
+ "overlay": true,
+ "player_hp": 5,
+ "player_x": 176.0,
+ "sight": -1,
+ "status": 2,
+ "t": 1.65,
+ "tick": 17,
+ "trace": "root,survive,ArmedTrapAhead,KeepClear",
+ "trap1": 1
+}
+
+PlayerInSight is absent from tick 17's status dictionary because the
+root Selector stopped at `survive` and never visited `fight`.

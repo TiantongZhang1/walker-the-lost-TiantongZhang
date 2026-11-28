@@ -1,0 +1,65 @@
+# cost_behaviour_tree.gd -- three fresh processes, recorded 2026-11-28T22:22:57Z
+# ./scripts/run-test.sh cost_behaviour_tree.gd 60 300, run three times.
+# Measured AFTER guard.gd gained _face(). The three runs before it, recorded
+# in TEST-REPORT.md on 2026-11-28, were 0.0083, 0.0084 and 0.0087 ms.
+
+--- run 1 ---
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot 4.7.2-stable (official)  headless  --fixed-fps 60
+60 warm-up frames, 300 timed frames, debug view off
+
+control, 0 guards         109.3 us/frame
+8 guards                  188.3 us/frame
+difference                 79.0 us/frame   (all 8 guards)
+                            9.9 us/frame   per agent
+
+decision ticks in 300 frames: 400  (expected 400)
+cost per agent per DECISION TICK: 0.0074 ms
+budget (CHANGE-BRIEF.md 4.4):     0.1000 ms
+
+This is wall time around process_frame with and without the
+guards, so it includes their movement and their areas, not the
+tree alone. It is an over-estimate of the tree and the honest
+answer to 'what does one more guard cost'.
+
+--- run 2 ---
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot 4.7.2-stable (official)  headless  --fixed-fps 60
+60 warm-up frames, 300 timed frames, debug view off
+
+control, 0 guards         100.7 us/frame
+8 guards                  180.3 us/frame
+difference                 79.6 us/frame   (all 8 guards)
+                            9.9 us/frame   per agent
+
+decision ticks in 300 frames: 400  (expected 400)
+cost per agent per DECISION TICK: 0.0075 ms
+budget (CHANGE-BRIEF.md 4.4):     0.1000 ms
+
+This is wall time around process_frame with and without the
+guards, so it includes their movement and their areas, not the
+tree alone. It is an over-estimate of the tree and the honest
+answer to 'what does one more guard cost'.
+
+--- run 3 ---
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot 4.7.2-stable (official)  headless  --fixed-fps 60
+60 warm-up frames, 300 timed frames, debug view off
+
+control, 0 guards         109.4 us/frame
+8 guards                  183.8 us/frame
+difference                 74.4 us/frame   (all 8 guards)
+                            9.3 us/frame   per agent
+
+decision ticks in 300 frames: 400  (expected 400)
+cost per agent per DECISION TICK: 0.0070 ms
+budget (CHANGE-BRIEF.md 4.4):     0.1000 ms
+
+This is wall time around process_frame with and without the
+guards, so it includes their movement and their areas, not the
+tree alone. It is an over-estimate of the tree and the honest
+answer to 'what does one more guard cost'.
+

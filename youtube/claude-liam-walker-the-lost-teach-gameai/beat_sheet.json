@@ -73,8 +73,9 @@
           }
         }
       },
-      "actual_duration_s": 20.89,
-      "audio_file": "mp3/beat-B00.mp3"
+      "actual_duration_s": 20.885,
+      "audio_file": "mp3/beat-B00.mp3",
+      "render_duration_s": 20.9
     },
     {
       "beat_id": "B01",
@@ -111,15 +112,16 @@
             "correction": "The brief said the guard would hold position beside a live trap. It held ON it, and the fix was to step off first.",
             "detail": [
               "6 files, 56 lines of tree",
-              "32 checks, 0 failures"
+              "38 checks, 0 failures"
             ],
             "measuredLabel": "measured 2026-11-28",
             "durationSeconds": 33.1
           }
         }
       },
-      "actual_duration_s": 33.1,
-      "audio_file": "mp3/beat-B01.mp3"
+      "actual_duration_s": 33.103,
+      "audio_file": "mp3/beat-B01.mp3",
+      "render_duration_s": 33.11666666666667
     },
     {
       "beat_id": "B02",
@@ -186,8 +188,9 @@
           }
         }
       },
-      "actual_duration_s": 30.5,
-      "audio_file": "mp3/beat-B02.mp3"
+      "actual_duration_s": 30.501,
+      "audio_file": "mp3/beat-B02.mp3",
+      "render_duration_s": 30.516666666666666
     },
     {
       "beat_id": "B03",
@@ -254,8 +257,9 @@
           }
         }
       },
-      "actual_duration_s": 19.86,
-      "audio_file": "mp3/beat-B03.mp3"
+      "actual_duration_s": 19.861,
+      "audio_file": "mp3/beat-B03.mp3",
+      "render_duration_s": 19.866666666666667
     },
     {
       "beat_id": "B04",
@@ -319,11 +323,16 @@
               }
             ],
             "durationSeconds": 21.18
+          },
+          "rendered": {
+            "out": "media/B04.mp4",
+            "at": "2026-11-28T22:45:15.544253+00:00"
           }
         }
       },
-      "actual_duration_s": 21.18,
-      "audio_file": "mp3/beat-B04.mp3"
+      "actual_duration_s": 21.184,
+      "audio_file": "mp3/beat-B04.mp3",
+      "render_duration_s": 21.2
     },
     {
       "beat_id": "B05",
@@ -391,7 +400,8 @@
         }
       },
       "actual_duration_s": 18.24,
-      "audio_file": "mp3/beat-B05.mp3"
+      "audio_file": "mp3/beat-B05.mp3",
+      "render_duration_s": 18.25
     },
     {
       "beat_id": "B06",
@@ -425,10 +435,13 @@
             "at": "0.80",
             "event": "the leaf label still reads Patrol"
           }
-        ]
+        ],
+        "hold_s": 0.003333,
+        "clip_s": 11.33
       },
-      "actual_duration_s": 11.33,
-      "audio_file": "mp3/beat-B06.mp3"
+      "actual_duration_s": 11.328,
+      "audio_file": "mp3/beat-B06.mp3",
+      "render_duration_s": 11.333333333333334
     },
     {
       "beat_id": "B07",
@@ -495,8 +508,9 @@
           }
         }
       },
-      "actual_duration_s": 36.03,
-      "audio_file": "mp3/beat-B07.mp3"
+      "actual_duration_s": 36.026,
+      "audio_file": "mp3/beat-B07.mp3",
+      "render_duration_s": 36.03333333333333
     },
     {
       "beat_id": "B08",
@@ -530,10 +544,13 @@
             "at": "0.75",
             "event": "the strike box flashes at sixteen pixels"
           }
-        ]
+        ],
+        "hold_s": 0.013333,
+        "clip_s": 4.52
       },
-      "actual_duration_s": 4.52,
-      "audio_file": "mp3/beat-B08.mp3"
+      "actual_duration_s": 4.523,
+      "audio_file": "mp3/beat-B08.mp3",
+      "render_duration_s": 4.533333333333333
     },
     {
       "beat_id": "B09",
@@ -600,8 +617,9 @@
           }
         }
       },
-      "actual_duration_s": 41.36,
-      "audio_file": "mp3/beat-B09.mp3"
+      "actual_duration_s": 41.359,
+      "audio_file": "mp3/beat-B09.mp3",
+      "render_duration_s": 41.36666666666667
     },
     {
       "beat_id": "B10",
@@ -631,10 +649,13 @@
             "at": "0.60",
             "event": "the guard closes rather than holding"
           }
-        ]
+        ],
+        "hold_s": 0.0,
+        "clip_s": 4.567
       },
-      "actual_duration_s": 4.57,
-      "audio_file": "mp3/beat-B10.mp3"
+      "actual_duration_s": 4.565,
+      "audio_file": "mp3/beat-B10.mp3",
+      "render_duration_s": 4.566666666666666
     },
     {
       "beat_id": "B11",
@@ -672,10 +693,13 @@
             "at": "0.90",
             "event": "the spikes fire on empty plate"
           }
-        ]
+        ],
+        "hold_s": 0.013333,
+        "clip_s": 7.17
       },
-      "actual_duration_s": 7.17,
-      "audio_file": "mp3/beat-B11.mp3"
+      "actual_duration_s": 7.168,
+      "audio_file": "mp3/beat-B11.mp3",
+      "render_duration_s": 7.183333333333334
     },
     {
       "beat_id": "B12",
@@ -709,8 +733,9 @@
           }
         ]
       },
-      "actual_duration_s": 44.18,
-      "audio_file": "mp3/beat-B12.mp3"
+      "actual_duration_s": 44.175,
+      "audio_file": "mp3/beat-B12.mp3",
+      "render_duration_s": 44.18333333333333
     },
     {
       "beat_id": "B13",
@@ -744,19 +769,22 @@
             "at": "0.90",
             "event": "the tick counter stops moving"
           }
-        ]
+        ],
+        "hold_s": 0.006667,
+        "clip_s": 7.06
       },
-      "actual_duration_s": 7.06,
-      "audio_file": "mp3/beat-B13.mp3"
+      "actual_duration_s": 7.061,
+      "audio_file": "mp3/beat-B13.mp3",
+      "render_duration_s": 7.066666666666666
     },
     {
       "beat_id": "B14",
       "act": "RESULT",
       "role_note": "SHOW, the price. Measured three times in three fresh processes, with the spread stated rather than the best number.",
-      "narration_text": "The price. Three fresh processes, an empty-scene control, sixty warm-up frames, three hundred timed frames, debug view off, eight guards. Between seven and eight ten-thousandths of a millisecond per agent per decision tick, against a budget of one tenth. About twelve times under. Two things this figure is not. It is wall time around the whole frame, so it includes the guards' movement and their area updates, which makes it an over-estimate of the tree. And when I changed the guard today, the numbers came out lower - which is not a result, it is the instrument telling me that the run-to-run spread is wider than anything that change could have done.",
+      "narration_text": "The price. Three fresh processes, an empty-scene control, sixty warm-up frames, three hundred timed frames, debug view off, eight guards. Seven to nine microseconds per agent per decision tick, against a budget of a hundred. Twelve times under at the worst reading. Two things this figure is not. It is wall time around the whole frame, so it includes the guards' movement and their area updates, which makes it an over-estimate of the tree. And when I changed the guard today the numbers came out LOWER, which is not a result - it is the instrument telling me that the spread between runs is wider than anything that change could have done. The honest figure is the range, not the best number in it.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 31.7,
+      "estimated_duration_s": 35.1,
       "shot": {
         "type": "STILL",
         "class": "SHOW",
@@ -781,8 +809,9 @@
           }
         ]
       },
-      "actual_duration_s": 33.85,
-      "audio_file": "mp3/beat-B14.mp3"
+      "actual_duration_s": 35.471,
+      "audio_file": "mp3/beat-B14.mp3",
+      "render_duration_s": 35.483333333333334
     },
     {
       "beat_id": "B15",
@@ -849,8 +878,9 @@
           }
         }
       },
-      "actual_duration_s": 27.79,
-      "audio_file": "mp3/beat-B15.mp3"
+      "actual_duration_s": 27.791,
+      "audio_file": "mp3/beat-B15.mp3",
+      "render_duration_s": 27.8
     },
     {
       "beat_id": "B16",
@@ -884,17 +914,18 @@
           }
         ]
       },
-      "actual_duration_s": 29.5,
-      "audio_file": "mp3/beat-B16.mp3"
+      "actual_duration_s": 29.498,
+      "audio_file": "mp3/beat-B16.mp3",
+      "render_duration_s": 29.5
     },
     {
       "beat_id": "B17",
       "act": "TURN",
       "role_note": "TRY 3/3. E2 and E3. E3 is the one worth the whole tutorial: both branches correct, and the agent still dies.",
-      "narration_text": "Two more. Exercise two is one function - does this agent see that target - and the thing it is really about is that a condition reads and only reads. Compute the direction inside it, turn while you are there, and the tree has no defence at all. Exercise three is the one I would keep if I could only keep one. Swap survive and fight. Both branches are still correct. Every node still does exactly what it says. And the guard walks onto a firing hazard and dies, because fight answered first and the Selector never asked survive. The answer to that exercise is not in the code. It is in the order.",
+      "narration_text": "Two more. Exercise two is one function - does this agent see that target - and the thing it is really about is that a condition reads and only reads. Compute the direction inside it, turn while you are there, and the tree has no defence at all. Exercise three is the one I would keep if I could only keep one. Swap survive and fight. Both branches are still correct. Every node still does exactly what it says. And on all sixteen decisions where it could see a live hazard ahead of it, the guard chased anyway, because fight answered first and the Selector never asked survive. Now read the fourth line of that run. The guard is unhurt. Three of three health. It walked onto a firing trap sixteen times and got away with it - and an earlier version of this check asserted exactly that, the consequence, so it passed on the starter and taught nobody anything. It asserts the chase now. Assert the behaviour, not the luck.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 32.3,
+      "estimated_duration_s": 48.4,
       "shot": {
         "type": "STILL",
         "class": "SHOW",
@@ -919,17 +950,18 @@
           }
         ]
       },
-      "actual_duration_s": 32.19,
-      "audio_file": "mp3/beat-B17.mp3"
+      "actual_duration_s": 48.052,
+      "audio_file": "mp3/beat-B17.mp3",
+      "render_duration_s": 48.06666666666667
     },
     {
       "beat_id": "B18",
       "act": "VERDICT",
       "role_note": "WALKER BOOKEND 3/4 - ClaudeVerdictArtifact. Observed working, defects, untested claims and planned work, separated. About 8 lines is the measured capacity of this card.",
-      "narration_text": "The verdict, split four ways. Working and observed on camera: the patrol, the cone, the strike and its cooldown, the priority hold, and the death. Thirty-two headless checks, zero failures. Defects found today: the guard's strike box pointed east no matter which way it faced, and the debug overlay drew it on the other side - so the overlay was showing a hitbox that did not exist. Fixed, and the check that was missing is now in the suite. The player's sword has the same defect and is not fixed, because that file belongs to a tagged assignment. Untested: whether any of this teaches anyone anything. No learner has touched the tutorial. Every claim about what a learner will find hard is predicted, and labelled predicted. Planned, and not built: occlusion, and a flee branch.",
+      "narration_text": "The verdict, split four ways. Working and observed on camera: the patrol, the cone, the strike and its cooldown, the priority hold, and the death. Thirty-eight headless checks, zero failures. Defects found today, both on the wrong side of a guard facing west. The strike box pointed east whichever way it faced, and the overlay drew it on the other side - so the debug view this assignment requires was showing a hitbox that did not exist. And the sight cone's outline never mirrored at all, which I found by looking at one of the cards in this film rather than by any check. Both fixed, both now asserted. The player's sword has the same defect and is NOT fixed, because that file belongs to a tagged assignment and moving it needs a brief that is already written. Untested: whether any of this teaches anyone anything. No learner has touched the tutorial. Every claim about what a learner will find hard is predicted, and labelled predicted. Planned, and not built: occlusion, and a flee branch.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 38.2,
+      "estimated_duration_s": 49.5,
       "shot": {
         "type": "GRAPHIC",
         "class": "SHOW",
@@ -956,20 +988,22 @@
             "subtitle": "The Lost - a behaviour tree from scratch",
             "artifactLines": [
               "WORKS, FILMED   patrol / cone / strike + cooldown / priority hold / death",
-              "WORKS, HEADLESS 32 checks, 0 failures. Cost 0.0073-0.0087 ms vs 0.1000 budget",
+              "WORKS, HEADLESS 38 checks, 0 failures. Cost 7-9 us per agent per tick vs 100 us",
               "FIXED TODAY     the strike box never mirrored; the overlay drew it mirrored anyway",
+              "FIXED TODAY     the sight cone's outline never mirrored either - found by LOOKING",
               "DEFECT, LEFT    the player's sword only hits east. A7's file, tagged and shipped.",
               "LIMIT           one guard, no occlusion, no blackboard, no RUNNING memory",
               "UNTESTED        no tryout. Every teaching claim here is PREDICTED.",
               "PLANNED         occlusion in the teaching arena; a flee branch at low health"
             ],
             "verdictLabel": "measured where it says measured",
-            "durationSeconds": 39.27
+            "durationSeconds": 51.98
           }
         }
       },
-      "actual_duration_s": 39.27,
-      "audio_file": "mp3/beat-B18.mp3"
+      "actual_duration_s": 51.977,
+      "audio_file": "mp3/beat-B18.mp3",
+      "render_duration_s": 51.983333333333334
     },
     {
       "beat_id": "B19",
@@ -1012,8 +1046,9 @@
           }
         }
       },
-      "actual_duration_s": 26.43,
-      "audio_file": "mp3/beat-B19.mp3"
+      "actual_duration_s": 26.426,
+      "audio_file": "mp3/beat-B19.mp3",
+      "render_duration_s": 26.433333333333334
     },
     {
       "beat_id": "B20",
@@ -1043,7 +1078,8 @@
           }
         }
       },
-      "actual_duration_s": 5.0
+      "actual_duration_s": 5.0,
+      "render_duration_s": 5.0
     }
   ]
 }

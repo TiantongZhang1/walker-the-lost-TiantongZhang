@@ -1,0 +1,16 @@
+The five assertions the starter produces, and the message thefilm reads aloud, from evidence/a9/e1-starter.txt.
+
+FAIL  a Sequence stops at its failed condition: KeepClear never ran
+FAIL  a Selector stops before Patrol only when a branch above it answered; with the target out of sight MoveToTarget never ran
+PASS  the scenario armed the hazard (72 frames)
+FAIL  a Selector stops at the branch that answered: Patrol never ran while the hazard was live
+FAIL  and the guard stood still, one decision tick after it armed
+
+      A Selector must STOP at the first child that does not FAIL.
+      Here the hazard branch answered, and the trace shows Patrol ran anyway —
+      so every branch in the tree is acting on the same tick and the last one
+      to write _move_dir wins. Return the child's status as soon as it is not
+      FAILURE, instead of running them all.
+
+5 checks, 4 failures
+5 checks, 0 failures

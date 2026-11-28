@@ -22,6 +22,13 @@ extends Node2D
 ##     branch is reacting to;
 ##   * [b]the strike window[/b], filled while `Attack.monitoring` is true —
 ##     0.100 s, six frames at 60, so it is a flicker. That is the point.
+##
+## [b]Two of the four used to be drawn on the wrong side of a west-facing
+## guard[/b] and neither was caught by a test. The cone's outline is now
+## [method cone_arc_angles] and the strike box is [method strike_rect],
+## because a geometry decision that lives inside `_draw` is a geometry
+## decision nothing can assert — and this overlay is the thing the film
+## points at while it claims what the tree decided.
 
 const TOGGLE_ACTION := &"toggle_ai_debug"
 
@@ -72,6 +79,22 @@ func _draw() -> void:
 	_draw_label()
 
 
+## The angular span of the cone's outline, as [start, end] radians.
+##
+## [b]It is a function so that it can be asserted.[/b] The first version
+## inlined `-PI/2, PI/2` into the `draw_arc` call and never looked at
+## `facing`, so the FILLED half-disc mirrored and its OUTLINE did not: a
+## west-facing guard drew a shaded cone to the west and a red arc to the
+## east. It was found by looking at evidence card B12 at 4K -- the same way
+## the strike box was found, and the same way nothing in a test suite found
+## either. `test_guard_bt.gd` section G now asserts that the midpoint of this
+## span points the way the guard faces.
+static func cone_arc_angles(facing: int) -> Vector2:
+	if facing < 0:
+		return Vector2(PI / 2.0, 3.0 * PI / 2.0)
+	return Vector2(-PI / 2.0, PI / 2.0)
+
+
 func _draw_sight() -> void:
 	var r := Guard.SIGHT_PX
 	var facing := float(_guard.facing)
@@ -83,7 +106,8 @@ func _draw_sight() -> void:
 		points.append(Vector2(cos(a) * r * facing, sin(a) * r))
 	draw_colored_polygon(points, CONE)
 	var lit: bool = _guard.bt_status.get(&"PlayerInSight", -1) == BTNode.Status.SUCCESS
-	draw_arc(Vector2.ZERO, r, -PI / 2.0, PI / 2.0, 24,
+	var span := cone_arc_angles(_guard.facing)
+	draw_arc(Vector2.ZERO, r, span.x, span.y, 24,
 		WARN if lit else DIM, 1.0)
 
 
@@ -97,16 +121,32 @@ func _draw_lookahead() -> void:
 	draw_rect(Rect2(x0, 2.0, x1 - x0, 12.0), WARN if armed else CALM, armed)
 
 
-func _draw_strike() -> void:
+## The rectangle this node draws for the strike window, in the guard's local
+## space, or a zero Rect2 when there is nothing to draw.
+##
+## [b]Also a function so that it can be asserted[/b], and it exists because
+## of a mistake made WHILE FIXING the first one. This node used to mirror
+## `attack.position` itself, because nothing else did. `guard.gd` now mirrors
+## it in `_face()` -- so for one commit the overlay mirrored an already
+## mirrored offset and drew the box on the wrong side again, inverted by the
+## repair. Reading the Area2D's own position is the only version that cannot
+## disagree with it.
+func strike_rect() -> Rect2:
 	var attack: Area2D = _guard.get_node_or_null(^"Attack")
 	if attack == null or not attack.monitoring:
-		return
+		return Rect2()
 	var shape: CollisionShape2D = attack.get_node_or_null(^"CollisionShape2D")
 	if shape == null or shape.shape == null:
-		return
+		return Rect2()
 	var size: Vector2 = (shape.shape as RectangleShape2D).size
-	var at: Vector2 = attack.position * Vector2(signf(float(_guard.facing)), 1.0)
-	draw_rect(Rect2(at - size * 0.5, size), STRIKE, true)
+	return Rect2(attack.position - size * 0.5, size)
+
+
+func _draw_strike() -> void:
+	var box := strike_rect()
+	if box.size == Vector2.ZERO:
+		return
+	draw_rect(box, STRIKE, true)
 
 
 func _draw_label() -> void:

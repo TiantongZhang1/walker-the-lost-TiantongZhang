@@ -1546,3 +1546,66 @@ instrument saying that the run-to-run spread across six runs, 0.0073 to
 sentence is that the change is below the resolution of the measurement, and
 the right figure to quote is the whole range rather than the newer half of
 it.
+
+## Looking at one evidence card found two more wrong-side drawings, and one of them was mine from an hour earlier
+
+`BUILD-PROMPT.md` has said since Assignment 5: **render a pilot and LOOK at
+it before batching.** Card B12 is the film's whole thesis — two frames of
+take k, 0.100 s apart, with the overlay's label changing from
+`MoveToPlayer RUNNING` to `KeepClear RUNNING`. It composed cleanly, every
+number on it came out of the take's own log, and the first thing visible at
+4K was a thin red arc on the **wrong side of the guard**.
+
+**The sight cone's fill mirrored and its outline did not.**
+
+```gdscript
+draw_colored_polygon(points, CONE)                       # points scaled by facing
+draw_arc(Vector2.ZERO, r, -PI / 2.0, PI / 2.0, 24, ...)  # -PI/2..PI/2, always
+```
+
+A west-facing guard drew a shaded half-disc to the west and the red outline
+of that half-disc to the east. The colour was right — the arc goes red
+exactly when `PlayerInSight` answered SUCCESS — so the one part of it a
+reader would check was correct and the geometry was not.
+
+**And the strike box was wrong again, inverted by its own repair.** An hour
+earlier `guard.gd` gained `_face()`, which mirrors `Attack.position`. This
+node had been mirroring that same position itself, because until then
+nothing did:
+
+```gdscript
+var at: Vector2 = attack.position * Vector2(signf(float(_guard.facing)), 1.0)
+```
+
+Two mirrors make an identity. For one commit the overlay drew the strike box
+on the wrong side of a west-facing guard *again* — the exact defect the
+commit message claimed to have fixed, reintroduced by the fix, and the
+suite's new section G passed throughout because it asserts the Area2D and
+had nothing to say about the drawing.
+
+**The repair is the shape of the repair, not just the numbers.** Both
+geometry decisions came out of `_draw` and became functions —
+`cone_arc_angles(facing)` and `strike_rect()` — because *a geometry decision
+that lives inside `_draw` is a geometry decision nothing can assert*. Four
+new checks in section G, and the suite went 32 → 38, 0 failures:
+
+```
+PASS  the sight arc's outline points the way a guard facing -1 does   [arc 1.57..4.71 rad, midpoint x -1.00]
+PASS  the overlay drew a strike box while the window was open         [21 frames]
+PASS  and the box it drew contains the Area2D it claims to show       [0 of 21 drawn frames were on the wrong side]
+```
+
+**The first version of that last check failed for the wrong reason**, which
+is worth its own line. It reused the scene section G had just finished with
+— where the loop had taken the player from 5 health to 0 — so
+`PlayerInSight` answered false, the fight branch was never reached, no
+window opened, and the check reported `no open window in 2 s` about a guard
+behaving perfectly. A fresh scene per scenario is the rule this file states
+at the top, and the check that was added to catch a presentation bug broke
+it within ten minutes.
+
+**Cost of finding it here rather than earlier:** all four 4K takes were
+already rendered, encoded, hashed into `coverage.json` and committed. They
+show an overlay that no longer exists, so all 2899 frames were rendered
+again. That is the price of a visual defect in a film whose subject IS the
+visualisation — and it is still cheaper than shipping it.
