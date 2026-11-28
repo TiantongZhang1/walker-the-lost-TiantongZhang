@@ -369,3 +369,61 @@ the fresh-clone walkthrough carry points no check can earn.
 - **Whether the author's rewrite of §3 and §6 keeps the shape above.** It may
   not, and if it does not, this brief gets a dated revision rather than a
   quiet edit.
+
+
+---
+
+# Revision 9.0.1 — 2026-11-28 — sight is a facing cone, because this room has nothing to hide behind
+
+**Supersedes §4.1's R2 and the wall row in §4.3.** Written **before the first
+line of the behaviour tree**, which is the only reason it is a revision and
+not a correction.
+
+## 1. Why
+
+R2 said the guard sees the player *"within `SIGHT_PX` = 72 px **and** no wall
+lies between them"*, and §4.3 promised a headless test of the wall case.
+
+Then the room was inspected. `godot/game/main.tscn` holds a `Floor`
+(640 × 160, centred at y = 280, so entirely **below** the walkway), a
+`WallLeft` at x = −8 and a `WallRight` at x = 648. Three trap instances, a
+player, and emitters. **There is no interior geometry of any kind.** Every
+collider on layer 1 is either under the floor or outside the room.
+
+So a raycast between guard and player, in this room, **cannot ever be
+blocked**. R2's second clause would have been code that runs, returns the
+same answer every time, and is covered by a test that passes for a reason
+unrelated to what it claims to check. That is the shape of
+`test_input_map.gd` before Assignment 7 — an assertion that an action exists,
+passing happily while the action carried no key.
+
+## 2. What R2 becomes
+
+> **R2.** When the player is within `SIGHT_PX` = 72 px **and on the side the
+> guard is facing**, the guard leaves Patrol for Chase **within one decision
+> tick**. A player behind the guard is not seen at any distance.
+
+**[decided]** A facing cone needs no new geometry, is exercised by this room
+every time the guard turns at a post, and gives the player something to do
+with the information: you can get behind a guard. An always-true clause gives
+them nothing.
+
+## 3. What it costs, stated rather than hidden
+
+**Occlusion is now untested and unimplemented.** A guard in this room can see
+through a pillar, because there is no pillar. That is a limitation of the
+level, not of the tree, and it is the tutorial's **closing challenge**: the
+learner adds a `RayCast2D` against layer 1 and a scenario with something to
+hide behind. The starter and solution projects, which are greybox and build
+their own scenarios, **do** get an occluder — so the exercise the challenge
+extends has somewhere to run.
+
+## 4. What this changes in the tests
+
+| | before | after |
+|---|---|---|
+| §4.3 R2 row | 71 px, 73 px, and once behind a wall | 71 px, 73 px, and once **behind the guard** |
+| `PlayerInSight` | distance + raycast | distance + `sign(to_player.x) == facing` |
+
+Everything else in §4 stands: the tick, the budget, the boundaries, the
+evidence split and R1 and R3 through R8 are untouched.
