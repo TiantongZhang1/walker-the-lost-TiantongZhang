@@ -190,6 +190,27 @@ The flag is `--only <BID>`, not `--beat`. Without `--force`,
 `remotion_scenes.py` skips any beat that already has a `media/<BID>.mp4`,
 whatever changed in its props.
 
+**Check the clips before you trust the master.**
+
+```bash
+python -I tools/check_film_durations.py
+```
+
+The compiler's per-beat line prints the duration the beat **asked for**,
+measured before the file exists. On this film's first clean compile one
+still came out 9.85 s short of its own beat while the log said 37.5 s, and
+the only thing that noticed was the total, at the end of a forty-minute
+render:
+
+```
+[art] compiled B01B  STILL    37.5s  ← B01B.png
+[art] REFUSED: Output duration 652.367s does not match timeline 662.233s
+```
+
+It did not reproduce on a clean rebuild — `rm -rf clips/` and compile
+again. The checker runs in a second and names the beat rather than the
+total.
+
 **Do not re-run the beat sheet builder after the Remotion batch.** The batch
 stamps `shot.remotion.rendered.at` into the sheet and `compile.py:485`
 refuses a beat that has a pattern and no stamp.
@@ -216,6 +237,8 @@ smaller value without complaint and the panel clips anyway.
   every agent commit.
 - `python -I tools/check_claude_refs.py` reports 0 problems and `CLAUDE.md`
   is under 120 lines.
+- **`python -I tools/check_film_durations.py` reports OK.** Every clip is
+  the length its beat says it is.
 - **`python -I tools/check_reel_tracked.py` reports OK for every reel.** It
   checks the thing a clean `git status` cannot tell you. `.gitignore`'s `!`
   exceptions are per-filename globs, and a file that is present here,

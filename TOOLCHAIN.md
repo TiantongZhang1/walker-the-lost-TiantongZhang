@@ -194,3 +194,15 @@ the guard's own recorded status dictionary — "the first tick whose deciding
 leaf is KeepClear and whose ArmedTrapAhead answered SUCCESS" — so the time
 of a claim is the time the tree actually said so, and a predicate that
 matches nothing stops the build instead of emitting a stale number.
+
+**`tools/check_film_durations.py` is new, and it exists because of one
+line.** The compositor refused Assignment 9's master with *"Output duration
+652.367s does not match timeline 662.233s"* — nine point eight seconds
+missing out of eleven minutes — and three hundred lines earlier its own log
+had said `compiled B01B  STILL  37.5s`. **That is the duration the beat
+asked for, printed before the file was measured**; the clip on disk was
+27.600 s. The compiler caught the total, which is the important half, but
+it caught it at the end of a forty-minute render and it named the total
+rather than the beat. This script names the beat and runs in a second. It
+is the same shape as `tools/check_reel_tracked.py`: the build already knew
+the right answer and nothing was comparing it with what landed.

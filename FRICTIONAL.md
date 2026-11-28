@@ -1609,3 +1609,139 @@ already rendered, encoded, hashed into `coverage.json` and committed. They
 show an overlay that no longer exists, so all 2899 frames were rendered
 again. That is the price of a visual defect in a film whose subject IS the
 visualisation — and it is still cheaper than shipping it.
+
+## I built the film from a summary of the brief, and the brief said four more things
+
+The assignment text had scrolled out of the working context, so the first
+cut of the film was built from my own notes: *Explain → Show → Try, ≤ 15
+min, Show longest, walker bookends.* That is accurate and it is not the
+requirement. When the full text came back, four things in it were simply
+absent from a finished 21-beat cut:
+
+| The brief says | The cut had |
+|---|---|
+| Explain covers "why games use it, and real examples, **with sources as the provenance rules require**" | the concept only |
+| Explain then covers "**your learner and the learning objectives**" | neither |
+| Try shows the failing check, **the fix**, and the check passing | the stub, the failure, and a tally — no fix |
+| Close with "the **human and AI contributions**, and the **revision shown**" | neither |
+| "Clearly label **scripted-input captures** as such" | every card said `take-k - PLAYED` |
+
+**None of those is a judgment call.** They are five sentences in the
+assignment, and a cut that satisfies a summary of it is a cut built against
+the wrong document. The lesson is not "re-read the brief" — I would have
+said I had. It is that **a summary of a requirement is a different artefact
+from the requirement**, and the only safe move is to put the real text
+beside the work and go through it line by line, which is what produced the
+table above.
+
+### The objectives are the one that had a real tension in it
+
+Explain has to cover the learning objectives. The objectives have to be the
+author's own words, and `CLAUDE.md` says an agent reviews them and never
+edits them. Reading someone's prose aloud in a synthetic voice is not
+editing it, but it is performing it, and the line this assignment draws is
+about whose understanding the tutorial shows.
+
+The resolution: **they are on screen, verbatim, credited, and nobody reads
+them.** `compose_teach_evidence.py` parses the four rows out of
+`CHANGE-BRIEF.md` §3 at build time and stops if the table no longer yields
+exactly four, so an agent cannot reword them even by accident. Liam says he
+is not going to read them and says why, then talks about what three of the
+four have in common. Both requirements hold and neither is bent.
+
+### The builder caught me gaming my own structure
+
+Adding two beats to Explain pushed it to 192.8 s against Show's 191.7, and
+`build_teach_beat_sheet.py` printed:
+
+```
+SHOW IS NOT THE LONGEST ACT - the assignment asks that it be.
+```
+
+That check went in earlier in the day for exactly this and I had forgotten
+it existed. The fix was not to pad Show. **B01B was reading its own slide
+aloud** — the four objectives are on the card and Liam was reciting them —
+so cutting that was an improvement the constraint found for me. B01A lost
+its enumeration of four reasons that are already listed beside it.
+
+`B19` also moved from *bookend* to *TRY*, and that is a reclassification
+rather than a number being massaged: the assignment's Try segment ends with
+"a challenge the viewer can attempt from the repository", and B19 is that
+challenge. It is the Walker *Your Turn* card and the Try segment's last
+required part at the same time.
+
+Final: **Show 191.7 s > Try 169.2 s > Explain 156.3 s**, 26 beats, 11:01.
+
+### Two defects the new cards found about themselves
+
+**B18A said "four defects of its own"** under a repository that by then
+recorded six. The count is read out of `SOURCES.md` now and the build fails
+below six. A card that undercounts its own author's mistakes is the one
+direction of wrong that nobody ever catches, because nobody is looking for
+it.
+
+**And the git subject was sliced at 48 characters**, putting *"the sight
+cone's outlin"* on a 4K card. Found by opening the PNG — the same way the
+sight cone itself was found, two hours earlier, on the card next to it.
+
+## I converted seven files to CRLF without touching a single line of them
+
+`.gitattributes` in this repository opens with *"Line endings are part of the
+evidence here"* and sets `* -text`: **no conversion, anywhere; what is
+committed is what lands on disk.** That rule exists because a clone on
+Windows once rewrote every LF to CRLF and the course checker failed on the
+first file it hashed.
+
+I spent today editing files with Python:
+
+```python
+pathlib.Path("teach/DEBUGGING.md").write_text(s, encoding="utf-8")
+```
+
+`write_text` opens with `newline=None`, which on Windows **translates every
+`\n` to `\r\n`**. Seven files flipped LF → CRLF with no line of their
+content changed:
+
+```
+README.md                            LF -> CRLF
+TOOLCHAIN.md                         LF -> CRLF
+teach/DEBUGGING.md                   LF -> CRLF
+scripts/render_takes.py              LF -> CRLF
+godot/features/enemy/guard.gd        LF -> CRLF
+godot/features/enemy/guard_debug.gd  LF -> CRLF
+godot/tests/test_guard_bt.gd         LF -> CRLF
+```
+
+**Nothing failed.** `* -text` means a clone gets exactly these bytes, so
+`SOURCE-SNAPSHOT.json` — which hashes `godot/`'s bytes on disk — still
+reproduces, `coverage.json`'s `build_id` still verifies, every test still
+passes and `tools/check_claude_refs.py` still reports 0 problems. This is
+not a broken build.
+
+**It is a broken diff, which is worse in one specific way.** `git diff
+61f2845..HEAD -- godot/features/enemy/guard.gd` came back as **825 changed
+lines on a 440-line file** — a complete rewrite — when the actual change is
+one function and its comment. The most interesting thing in this
+assignment, the fix for a strike box that pointed the wrong way, was
+unreviewable. A reviewer cannot tell a formatting flip from a hidden edit
+without taking the whole file apart, and "you cannot see what changed" is
+exactly the state this repository's rules exist to prevent.
+
+**What I did about it, and the part I did not do.** Four of the seven are
+hashed by nothing, so they went straight back to LF and the cumulative
+diffs collapsed from 1,874 changed lines to 165 real ones. The three under
+`godot/` are inside `SOURCE-SNAPSHOT.json`, so flipping them changes the
+`build_id` in `coverage.json` and the revision the film prints on its own
+closing card — which means rebuilding the snapshot, the coverage file and
+that card, and recompiling an eleven-minute 4K master. **They are being
+left until the master has been watched**, so that the expensive step
+happens once, after every other correction is known.
+
+**The actual lesson is about my tools, not about git.** `write_text` is the
+obvious way to write a file in Python and it is the wrong one in a
+repository that treats bytes as evidence. The right call is
+`open(path, "w", encoding="utf-8", newline="\n")`, which
+`scripts/build_teach_beat_sheet.py` already uses for the beat sheet —
+copied from Assignment 7's builder, where somebody had evidently learned
+this before me and I did not notice the `newline="\n"` sitting in the line
+I copied.

@@ -56,6 +56,11 @@ TOPIC = "WALKER - TEACHING A BEHAVIOUR TREE"
 # edited, and the second pass replaces all of them with the measured length.
 WORDS_PER_SECOND = 3.533
 
+# `test_guard_bt.gd`'s check count. It is spoken in two beats and printed on
+# two cards, and it moved from 29 to 38 during the film's own build -- so it
+# is declared once here and `FACTCHECK.md` has the run that produced it.
+GUARD_CHECKS = 38
+
 
 def probe_seconds(path: pathlib.Path) -> float:
     out = subprocess.run(
@@ -63,6 +68,18 @@ def probe_seconds(path: pathlib.Path) -> float:
          "-of", "default=nk=1:nw=1", str(path)],
         capture_output=True, text=True, check=True)
     return float(out.stdout.strip())
+
+
+def code_lines(folder: str) -> int:
+    """Lines of actual code in a folder's .gd files - blank and comment
+    lines dropped. Counted here so a card cannot claim a size the files do
+    not have: B01 said "56 lines of tree" because I guessed, and the real
+    figure is 55."""
+    total = 0
+    for path in sorted((ROOT / folder).glob("*.gd")):
+        total += sum(1 for line in path.read_text(encoding="utf-8").splitlines()
+                     if line.strip() and not line.strip().startswith("#"))
+    return total
 
 
 def lines_of(rel: str, start: int, end: int) -> str:
@@ -240,27 +257,50 @@ def beats():
         "hundred and sixty. Three spike traps that warn for four tenths of a "
         "second before they fire. A player who walks, jumps and swings a "
         "sword. And now one guard, sixteen pixels wide, whose every decision "
-        "comes out of twenty lines of behaviour tree. Six small files, none "
-        "of which knows this game exists. There is one guard, not eight. It "
+        "comes out of fifty-five lines of behaviour tree. Six small files, "
+        "none of which knows this game exists. There is one guard, not "
+        "eight. It "
         "can see through walls, because the room has nothing to see through. "
         "And the tutorial that teaches it has never been put in front of a "
         "learner - I will come back to that at the end, because it is the "
         "part of this that is not evidence.",
         "BrutalistHesitantWriter",
         {
-            "title": "What Walker left behind",
-            "body": "A behaviour tree is a decision structure, not a "
-                    "movement system. It answers one question - what should "
-                    "this agent do right now - and it answers it again from "
-                    "scratch every tenth of a second.",
-            "correction": "The brief said the guard would hold position "
-                          "beside a live trap. It held ON it, and the fix "
-                          "was to step off first.",
-            "detail": [
-                "6 files, 56 lines of tree",
-                "38 checks, 0 failures",
+            # **These are the component's own prop names**, read out of
+            # `runtime/remotion/src/scenes/BrutalistHesitantWriter.tsx`.
+            # The first version of this beat invented `title`, `body`,
+            # `correction`, `detail` and `measuredLabel`; the component
+            # ignored all five, rendered its defaults, and Gate V refused
+            # the master with `content fills only 23% of the safe area`.
+            # That is the fourth time in this repository that props were
+            # written without reading the component.
+            "text": "One room. Three traps. One guard.\n"
+                    "Six files decide what it does,\n"
+                    "and none of them knows this game exists.\n"
+                    "%d lines of tree. %d checks, 0 failures.\n"
+                    "And a tutorial nobody has read."
+                    % (code_lines("godot/features/enemy/bt"), GUARD_CHECKS),
+            # The hesitation IS the correction: the writer types "read",
+            # strikes it, and puts "tried" in its place. Anyone can read a
+            # tutorial. Nobody has tried this one, and that is the single
+            # most important caveat in the film.
+            "triggerWords": "read",
+            "replacementWords": "tried",
+            "charMs": 16,
+            "face": "serif",
+            "fontSize": 62,
+            "lineSpacing": 1.35,
+            "align": "left",
+            "contextTitle": "What was built",
+            "contextItems": [
+                {"label": "By hand",
+                 "detail": "The objectives, the exercise designs, "
+                           "every verdict."},
+                {"label": "By Claude",
+                 "detail": "The tree, the tests, two teaching projects, "
+                           "this film."},
             ],
-            "measuredLabel": "measured 2026-11-28",
+            "brandLabel": "@NikBearBrown",
         },
         "write-on",
         [
@@ -285,8 +325,12 @@ def beats():
         "to no title.",
         "ClaudeVerdictArtifact",
         {
-            "title": "Why a tree",
-            "subtitle": "and what this film will not claim",
+            # `artifactTitle` / `artifactHeading` / `brandLabel` are the
+            # component's names. `title`, `subtitle` and `verdictLabel`
+            # were mine and were silently dropped.
+            "artifactTitle": "Why a tree",
+            "artifactHeading": "and what this film will not claim",
+            "brandLabel": "@NikBearBrown",
             "artifactLines": [
                 "PRIORITY IS READABLE   child order IS the priority. No weights, no scores.",
                 "BRANCHES COMPOSE       a branch does not know what the others are",
@@ -297,7 +341,6 @@ def beats():
                 "NOT CLAIMED            no commercial game's AI is named in this film.",
                 "                       No talk, postmortem or interview was read.",
             ],
-            "verdictLabel": "general statement, attached to no title",
         },
         "artifact-reveal",
         [
@@ -724,8 +767,9 @@ def beats():
         "Planned, and not built: occlusion, and a flee branch.",
         "ClaudeVerdictArtifact",
         {
-            "title": "Verdict",
-            "subtitle": "The Lost - a behaviour tree from scratch",
+            "artifactTitle": "Verdict",
+            "artifactHeading": "The Lost - a behaviour tree from scratch",
+            "brandLabel": "@NikBearBrown",
             "artifactLines": [
                 "WORKS, FILMED   patrol / cone / strike + cooldown / priority hold / death",
                 "WORKS, HEADLESS 38 checks, 0 failures. Cost 7-9 us per agent per tick vs 100 us",
@@ -736,7 +780,6 @@ def beats():
                 "UNTESTED        no tryout. Every teaching claim here is PREDICTED.",
                 "PLANNED         occlusion in the teaching arena; a flee branch at low health",
             ],
-            "verdictLabel": "measured where it says measured",
         },
         "artifact-reveal",
         [
@@ -813,8 +856,14 @@ def beats():
         "",
         "ClaudeTitleOutro",
         {
+            # `slug` seeds the mascot, the polarity and the jingle
+            # (OUTRO-LOCK.md, Randomness). The component's comment says a
+            # new beat sheet MUST set it and that falling back to the
+            # title hash is legacy compatibility only -- which is what
+            # Assignment 7's outro did. `handle` was never a prop of this
+            # component and was ignored; the channel comes from the slug.
             "title": TITLE,
-            "handle": "@NikBearBrown",
+            "slug": SLUG,
             "durationSeconds": 5.0,
         },
         "hold",

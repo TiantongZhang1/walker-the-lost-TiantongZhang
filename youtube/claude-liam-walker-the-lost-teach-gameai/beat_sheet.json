@@ -77,15 +77,14 @@
           }
         }
       },
-      "actual_duration_s": 20.885,
-      "audio_file": "mp3/beat-B00.mp3",
-      "render_duration_s": 20.9
+      "actual_duration_s": 20.89,
+      "audio_file": "mp3/beat-B00.mp3"
     },
     {
       "beat_id": "B01",
       "act": "RESULT",
       "role_note": "WALKER BOOKEND 2/4 - what was actually built, in plain language, with the slice's limits said out loud rather than the GDD's promises.",
-      "narration_text": "Here is what exists. One room, six hundred and forty by three hundred and sixty. Three spike traps that warn for four tenths of a second before they fire. A player who walks, jumps and swings a sword. And now one guard, sixteen pixels wide, whose every decision comes out of twenty lines of behaviour tree. Six small files, none of which knows this game exists. There is one guard, not eight. It can see through walls, because the room has nothing to see through. And the tutorial that teaches it has never been put in front of a learner - I will come back to that at the end, because it is the part of this that is not evidence.",
+      "narration_text": "Here is what exists. One room, six hundred and forty by three hundred and sixty. Three spike traps that warn for four tenths of a second before they fire. A player who walks, jumps and swings a sword. And now one guard, sixteen pixels wide, whose every decision comes out of fifty-five lines of behaviour tree. Six small files, none of which knows this game exists. There is one guard, not eight. It can see through walls, because the room has nothing to see through. And the tutorial that teaches it has never been put in front of a learner - I will come back to that at the end, because it is the part of this that is not evidence.",
       "voice": "am_onyx",
       "engine": "kokoro",
       "estimated_duration_s": 34.2,
@@ -111,25 +110,32 @@
         "remotion": {
           "pattern": "BrutalistHesitantWriter",
           "props": {
-            "title": "What Walker left behind",
-            "body": "A behaviour tree is a decision structure, not a movement system. It answers one question - what should this agent do right now - and it answers it again from scratch every tenth of a second.",
-            "correction": "The brief said the guard would hold position beside a live trap. It held ON it, and the fix was to step off first.",
-            "detail": [
-              "6 files, 56 lines of tree",
-              "38 checks, 0 failures"
+            "text": "One room. Three traps. One guard.\nSix files decide what it does,\nand none of them knows this game exists.\n55 lines of tree. 38 checks, 0 failures.\nAnd a tutorial nobody has read.",
+            "triggerWords": "read",
+            "replacementWords": "tried",
+            "charMs": 16,
+            "face": "serif",
+            "fontSize": 62,
+            "lineSpacing": 1.35,
+            "align": "left",
+            "contextTitle": "What was built",
+            "contextItems": [
+              {
+                "label": "By hand",
+                "detail": "The objectives, the exercise designs, every verdict."
+              },
+              {
+                "label": "By Claude",
+                "detail": "The tree, the tests, two teaching projects, this film."
+              }
             ],
-            "measuredLabel": "measured 2026-11-28",
-            "durationSeconds": 33.1
-          },
-          "rendered": {
-            "out": "media/B01.mp4",
-            "at": "2026-11-28T22:49:18.702890+00:00"
+            "brandLabel": "@NikBearBrown",
+            "durationSeconds": 33.42
           }
         }
       },
-      "actual_duration_s": 33.103,
-      "audio_file": "mp3/beat-B01.mp3",
-      "render_duration_s": 33.11666666666667
+      "actual_duration_s": 33.42,
+      "audio_file": "mp3/beat-B01.mp3"
     },
     {
       "beat_id": "B01A",
@@ -157,8 +163,9 @@
         "remotion": {
           "pattern": "ClaudeVerdictArtifact",
           "props": {
-            "title": "Why a tree",
-            "subtitle": "and what this film will not claim",
+            "artifactTitle": "Why a tree",
+            "artifactHeading": "and what this film will not claim",
+            "brandLabel": "@NikBearBrown",
             "artifactLines": [
               "PRIORITY IS READABLE   child order IS the priority. No weights, no scores.",
               "BRANCHES COMPOSE       a branch does not know what the others are",
@@ -169,18 +176,12 @@
               "NOT CLAIMED            no commercial game's AI is named in this film.",
               "                       No talk, postmortem or interview was read."
             ],
-            "verdictLabel": "general statement, attached to no title",
             "durationSeconds": 29.11
-          },
-          "rendered": {
-            "out": "media/B01A.mp4",
-            "at": "2026-11-28T23:16:23.755155+00:00"
           }
         }
       },
-      "actual_duration_s": 29.114,
-      "audio_file": "mp3/beat-B01A.mp3",
-      "render_duration_s": 29.116666666666667
+      "actual_duration_s": 29.11,
+      "audio_file": "mp3/beat-B01A.mp3"
     },
     {
       "beat_id": "B01B",
@@ -214,9 +215,8 @@
           }
         ]
       },
-      "actual_duration_s": 37.434,
-      "audio_file": "mp3/beat-B01B.mp3",
-      "render_duration_s": 37.45
+      "actual_duration_s": 37.43,
+      "audio_file": "mp3/beat-B01B.mp3"
     },
     {
       "beat_id": "B02",
@@ -287,9 +287,8 @@
           }
         }
       },
-      "actual_duration_s": 30.501,
-      "audio_file": "mp3/beat-B02.mp3",
-      "render_duration_s": 30.516666666666666
+      "actual_duration_s": 30.5,
+      "audio_file": "mp3/beat-B02.mp3"
     },
     {
       "beat_id": "B03",
@@ -360,9 +359,8 @@
           }
         }
       },
-      "actual_duration_s": 19.861,
-      "audio_file": "mp3/beat-B03.mp3",
-      "render_duration_s": 19.866666666666667
+      "actual_duration_s": 19.86,
+      "audio_file": "mp3/beat-B03.mp3"
     },
     {
       "beat_id": "B04",
@@ -420,7 +418,7 @@
                 "text": "not FAILURE - so it stops"
               },
               {
-                "at": 18.01,
+                "at": 18.0,
                 "line": 19,
                 "text": "nobody could do it"
               }
@@ -429,9 +427,8 @@
           }
         }
       },
-      "actual_duration_s": 21.184,
-      "audio_file": "mp3/beat-B04.mp3",
-      "render_duration_s": 21.2
+      "actual_duration_s": 21.18,
+      "audio_file": "mp3/beat-B04.mp3"
     },
     {
       "beat_id": "B05",
@@ -503,8 +500,7 @@
         }
       },
       "actual_duration_s": 18.24,
-      "audio_file": "mp3/beat-B05.mp3",
-      "render_duration_s": 18.25
+      "audio_file": "mp3/beat-B05.mp3"
     },
     {
       "beat_id": "B06",
@@ -523,7 +519,7 @@
         "evidence_media": "capture/take-p.mp4",
         "window_s": [
           0.2,
-          11.528
+          11.53
         ],
         "show": [
           {
@@ -538,13 +534,10 @@
             "at": "0.80",
             "event": "the leaf label still reads Patrol"
           }
-        ],
-        "hold_s": 0.005333,
-        "clip_s": 11.328
+        ]
       },
-      "actual_duration_s": 11.328,
-      "audio_file": "mp3/beat-B06.mp3",
-      "render_duration_s": 11.333333333333334
+      "actual_duration_s": 11.33,
+      "audio_file": "mp3/beat-B06.mp3"
     },
     {
       "beat_id": "B07",
@@ -615,9 +608,8 @@
           }
         }
       },
-      "actual_duration_s": 36.026,
-      "audio_file": "mp3/beat-B07.mp3",
-      "render_duration_s": 36.03333333333333
+      "actual_duration_s": 36.03,
+      "audio_file": "mp3/beat-B07.mp3"
     },
     {
       "beat_id": "B08",
@@ -636,7 +628,7 @@
         "evidence_media": "capture/take-c.mp4",
         "window_s": [
           6.6,
-          11.123
+          11.12
         ],
         "show": [
           {
@@ -651,13 +643,10 @@
             "at": "0.75",
             "event": "the strike box flashes at sixteen pixels"
           }
-        ],
-        "hold_s": 0.010333,
-        "clip_s": 4.523
+        ]
       },
-      "actual_duration_s": 4.523,
-      "audio_file": "mp3/beat-B08.mp3",
-      "render_duration_s": 4.533333333333333
+      "actual_duration_s": 4.52,
+      "audio_file": "mp3/beat-B08.mp3"
     },
     {
       "beat_id": "B09",
@@ -728,9 +717,8 @@
           }
         }
       },
-      "actual_duration_s": 41.359,
-      "audio_file": "mp3/beat-B09.mp3",
-      "render_duration_s": 41.36666666666667
+      "actual_duration_s": 41.36,
+      "audio_file": "mp3/beat-B09.mp3"
     },
     {
       "beat_id": "B10",
@@ -749,7 +737,7 @@
         "evidence_media": "capture/take-c.mp4",
         "window_s": [
           9.4,
-          13.965
+          13.97
         ],
         "show": [
           {
@@ -760,13 +748,10 @@
             "at": "0.60",
             "event": "the guard closes rather than holding"
           }
-        ],
-        "hold_s": 0.001667,
-        "clip_s": 4.565
+        ]
       },
-      "actual_duration_s": 4.565,
-      "audio_file": "mp3/beat-B10.mp3",
-      "render_duration_s": 4.566666666666666
+      "actual_duration_s": 4.57,
+      "audio_file": "mp3/beat-B10.mp3"
     },
     {
       "beat_id": "B11",
@@ -785,7 +770,7 @@
         "evidence_media": "capture/take-k.mp4",
         "window_s": [
           0.9,
-          8.068
+          8.07
         ],
         "show": [
           {
@@ -804,13 +789,10 @@
             "at": "0.90",
             "event": "the spikes fire on empty plate"
           }
-        ],
-        "hold_s": 0.015333,
-        "clip_s": 7.168
+        ]
       },
-      "actual_duration_s": 7.168,
-      "audio_file": "mp3/beat-B11.mp3",
-      "render_duration_s": 7.183333333333334
+      "actual_duration_s": 7.17,
+      "audio_file": "mp3/beat-B11.mp3"
     },
     {
       "beat_id": "B12",
@@ -844,9 +826,8 @@
           }
         ]
       },
-      "actual_duration_s": 44.175,
-      "audio_file": "mp3/beat-B12.mp3",
-      "render_duration_s": 44.18333333333333
+      "actual_duration_s": 44.18,
+      "audio_file": "mp3/beat-B12.mp3"
     },
     {
       "beat_id": "B13",
@@ -865,7 +846,7 @@
         "evidence_media": "capture/take-d.mp4",
         "window_s": [
           1.7,
-          8.761
+          8.76
         ],
         "show": [
           {
@@ -880,13 +861,10 @@
             "at": "0.90",
             "event": "the tick counter stops moving"
           }
-        ],
-        "hold_s": 0.005667,
-        "clip_s": 7.061
+        ]
       },
-      "actual_duration_s": 7.061,
-      "audio_file": "mp3/beat-B13.mp3",
-      "render_duration_s": 7.066666666666666
+      "actual_duration_s": 7.06,
+      "audio_file": "mp3/beat-B13.mp3"
     },
     {
       "beat_id": "B14",
@@ -920,9 +898,8 @@
           }
         ]
       },
-      "actual_duration_s": 35.471,
-      "audio_file": "mp3/beat-B14.mp3",
-      "render_duration_s": 35.483333333333334
+      "actual_duration_s": 35.47,
+      "audio_file": "mp3/beat-B14.mp3"
     },
     {
       "beat_id": "B15",
@@ -993,9 +970,8 @@
           }
         }
       },
-      "actual_duration_s": 27.791,
-      "audio_file": "mp3/beat-B15.mp3",
-      "render_duration_s": 27.8
+      "actual_duration_s": 27.79,
+      "audio_file": "mp3/beat-B15.mp3"
     },
     {
       "beat_id": "B16",
@@ -1029,9 +1005,8 @@
           }
         ]
       },
-      "actual_duration_s": 31.162,
-      "audio_file": "mp3/beat-B16.mp3",
-      "render_duration_s": 31.166666666666668
+      "actual_duration_s": 31.16,
+      "audio_file": "mp3/beat-B16.mp3"
     },
     {
       "beat_id": "B16A",
@@ -1102,9 +1077,8 @@
           }
         }
       },
-      "actual_duration_s": 18.667,
-      "audio_file": "mp3/beat-B16A.mp3",
-      "render_duration_s": 18.683333333333334
+      "actual_duration_s": 18.67,
+      "audio_file": "mp3/beat-B16A.mp3"
     },
     {
       "beat_id": "B16B",
@@ -1134,9 +1108,8 @@
           }
         ]
       },
-      "actual_duration_s": 17.088,
-      "audio_file": "mp3/beat-B16B.mp3",
-      "render_duration_s": 17.1
+      "actual_duration_s": 17.09,
+      "audio_file": "mp3/beat-B16B.mp3"
     },
     {
       "beat_id": "B17",
@@ -1170,9 +1143,8 @@
           }
         ]
       },
-      "actual_duration_s": 48.052,
-      "audio_file": "mp3/beat-B17.mp3",
-      "render_duration_s": 48.06666666666667
+      "actual_duration_s": 48.05,
+      "audio_file": "mp3/beat-B17.mp3"
     },
     {
       "beat_id": "B18",
@@ -1204,8 +1176,9 @@
         "remotion": {
           "pattern": "ClaudeVerdictArtifact",
           "props": {
-            "title": "Verdict",
-            "subtitle": "The Lost - a behaviour tree from scratch",
+            "artifactTitle": "Verdict",
+            "artifactHeading": "The Lost - a behaviour tree from scratch",
+            "brandLabel": "@NikBearBrown",
             "artifactLines": [
               "WORKS, FILMED   patrol / cone / strike + cooldown / priority hold / death",
               "WORKS, HEADLESS 38 checks, 0 failures. Cost 7-9 us per agent per tick vs 100 us",
@@ -1216,27 +1189,21 @@
               "UNTESTED        no tryout. Every teaching claim here is PREDICTED.",
               "PLANNED         occlusion in the teaching arena; a flee branch at low health"
             ],
-            "verdictLabel": "measured where it says measured",
             "durationSeconds": 51.98
-          },
-          "rendered": {
-            "out": "media/B18.mp4",
-            "at": "2026-11-28T23:04:50.690322+00:00"
           }
         }
       },
-      "actual_duration_s": 51.977,
-      "audio_file": "mp3/beat-B18.mp3",
-      "render_duration_s": 51.983333333333334
+      "actual_duration_s": 51.98,
+      "audio_file": "mp3/beat-B18.mp3"
     },
     {
       "beat_id": "B18A",
       "act": "VERDICT",
       "role_note": "The close Assignment 9 asks for: the human and AI contributions, and the revision shown. The revision is read from git at build time, not typed.",
-      "narration_text": "Who did what. The author chose the technique, wrote the four objectives, designed the three exercises and the wording of their failure messages, wrote every explanation in the tutorial, and made every human verdict - including the decision not to run a tryout, and to label what follows from that. I wrote the tree, the tests, the two teaching projects, the capture driver and this film, and I got four things wrong along the way that are all written down. The game source you have been watching is the revision on screen, and the submission's own check is that a diff between it and the tag prints nothing for the game and the teaching projects.",
+      "narration_text": "Who did what. The author chose the technique, wrote the four objectives, designed the three exercises and the wording of their failure messages, wrote every explanation in the tutorial, and made every human verdict - including the decision not to run a tryout, and to label what follows from that. I wrote the tree, the tests, the two teaching projects, the capture driver and this film, and I got six things wrong along the way that are all written down - two of them in the last few hours, and neither caught by a check. The game source you have been watching is the revision on screen, and the submission's own check is that a diff between it and the tag prints nothing for the game and the teaching projects.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 32.6,
+      "estimated_duration_s": 36.8,
       "shot": {
         "type": "STILL",
         "class": "SHOW",
@@ -1261,9 +1228,8 @@
           }
         ]
       },
-      "actual_duration_s": 33.637,
-      "audio_file": "mp3/beat-B18A.mp3",
-      "render_duration_s": 33.65
+      "actual_duration_s": 35.94,
+      "audio_file": "mp3/beat-B18A.mp3"
     },
     {
       "beat_id": "B19",
@@ -1310,9 +1276,8 @@
           }
         }
       },
-      "actual_duration_s": 26.426,
-      "audio_file": "mp3/beat-B19.mp3",
-      "render_duration_s": 26.433333333333334
+      "actual_duration_s": 26.43,
+      "audio_file": "mp3/beat-B19.mp3"
     },
     {
       "beat_id": "B20",
@@ -1337,18 +1302,13 @@
           "pattern": "ClaudeTitleOutro",
           "props": {
             "title": "TheLostGameAI_TiantongZhang",
-            "handle": "@NikBearBrown",
+            "slug": "claude-liam-walker-the-lost-teach-gameai",
             "durationSeconds": 5.0
-          },
-          "rendered": {
-            "out": "media/B20.mp4",
-            "at": "2026-11-28T23:07:03.458252+00:00"
           }
         }
       },
       "audio_policy": "silence",
-      "actual_duration_s": 5.0,
-      "render_duration_s": 5.0
+      "actual_duration_s": 5.0
     }
   ]
 }
