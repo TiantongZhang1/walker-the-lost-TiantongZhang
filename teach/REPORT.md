@@ -4,8 +4,13 @@
 
 Three parts, as Assignment 9 asks: the learner and why the progression is
 shaped this way, an analysis of the implementation with its measured cost
-and its limits, and the predicted learner challenges set beside what the
-tryout and the fresh-clone walkthrough actually showed.
+and its limits, and the predicted learner challenges.
+
+> **No tryout and no fresh-clone walkthrough were run.** Assignment 9:
+> *"Without a tryout, effectiveness claims are labelled as predicted."*
+> Part 2 — architecture, cost, limits — is measurement and stands on its
+> own. **Part 3 is prediction only, and nothing in this report should be
+> read as evidence that the tutorial teaches anyone anything.**
 
 > **Part 1's rationale and Part 3's verdicts are the author's.** Part 2 is
 > an analysis of code and measurements and is Claude's, as `SOURCES.md`
@@ -159,25 +164,40 @@ cannot.
 
 ---
 
-## 3. Predicted challenges, and what actually happened
+## 3. Predicted challenges — **not verified against a learner**
+
+> **No tryout was run.** Assignment 9: *"Without a tryout, effectiveness
+> claims are labelled as predicted."* Every row below is therefore a
+> prediction made before anything was built, with **nothing on the other
+> side of it**. None of them is evidence that the tutorial teaches.
 
 `CHANGE-BRIEF.md` §7 predicted four, before anything was built. They are
-reproduced here unchanged so the comparison is readable.
+reproduced here unchanged, and the third column stays empty on purpose.
 
-| # | Predicted | What the tryout showed |
+| # | Predicted | What a learner showed |
 |---|---|---|
-| **C1** | `RUNNING` is skipped — SUCCESS returned from a move that has not finished, and the symptom looks like a movement bug | *pending the tryout* |
-| **C2** | The tree is read as a state machine — a flag added to "stay" in a branch, which then outranks the tree | *pending the tryout* |
-| **C3** | A condition is given a side effect, because it already computed the direction | *pending the tryout* |
-| **C4** | E3's reorder is not believed until it is run | *pending the tryout* |
+| **C1** | `RUNNING` is skipped — SUCCESS returned from a move that has not finished, and the symptom looks like a movement bug | **nothing — no tryout was run** |
+| **C2** | The tree is read as a state machine — a flag added to "stay" in a branch, which then outranks the tree | **nothing — no tryout was run** |
+| **C3** | A condition is given a side effect, because it already computed the direction | **nothing — no tryout was run** |
+| **C4** | E3's reorder is not believed until it is run | **nothing — no tryout was run** |
 
 ### The tryout
 
-**Tryout status: Pending.** Learner outcomes in this report are predictions
-until the tryout takes place.
+**No tryout was run, and this report claims none.** Assignment 9 allows
+this and says what follows from it: *"Without a tryout, effectiveness claims
+are labelled as predicted."* Every claim in this document about what a
+learner will do, find hard, or understand is **predicted** and is marked so
+where it appears.
 
-The form it will be recorded in, so that nothing here can be written without
-the tryout having happened:
+**What that costs, stated plainly.** Nothing in this package is evidence
+that it teaches. The three checks establish that a learner's code can be
+made to pass them; the measurements establish what the tree costs; neither
+establishes that an explanation landed. That gap is not closed anywhere else
+in this report, and a reader should not read the care taken over the
+exercises as a substitute for it.
+
+If a tryout is run later, this is the form it is recorded in — every bracket
+is a thing only the tryout can fill:
 
 > On [date], [learner alias], who had [relevant experience], worked through
 > [exercise or tutorial version]. They paused at [specific step] and said,
@@ -187,9 +207,9 @@ the tryout having happened:
 > a second attempt, [observed result, or "This change has not been retested
 > yet."].
 
-Assignment 9: *"Do not invent a learner."* Every bracket above is a thing
-only the tryout can fill, which is why the template is here rather than a
-paragraph that could have been written today.
+Assignment 9: *"Do not invent a learner."* The template is here rather than
+a paragraph, because a paragraph is exactly what could have been written
+today without anyone having sat down with the starter.
 
 ### The fresh-clone walkthrough
 
@@ -224,6 +244,8 @@ understood, and a learner can pass all three by pattern-matching the failure
 messages — which are deliberately written to be followable, so that is not
 a hypothetical.
 
-What carries the rest: the tryout, the fresh-clone walkthrough, and the
+What would carry the rest: the tryout, the fresh-clone walkthrough, and the
 HUMAN rows in `TEST-REPORT.md` §6. None of them can be earned by a check,
-which is why Assignment 9 gives them points no check can earn.
+which is why Assignment 9 gives them points no check can earn — **and none
+of them was done.** The honest summary of this package is that its
+implementation is measured and its teaching is not.

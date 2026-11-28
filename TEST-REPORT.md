@@ -2277,8 +2277,8 @@ No headless run establishes any of these.
 | **The debug view shows the decision the tests assert** | **not yet** — `F10` in play |
 | **The guard reads as a guard, not a thing on rails** | **not yet** |
 | **The kite-across-a-trap moment happens in play** | **not yet** — the tests prove the rule; only playing shows whether it is a *moment* |
-| **The tutorial works from a fresh clone, followed exactly** | **not yet** |
-| **A real learner works an exercise** | **not yet** — one is arranged |
+| **The tutorial works from a fresh clone, followed exactly** | **not done** — `teach/REPORT.md` §3 carries the form it would be recorded in |
+| **A real learner works an exercise** | **not done, and not planned.** Assignment 9 allows this and requires the consequence: every effectiveness claim in `teach/REPORT.md` is labelled **predicted** |
 
 ## 7. One thing that now fails, and should
 

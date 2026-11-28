@@ -1390,3 +1390,32 @@ article, *"a floor, an guard, a target"*, was caught by grepping for
 `an guard` rather than by reading.
 
 All six teaching runs re-verified after the rename.
+
+## The tryout was dropped, and the report says so in five places
+
+The author decided not to run a tryout. Assignment 9 allows it and states
+the consequence: *"Without a tryout, effectiveness claims are labelled as
+predicted."*
+
+**The work was making that label hold everywhere, not writing it once.** A
+disclaimer in one section and confident teaching claims in the others is
+worse than no disclaimer, because a reader who finds the second kind stops
+believing the first. So the sweep covered:
+
+| | |
+|---|---|
+| `teach/REPORT.md` top | the three-part framing now says Part 3 is prediction only |
+| `teach/REPORT.md` §3 | heading, framing box, and all four C-rows read **nothing — no tryout was run** |
+| `teach/REPORT.md` §3 tryout | what it costs, stated: *"nothing in this package is evidence that it teaches"* |
+| `teach/REPORT.md` §4 | the closer now ends *"its implementation is measured and its teaching is not"* |
+| `teach/README.md` | a learner opening the package is told before they start |
+| `TEST-REPORT.md` §6 | **not yet** became **not done, and not planned** |
+
+**"not yet" was the dishonest word.** It had been there since the row was
+written, and it implies a plan. Once there was no plan it became a promise
+nobody intended to keep, which is the same failure as a check that passes
+while measuring nothing — the text reports a state that is not the state.
+
+What survives the drop: everything in Part 2. Architecture, the decision
+clock, the measured 0.0083–0.0087 ms, and the stated limits are measurements
+and do not depend on a learner existing.

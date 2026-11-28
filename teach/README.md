@@ -20,3 +20,14 @@ Both projects are **generated** by `../scripts/build_teach_projects.py` from
 one source, so the three checks are byte-identical in each and the only
 difference between the projects is the exercise stubs. A learner editing
 `starter/` should not run that script: it would overwrite their work.
+
+## What this package has not been shown to do
+
+**No learner has worked these exercises.** No tryout was run and the
+tutorial has not been followed from a fresh clone by anyone other than its
+author. Assignment 9 allows this and requires the label: every claim in
+`REPORT.md` about what a learner will find hard is **predicted**.
+
+What *is* established: the three checks fail on the starter on an assertion
+and pass on the solution, with no `SCRIPT ERROR` in either; `TEST-REPORT.md`
+has the runs. That is a property of the code, not of the teaching.
