@@ -45,6 +45,24 @@
 #     it against the engine's own modal delta rather than believing either
 #     on its own. CHANGE-BRIEF.md revision 5.0.3 records why.
 #
+# and the one thing Assignment 9 adds:
+#
+#   7. GODOT_PROJECT, so the SAME script runs the game, the teaching starter
+#      and the teaching solution:
+#
+#        ./scripts/run-test.sh test_guard_bt.gd 60
+#        GODOT_PROJECT=teach/solution ./scripts/run-test.sh test_e1_composites.gd 60
+#        GODOT_PROJECT=teach/starter  ./scripts/run-test.sh test_e1_composites.gd 60
+#
+#      The log name carries the project. The whole point of an exercise
+#      check is that it behaves DIFFERENTLY in two projects, and a shared
+#      log name would let the second run quietly overwrite the first --
+#      which is exactly the pair of logs Assignment 9 asks to see.
+#
+#      A GODOT_PROJECT that holds no project.godot is refused rather than
+#      passed to the engine, because `--path` on a missing directory is one
+#      more way to run nothing while looking like you ran something.
+#
 set -o pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -58,10 +76,26 @@ fi
 
 if [ $# -lt 2 ]; then
   echo "usage: scripts/run-test.sh <test-file.gd> <fps|realtime> [timeout-seconds]" >&2
+  echo "       GODOT_PROJECT=<dir> selects the project (default: godot)" >&2
   exit 2
 fi
 
 cd "$here" || exit 1
+
+project="${GODOT_PROJECT:-godot}"
+if [ ! -f "$project/project.godot" ]; then
+  echo "No project.godot in: $project" >&2
+  echo "GODOT_PROJECT names a directory holding one, relative to the" >&2
+  echo "repository root. Without this guard a mistyped path runs nothing" >&2
+  echo "while looking like it ran, which is the failure this whole wrapper" >&2
+  echo "exists for." >&2
+  exit 2
+fi
+if [ ! -f "$project/tests/$1" ]; then
+  echo "No such test: $project/tests/$1" >&2
+  exit 2
+fi
+
 mkdir -p logs
 
 if [ "$2" = "realtime" ]; then
@@ -70,10 +104,10 @@ else
   fps_args=(--fixed-fps "$2"); tag="${2}fps"
 fi
 
-log="logs/$(basename "$1" .gd)_${tag}.log"
+log="logs/$(basename "$project")_$(basename "$1" .gd)_${tag}.log"
 export TEST_FPS="$2"
 
-timeout "${3:-120}" "$GODOT" --headless "${fps_args[@]}" --path godot \
+timeout "${3:-120}" "$GODOT" --headless "${fps_args[@]}" --path "$project" \
   --script "res://tests/$1" 2>&1 | tee "$log"
 status=$?
 
