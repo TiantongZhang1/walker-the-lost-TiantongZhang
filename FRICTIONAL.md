@@ -1340,3 +1340,53 @@ looks exactly like a typo in the pattern.
   `teach/TUTORIAL.md`'s nine `[WRITE THIS]` blocks. Until those land, the
   tutorial is a scaffold and the film cannot honestly claim a tutorial
   exists.
+
+## A third check that was not testing its own subject
+
+`test_e1_composites.gd` looked for a node called `HoldPosition` in the
+trace. **That node was renamed `KeepClear` days earlier**, in the fix for
+the agent that held position *on* the spikes. The string never matched, so
+`saw_hold` was always false, so the assertion
+
+```
+a Sequence stops at its failed condition: HoldPosition never ran
+```
+
+**passed on the starter and on the solution alike, having measured
+nothing.** E1 reported 3 failures on the starter where it should have
+reported 4.
+
+It was found by the author writing their own failure message for it. They
+wrote *"HazardAhead returned FAILURE, but the sequence still ran its
+action"*, which sent me to check what the assertion actually observed — and
+it observed a name that no longer exists.
+
+**This is the third defect of exactly this shape** in this assignment: a
+check that passes for a reason unrelated to what it claims. The other two
+are above. None of the three was found by reading code; this one was found
+by someone writing the sentence a learner would read.
+
+Fixed in `scripts/teach_checks.py`, both projects regenerated, both
+re-imported. Starter E1 now **5 checks, 4 failures**, solution **5 / 0**,
+`SCRIPT ERROR` 0 in all three starter logs.
+
+## The teaching projects' actor was renamed Agent → Guard
+
+The author's tutorial prose called it *the guard*; the teaching project
+called it `Agent` in every file. A learner opening the starter would have
+read a tutorial about a guard in a project that had none.
+
+`CLAUDE.md` forbids an agent editing the author's prose, so the code moved
+instead: `class_name Agent` → `Guard`, `agent.gd` → `guard.gd`, and the word
+throughout `teach_checks.py`, `build_teach_projects.py`, `TUTORIAL.md` and
+`DEBUGGING.md`. **`REPORT.md` and `SOURCES.md` were left alone**, because
+*agent* there means Claude, not the thing in the arena.
+
+**A blanket rename would have broken that distinction**, and it half did:
+`TUTORIAL.md`'s own header box said *"an agent does not touch them"* about
+Claude and came out as *"an guard"*. The box was obsolete anyway — every
+`[WRITE THIS]` in that file is now filled — and was removed. One further
+article, *"a floor, an guard, a target"*, was caught by grepping for
+`an guard` rather than by reading.
+
+All six teaching runs re-verified after the rename.

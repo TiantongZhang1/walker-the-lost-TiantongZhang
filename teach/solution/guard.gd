@@ -1,12 +1,12 @@
-class_name Agent
+class_name Guard
 extends CharacterBody2D
 
-## A greybox agent decided by a behaviour tree. The tree in `bt/` is copied
+## A greybox guard decided by a behaviour tree. The tree in `bt/` is copied
 ## unchanged from the game this came out of; everything below is the part
 ## that knows about THIS world.
 ##
 ## Read `_build_tree()` first. It is the whole design in twelve lines, and
-## the order of the root Selector's children is the agent's priority.
+## the order of the root Selector's children is the guard's priority.
 
 signal damaged
 
@@ -74,10 +74,8 @@ func _ready() -> void:
 ## Exercise E3 is about the first two lines of that list.
 func _build_tree() -> BTNode:
 	return BTSelector.new(&"root", [
-		# EXERCISE E3. Both branches below are correct on their own.
-		# Nothing in this file is broken. Read the order.
-		_fight_branch(),
 		_survive_branch(),
+		_fight_branch(),
 		BTAction.new(&"Patrol", _patrol),
 	])
 
@@ -175,15 +173,16 @@ func _hazard_ahead(_ctx) -> bool:
 	return false
 
 
-## EXERCISE E2. Replace the body.
-##
-## Return true when the target is within SIGHT_PX of this agent AND on the
-## side the agent is facing. `facing` is +1 for east and -1 for west.
-##
-## It parses and runs as it stands, so the arena opens and the agent
-## patrols; it just never sees anything.
+## E2's answer. A condition READS. Notice what is not here: no velocity, no
+## facing, no _move_dir. By the time this has computed `dx` it is one line
+## from turning the guard to face the target, and that line belongs in
+## MoveToTarget — the node the Selector will choose when this returns true.
 func _target_in_sight(_ctx) -> bool:
-	return false
+	if _target == null:
+		return false
+	if global_position.distance_to(_target.global_position) > SIGHT_PX:
+		return false
+	return (_target.global_position.x - global_position.x) * float(facing) >= 0.0
 
 func _target_in_strike_range(_ctx) -> bool:
 	if _target == null:
@@ -195,7 +194,7 @@ func _target_in_strike_range(_ctx) -> bool:
 
 ## Stand still -- unless standing still is the problem.
 ##
-## The hazard cycles, and during its cooldown nothing is live, so the agent
+## The hazard cycles, and during its cooldown nothing is live, so the guard
 ## advances. 0.60 s at 56 px/s is 33 px, which is enough to be standing ON
 ## the plate when it re-arms. Holding there is being hit by the thing this
 ## branch exists to avoid. So: step off, then stand.

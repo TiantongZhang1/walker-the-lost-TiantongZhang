@@ -2,30 +2,31 @@
 
 **CSYE 7270 · Tiantong Zhang**
 
-> ### How to read this file while it is being written
->
-> Every block marked **[WRITE THIS]** is the author's to write, in their own
-> words, and an agent does not touch them — `CLAUDE.md`'s Ownership section
-> says so and Assignment 9 requires it. What is already here is the
-> mechanical half: the commands, the diagrams and the file names, all of
-> which are read off the real projects.
->
-> **Delete this box before submitting.**
-
 ---
 
 ## Who this is for
 
-> **[WRITE THIS]** One short paragraph. `CHANGE-BRIEF.md` §2 has the
-> material: a Godot 4 programmer who can write GDScript and has never
-> written game AI. Say what you assume they know and what you do not.
+This tutorial is for someone who can write GDScript and run a Godot scene
+but is new to game AI. I assume you know how to open a project, find a script
+and follow a function call. We'll start by tracing a single decision before
+changing any code.
 
 ## What you will be able to do
 
-> **[WRITE THIS]** Your learning objectives from `CHANGE-BRIEF.md` §3, in
-> your own words, as "after this tutorial you can …". Four of them, and one
-> of them — reading a decision off the debug view — has no check, which is
-> worth saying out loud here.
+After this tutorial you will be able to:
+
+1. Given the statuses returned by a list of child nodes, predict where a
+   Sequence and a Selector will stop, then implement both nodes so their
+   traces match your prediction.
+2. Implement `TargetInSight` so it detects targets within range and in front
+   of the guard, and verify that checking sight leaves the guard's movement
+   unchanged.
+3. Predict what the guard will do when it sees both a live hazard and a
+   target, then swap `survive` and `fight` and run the same scenario to check
+   your prediction.
+4. Given a frame from the debug view, identify which branch ran and point to
+   the condition or priority rule that explains it. A learner demonstrates
+   this by explaining the trace aloud.
 
 ---
 
@@ -51,9 +52,11 @@ graph LR
 Everything else is a leaf: a **condition**, which answers a question, or an
 **action**, which changes something.
 
-> **[WRITE THIS]** Why this is worth the ceremony over an `if/elif` chain,
-> in your words. The honest answer is not "it is cleaner" — say what you
-> actually think it buys and what it costs.
+An `if/elif` chain could handle these three rules with less setup. A
+behaviour tree lets us put the stopping rules in reusable nodes and read the
+branch order directly where we build the guard's tree. That costs a few extra
+files, but the same Selector can choose between surviving and fighting at the
+root, then choose between striking and approaching inside `fight`.
 
 ### Godot does not have one
 
@@ -73,14 +76,14 @@ files is the whole implementation, and you are about to read all of them.
 
 Open `teach/starter/` in Godot 4.7.2 and press F5.
 
-A grey **agent** walks a beat between two posts. A blue **target** stands to
+A grey **guard** walks a beat between two posts. A blue **target** stands to
 the east. A grey plate on the floor is a **hazard**: when the *target*
 stands on it, it warns for 0.40 s, fires for 0.18 s, then cools down.
 
 | File | What it is |
 |---|---|
 | `bt/*.gd` | the behaviour tree. Six files, none of which knows this arena exists |
-| `agent.gd` | the agent: its tree, its conditions, its actions |
+| `guard.gd` | the guard: its tree, its conditions, its actions |
 | `hazard.gd`, `target.gd`, `arena.gd` | the world, in about eighty lines |
 | `tests/*.gd` | the three checks, one per exercise |
 
@@ -112,7 +115,7 @@ graph TD
   S3 --> A2["Action · Strike"]
 ```
 
-It is already written in `agent.gd`'s `_build_tree()`. Three things in it
+It is already written in `guard.gd`'s `_build_tree()`. Three things in it
 are missing or wrong, and they are the three exercises.
 
 ---
@@ -121,8 +124,8 @@ are missing or wrong, and they are the three exercises.
 
 **Objective.**
 
-> **[WRITE THIS]** One sentence: what the learner can do after this that
-> they could not before.
+Implement `Sequence` and `Selector` and use the trace to show which child
+made each node stop.
 
 **What to change.** `bt/bt_sequence.gd` and `bt/bt_selector.gd`. Both
 `tick()` bodies currently run every child and return `SUCCESS`.
@@ -133,10 +136,11 @@ are missing or wrong, and they are the three exercises.
 GODOT_PROJECT=teach/starter ./scripts/run-test.sh test_e1_composites.gd 60
 ```
 
-> **[WRITE THIS]** Your explanation. Things worth covering, in whatever
-> order you think teaches: that a composite returns the status of the child
-> it stopped at, not a status of its own; that "stops" is the whole
-> behaviour; and what you see on screen when neither of them stops.
+A Sequence moves to the next child after SUCCESS. A Selector tries the next
+child after FAILURE. When either node stops early, return the status of the
+child that stopped it. In the starter, both nodes keep going, so the trace can
+show a failed hazard check followed by a hold action, or patrol running after
+a branch has already claimed the tick.
 
 **When it passes**, run it against the solution too and read both outputs:
 
@@ -150,9 +154,10 @@ GODOT_PROJECT=teach/solution ./scripts/run-test.sh test_e1_composites.gd 60
 
 **Objective.**
 
-> **[WRITE THIS]**
+Implement and test a sight condition that checks the target's distance and
+the guard's facing without changing either character's state.
 
-**What to change.** `agent.gd`, `_target_in_sight()`. It returns `false`
+**What to change.** `guard.gd`, `_target_in_sight()`. It returns `false`
 today. Return `true` when the target is within `SIGHT_PX` **and** on the
 side `facing` points.
 
@@ -164,12 +169,15 @@ GODOT_PROJECT=teach/starter ./scripts/run-test.sh test_e2_condition.gd 60
 
 This check has two halves. Three cases pin the rule — 71 px in front, 73 px
 in front, 71 px behind — and then it runs the whole arena twice with an
-unseen target parked at two different distances and asserts the agent ends
+unseen target parked at two different distances and asserts the guard ends
 in the same place to four decimals.
 
-> **[WRITE THIS]** Why that second half is there, in your words. The thing
-> it catches is a condition that *works* and also does something, and the
-> reason that is a bug is not obvious.
+The first half of the check asks whether the guard can see targets at three
+specific positions. The second half parks the target at two different
+positions where it should be unseen and compares where the guard finishes.
+Both runs should follow the same patrol. If one finishes somewhere else, look
+for a state change inside the sight check, such as turning the guard while
+calculating the target's direction.
 
 ---
 
@@ -177,9 +185,10 @@ in the same place to four decimals.
 
 **Objective.**
 
-> **[WRITE THIS]**
+Predict which branch will run when danger and a visible target compete, then
+change the root's child order and verify the result.
 
-**What to change.** `agent.gd`, `_build_tree()`. Two lines.
+**What to change.** `guard.gd`, `_build_tree()`. Two lines.
 
 **The check.**
 
@@ -187,10 +196,12 @@ in the same place to four decimals.
 GODOT_PROJECT=teach/starter ./scripts/run-test.sh test_e3_priority.gd 60
 ```
 
-> **[WRITE THIS]** Your explanation. The thing that makes this exercise
-> worth three of anything: **both branches are correct**, nothing is
-> broken, and the agent still dies. Say what you predicted before you ran
-> it — and if you predicted right, say that too.
+Before running the check, write down which branch you expect to act first
+when the guard sees both the target and the hazard. With `fight` first, a
+successful or running `fight` branch ends the root's search for that tick, so
+`survive` never runs. Move `survive` above `fight` and repeat the same setup.
+Compare the trace and the guard's health across the two runs to see what the
+order changed.
 
 ---
 
@@ -205,21 +216,22 @@ done
 Then open the arena and watch it. **The checks cannot tell you whether it
 reads as a guard.**
 
-> **[WRITE THIS]** What you want them to look at, and what you think they
-> will see.
+Watch what the guard does when the hazard becomes active during a chase, and
+use the trace to identify the tick where it switches to `survive`. Then watch
+which branch runs when the hazard clears.
 
 ---
 
 ## 7. The challenge
 
-The agent can see through walls, because this arena has nothing to see
+The guard can see through walls, because this arena has nothing to see
 through. `arena.tscn` has a `Pillar` node, hidden and disabled, sitting at
 x = 300.
 
 Make sight stop at it:
 
 1. show the pillar and enable its collision;
-2. give the agent a `RayCast2D` and point it at the target each tick;
+2. give the guard a `RayCast2D` and point it at the target each tick;
 3. add the raycast to `_target_in_sight`, **after** the distance and facing
    tests — a raycast is the most expensive thing in the tree and the two
    cheap tests reject most candidates before it runs;
@@ -231,7 +243,9 @@ The game this came from took the same decision the other way, and
 geometry at all, so a raycast there could never be blocked and a test of it
 would have passed for a reason unrelated to what it claimed to check.
 
-> **[WRITE THIS]** Optional: a second challenge of your own.
+Move the target out of sight while the guard is holding, and predict which
+branch will take over after the hazard clears. Run the scene and use the first
+tick after the switch to check your prediction.
 
 ---
 

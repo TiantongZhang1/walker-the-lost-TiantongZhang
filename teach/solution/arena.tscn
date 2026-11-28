@@ -1,6 +1,6 @@
 [gd_scene load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://agent.gd" id="1_agent"]
+[ext_resource type="Script" path="res://guard.gd" id="1_guard"]
 [ext_resource type="Script" path="res://target.gd" id="2_target"]
 [ext_resource type="Script" path="res://hazard.gd" id="3_hazard"]
 [ext_resource type="Script" path="res://arena.gd" id="4_arena"]
@@ -57,20 +57,20 @@ offset_right = 10.0
 offset_bottom = 2.0
 color = Color(0.5, 0.5, 0.54, 1)
 
-[node name="Agent" type="CharacterBody2D" parent="."]
+[node name="Guard" type="CharacterBody2D" parent="."]
 position = Vector2(100, 120)
 collision_layer = 4
 collision_mask = 1
-script = ExtResource("1_agent")
+script = ExtResource("1_guard")
 
-[node name="Plate" type="ColorRect" parent="Agent"]
+[node name="Plate" type="ColorRect" parent="Guard"]
 offset_left = -6.0
 offset_top = -12.0
 offset_right = 6.0
 offset_bottom = 12.0
 color = Color(0.68, 0.42, 0.3, 1)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Agent"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Guard"]
 shape = SubResource("RectangleShape2D_body")
 
 [node name="Target" type="Node2D" parent="."]

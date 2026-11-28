@@ -6,7 +6,7 @@ extends Node2D
 ##
 ## It is the teaching project's stand-in for The Lost's spike trap, and it
 ## keeps the one property that makes the trap interesting: **the TARGET arms
-## it, not the agent.** So the hazard the agent has to wait out is one the
+## it, not the guard.** So the hazard the guard has to wait out is one the
 ## thing it is chasing just walked over, and the interesting behaviour is
 ## not scripted anywhere.
 

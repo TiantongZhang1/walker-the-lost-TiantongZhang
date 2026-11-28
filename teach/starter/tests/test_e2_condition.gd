@@ -1,7 +1,7 @@
 extends SceneTree
 
 const ARENA := "res://arena.tscn"
-const TICK := Agent.DECISION_FRAMES
+const TICK := Guard.DECISION_FRAMES
 
 var _checks := 0
 var _failures := 0
@@ -22,7 +22,7 @@ func _open() -> Array:
 	root.add_child(arena)
 	await process_frame
 	await process_frame
-	return [arena, arena.get_node(^"Agent") as Agent,
+	return [arena, arena.get_node(^"Guard") as Guard,
 		arena.get_node(^"Target") as Target,
 		arena.get_node(^"Hazard") as Hazard]
 
@@ -32,9 +32,9 @@ func _close(arena: Node) -> void:
 	await process_frame
 
 
-func _settle(agent: Agent) -> void:
+func _settle(guard: Guard) -> void:
 	for i in range(60):
-		if agent.is_on_floor():
+		if guard.is_on_floor():
 			return
 		await process_frame
 
@@ -53,39 +53,33 @@ func _done() -> void:
 ## second is whether answering is ALL it does, and that one is checked by
 ## running the same scenario twice — once with a target out of sight and
 ## once with no target at all. A condition that only reads cannot change
-## where the agent ends up, because it gave the same answer both times.
+## where the guard ends up, because it gave the same answer both times.
 
-const WHY_BLIND := """The agent never moved toward a target 71 px in front of it.
+const WHY_BLIND := """The guard never moved toward a target 71 px in front of it.
 TargetInSight is still returning false, so the `fight` Sequence stops at
 its first child and the Selector falls through to Patrol. Return true when
-the target is within Agent.SIGHT_PX AND on the side `facing` points."""
+the target is within Guard.SIGHT_PX AND on the side `facing` points."""
 
-const WHY_BLIND_RANGE := """The agent chased a target 73 px away, past SIGHT_PX of 72.
-Compare the distance against Agent.SIGHT_PX and return false when it is
+const WHY_BLIND_RANGE := """The guard chased a target 73 px away, past SIGHT_PX of 72.
+Compare the distance against Guard.SIGHT_PX and return false when it is
 greater. Measure from global_position, not position: in this arena the
 parent is at the origin and the two agree, which is exactly why a test
 with only one distance in it would not have caught this."""
 
-const WHY_BLIND_BEHIND := """The agent chased a target BEHIND it.
+const WHY_BLIND_BEHIND := """The guard chased a target BEHIND it.
 Distance alone is a circle. `facing` is +1 for east and -1 for west, so
 (target.x - self.x) * facing is positive when the target is in front."""
 
-const WHY_SIDE_EFFECT := """TargetInSight changed something.
-Two runs that differ only in whether a far-off target exists ended with
-the agent in different places — and in both of them the condition
-answered the same way, false. So the difference is not the answer, it is
-something the condition DID while working the answer out: a facing, a
-velocity, a _move_dir.
-
-A condition answers a question. The node that acts on the answer is the
-one the Selector picks when the answer is true."""
+const WHY_SIDE_EFFECT := """The guard ended up in different places when both targets were out of
+sight. Check whether _target_in_sight() changes movement or facing while
+it checks visibility."""
 
 
-func _walk(agent: Agent, target: Target, place: Callable, frames: int) -> float:
+func _walk(guard: Guard, target: Target, place: Callable, frames: int) -> float:
 	for i in range(frames):
 		place.call()
 		await process_frame
-	return agent.global_position.x
+	return guard.global_position.x
 
 
 func _init() -> void:
@@ -98,16 +92,16 @@ func _init() -> void:
 		var want: bool = case[1]
 		var opened := await _open()
 		var arena: Node = opened[0]
-		var agent: Agent = opened[1]
+		var guard: Guard = opened[1]
 		var target: Target = opened[2]
-		await _settle(agent)
+		await _settle(guard)
 		var ax := 300.0
 		var chased := false
 		for i in range(TICK * 4):
-			agent.global_position.x = ax
-			agent.velocity.x = 0.0
-			agent.facing = 1
-			target.global_position = Vector2(ax + dx, agent.global_position.y)
+			guard.global_position.x = ax
+			guard.velocity.x = 0.0
+			guard.facing = 1
+			target.global_position = Vector2(ax + dx, guard.global_position.y)
 			await process_frame
 			# The CONDITION's own answer, and nothing else.
 			# The first version also counted "MoveToTarget is in the
@@ -116,7 +110,7 @@ func _init() -> void:
 			# So this check failed on the starter with a message about
 			# sight when the fault was in the composites, which is a
 			# failure message that sends the learner to the wrong file.
-			if agent.bt_status.get(&"TargetInSight", -1) == BTNode.Status.SUCCESS:
+			if guard.bt_status.get(&"TargetInSight", -1) == BTNode.Status.SUCCESS:
 				chased = true
 		_check("TargetInSight on a target %.0f px %s: %s" % [absf(dx),
 			"in front" if dx > 0 else "behind",
@@ -126,26 +120,26 @@ func _init() -> void:
 	# --- 2. answering is all it does --------------------------------------
 	# Same arena, same seed, same frames. The only difference is where the
 	# target is parked, and it is out of sight in both. If the condition
-	# only reads, the agent ends in the same place to the pixel.
+	# only reads, the guard ends in the same place to the pixel.
 	var near_x := 0.0
 	var far_x := 0.0
 	for which in [0, 1]:
 		var opened := await _open()
 		var arena: Node = opened[0]
-		var agent: Agent = opened[1]
+		var guard: Guard = opened[1]
 		var target: Target = opened[2]
-		await _settle(agent)
+		await _settle(guard)
 		var park := 300.0 if which == 0 else 460.0
 		for i in range(TICK * 20):
 			target.global_position = Vector2(park, 148)
 			await process_frame
 		if which == 0:
-			near_x = agent.global_position.x
+			near_x = guard.global_position.x
 		else:
-			far_x = agent.global_position.x
+			far_x = guard.global_position.x
 		await _close(arena)
 
-	_check("the agent patrols identically whether the unseen target is "
+	_check("the guard patrols identically whether the unseen target is "
 		+ "300 px or 460 px away (%.4f vs %.4f)" % [near_x, far_x],
 		is_equal_approx(snappedf(near_x, 0.0001), snappedf(far_x, 0.0001)),
 		WHY_SIDE_EFFECT)

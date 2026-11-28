@@ -10,17 +10,17 @@ Each entry is **symptom → what showed it → fix**.
 
 ---
 
-## 1. Every condition answers FAILURE and the agent only patrols
+## 1. Every condition answers FAILURE and the guard only patrols
 
-**Symptom.** In the editor the agent behaves perfectly. Headless, eleven of
+**Symptom.** In the editor the guard behaves perfectly. Headless, eleven of
 twenty-nine checks fail, and not one failure message mentions the same
 thing: sight never succeeds, the trap branch never fires, damage never
 lands.
 
 **What showed it.** The pattern, not any single line. Every failing check
-was one that needed the agent to have found *something else* in the scene.
+was one that needed the guard to have found *something else* in the scene.
 
-**The cause.** The agent looked for the player and the hazards under
+**The cause.** The guard looked for the player and the hazards under
 `get_tree().current_scene`. **That is `null` for a scene a test
 instantiated itself**, and every check in this repository builds its world
 with:
@@ -62,13 +62,13 @@ solution   test_e3_priority       3 checks, 0 failures
 starter    test_e3_priority       3 checks, 0 failures
 ```
 
-**The cause.** The check asserted the *consequence* — "the agent is unhurt"
-— and on the starter the agent was unhurt by accident. With the composites
+**The cause.** The check asserted the *consequence* — "the guard is unhurt"
+— and on the starter the guard was unhurt by accident. With the composites
 stubbed to return `SUCCESS`, every branch runs every tick, so `KeepClear`
-ran too and stepped the agent off the plate.
+ran too and stepped the guard off the plate.
 
 **The fix.** Assert the thing only the ordering can change: on every
-decision where the agent's own `HazardAhead` answered `SUCCESS`, the trace
+decision where the guard's own `HazardAhead` answered `SUCCESS`, the trace
 must not contain `MoveToTarget`. A Selector that stopped cannot have
 reached it.
 
@@ -102,7 +102,7 @@ read. One that sends you to the wrong file costs more than no message.
 
 ---
 
-## 4. The trace says the agent did something it did not do
+## 4. The trace says the guard did something it did not do
 
 **Symptom.** A check counted `Patrol` running while a hazard was live, on a
 tree that was provably stopping at `survive`.
@@ -115,9 +115,9 @@ taken *before* the thing it is measuring began.
 **The fix.** Sample per decision, not per frame:
 
 ```gdscript
-if agent.decisions == seen_decision:
+if guard.decisions == seen_decision:
 	continue
-seen_decision = agent.decisions
+seen_decision = guard.decisions
 ```
 
 **The lesson.** A decision clock slower than the physics clock means every
@@ -127,7 +127,7 @@ published value has an age. Ask how old it is before you count it.
 
 ## 5. A counter inside a lambda stays at zero
 
-**Symptom.** `the hazard fired while the agent was near it (0 times)` — in
+**Symptom.** `the hazard fired while the guard was near it (0 times)` — in
 a run where it had fired three times.
 
 **The cause.** GDScript lambdas capture locals **by value**:
@@ -152,19 +152,19 @@ bug.
 
 ---
 
-## 6. The agent holds position, on the spikes
+## 6. The guard holds position, on the spikes
 
 **Symptom.** `teach/solution`'s exercise-3 check, on the finished solution,
-with the branch order correct: `and the agent is unhurt: 1 of 3 health`.
+with the branch order correct: `and the guard is unhurt: 1 of 3 health`.
 
 **What showed it.** That check, and nothing else. Watching the arena, the
-agent stops when the plate lights up and it looks exactly right.
+guard stops when the plate lights up and it looks exactly right.
 
 **The cause.** The hazard cycles: 0.40 s warning, 0.18 s firing, 0.60 s
-cooldown. **During the cooldown nothing is live**, so the agent advances —
+cooldown. **During the cooldown nothing is live**, so the guard advances —
 0.60 s at 56 px/s is 33 px, which is enough to put it on the plate before
 the hazard re-arms. Then the hazard warns, the `survive` branch wins
-correctly, and the agent holds **where the spikes are**.
+correctly, and the guard holds **where the spikes are**.
 
 **The fix.** `HoldPosition` became `KeepClear`: if standing inside the
 hazard's lethal width, step away; otherwise stand still.
@@ -204,7 +204,7 @@ the thing you meant was measured. Ask what else could make it pass.
 
 1. **Read the whole log, not the summary.** The wrapper prints every
    assertion; the count at the end tells you how many, not which.
-2. **Print the trace.** `agent.bt_trace` is the visit order of the last
+2. **Print the trace.** `guard.bt_trace` is the visit order of the last
    decision. If a node you expected is missing, a composite above it
    stopped; if one you did not expect is there, a composite did not.
 3. **Run it against the solution.** If it fails there too, the check is

@@ -9,7 +9,9 @@ tryout and the fresh-clone walkthrough actually showed.
 
 > **Part 1's rationale and Part 3's verdicts are the author's.** Part 2 is
 > an analysis of code and measurements and is Claude's, as `SOURCES.md`
-> records. Blocks marked **[WRITE THIS]** are waiting for the author.
+> records. Part 1 is written. The one block still marked **[WRITE THIS]** —
+> why this progression — is waiting for the author, and Part 3's verdicts
+> wait for the tryout.
 
 ---
 
@@ -25,8 +27,27 @@ one person.
 
 ### The objectives
 
-> **[WRITE THIS]** Your four objectives, in your own words, and one
-> sentence each on why that is the thing worth being able to do.
+Written by the author; `CHANGE-BRIEF.md` §3 is the same four with their
+exercise and check beside them.
+
+1. Given the statuses returned by a list of child nodes, predict where a
+   Sequence and a Selector will stop, then implement both nodes so their
+   traces match your prediction.
+2. Implement `TargetInSight` so it detects targets within range and in front
+   of the guard, and verify that checking sight leaves the guard's movement
+   unchanged.
+3. Predict what the guard will do when it sees both a live hazard and a
+   target, then swap `survive` and `fight` and run the same scenario to check
+   your prediction.
+4. Given a frame from the debug view, identify which branch ran and point to
+   the condition or priority rule that explains it. A learner demonstrates
+   this by explaining the trace aloud.
+
+**Three of the four name their own verification**, which is what makes them
+objectives rather than topics: *so their traces match your prediction*,
+*verify that … movement unchanged*, *run the same scenario to check your
+prediction*. LO4 names a person doing something instead, because no file can
+hold the evidence for it.
 
 ### Why this progression
 
@@ -145,27 +166,40 @@ reproduced here unchanged so the comparison is readable.
 
 | # | Predicted | What the tryout showed |
 |---|---|---|
-| **C1** | `RUNNING` is skipped — SUCCESS returned from a move that has not finished, and the symptom looks like a movement bug | **[WRITE THIS]** |
-| **C2** | The tree is read as a state machine — a flag added to "stay" in a branch, which then outranks the tree | **[WRITE THIS]** |
-| **C3** | A condition is given a side effect, because it already computed the direction | **[WRITE THIS]** |
-| **C4** | E3's reorder is not believed until it is run | **[WRITE THIS]** |
+| **C1** | `RUNNING` is skipped — SUCCESS returned from a move that has not finished, and the symptom looks like a movement bug | *pending the tryout* |
+| **C2** | The tree is read as a state machine — a flag added to "stay" in a branch, which then outranks the tree | *pending the tryout* |
+| **C3** | A condition is given a side effect, because it already computed the direction | *pending the tryout* |
+| **C4** | E3's reorder is not believed until it is run | *pending the tryout* |
 
 ### The tryout
 
-> **[WRITE THIS]** Date, who, which exercise, where they got stuck, **their
-> actual words**, what the check told them, and what you changed in the
-> tutorial because of it.
->
-> Assignment 9: *"Do not invent a learner."* If this does not happen, this
-> section says so and every effectiveness claim in this report is labelled
-> **predicted**.
+**Tryout status: Pending.** Learner outcomes in this report are predictions
+until the tryout takes place.
+
+The form it will be recorded in, so that nothing here can be written without
+the tryout having happened:
+
+> On [date], [learner alias], who had [relevant experience], worked through
+> [exercise or tutorial version]. They paused at [specific step] and said,
+> "[verbatim quote, if recorded]." The check displayed [actual output]. I
+> changed [file and section] from [previous wording or instruction] to
+> [revised wording or instruction] because [what the observation showed]. On
+> a second attempt, [observed result, or "This change has not been retested
+> yet."].
+
+Assignment 9: *"Do not invent a learner."* Every bracket above is a thing
+only the tryout can fill, which is why the template is here rather than a
+paragraph that could have been written today.
 
 ### The fresh-clone walkthrough
 
-> **[WRITE THIS]** Clone the tag into an empty folder, import both teaching
-> projects, and follow `TUTORIAL.md` exactly as written. Record every place
-> it breaks — a missing command, a path that is wrong from a clone, a step
-> that assumes something only this machine has — and what you changed.
+**Status: not done.** It is a HUMAN row in `TEST-REPORT.md` §6 and no
+headless run substitutes for it. The form it will be recorded in:
+
+> Cloned tag `a9` into [empty folder]. Imported both teaching projects with
+> [command]. Followed `TUTORIAL.md` from the top. It broke at [step] because
+> [missing command / wrong path from a clone / something only this machine
+> has]. I changed [file and section]. Remaining breaks: [list, or none].
 
 ### What I learned that I had not predicted
 

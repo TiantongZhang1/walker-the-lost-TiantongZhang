@@ -2221,7 +2221,7 @@ cannot, and the script says so in its own output.
 
 | Check | `teach/solution` | `teach/starter` | `SCRIPT ERROR` lines in the starter log |
 |---|---|---|---|
-| `test_e1_composites.gd` | **5 / 0 — PASS** | **5 / 3 — FAIL** | **0** |
+| `test_e1_composites.gd` | **5 / 0 — PASS** | **5 / 4 — FAIL** | **0** |
 | `test_e2_condition.gd` | **4 / 0 — PASS** | **4 / 1 — FAIL** | **0** |
 | `test_e3_priority.gd` | **4 / 0 — PASS** | **4 / 1 — FAIL** | **0** |
 
@@ -2233,6 +2233,7 @@ let the second run overwrite the first, and the pair is the evidence.
 
 ```
 starter test_e1_composites
+  FAIL  a Sequence stops at its failed condition: KeepClear never ran
   FAIL  a Selector stops before Patrol only when a branch above it answered
   FAIL  a Selector stops at the branch that answered: Patrol never ran while
         the hazard was live
@@ -2301,3 +2302,22 @@ godot --headless --path /tmp/verify-a7/godot --import
 `tools/check_reel_tracked.py` reports **OK for all four reels** at this
 revision, which is the different question of whether a file a ledger hashes
 is actually tracked by git.
+
+## 8. A fourth inspect-and-revise, after the author's prose landed
+
+`test_e1_composites.gd` asserted that a node named `HoldPosition` never ran.
+That node had been renamed `KeepClear` in §5's fix. The comparison never
+matched, so the assertion **passed on both projects while measuring
+nothing** — E1 reported 3 starter failures where the truth was 4.
+
+Found by the author writing the learner-facing message for that assertion,
+which made it necessary to check what it observed.
+
+```
+before   starter test_e1_composites   5 checks, 3 failures
+after    starter test_e1_composites   5 checks, 4 failures
+         solution test_e1_composites  5 checks, 0 failures
+```
+
+All six teaching runs re-verified at 60 fps after this fix and after the
+`Agent` → `Guard` rename, `SCRIPT ERROR` 0 in all three starter logs.

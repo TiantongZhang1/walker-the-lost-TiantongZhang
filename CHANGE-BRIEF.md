@@ -103,22 +103,30 @@ tutorial's closing challenge is aimed at them. **[decided]**
 
 ## 3. Learning objectives
 
-> **[AUTHOR]** — Assignment 9: *"You write the learning objectives … in your
-> own words."* The four below are **[proposal]**: a shape to argue with and
-> rewrite, not text to adopt. Rewriting them is the author's first task and
-> `FRICTIONAL.md` records the before and after.
+> **[AUTHOR] — written by Tiantong Zhang, 2026-11-28.** Assignment 9:
+> *"You write the learning objectives … in your own words."* Claude's
+> **[proposal]** draft is in this file's history at the commit before this
+> one; `FRICTIONAL.md` records what changed between the two and why.
 
 | # | After the tutorial, the learner can… | Exercise | Check |
 |---|---|---|---|
-| **LO1** | say what each of `SUCCESS`, `FAILURE` and `RUNNING` means to a *parent* node, and implement `Sequence` and `Selector` so that each stops at the right child | **E1** | `test_e1_composites.gd` |
-| **LO2** | write a condition leaf that reads game state and writes none, and explain why a condition that moves the agent breaks the tree | **E2** | `test_e2_condition.gd` |
-| **LO3** | choose where a branch sits in the tree, and predict what changes when it moves | **E3** | `test_e3_priority.gd` |
-| **LO4** | tell, from a frame of the debug view, which branch ran and why | — | **human only.** §9 |
+| **LO1** | Given the statuses returned by a list of child nodes, predict where a Sequence and a Selector will stop, then implement both nodes so their traces match your prediction. | **E1** | `test_e1_composites.gd` |
+| **LO2** | Implement `TargetInSight` so it detects targets within range and in front of the guard, and verify that checking sight leaves the guard's movement unchanged. | **E2** | `test_e2_condition.gd` |
+| **LO3** | Predict what the guard will do when it sees both a live hazard and a target, then swap `survive` and `fight` and run the same scenario to check your prediction. | **E3** | `test_e3_priority.gd` |
+| **LO4** | Given a frame from the debug view, identify which branch ran and point to the condition or priority rule that explains it. A learner demonstrates this by explaining the trace aloud. | — | **human only.** §9 |
 
 **LO4 has no check and that is the point.** A headless run can assert which
 branch ran; it cannot assert that a person looking at the screen can tell.
 Assignment 9 asks which objectives only a real learner can show, and this is
-the one. **[proposal]**
+the one. The author's last sentence names how it is demonstrated instead —
+*by explaining the trace aloud* — which is a thing a person does and not a
+thing a file has.
+
+**Three of the four name the verification in the objective itself**
+(*"so their traces match your prediction"*, *"verify that … movement
+unchanged"*, *"run the same scenario to check your prediction"*). That was
+not in the draft and it is why these are testable: each one says what would
+show it had been met.
 
 ---
 
@@ -242,11 +250,19 @@ tutorial rather than presented as the only way. **[proposal]**
 
 ## 6. The exercise plan
 
-> **[AUTHOR]** — Assignment 9: *"You write … the exercise designs … in your
-> own words."* The three below are **[proposal]**. The author rewrites the
-> *objective* and the *failure message* of each in their own words; the
+> **[AUTHOR] — the three failure messages below were written by Tiantong
+> Zhang, 2026-11-28**, and are installed verbatim as `WHY_SEQUENCE`,
+> `WHY_SIDE_EFFECT` and `WHY_HURT` in `scripts/teach_checks.py`. The
 > mechanics (what the starter stubs, what the check drives) are
-> implementation and are Claude's to build.
+> implementation and are Claude's.
+>
+> **There are ten messages, not three.** Each exercise's check has several
+> assertions and each has its own `WHY_`. The author owns one per exercise;
+> the remaining seven are Claude's and `SOURCES.md` says so. The one a
+> learner meets first in E2 is `WHY_BLIND`, not the author's
+> `WHY_SIDE_EFFECT` — the starter's sight condition is blind, not
+> side-effecting, so the author's message is the one a learner reaches after
+> their own first fix.
 
 `teach/starter/` and `teach/solution/` are **standalone Godot projects** —
 greybox rectangles, no art from the game, openable without the rest of the
@@ -260,7 +276,7 @@ repository. Each has the same three scenarios and the same `tests/` folder.
 | The learner writes | both composites: `Sequence` stops on the first non-`SUCCESS`; `Selector` stops on the first non-`FAILURE` |
 | The check asserts | with the player out of sight, the guard patrols and **never** enters Chase; with a condition failing inside `survive`, the tree falls through to `fight` rather than holding |
 | A typical wrong answer | returning `SUCCESS` from `Sequence` after a child `FAILURE` |
-| Its failure message | `FAIL  a Sequence whose second child FAILED returned SUCCESS. The guard chased with no player in sight. A Sequence is an AND: it stops at the first child that is not SUCCESS and returns that child's status.` |
+| Its failure message **[AUTHOR]** | `HazardAhead returned FAILURE, but the sequence still ran its action. Check where Sequence.tick() returns the child's status.` |
 
 ### E2 — a condition reads, and only reads · LO2
 
@@ -270,7 +286,7 @@ repository. Each has the same three scenarios and the same `tests/` folder.
 | The learner writes | the distance test, the wall test, and nothing else |
 | The check asserts | the guard switches to Chase **within one decision tick** at 71 px, does not at 73 px, does not through a wall — **and** that the player's position and velocity are byte-identical before and after the tick in which the condition ran |
 | A typical wrong answer | moving the guard inside the condition, so the first tick both decides and acts |
-| Its failure message | `FAIL  PlayerInSight changed the guard's velocity. A condition answers a question; it does not act on the answer. Move the velocity write into MoveToPlayer, which is the node the Selector will choose when this returns SUCCESS.` |
+| Its failure message **[AUTHOR]** | `The guard ended up in different places when both targets were out of sight. Check whether _target_in_sight() changes movement or facing while it checks visibility.` |
 
 ### E3 — where a branch sits is a design decision · LO3
 
@@ -280,7 +296,7 @@ repository. Each has the same three scenarios and the same `tests/` folder.
 | The learner writes | the one line that reorders them, and a sentence in a comment saying what they predicted |
 | The check asserts | the guard survives the kite: it holds while trap 1 is `WARNING` or `FIRING`, and its health is unchanged at the end of the scenario |
 | A typical wrong answer | leaving the order and adding a distance check inside `MoveToPlayer` |
-| Its failure message | `FAIL  the guard walked onto a firing trap while chasing. Both branches are correct on their own. A Selector runs its children in order and stops at the first that does not FAIL, so the order IS the priority — nothing else in the tree encodes it.` |
+| Its failure message **[AUTHOR]** | `The guard chased the target onto a firing hazard. Check whether survive comes before fight in _build_tree().` |
 
 **Every check runs in both projects and must behave differently:**
 

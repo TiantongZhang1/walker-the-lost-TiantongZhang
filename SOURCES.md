@@ -317,8 +317,32 @@ the record of how it went.
 
 **How the proposals were handled.** Claude drafted §3 and §6 as
 **[proposal]** — a shape to argue with — and the brief says so in a box at
-the top. The author rewrote them. `FRICTIONAL.md` records the before and the
-after, which is the only way a reader can tell which words are whose.
+the top. The author rewrote them, in English, themselves. Claude's drafts
+remain in this file's history at the commit before the rewrite, which is the
+only way a reader can tell which words are whose.
+
+**What landed, exactly.**
+
+| | Author's | Claude's |
+|---|---|---|
+| `CHANGE-BRIEF.md` §3 | all four objectives | the two paragraphs of commentary under the table |
+| Exercise failure messages | `WHY_SEQUENCE`, `WHY_SIDE_EFFECT`, `WHY_HURT` | the other **seven** `WHY_` constants |
+| `teach/TUTORIAL.md` | every one of the eleven authored blocks | commands, diagrams, file lists, section headings |
+| `teach/REPORT.md` §1 | the objectives and the note on verification | Part 2 entire |
+| `teach/REPORT.md` §3 | the tryout template and its Pending status | — |
+
+**One block is still the author's to write:** `teach/REPORT.md` §1's *why
+this progression*. It is marked `[WRITE THIS]` and nothing has been written
+into it.
+
+**The author chose to write in English rather than draft in Chinese for
+translation**, which was offered. No sentence of theirs passed through
+Claude.
+
+**A rename the author's words caused.** Their prose called the teaching
+actor *the guard*; the project called it `Agent`. Rather than edit their
+words, which `CLAUDE.md` forbids, the code was renamed to match.
+`FRICTIONAL.md` has what that broke.
 
 ### Claude's
 

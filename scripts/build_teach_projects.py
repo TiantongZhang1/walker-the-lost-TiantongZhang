@@ -23,7 +23,7 @@ them, which is why `teach/TUTORIAL.md` never tells anyone to run it.
 
 **The behaviour tree is copied, not reimplemented.** `godot/features/enemy/
 bt/*.gd` is already game-independent — it imports nothing, knows about no
-scene, and takes the agent as an opaque context. The six files land in both
+scene, and takes the guard as an opaque context. The six files land in both
 projects unchanged, and that is the point the tutorial makes about why a
 behaviour tree is worth the ceremony.
 """
@@ -69,7 +69,7 @@ extends Node2D
 ##
 ## It is the teaching project's stand-in for The Lost's spike trap, and it
 ## keeps the one property that makes the trap interesting: **the TARGET arms
-## it, not the agent.** So the hazard the agent has to wait out is one the
+## it, not the guard.** So the hazard the guard has to wait out is one the
 ## thing it is chasing just walked over, and the interesting behaviour is
 ## not scripted anywhere.
 
@@ -133,7 +133,7 @@ func is_lethal_at(x: float) -> bool:
 TARGET = '''class_name Target
 extends Node2D
 
-## The thing the agent chases. Greybox: a blue rectangle that the scenario
+## The thing the guard chases. Greybox: a blue rectangle that the scenario
 ## moves. It has no behaviour of its own on purpose — every exercise is
 ## about the AGENT, and a target that made its own decisions would make
 ## every check depend on two trees instead of one.
@@ -145,15 +145,15 @@ func take_damage(amount: int) -> void:
 	health = maxi(health - amount, 0)
 '''
 
-AGENT = '''class_name Agent
+AGENT = '''class_name Guard
 extends CharacterBody2D
 
-## A greybox agent decided by a behaviour tree. The tree in `bt/` is copied
+## A greybox guard decided by a behaviour tree. The tree in `bt/` is copied
 ## unchanged from the game this came out of; everything below is the part
 ## that knows about THIS world.
 ##
 ## Read `_build_tree()` first. It is the whole design in twelve lines, and
-## the order of the root Selector's children is the agent's priority.
+## the order of the root Selector's children is the guard's priority.
 
 signal damaged
 
@@ -331,7 +331,7 @@ func _target_in_strike_range(_ctx) -> bool:
 
 ## Stand still -- unless standing still is the problem.
 ##
-## The hazard cycles, and during its cooldown nothing is live, so the agent
+## The hazard cycles, and during its cooldown nothing is live, so the guard
 ## advances. 0.60 s at 56 px/s is 33 px, which is enough to be standing ON
 ## the plate when it re-arms. Holding there is being hit by the thing this
 ## branch exists to avoid. So: step off, then stand.
@@ -415,7 +415,7 @@ TREE_STARTER = """		# EXERCISE E3. Both branches below are correct on their own.
 
 SIGHT_SOLUTION = '''## E2's answer. A condition READS. Notice what is not here: no velocity, no
 ## facing, no _move_dir. By the time this has computed `dx` it is one line
-## from turning the agent to face the target, and that line belongs in
+## from turning the guard to face the target, and that line belongs in
 ## MoveToTarget — the node the Selector will choose when this returns true.
 func _target_in_sight(_ctx) -> bool:
 	if _target == null:
@@ -426,17 +426,17 @@ func _target_in_sight(_ctx) -> bool:
 
 SIGHT_STARTER = '''## EXERCISE E2. Replace the body.
 ##
-## Return true when the target is within SIGHT_PX of this agent AND on the
-## side the agent is facing. `facing` is +1 for east and -1 for west.
+## Return true when the target is within SIGHT_PX of this guard AND on the
+## side the guard is facing. `facing` is +1 for east and -1 for west.
 ##
-## It parses and runs as it stands, so the arena opens and the agent
+## It parses and runs as it stands, so the arena opens and the guard
 ## patrols; it just never sees anything.
 func _target_in_sight(_ctx) -> bool:
 	return false'''
 
 ARENA = '''[gd_scene load_steps=8 format=3]
 
-[ext_resource type="Script" path="res://agent.gd" id="1_agent"]
+[ext_resource type="Script" path="res://guard.gd" id="1_guard"]
 [ext_resource type="Script" path="res://target.gd" id="2_target"]
 [ext_resource type="Script" path="res://hazard.gd" id="3_hazard"]
 [ext_resource type="Script" path="res://arena.gd" id="4_arena"]
@@ -493,20 +493,20 @@ offset_right = 10.0
 offset_bottom = 2.0
 color = Color(0.5, 0.5, 0.54, 1)
 
-[node name="Agent" type="CharacterBody2D" parent="."]
+[node name="Guard" type="CharacterBody2D" parent="."]
 position = Vector2(100, 120)
 collision_layer = 4
 collision_mask = 1
-script = ExtResource("1_agent")
+script = ExtResource("1_guard")
 
-[node name="Plate" type="ColorRect" parent="Agent"]
+[node name="Plate" type="ColorRect" parent="Guard"]
 offset_left = -6.0
 offset_top = -12.0
 offset_right = 6.0
 offset_bottom = 12.0
 color = Color(0.68, 0.42, 0.3, 1)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Agent"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Guard"]
 shape = SubResource("RectangleShape2D_body")
 
 [node name="Target" type="Node2D" parent="."]
@@ -523,12 +523,12 @@ color = Color(0.4, 0.55, 0.78, 1)
 
 ARENA_GD = '''extends Node2D
 
-## The arena: a floor, an agent, a target, a hazard and a pillar.
+## The arena: a floor, a guard, a target, a hazard and a pillar.
 ##
 ## Its only job is the one thing a scenario has to do every frame — tell the
 ## hazards where the target is, so that the TARGET arms them. That is the
 ## property worth keeping from the game this came out of: the hazard the
-## agent must wait out is one the thing it is chasing just walked over.
+## guard must wait out is one the thing it is chasing just walked over.
 ##
 ## The pillar starts hidden and disabled. It is for the tutorial's closing
 ## challenge, which is occlusion.
@@ -567,11 +567,11 @@ def build(flavour: str, tests: dict[str, str]) -> None:
 	for src in sorted(BT_SRC.glob("*.gd")):
 		shutil.copy2(src, out / "bt" / src.name)
 
-	agent = AGENT.replace("{TREE_SURVIVE_FIGHT}",
+	guard = AGENT.replace("{TREE_SURVIVE_FIGHT}",
 		TREE_SOLUTION if flavour == "solution" else TREE_STARTER)
-	agent = agent.replace("{TARGET_IN_SIGHT}",
+	guard = guard.replace("{TARGET_IN_SIGHT}",
 		SIGHT_SOLUTION if flavour == "solution" else SIGHT_STARTER)
-	write(out / "agent.gd", check_source(agent, "agent.gd"))
+	write(out / "guard.gd", check_source(guard, "guard.gd"))
 	write(out / "target.gd", TARGET)
 	write(out / "hazard.gd", HAZARD)
 	write(out / "arena.gd", ARENA_GD)
@@ -651,7 +651,7 @@ def main() -> int:
 	if bad:
 		sys.exit("checks differ between the projects: %s" % ", ".join(bad))
 	print("  every check is byte-identical in both projects")
-	print("  now re-import both, or `Agent` is not a type:")
+	print("  now re-import both, or `Guard` is not a type:")
 	for flavour in ("solution", "starter"):
 		print("    godot --headless --path teach/%s --import" % flavour)
 	return 0
