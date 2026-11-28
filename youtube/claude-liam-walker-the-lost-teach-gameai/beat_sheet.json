@@ -69,10 +69,12 @@
             "runningText": "RECONSTRUCTION - this prompt was never sent",
             "modelLabel": "Claude Opus 5",
             "effortLabel": "High",
-            "durationSeconds": 22.1
+            "durationSeconds": 20.89
           }
         }
-      }
+      },
+      "actual_duration_s": 20.89,
+      "audio_file": "mp3/beat-B00.mp3"
     },
     {
       "beat_id": "B01",
@@ -112,10 +114,12 @@
               "32 checks, 0 failures"
             ],
             "measuredLabel": "measured 2026-11-28",
-            "durationSeconds": 34.2
+            "durationSeconds": 33.1
           }
         }
-      }
+      },
+      "actual_duration_s": 33.1,
+      "audio_file": "mp3/beat-B01.mp3"
     },
     {
       "beat_id": "B02",
@@ -168,20 +172,22 @@
             ],
             "cues": [
               {
-                "at": 5.38,
+                "at": 6.1,
                 "line": 30,
                 "text": "three, and only three"
               },
               {
-                "at": 18.83,
+                "at": 21.35,
                 "line": 34,
                 "text": "a StringName: it is a dict key every tick"
               }
             ],
-            "durationSeconds": 26.9
+            "durationSeconds": 30.5
           }
         }
-      }
+      },
+      "actual_duration_s": 30.5,
+      "audio_file": "mp3/beat-B02.mp3"
     },
     {
       "beat_id": "B03",
@@ -234,20 +240,22 @@
             ],
             "cues": [
               {
-                "at": 7.14,
+                "at": 6.95,
                 "line": 21,
                 "text": "the stop IS the semantics"
               },
               {
-                "at": 16.32,
+                "at": 15.89,
                 "line": 23,
                 "text": "every child succeeded"
               }
             ],
-            "durationSeconds": 20.4
+            "durationSeconds": 19.86
           }
         }
-      }
+      },
+      "actual_duration_s": 19.86,
+      "audio_file": "mp3/beat-B03.mp3"
     },
     {
       "beat_id": "B04",
@@ -300,20 +308,22 @@
             ],
             "cues": [
               {
-                "at": 10.85,
+                "at": 9.53,
                 "line": 17,
                 "text": "not FAILURE - so it stops"
               },
               {
-                "at": 20.48,
+                "at": 18.0,
                 "line": 19,
                 "text": "nobody could do it"
               }
             ],
-            "durationSeconds": 24.1
+            "durationSeconds": 21.18
           }
         }
-      }
+      },
+      "actual_duration_s": 21.18,
+      "audio_file": "mp3/beat-B04.mp3"
     },
     {
       "beat_id": "B05",
@@ -366,20 +376,22 @@
             ],
             "cues": [
               {
-                "at": 6.12,
+                "at": 5.47,
                 "line": 112,
                 "text": "the root, and its order is the priority"
               },
               {
-                "at": 15.3,
+                "at": 13.68,
                 "line": 113,
                 "text": "asked first, every tick"
               }
             ],
-            "durationSeconds": 20.4
+            "durationSeconds": 18.24
           }
         }
-      }
+      },
+      "actual_duration_s": 18.24,
+      "audio_file": "mp3/beat-B05.mp3"
     },
     {
       "beat_id": "B06",
@@ -397,8 +409,8 @@
         "capture": "take-p",
         "evidence_media": "capture/take-p.mp4",
         "window_s": [
-          0.8,
-          10.4
+          0.2,
+          11.53
         ],
         "show": [
           {
@@ -414,7 +426,9 @@
             "event": "the leaf label still reads Patrol"
           }
         ]
-      }
+      },
+      "actual_duration_s": 11.33,
+      "audio_file": "mp3/beat-B06.mp3"
     },
     {
       "beat_id": "B07",
@@ -467,20 +481,22 @@
             ],
             "cues": [
               {
-                "at": 13.6,
+                "at": 14.41,
                 "line": 191,
                 "text": "frames, not seconds"
               },
               {
-                "at": 27.2,
+                "at": 28.82,
                 "line": 193,
                 "text": "one decision"
               }
             ],
-            "durationSeconds": 34.0
+            "durationSeconds": 36.03
           }
         }
-      }
+      },
+      "actual_duration_s": 36.03,
+      "audio_file": "mp3/beat-B07.mp3"
     },
     {
       "beat_id": "B08",
@@ -499,7 +515,7 @@
         "evidence_media": "capture/take-c.mp4",
         "window_s": [
           6.6,
-          10.8
+          11.12
         ],
         "show": [
           {
@@ -515,7 +531,9 @@
             "event": "the strike box flashes at sixteen pixels"
           }
         ]
-      }
+      },
+      "actual_duration_s": 4.52,
+      "audio_file": "mp3/beat-B08.mp3"
     },
     {
       "beat_id": "B09",
@@ -568,29 +586,31 @@
             ],
             "cues": [
               {
-                "at": 24.31,
+                "at": 22.75,
                 "line": 326,
                 "text": "FAILURE - and the guard keeps coming"
               },
               {
-                "at": 37.57,
+                "at": 35.16,
                 "line": 329,
                 "text": "the window is open"
               }
             ],
-            "durationSeconds": 44.2
+            "durationSeconds": 41.36
           }
         }
-      }
+      },
+      "actual_duration_s": 41.36,
+      "audio_file": "mp3/beat-B09.mp3"
     },
     {
       "beat_id": "B10",
       "act": "RESULT",
       "role_note": "SHOW 5/8. take c again, a later window: the cooldown made visible. SHOTLIST.md records that two beats draw from one take.",
-      "narration_text": "Strike fails during the cooldown, so the guard closes instead of freezing. Then the player outruns it.",
+      "narration_text": "Strike fails during the cooldown, so the guard closes instead of freezing.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 4.8,
+      "estimated_duration_s": 3.4,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -600,7 +620,7 @@
         "evidence_media": "capture/take-c.mp4",
         "window_s": [
           9.4,
-          14.2
+          13.97
         ],
         "show": [
           {
@@ -612,7 +632,9 @@
             "event": "the guard closes rather than holding"
           }
         ]
-      }
+      },
+      "actual_duration_s": 4.57,
+      "audio_file": "mp3/beat-B10.mp3"
     },
     {
       "beat_id": "B11",
@@ -631,7 +653,7 @@
         "evidence_media": "capture/take-k.mp4",
         "window_s": [
           0.9,
-          7.7
+          8.07
         ],
         "show": [
           {
@@ -651,7 +673,9 @@
             "event": "the spikes fire on empty plate"
           }
         ]
-      }
+      },
+      "actual_duration_s": 7.17,
+      "audio_file": "mp3/beat-B11.mp3"
     },
     {
       "beat_id": "B12",
@@ -684,7 +708,9 @@
             "event": "the armed column is highlighted on tick 17"
           }
         ]
-      }
+      },
+      "actual_duration_s": 44.18,
+      "audio_file": "mp3/beat-B12.mp3"
     },
     {
       "beat_id": "B13",
@@ -702,8 +728,8 @@
         "capture": "take-d",
         "evidence_media": "capture/take-d.mp4",
         "window_s": [
-          3.6,
-          8.4
+          1.7,
+          8.76
         ],
         "show": [
           {
@@ -719,7 +745,9 @@
             "event": "the tick counter stops moving"
           }
         ]
-      }
+      },
+      "actual_duration_s": 7.06,
+      "audio_file": "mp3/beat-B13.mp3"
     },
     {
       "beat_id": "B14",
@@ -752,7 +780,9 @@
             "event": "the over-estimate caveat lands"
           }
         ]
-      }
+      },
+      "actual_duration_s": 33.85,
+      "audio_file": "mp3/beat-B14.mp3"
     },
     {
       "beat_id": "B15",
@@ -805,20 +835,22 @@
             ],
             "cues": [
               {
-                "at": 18.41,
+                "at": 19.45,
                 "line": 18,
                 "text": "the status is thrown away"
               },
               {
-                "at": 23.14,
+                "at": 24.46,
                 "line": 19,
                 "text": "and it says this regardless"
               }
             ],
-            "durationSeconds": 26.3
+            "durationSeconds": 27.79
           }
         }
-      }
+      },
+      "actual_duration_s": 27.79,
+      "audio_file": "mp3/beat-B15.mp3"
     },
     {
       "beat_id": "B16",
@@ -851,7 +883,9 @@
             "event": "the solution run replaces it, 5 of 5"
           }
         ]
-      }
+      },
+      "actual_duration_s": 29.5,
+      "audio_file": "mp3/beat-B16.mp3"
     },
     {
       "beat_id": "B17",
@@ -884,7 +918,9 @@
             "event": "the swapped order holds on screen"
           }
         ]
-      }
+      },
+      "actual_duration_s": 32.19,
+      "audio_file": "mp3/beat-B17.mp3"
     },
     {
       "beat_id": "B18",
@@ -928,10 +964,12 @@
               "PLANNED         occlusion in the teaching arena; a flee branch at low health"
             ],
             "verdictLabel": "measured where it says measured",
-            "durationSeconds": 38.2
+            "durationSeconds": 39.27
           }
         }
-      }
+      },
+      "actual_duration_s": 39.27,
+      "audio_file": "mp3/beat-B18.mp3"
     },
     {
       "beat_id": "B19",
@@ -970,10 +1008,12 @@
             "runningText": "one change, one check, one surprise",
             "modelLabel": "teach/starter",
             "effortLabel": "20 minutes",
-            "durationSeconds": 26.9
+            "durationSeconds": 26.43
           }
         }
-      }
+      },
+      "actual_duration_s": 26.43,
+      "audio_file": "mp3/beat-B19.mp3"
     },
     {
       "beat_id": "B20",
@@ -1002,7 +1042,8 @@
             "durationSeconds": 5.0
           }
         }
-      }
+      },
+      "actual_duration_s": 5.0
     }
   ]
 }

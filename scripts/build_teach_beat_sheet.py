@@ -363,7 +363,7 @@ def beats():
         "The overlay is on. F10, the same key a player presses. Patrol is "
         "the root Selector's last child, so every tick that reads Patrol is "
         "a tick where survive and fight both answered FAILURE.",
-        "p", [0.80, 12.03],
+        "p", [0.20, 12.03],
         [
             {"at": 0.05, "event": "the sight cone and the lookahead box are drawn"},
             {"at": 0.45, "event": "the guard reaches a post and turns"},
@@ -440,8 +440,8 @@ def beats():
         "B10", "RESULT",
         "SHOW 5/8. take c again, a later window: the cooldown made visible. "
         "SHOTLIST.md records that two beats draw from one take.",
-        "Strike fails during the cooldown, so the guard closes instead of "
-        "freezing. Then the player outruns it.",
+        "Strike fails during the cooldown, so the guard closes instead "
+        "of freezing.",
         "c", [9.40, 14.32],
         [
             {"at": 0.15, "event": "the strike box disappears"},
@@ -497,7 +497,7 @@ def beats():
         "never used, finally touching something - and a tree that stops.",
         "Three swings. Assignment seven's sword, which had never touched "
         "anything, finally touching something. Watch the tick counter.",
-        "d", [3.60, 8.82],
+        "d", [1.70, 8.82],
         [
             {"at": 0.25, "event": "the first swing lands"},
             {"at": 0.70, "event": "the guard's health reaches zero"},

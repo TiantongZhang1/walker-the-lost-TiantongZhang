@@ -1,0 +1,287 @@
+{
+  "schema_version": 1,
+  "game": {
+    "name": "walker-the-lost-TiantongZhang",
+    "build_id": "88b4f5a69dab24f8bed331ced4f0a69bf85f845bbcaa9720eb40af194df81fb8"
+  },
+  "scope": "A technique-teaching film, not a complete walkthrough of The Lost. The inventory is the behaviour tree's observable rules (CHANGE-BRIEF.md 4.1, R1-R8) plus the debug view. The room's traps, particles, shaders, audio and the player's move set are Assignments 5, 6 and 7 and were filmed in those reels; they are not claimed here and are not listed as planned, because they are neither.",
+  "times": "Every start_s/action_s/end_s is resolved at build time by a predicate over the take's own decision log by scripts/build_teach_coverage.py. None is typed.",
+  "captures": {
+    "take-c": {
+      "path": "capture/take-c.mp4",
+      "sha256": "a8272cc2f17598c417e456f1bc73f8b7666c427c303ce37c8020eda4e62de47c",
+      "build_id": "88b4f5a69dab24f8bed331ced4f0a69bf85f845bbcaa9720eb40af194df81fb8",
+      "method": "scripted-input",
+      "input_log": "capture/logs/take-c-inputs.jsonl",
+      "driver": "godot/tests/capture_guard.gd",
+      "note": "Movie Maker, --fixed-fps 60, native 3840x2160. Offline rendering: this is not evidence of real-time frame rate. Scripted input through Input.parse_input_event and the project's own input map; not a human playtest."
+    },
+    "take-d": {
+      "path": "capture/take-d.mp4",
+      "sha256": "5a9fae3d19c83e71a69dcfbad89018db061eed1eaa2b7b40fae110043894e979",
+      "build_id": "88b4f5a69dab24f8bed331ced4f0a69bf85f845bbcaa9720eb40af194df81fb8",
+      "method": "scripted-input",
+      "input_log": "capture/logs/take-d-inputs.jsonl",
+      "driver": "godot/tests/capture_guard.gd",
+      "note": "Movie Maker, --fixed-fps 60, native 3840x2160. Offline rendering: this is not evidence of real-time frame rate. Scripted input through Input.parse_input_event and the project's own input map; not a human playtest."
+    },
+    "take-k": {
+      "path": "capture/take-k.mp4",
+      "sha256": "1608882d3721fce1adce7d2380ce6265ff678d1215f790ae528acb4dc520ed5b",
+      "build_id": "88b4f5a69dab24f8bed331ced4f0a69bf85f845bbcaa9720eb40af194df81fb8",
+      "method": "scripted-input",
+      "input_log": "capture/logs/take-k-inputs.jsonl",
+      "driver": "godot/tests/capture_guard.gd",
+      "note": "Movie Maker, --fixed-fps 60, native 3840x2160. Offline rendering: this is not evidence of real-time frame rate. Scripted input through Input.parse_input_event and the project's own input map; not a human playtest."
+    },
+    "take-p": {
+      "path": "capture/take-p.mp4",
+      "sha256": "b154a4e8aa80d0bc8e56e3991de7dcdc29ad384fc625fa142cae694f462c36fe",
+      "build_id": "88b4f5a69dab24f8bed331ced4f0a69bf85f845bbcaa9720eb40af194df81fb8",
+      "method": "scripted-input",
+      "input_log": "capture/logs/take-p-inputs.jsonl",
+      "driver": "godot/tests/capture_guard.gd",
+      "note": "Movie Maker, --fixed-fps 60, native 3840x2160. Offline rendering: this is not evidence of real-time frame rate. Scripted input through Input.parse_input_event and the project's own input map; not a human playtest."
+    }
+  },
+  "features": [
+    {
+      "id": "debug-view-toggle",
+      "status": "implemented",
+      "rule": "CHANGE-BRIEF.md 4.5",
+      "evidence": [
+        {
+          "capture": "take-p",
+          "beat_id": "B06",
+          "start_s": 0.05,
+          "action_s": 0.25,
+          "end_s": 2.25,
+          "observation": "The overlay appears at the third decision tick, overlay up: F10 was pressed through the real input map before the take began, and the probe records the debug node's own `visible` as true on 705 of 721 frames, the gap being the settle before the press.",
+          "riff": "The overlay is a sibling node that reads `bt_trace` and draws; it writes nothing and the guard never learns it exists. The price of that purity is that the trace is built on every tick whether anyone is looking or not - 10 PackedStringArray refills a second per guard, invisible at 8 agents and not at 800."
+        }
+      ]
+    },
+    {
+      "id": "patrol-is-the-last-resort",
+      "status": "implemented",
+      "rule": "R1",
+      "evidence": [
+        {
+          "capture": "take-p",
+          "beat_id": "B06",
+          "start_s": 0.05,
+          "action_s": 0.25,
+          "end_s": 3.25,
+          "observation": "120 of the take's 121 decisions end at Patrol, and `PlayerInSight` and `ArmedTrapAhead` answered SUCCESS on none of them. Patrol is the root Selector's third and last child, so every one of those ticks is a tick where the two branches above it failed.",
+          "riff": "Making the fallback a real branch rather than an else-clause is what lets the debug view name it: the overlay reads Patrol RUNNING because Patrol is a node that ran, not because nothing else did."
+        }
+      ]
+    },
+    {
+      "id": "patrol-turn-and-dwell",
+      "status": "implemented",
+      "rule": "R1",
+      "evidence": [
+        {
+          "capture": "take-p",
+          "beat_id": "B06",
+          "start_s": 0.65,
+          "action_s": 1.45,
+          "end_s": 2.65,
+          "observation": "The guard reaches a post and `facing` flips within one decision tick; five turns in the take. The dwell that follows is DWELL_SECONDS plus a seeded jitter from the guard's own RandomNumberGenerator instance, never `randomize()`.",
+          "riff": "The jitter is per-instance and seeded from an exported `rng_seed`, which is the difference between eight guards that look independent and eight guards whose run cannot be reproduced. A global `randomize()` would have cost R8."
+        }
+      ]
+    },
+    {
+      "id": "tree-re-entered-from-the-root",
+      "status": "implemented",
+      "rule": "R7",
+      "evidence": [
+        {
+          "capture": "take-p",
+          "beat_id": "B06",
+          "start_s": 4.55,
+          "action_s": 6.05,
+          "end_s": 8.05,
+          "observation": "Every one of the 121 recorded traces in this take begins with `root`. Nothing in the guard remembers which branch ran last; the trace is cleared at the top of each decision and rebuilt in visit order.",
+          "riff": "This is the line between a behaviour tree and a state machine, and it is the thing a counter cannot tell you - so it is asserted on the first element of every trace rather than believed."
+        }
+      ]
+    },
+    {
+      "id": "sight-is-a-facing-cone",
+      "status": "implemented",
+      "rule": "R2, revision 9.0.1",
+      "evidence": [
+        {
+          "capture": "take-c",
+          "beat_id": "B08",
+          "start_s": 7.05,
+          "action_s": 7.65,
+          "end_s": 8.85,
+          "observation": "`PlayerInSight` answers SUCCESS for the first time with the player 70 px west of the guard and the guard facing west. Distance alone is a circle; the rule is distance AND side, and the overlay draws the half-disc rather than a radius for that reason.",
+          "riff": "It became a cone because a raycast could not be tested here: this room has a floor and two outer walls and no interior geometry at all, so 'no wall between us' would have been code returning one answer forever under a check that passed for an unrelated reason."
+        }
+      ]
+    },
+    {
+      "id": "chase-within-one-decision-tick",
+      "status": "implemented",
+      "rule": "R2",
+      "evidence": [
+        {
+          "capture": "take-c",
+          "beat_id": "B08",
+          "start_s": 7.25,
+          "action_s": 7.65,
+          "end_s": 9.15,
+          "observation": "The deciding leaf changes from Patrol to MoveToPlayer on the first tick after the player enters the cone - 0.100 s, one decision interval, not one frame and not one second.",
+          "riff": "The guard moves at 56 px/s against the player's 96, which is a deliberate loss: a guard that can win a footrace removes the trap from the fight, and the trap is what this room is about."
+        }
+      ]
+    },
+    {
+      "id": "strike-window-and-cooldown",
+      "status": "implemented",
+      "rule": "R3",
+      "evidence": [
+        {
+          "capture": "take-c",
+          "beat_id": "B08",
+          "start_s": 8.15,
+          "action_s": 8.75,
+          "end_s": 9.75,
+          "observation": "`Attack.monitoring` opens for STRIKE_ACTIVE 0.100 s - six physics frames - and the player's health drops by one. The next strike cannot begin for STRIKE_COOLDOWN 0.800 s.",
+          "riff": "The window is the guard's only write outside itself, and it goes through the player's own public `take_damage` - the same call the spike trap already makes. Revision 9.0.2 named that exception before it was taken, rather than quietly widening R6 afterwards."
+        }
+      ]
+    },
+    {
+      "id": "failure-falls-through-to-the-chase",
+      "status": "implemented",
+      "rule": "R3",
+      "evidence": [
+        {
+          "capture": "take-c",
+          "beat_id": "B08",
+          "start_s": 8.45,
+          "action_s": 8.85,
+          "end_s": 9.65,
+          "observation": "One tick after a strike, with the player still inside STRIKE_PX, the deciding leaf is MoveToPlayer: `Strike` returned FAILURE because its cooldown is running, and the `engage` Selector fell through to its second child.",
+          "riff": "This is the only place in this tree where the difference between the three statuses is visible at all. Every action here is the last child of its Sequence, so SUCCESS and RUNNING are interchangeable; FAILURE is the one that changes what you see."
+        }
+      ]
+    },
+    {
+      "id": "trap-branch-outranks-the-chase",
+      "status": "implemented",
+      "rule": "R4",
+      "evidence": [
+        {
+          "capture": "take-k",
+          "beat_id": "B11",
+          "start_s": 1.05,
+          "action_s": 1.55,
+          "end_s": 2.75,
+          "observation": "Tick 16: deciding leaf MoveToPlayer, PlayerInSight SUCCESS. Tick 17, 0.100 s later: deciding leaf KeepClear, ArmedTrapAhead SUCCESS, and PlayerInSight is absent from the status dictionary entirely - the Selector stopped at `survive` and `fight` was never visited. On that tick the player is 56.8 px away on the side the guard faces, which is visible by the guard's own rule.",
+          "riff": "Nothing in guard.gd says a trap beats a player. The word priority is not in the file. `survive` is written above `fight` in the root Selector's child list, and that list order is the entire mechanism - which is why the claim has to be made across a PAIR of ticks: on the tick it mattered, the tree had already stopped asking."
+        }
+      ]
+    },
+    {
+      "id": "the-player-arms-the-trap",
+      "status": "implemented",
+      "rule": "R4",
+      "evidence": [
+        {
+          "capture": "take-k",
+          "beat_id": "B11",
+          "start_s": 1.05,
+          "action_s": 1.65,
+          "end_s": 2.45,
+          "observation": "The trap's DetectArea masks layer 2 and the guard's body is on layer 3, so the guard cannot arm it. The player steps 15 px east across the detect edge at x 175 and straight back out - 0.36 s, inside the 0.40 s warning - and the hazard that stops the guard is one the player set.",
+          "riff": "That is a mechanic nobody designed. It falls out of a collision mask written in Assignment 5 and a branch order written in Assignment 9, and it is the most interesting thing in the room."
+        }
+      ]
+    },
+    {
+      "id": "the-hold-ends-and-the-chase-resumes",
+      "status": "implemented",
+      "rule": "R4",
+      "evidence": [
+        {
+          "capture": "take-k",
+          "beat_id": "B11",
+          "start_s": 1.85,
+          "action_s": 2.25,
+          "end_s": 3.45,
+          "observation": "The hold lasts 0.58 s - WARN_SECONDS 0.40 plus FIRE_SECONDS 0.18, exactly as long as the spikes are a threat - and then `ArmedTrapAhead` fails, `survive` fails with it, and `fight` is asked again for the first time in six ticks.",
+          "riff": "Recovery is the half of a feature demos leave out. Nothing here remembers that it was holding: the tree is re-entered from the root and the trap simply stops being true."
+        }
+      ]
+    },
+    {
+      "id": "damage-from-the-players-swing",
+      "status": "implemented",
+      "rule": "R5",
+      "evidence": [
+        {
+          "capture": "take-d",
+          "beat_id": "B13",
+          "start_s": 3.85,
+          "action_s": 4.45,
+          "end_s": 5.45,
+          "observation": "The guard's health drops from 3 to 2 on the frame the player's `Hitbox` reports `body_entered`. The hitbox carries `monitorable = false`, so no area in this game can see it; the guard subscribes to its signal instead, and no player file changes.",
+          "riff": "Assignment 7 measured this window at 0.133 s, pinned it at 30, 60 and 144, filmed it, and wrote that it had never touched anything. It touches something now - but only to the east: the hitbox is a direct child of Player at (10, -4) and nothing mirrors it, which is a defect this film states and does not fix."
+        }
+      ]
+    },
+    {
+      "id": "a-dead-guard-stops-deciding",
+      "status": "implemented",
+      "rule": "R5",
+      "evidence": [
+        {
+          "capture": "take-d",
+          "beat_id": "B13",
+          "start_s": 5.15,
+          "action_s": 5.95,
+          "end_s": 8.75,
+          "observation": "The last decision in the log is tick 60 at 5.95 s with the guard on 1 health. The third swing takes it to 0 at frame 362, and no further decision row exists for the remaining 167 frames of the take - the driver's verdict line records `0 decisions in the 166 frames after`.",
+          "riff": "The gate is in `_physics_process`, not in the tree: a dead guard is not a tree whose branches all fail, it is a tree that is not asked. Those are different, and only one of them costs nothing."
+        }
+      ]
+    },
+    {
+      "id": "sight-occlusion",
+      "status": "planned",
+      "reason": "The room has no interior geometry to be blocked by, so a raycast could never fail here. Revision 9.0.1 made sight a cone for that reason. The teaching arena has a pillar waiting and it is the tutorial's closing challenge.",
+      "evidence": []
+    },
+    {
+      "id": "flee-at-low-health",
+      "status": "planned",
+      "reason": "A fourth branch is one more idea in a tutorial that already has three. It is the tutorial's second challenge.",
+      "evidence": []
+    },
+    {
+      "id": "blackboard-shared-between-agents",
+      "status": "planned",
+      "reason": "There is one guard. A blackboard is the right answer the moment two agents must share what they know, and this tree would have to grow one; `bt_node.gd` says so rather than implying the context object is the only way.",
+      "evidence": []
+    },
+    {
+      "id": "eight-guards-in-the-room",
+      "status": "planned",
+      "reason": "The design allows eight and cost_behaviour_tree.gd measures eight. The shipped scene has one, because a 640 x 360 room with eight guards is a different game.",
+      "evidence": []
+    },
+    {
+      "id": "stagger-and-hit-reaction",
+      "status": "planned",
+      "reason": "Nothing interrupts the strike. There is no stagger and no hit-reaction clip; the guard's only presentation is its facing.",
+      "evidence": []
+    }
+  ]
+}
