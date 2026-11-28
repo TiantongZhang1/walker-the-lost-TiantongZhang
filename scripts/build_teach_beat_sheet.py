@@ -269,6 +269,68 @@ def beats():
             {"at": 0.70, "event": "the correction is struck through and rewritten"},
         ]))
 
+    out.append(graphic(
+        "B01A", "RESULT",
+        "EXPLAIN 1/6. Why games reach for this structure - and the one "
+        "thing this film is NOT allowed to claim, said before the claim "
+        "would have been made.",
+        "Why a game wants this, on the left - and they are all the same "
+        "reason. Priority stops being code and becomes a list you can point "
+        "at. Now the part I am not going to do. I am not going to tell you "
+        "that some famous game's enemies run on a behaviour tree, because I "
+        "have not read a talk, a postmortem or an interview that says so, "
+        "and claims about a shipped game's AI are mostly folklore passed "
+        "between blog posts. Behaviour trees are a common structure for NPC "
+        "decision-making. That is a general statement and I am attaching it "
+        "to no title.",
+        "ClaudeVerdictArtifact",
+        {
+            "title": "Why a tree",
+            "subtitle": "and what this film will not claim",
+            "artifactLines": [
+                "PRIORITY IS READABLE   child order IS the priority. No weights, no scores.",
+                "BRANCHES COMPOSE       a branch does not know what the others are",
+                "RE-ENTRY IS FREE       the root is asked again every tick, so a higher",
+                "                       branch interrupts a lower one with no extra code",
+                "SMALL VOCABULARY       three return values, two composites",
+                "",
+                "NOT CLAIMED            no commercial game's AI is named in this film.",
+                "                       No talk, postmortem or interview was read.",
+            ],
+            "verdictLabel": "general statement, attached to no title",
+        },
+        "artifact-reveal",
+        [
+            {"at": 0.06, "event": "the four reasons land"},
+            {"at": 0.74, "event": "the NOT CLAIMED row holds alone"},
+        ]))
+
+    out.append(still(
+        "B01B", "RESULT",
+        "EXPLAIN 2/6. The learner, and the four learning objectives - the "
+        "author's own words, ON SCREEN and not spoken, read out of "
+        "CHANGE-BRIEF.md section 3 at build time.",
+        "Who this is for. A Godot four programmer who can write GDScript and "
+        "has never written game AI - so loops and signals and the scene tree "
+        "are assumed, and every AI idea is not. The four objectives are on "
+        "screen. They are the author's own words and I am not going to read "
+        "them to you, because the assignment puts the objectives in the "
+        "student's hands and a synthetic voice reading them would blur that. "
+        "Read them yourself, and notice that three of the four name, inside "
+        "themselves, the thing that would show they had been met. That is "
+        "what makes them objectives and not topics. The fourth names a "
+        "person instead - and it has no check, on purpose, because whether "
+        "someone looking at a screen can tell which branch ran is not a "
+        "property of any file.",
+        "media/B01B.png", "The learner and the objectives",
+        "CHANGE-BRIEF.md section 3",
+        "the author's four objectives, parsed from the brief at build time",
+        [
+            {"at": 0.10, "event": "the learner line holds"},
+            {"at": 0.40, "event": "the four objectives are framed"},
+            {"at": 0.86, "event": "LO4's missing check holds"},
+        ]))
+
     # ================================================================ EXPLAIN
     out.append(workbench(
         "B02", "BUILD",
@@ -559,13 +621,13 @@ def beats():
         "on the solution.",
         "So here is the check. Five assertions, four of them red on the "
         "starter, and not one of them a crash - the assignment is explicit "
-        "that a script error is the wrong reason to fail. Read the message. A "
-        "Selector must stop at the first child that does not fail. Here the "
-        "hazard branch answered, and the trace shows Patrol ran anyway, so "
-        "every branch is acting on the same tick and the last one to write "
-        "the move direction wins. That is not a stack trace. It names what "
-        "was observed, and then what to change. The same file against the "
-        "solution: five of five.",
+        "that a script error is the wrong reason to fail, because a learner "
+        "who gets one has only learned that the starter is broken. Now read "
+        "the message. A Selector must stop at the first child that does not "
+        "fail. Here the hazard branch answered, and the trace shows Patrol "
+        "ran anyway, so every branch in the tree is acting on the same tick "
+        "and the last one to write the move direction wins. That is not a "
+        "stack trace. It names what was observed, and then what to change.",
         "media/B16.png", "E1: four red, then five green",
         "evidence/a9/e1-starter.txt",
         "both runs of one byte-identical check",
@@ -573,6 +635,43 @@ def beats():
             {"at": 0.08, "event": "the starter run is framed"},
             {"at": 0.40, "event": "the failure message is read"},
             {"at": 0.82, "event": "the solution run replaces it, 5 of 5"},
+        ]))
+
+    out.append(workbench(
+        "B16A", "TURN",
+        "TRY, the fix. Four lines, and the diff against the stub is the "
+        "whole of exercise one.",
+        "Here is the fix, and it is four lines. Keep the child's status in a "
+        "variable. If it is not SUCCESS, return it - immediately, without "
+        "running the rest. Only if every child succeeded do you fall out of "
+        "the loop and return SUCCESS yourself. That is the entire difference "
+        "between a tree and a list, and the Selector's fix is the same four "
+        "lines with FAILURE in place of SUCCESS.",
+        "The fix", "teach/solution/bt/bt_sequence.gd", 18, 23,
+        [
+            {"label": "The change", "value": "keep the status, and return it the moment it is not SUCCESS"},
+            {"label": "Selector", "value": "the same four lines with FAILURE for SUCCESS"},
+        ],
+        [
+            {"at": 0.35, "line": 20, "text": "keep it"},
+            {"at": 0.70, "line": 22, "text": "and return it, now"},
+        ]))
+
+    out.append(still(
+        "B16B", "TURN",
+        "TRY, the check passing. The SAME file, byte for byte, that printed "
+        "four failures a minute ago.",
+        "And the same check again. Not a different check, not a relaxed one "
+        "- the same file, byte for byte. A script generates both projects "
+        "from one source and asserts with filecmp that the two copies are "
+        "identical, because an exercise whose check differs between the "
+        "starter and the solution is not an exercise. Five of five.",
+        "media/B16B.png", "E1 on the solution",
+        "evidence/a9/e1-solution.txt",
+        "the same byte-identical check, on the other project",
+        [
+            {"at": 0.12, "event": "the five PASS lines are framed"},
+            {"at": 0.72, "event": "the byte-identical note holds"},
         ]))
 
     out.append(still(
@@ -644,6 +743,30 @@ def beats():
             {"at": 0.06, "event": "the artifact card opens"},
             {"at": 0.38, "event": "the defect rows land"},
             {"at": 0.74, "event": "the UNTESTED row holds alone"},
+        ]))
+
+    out.append(still(
+        "B18A", "VERDICT",
+        "The close Assignment 9 asks for: the human and AI contributions, "
+        "and the revision shown. The revision is read from git at build "
+        "time, not typed.",
+        "Who did what. The author chose the technique, wrote the four "
+        "objectives, designed the three exercises and the wording of their "
+        "failure messages, wrote every explanation in the tutorial, and made "
+        "every human verdict - including the decision not to run a tryout, "
+        "and to label what follows from that. I wrote the tree, the tests, "
+        "the two teaching projects, the capture driver and this film, and I "
+        "got six things wrong along the way that are all written down - two "
+        "of them in the last few hours, and neither caught by a check. The "
+        "game source you have been watching is the revision on screen, and "
+        "the submission's own check is that a diff between it and the tag "
+        "prints nothing for the game and the teaching projects.",
+        "media/B18A.png", "Who wrote what", "SOURCES.md",
+        "the revision read from git at build time",
+        [
+            {"at": 0.08, "event": "the author's column is framed"},
+            {"at": 0.52, "event": "Claude's column lands"},
+            {"at": 0.86, "event": "the revision holds"},
         ]))
 
     # ---------------------------------------------------- WALKER BOOKEND 4/4
@@ -730,8 +853,14 @@ def main() -> int:
         bid = b["beat_id"]
         words = len(b["narration_text"].split())
         # The locked outro has no narration and keeps its own fixed length.
+        # It also needs `audio_policy: silence`, or the compiler refuses the
+        # cut over a missing `mp3/beat-B20.mp3` that must never exist:
+        # OUTRO-LOCK.md forbids narration over the final card, so the
+        # absence of that file is the requirement, not an omission.
         b["estimated_duration_s"] = (round(words / WORDS_PER_SECOND, 1)
                                      if words else 5.0)
+        if not words:
+            b["audio_policy"] = "silence"
         seconds = measured.get(bid, float(b["estimated_duration_s"]))
 
         take = b["shot"].get("capture")
@@ -810,12 +939,21 @@ def main() -> int:
     # labels the chassis uses: a code beat can belong to Show.
     segment_of = {
         "B00": "bookend", "B01": "bookend",
+        "B01A": "EXPLAIN", "B01B": "EXPLAIN",
         "B02": "EXPLAIN", "B03": "EXPLAIN", "B04": "EXPLAIN", "B05": "EXPLAIN",
         "B06": "SHOW", "B07": "SHOW", "B08": "SHOW", "B09": "SHOW",
         "B10": "SHOW", "B11": "SHOW", "B12": "SHOW", "B13": "SHOW",
         "B14": "SHOW",
-        "B15": "TRY", "B16": "TRY", "B17": "TRY",
-        "B18": "bookend", "B19": "bookend", "B20": "bookend",
+        "B15": "TRY", "B16": "TRY", "B16A": "TRY", "B16B": "TRY",
+        "B17": "TRY",
+        "B18": "bookend", "B18A": "bookend",
+        # B19 is the Walker "Your Turn" bookend AND the Try segment's last
+        # required part -- Assignment 9: "Try: one exercise from the
+        # starter, its check failing with its teaching message, the fix,
+        # the check passing, and a challenge the viewer can attempt from
+        # the repository." B19 IS that challenge, so it is counted there.
+        "B19": "TRY",
+        "B20": "bookend",
     }
     acts: dict[str, float] = {}
     for b in sheet_beats:

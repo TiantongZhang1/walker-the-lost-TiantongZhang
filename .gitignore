@@ -190,3 +190,11 @@ godot/override.cfg
 !youtube/*/media/B12.png
 !youtube/*/media/B16.png
 !youtube/*/media/B17.png
+# Assignment 9's three later cards. B01B carries the author's four learning
+# objectives, parsed out of CHANGE-BRIEF.md at build time; B16B is the
+# passing half of exercise one, which the assignment asks to be a separate
+# step from the failing half; B18A carries the contributions and the game
+# revision the film shows, read from git.
+!youtube/*/media/B01B.png
+!youtube/*/media/B16B.png
+!youtube/*/media/B18A.png

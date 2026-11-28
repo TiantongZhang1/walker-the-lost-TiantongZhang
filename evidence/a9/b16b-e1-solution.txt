@@ -1,0 +1,7 @@
+PASS  a Sequence stops at its failed condition: KeepClear never ran
+PASS  a Selector stops before Patrol only when a branch above it answered; with the target out of sight MoveToTarget never ran
+PASS  the scenario armed the hazard (72 frames)
+PASS  a Selector stops at the branch that answered: Patrol never ran while the hazard was live
+PASS  and the guard stood still, one decision tick after it armed
+
+5 checks, 0 failures

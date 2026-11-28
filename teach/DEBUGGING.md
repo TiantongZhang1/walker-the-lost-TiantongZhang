@@ -200,6 +200,76 @@ the thing you meant was measured. Ask what else could make it pass.
 
 ---
 
+## 8. The debug view and the thing it draws disagree
+
+**Symptom.** The overlay says the guard is striking and the strike box is
+drawn on the side it faces — and the target standing exactly there takes no
+damage. Every assertion about the strike window passes.
+
+**What showed it.** Nothing in the suite. It was found by *reading* the
+overlay in order to film it, and then a second instance of the same thing
+was found by *looking at a rendered 4K frame* after the first had been
+fixed and two new assertions were green.
+
+**The cause, twice.**
+
+```gdscript
+# the Area2D, in the scene, never moved:
+[node name="Attack" type="Area2D" parent="."]
+position = Vector2(10, -2)          # east. always.
+
+# the overlay, mirroring something nothing else mirrored:
+var at: Vector2 = attack.position * Vector2(signf(float(facing)), 1.0)
+
+# and the sight cone, mirroring its FILL and not its OUTLINE:
+points.append(Vector2(cos(a) * r * facing, sin(a) * r))   # mirrored
+draw_arc(Vector2.ZERO, r, -PI / 2.0, PI / 2.0, 24, ...)   # not
+```
+
+**Why no check could see it.** Every strike assertion in the suite pinned
+`guard.facing = 1` before it looked — one section did it three times inside
+its own loop — so twenty-nine checks agreed about a window no west-facing
+guard had ever opened. And the two drawing bugs were invisible to any test
+because **both geometry decisions lived inside `_draw`**, where nothing can
+reach them.
+
+**The fix, and it is not the arithmetic.** The arithmetic is two lines. The
+fix is that both decisions came *out* of `_draw` and became functions, so
+that a check can ask them:
+
+```gdscript
+static func cone_arc_angles(facing: int) -> Vector2:
+	if facing < 0:
+		return Vector2(PI / 2.0, 3.0 * PI / 2.0)
+	return Vector2(-PI / 2.0, PI / 2.0)
+
+func strike_rect() -> Rect2:
+	...
+	return Rect2(attack.position - size * 0.5, size)
+```
+
+and then:
+
+```
+PASS  the sight arc's outline points the way a guard facing -1 does   [midpoint x -1.00]
+PASS  and the box it drew contains the Area2D it claims to show       [0 of 21 wrong]
+```
+
+**One more thing happened while fixing it**, and it is the part worth
+remembering. Making the Area2D mirror itself meant the overlay was now
+mirroring an *already mirrored* offset — two mirrors are an identity — so
+for one commit the box went back onto the wrong side, reintroduced by its
+own repair, with the new assertions passing throughout because they ask the
+Area2D and say nothing about the drawing.
+
+**The lesson.** A debug view is a claim about the program, and an unasserted
+claim is a decoration. If your overlay computes a position, a side or an
+angle, put that computation in a function with a name and point a check at
+it — otherwise the one thing in your project whose whole job is to be
+looked at is the one thing nothing checks.
+
+---
+
 ## When your own check fails and you do not know why
 
 1. **Read the whole log, not the summary.** The wrapper prints every
@@ -208,8 +278,9 @@ the thing you meant was measured. Ask what else could make it pass.
    decision. If a node you expected is missing, a composite above it
    stopped; if one you did not expect is there, a composite did not.
 3. **Run it against the solution.** If it fails there too, the check is
-   wrong, not your code. Three of the seven entries above are that case.
+   wrong, not your code. Three of the eight entries above are that case.
 4. **Check the age of what you are reading.** Entry 4.
 5. **Turn the debug view on and look.** `F10` in the game. A counter
    reaching the right number while nothing visible happens is not evidence
-   — that one cost this repository an assignment to learn.
+   — that one cost this repository an assignment to learn. And then ask
+   whether the overlay itself is checked: entry 8.

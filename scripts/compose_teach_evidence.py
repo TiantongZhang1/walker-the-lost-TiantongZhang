@@ -45,6 +45,7 @@ import io
 import json
 import pathlib
 import re
+import subprocess
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -262,6 +263,17 @@ def report(name: str, rows: list[str]) -> None:
         "\n".join(rows) + "\n")
 
 
+def _clip(text: str, width: int) -> str:
+    """Cut on a word boundary with an ellipsis. The first version sliced at
+    a fixed width and put `the sight cone's outlin` on a 4K card."""
+    if len(text) <= width:
+        return text
+    cut = text[:width - 1]
+    if " " in cut:
+        cut = cut[:cut.rindex(" ")]
+    return cut + "…"
+
+
 def status_word(value: int) -> str:
     return {0: "SUCCESS", 1: "FAILURE", 2: "RUNNING"}.get(value, "not asked")
 
@@ -468,16 +480,14 @@ def card_b16() -> list[str]:
     lines += ["  " + r for r in _wrap_rows([r for _, r in heads], 74, "      ")]
     lines += [""]
     lines += ["  " + r for r in _wrap_rows(message, 74, "      ")]
-    lines += ["", "  " + starter[-1], "",
-              "  GODOT_PROJECT=teach/solution  test_e1_composites.gd",
-              "  " + solution[-1]]
+    lines += ["", "  " + starter[-1]]
     report("b16-e1.txt",
            ["The five assertions the starter produces, and the message the"
             "film reads aloud, from evidence/a9/e1-starter.txt.", ""]
            + [r for _, r in heads] + [""] + message
            + ["", starter[-1], solution[-1]])
-    compose("B16", None, "E1, both ways",
-            "one byte-identical check, two projects",
+    compose("B16", None, "E1 on the starter",
+            "four of five red, and not one of them a crash",
             lines,
             "Four of five red, and every one of them ON AN ASSERTION: there "
             "is no SCRIPT ERROR in any of the three starter logs, which the "
@@ -512,14 +522,165 @@ def card_b17() -> list[str]:
     return ["B17  %s   |   %s" % (unhurt[0].strip(), starter[-1])]
 
 
+
+
+# ------------------------------------------- B16B: the same check, passing
+
+def card_b16b() -> list[str]:
+    """The Try segment's last step. Assignment 9 asks for the exercise, its
+    check failing with its teaching message, THE FIX, and the check passing,
+    in that order — so the passing run cannot share a card with the failing
+    one, which is what the first cut did."""
+    solution = _run_lines("e1-solution.txt")
+    starter = _run_lines("e1-starter.txt")
+    heads = [r for r in solution if r.startswith(("FAIL", "PASS"))]
+    if any(r.startswith("FAIL") for r in heads):
+        raise SystemExit(
+            "e1-solution.txt has a FAIL. The solution must pass every check "
+            "or there is no exercise here.")
+    lines = ["  GODOT_PROJECT=teach/solution  test_e1_composites.gd", ""]
+    lines += ["  " + r for r in _wrap_rows(heads, 74, "      ")]
+    lines += ["", "  " + solution[-1], "",
+              "  the same file, byte for byte, that printed",
+              "  " + starter[-1].strip() + "  on the starter"]
+    report("b16b-e1-solution.txt", heads + ["", solution[-1]])
+    compose("B16B", None, "The same check, passing",
+            "nothing changed but the two composites",
+            lines,
+            "scripts/build_teach_projects.py generates both projects from "
+            "one source and asserts with filecmp that the checks are "
+            "byte-identical. An exercise whose check differs between the two "
+            "projects is not an exercise. evidence/a9/e1-solution.txt.")
+    return ["B16B %s" % solution[-1]]
+
+
+# ------------------------- B01B: the learner, and the author's objectives
+
+def card_b01b() -> list[str]:
+    """The four learning objectives, READ OUT OF CHANGE-BRIEF.md section 3.
+
+    They are the author's own words and this film does not speak them: they
+    are on screen verbatim, credited, and Liam talks about what they have in
+    common rather than reading them. Parsing them out of the brief rather
+    than typing them here is the same rule every other number on every other
+    card follows — and here it also means an agent cannot quietly reword the
+    one part of this assignment that has to be the author's."""
+    brief = (ROOT / "CHANGE-BRIEF.md").read_text(encoding="utf-8")
+    rows = []
+    for line in brief.splitlines():
+        if not line.startswith("| **LO"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        rows.append((cells[0].replace("**", ""), cells[1], cells[2].replace("**", "")))
+    if len(rows) != 4:
+        raise SystemExit(
+            "CHANGE-BRIEF.md section 3 yielded %d objectives, expected 4. "
+            "The author rewrote the table; rewrite this card with it."
+            % len(rows))
+
+    lines = ["  after the tutorial, the learner can...", ""]
+    for num, text, exercise in rows:
+        body = _wrap_rows(["%-5s %s" % (num, text)], 72, "        ")
+        lines += ["  " + r for r in body]
+        lines += ["        -> %s" % (exercise if exercise != "—" else
+                                     "no check. a person, explaining a trace")]
+        lines += [""]
+    lines += ["  three of the four name their own verification,",
+              "  which is what makes them objectives and not topics"]
+    report("b01b-objectives.txt",
+           ["The learning objectives, read out of CHANGE-BRIEF.md section 3.",
+            "Written by Tiantong Zhang, 2026-11-28. Not edited by an agent.",
+            ""] + ["%s  %s  [%s]" % r for r in rows])
+    compose("B01B", None, "The learner, and what they should be able to do",
+            "written by Tiantong Zhang - verbatim, not paraphrased",
+            lines,
+            "A Godot 4 programmer who can write GDScript and has never "
+            "written game AI. The starter opens on its own and never "
+            "mentions The Lost, because a teaching package that needs the "
+            "author's game is a teaching package for one person. "
+            "CHANGE-BRIEF.md section 3.")
+    return ["B01B %d objectives read from CHANGE-BRIEF.md section 3" % len(rows)]
+
+
+# ---------------------------- B18A: who did what, and which revision this is
+
+def card_b18a() -> list[str]:
+    """The close the assignment asks for: the human and AI contributions, and
+    the revision shown. The revision is READ FROM GIT -- the last commit that
+    touched the game source or the teaching projects -- rather than typed,
+    because a hand-typed SHA in a film is a hand-typed SHA that goes stale
+    between the render and the tag."""
+    def git(*args) -> str:
+        out = subprocess.run(["git"] + list(args), cwd=str(ROOT),
+                             capture_output=True, text=True, check=True)
+        return out.stdout.strip()
+
+    rev = git("log", "-1", "--format=%h", "--", "godot", "teach")
+    rev_long = git("log", "-1", "--format=%H", "--", "godot", "teach")
+    subject = git("log", "-1", "--format=%s", "--", "godot", "teach")
+    if not rev:
+        raise SystemExit("git gave no revision for godot/ or teach/")
+
+    # The count of Claude's recorded defects is READ, not typed: it went
+    # from four to six while this film was being made, and a card that says
+    # "four" under a repository that records six is a card that undercounts
+    # its own author's mistakes.
+    sources = (ROOT / "SOURCES.md").read_text(encoding="utf-8")
+    defects = 0
+    while sources.count("\n%d. " % (defects + 1)):
+        defects += 1
+    if defects < 6:
+        raise SystemExit(
+            "SOURCES.md yielded %d numbered defects; expected at least the "
+            "six this film talks about. Fix the card with the list."
+            % defects)
+
+    lines = [
+        "  THE AUTHOR, Tiantong Zhang",
+        "    the technique, and the decision to teach it",
+        "    the four learning objectives            CHANGE-BRIEF.md s3",
+        "    the exercise designs and their",
+        "      failure messages                      CHANGE-BRIEF.md s6",
+        "    every explanation in the tutorial       teach/TUTORIAL.md",
+        "    every HUMAN verdict, and the decision",
+        "      not to run a tryout",
+        "",
+        "  CLAUDE",
+        "    the tree, the tests, the two projects",
+        "    the capture driver and this film",
+        "    %-2d defects of its own, all recorded   FRICTIONAL.md" % defects,
+        "",
+        "  GAME SOURCE SHOWN IN THIS FILM",
+        "    %s" % rev,
+        "    %s" % _clip(subject, 56),
+    ]
+    report("b18a-contributions.txt", [
+        "The revision shown in the film, read from git at build time:",
+        "  %s" % rev_long,
+        "  %s" % subject,
+        "",
+        "git diff %s..a9 -- godot teach  must print nothing." % rev,
+    ])
+    compose("B18A", None, "Who wrote what, and what you are looking at",
+            "the close Assignment 9 asks for",
+            lines,
+            "SOURCES.md is the full record. No sentence of the author's is "
+            "spoken in this film: their objectives appear on screen "
+            "verbatim and credited, and the narration talks about them "
+            "rather than reading them, because a synthetic voice reading an "
+            "author's prose blurs the one line this assignment draws.")
+    return ["B18A revision %s" % rev]
+
+
 def main() -> int:
     check_frame_offset()
     summary = []
-    for card in (card_b12, card_b14, card_b16, card_b17):
+    for card in (card_b01b, card_b12, card_b14, card_b16, card_b16b,
+                 card_b17, card_b18a):
         summary += card()
     for row in summary:
         print("  " + row)
-    print("wrote %d cards to %s" % (4, MEDIA))
+    print("wrote 7 cards to %s" % MEDIA)
     return 0
 
 

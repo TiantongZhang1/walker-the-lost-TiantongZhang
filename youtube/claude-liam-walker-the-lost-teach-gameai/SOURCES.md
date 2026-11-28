@@ -38,12 +38,22 @@ returned.
 
 ## Who wrote what
 
-Assignment 9 puts three things in the author's own words. **None of them is
-in this film's narration**, and that is deliberate rather than convenient:
-the learning objectives, the exercise designs and `teach/TUTORIAL.md`'s
-prose are Tiantong Zhang's, the repository's `SOURCES.md` records which
-sentences are theirs, and the film points at the artefacts rather than
-reading the author's sentences in a synthetic voice.
+Assignment 9 puts three things in the author's own words: the learning
+objectives, the exercise designs, and `teach/TUTORIAL.md`'s prose. All
+three are Tiantong Zhang's and the repository's `SOURCES.md` records which
+sentences are theirs.
+
+**The four objectives are in this film, on screen, verbatim and credited —
+and nobody reads them aloud.** Beat B01B shows them parsed out of
+`CHANGE-BRIEF.md` §3 at build time, under the line *"written by Tiantong
+Zhang - verbatim, not paraphrased"*, and Liam says explicitly that he is
+not going to read them and why. That is the only way to satisfy both
+things the assignment asks for at once: the Explain segment must cover the
+learning objectives, and the objectives must be the student's own words
+rather than an agent's performance of them.
+
+**No other sentence of the author's is spoken or shown.** The film points
+at the tutorial and the failure messages and lets a viewer open them.
 
 | | |
 |---|---|

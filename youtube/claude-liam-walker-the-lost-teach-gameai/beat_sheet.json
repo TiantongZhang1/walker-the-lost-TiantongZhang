@@ -70,6 +70,10 @@
             "modelLabel": "Claude Opus 5",
             "effortLabel": "High",
             "durationSeconds": 20.89
+          },
+          "rendered": {
+            "out": "media/B00.mp4",
+            "at": "2026-11-28T22:47:04.608546+00:00"
           }
         }
       },
@@ -116,12 +120,103 @@
             ],
             "measuredLabel": "measured 2026-11-28",
             "durationSeconds": 33.1
+          },
+          "rendered": {
+            "out": "media/B01.mp4",
+            "at": "2026-11-28T22:49:18.702890+00:00"
           }
         }
       },
       "actual_duration_s": 33.103,
       "audio_file": "mp3/beat-B01.mp3",
       "render_duration_s": 33.11666666666667
+    },
+    {
+      "beat_id": "B01A",
+      "act": "RESULT",
+      "role_note": "EXPLAIN 1/6. Why games reach for this structure - and the one thing this film is NOT allowed to claim, said before the claim would have been made.",
+      "narration_text": "Why a game wants this, on the left - and they are all the same reason. Priority stops being code and becomes a list you can point at. Now the part I am not going to do. I am not going to tell you that some famous game's enemies run on a behaviour tree, because I have not read a talk, a postmortem or an interview that says so, and claims about a shipped game's AI are mostly folklore passed between blog posts. Behaviour trees are a common structure for NPC decision-making. That is a general statement and I am attaching it to no title.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 29.7,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "artifact-reveal",
+        "show": [
+          {
+            "at": "0.06",
+            "event": "the four reasons land"
+          },
+          {
+            "at": "0.74",
+            "event": "the NOT CLAIMED row holds alone"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeVerdictArtifact",
+          "props": {
+            "title": "Why a tree",
+            "subtitle": "and what this film will not claim",
+            "artifactLines": [
+              "PRIORITY IS READABLE   child order IS the priority. No weights, no scores.",
+              "BRANCHES COMPOSE       a branch does not know what the others are",
+              "RE-ENTRY IS FREE       the root is asked again every tick, so a higher",
+              "                       branch interrupts a lower one with no extra code",
+              "SMALL VOCABULARY       three return values, two composites",
+              "",
+              "NOT CLAIMED            no commercial game's AI is named in this film.",
+              "                       No talk, postmortem or interview was read."
+            ],
+            "verdictLabel": "general statement, attached to no title",
+            "durationSeconds": 29.11
+          },
+          "rendered": {
+            "out": "media/B01A.mp4",
+            "at": "2026-11-28T23:16:23.755155+00:00"
+          }
+        }
+      },
+      "actual_duration_s": 29.114,
+      "audio_file": "mp3/beat-B01A.mp3",
+      "render_duration_s": 29.116666666666667
+    },
+    {
+      "beat_id": "B01B",
+      "act": "RESULT",
+      "role_note": "EXPLAIN 2/6. The learner, and the four learning objectives - the author's own words, ON SCREEN and not spoken, read out of CHANGE-BRIEF.md section 3 at build time.",
+      "narration_text": "Who this is for. A Godot four programmer who can write GDScript and has never written game AI - so loops and signals and the scene tree are assumed, and every AI idea is not. The four objectives are on screen. They are the author's own words and I am not going to read them to you, because the assignment puts the objectives in the student's hands and a synthetic voice reading them would blur that. Read them yourself, and notice that three of the four name, inside themselves, the thing that would show they had been met. That is what makes them objectives and not topics. The fourth names a person instead - and it has no check, on purpose, because whether someone looking at a screen can tell which branch ran is not a property of any file.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 39.6,
+      "shot": {
+        "type": "STILL",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "hold",
+        "evidence_media": "media/B01B.png",
+        "title": "The learner and the objectives",
+        "path": "CHANGE-BRIEF.md section 3",
+        "image_label": "the author's four objectives, parsed from the brief at build time",
+        "show": [
+          {
+            "at": "0.10",
+            "event": "the learner line holds"
+          },
+          {
+            "at": "0.40",
+            "event": "the four objectives are framed"
+          },
+          {
+            "at": "0.86",
+            "event": "LO4's missing check holds"
+          }
+        ]
+      },
+      "actual_duration_s": 37.434,
+      "audio_file": "mp3/beat-B01B.mp3",
+      "render_duration_s": 37.45
     },
     {
       "beat_id": "B02",
@@ -185,6 +280,10 @@
               }
             ],
             "durationSeconds": 30.5
+          },
+          "rendered": {
+            "out": "media/B02.mp4",
+            "at": "2026-11-28T22:51:24.604251+00:00"
           }
         }
       },
@@ -254,6 +353,10 @@
               }
             ],
             "durationSeconds": 19.86
+          },
+          "rendered": {
+            "out": "media/B03.mp4",
+            "at": "2026-11-28T22:52:47.738788+00:00"
           }
         }
       },
@@ -317,16 +420,12 @@
                 "text": "not FAILURE - so it stops"
               },
               {
-                "at": 18.0,
+                "at": 18.01,
                 "line": 19,
                 "text": "nobody could do it"
               }
             ],
             "durationSeconds": 21.18
-          },
-          "rendered": {
-            "out": "media/B04.mp4",
-            "at": "2026-11-28T22:45:15.544253+00:00"
           }
         }
       },
@@ -396,6 +495,10 @@
               }
             ],
             "durationSeconds": 18.24
+          },
+          "rendered": {
+            "out": "media/B05.mp4",
+            "at": "2026-11-28T22:54:05.344699+00:00"
           }
         }
       },
@@ -420,7 +523,7 @@
         "evidence_media": "capture/take-p.mp4",
         "window_s": [
           0.2,
-          11.53
+          11.528
         ],
         "show": [
           {
@@ -436,8 +539,8 @@
             "event": "the leaf label still reads Patrol"
           }
         ],
-        "hold_s": 0.003333,
-        "clip_s": 11.33
+        "hold_s": 0.005333,
+        "clip_s": 11.328
       },
       "actual_duration_s": 11.328,
       "audio_file": "mp3/beat-B06.mp3",
@@ -505,6 +608,10 @@
               }
             ],
             "durationSeconds": 36.03
+          },
+          "rendered": {
+            "out": "media/B07.mp4",
+            "at": "2026-11-28T22:56:32.399312+00:00"
           }
         }
       },
@@ -529,7 +636,7 @@
         "evidence_media": "capture/take-c.mp4",
         "window_s": [
           6.6,
-          11.12
+          11.123
         ],
         "show": [
           {
@@ -545,8 +652,8 @@
             "event": "the strike box flashes at sixteen pixels"
           }
         ],
-        "hold_s": 0.013333,
-        "clip_s": 4.52
+        "hold_s": 0.010333,
+        "clip_s": 4.523
       },
       "actual_duration_s": 4.523,
       "audio_file": "mp3/beat-B08.mp3",
@@ -614,6 +721,10 @@
               }
             ],
             "durationSeconds": 41.36
+          },
+          "rendered": {
+            "out": "media/B09.mp4",
+            "at": "2026-11-28T22:59:22.095465+00:00"
           }
         }
       },
@@ -638,7 +749,7 @@
         "evidence_media": "capture/take-c.mp4",
         "window_s": [
           9.4,
-          13.97
+          13.965
         ],
         "show": [
           {
@@ -650,8 +761,8 @@
             "event": "the guard closes rather than holding"
           }
         ],
-        "hold_s": 0.0,
-        "clip_s": 4.567
+        "hold_s": 0.001667,
+        "clip_s": 4.565
       },
       "actual_duration_s": 4.565,
       "audio_file": "mp3/beat-B10.mp3",
@@ -674,7 +785,7 @@
         "evidence_media": "capture/take-k.mp4",
         "window_s": [
           0.9,
-          8.07
+          8.068
         ],
         "show": [
           {
@@ -694,8 +805,8 @@
             "event": "the spikes fire on empty plate"
           }
         ],
-        "hold_s": 0.013333,
-        "clip_s": 7.17
+        "hold_s": 0.015333,
+        "clip_s": 7.168
       },
       "actual_duration_s": 7.168,
       "audio_file": "mp3/beat-B11.mp3",
@@ -754,7 +865,7 @@
         "evidence_media": "capture/take-d.mp4",
         "window_s": [
           1.7,
-          8.76
+          8.761
         ],
         "show": [
           {
@@ -770,8 +881,8 @@
             "event": "the tick counter stops moving"
           }
         ],
-        "hold_s": 0.006667,
-        "clip_s": 7.06
+        "hold_s": 0.005667,
+        "clip_s": 7.061
       },
       "actual_duration_s": 7.061,
       "audio_file": "mp3/beat-B13.mp3",
@@ -875,6 +986,10 @@
               }
             ],
             "durationSeconds": 27.79
+          },
+          "rendered": {
+            "out": "media/B15.mp4",
+            "at": "2026-11-28T23:01:15.406970+00:00"
           }
         }
       },
@@ -886,10 +1001,10 @@
       "beat_id": "B16",
       "act": "TURN",
       "role_note": "TRY 2/3. Exercise 1's check, failing on the starter ON AN ASSERTION, with the message a learner actually reads - then passing on the solution.",
-      "narration_text": "So here is the check. Five assertions, four of them red on the starter, and not one of them a crash - the assignment is explicit that a script error is the wrong reason to fail. Read the message. A Selector must stop at the first child that does not fail. Here the hazard branch answered, and the trace shows Patrol ran anyway, so every branch is acting on the same tick and the last one to write the move direction wins. That is not a stack trace. It names what was observed, and then what to change. The same file against the solution: five of five.",
+      "narration_text": "So here is the check. Five assertions, four of them red on the starter, and not one of them a crash - the assignment is explicit that a script error is the wrong reason to fail, because a learner who gets one has only learned that the starter is broken. Now read the message. A Selector must stop at the first child that does not fail. Here the hazard branch answered, and the trace shows Patrol ran anyway, so every branch in the tree is acting on the same tick and the last one to write the move direction wins. That is not a stack trace. It names what was observed, and then what to change.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 30.3,
+      "estimated_duration_s": 32.8,
       "shot": {
         "type": "STILL",
         "class": "SHOW",
@@ -914,9 +1029,114 @@
           }
         ]
       },
-      "actual_duration_s": 29.498,
+      "actual_duration_s": 31.162,
       "audio_file": "mp3/beat-B16.mp3",
-      "render_duration_s": 29.5
+      "render_duration_s": 31.166666666666668
+    },
+    {
+      "beat_id": "B16A",
+      "act": "TURN",
+      "role_note": "TRY, the fix. Four lines, and the diff against the stub is the whole of exercise one.",
+      "narration_text": "Here is the fix, and it is four lines. Keep the child's status in a variable. If it is not SUCCESS, return it - immediately, without running the rest. Only if every child succeeded do you fall out of the loop and return SUCCESS yourself. That is the entire difference between a tree and a list, and the Selector's fix is the same four lines with FAILURE in place of SUCCESS.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 20.1,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "code-highlight",
+        "show": [
+          {
+            "at": "0.04",
+            "event": "the excerpt is framed"
+          },
+          {
+            "at": "0.45",
+            "event": "the named line highlights"
+          },
+          {
+            "at": "0.80",
+            "event": "the note column holds"
+          }
+        ],
+        "remotion": {
+          "pattern": "GodotDevWorkbench",
+          "props": {
+            "mode": "code",
+            "title": "The fix",
+            "project": "walker-the-lost-TiantongZhang",
+            "path": "teach/solution/bt/bt_sequence.gd  lines 18-23",
+            "source": "teach/solution/bt/bt_sequence.gd",
+            "code": "func tick(ctx) -> Status:\n\tfor child in children:\n\t\tvar status: Status = child.run(ctx)\n\t\tif status != Status.SUCCESS:\n\t\t\treturn status\n\treturn Status.SUCCESS",
+            "startLine": 18,
+            "codeFontSize": 24,
+            "inspectorLabel": "Source notes - not Inspector values",
+            "notes": [
+              {
+                "label": "The change",
+                "value": "keep the status, and return it the moment it is not SUCCESS"
+              },
+              {
+                "label": "Selector",
+                "value": "the same four lines with FAILURE for SUCCESS"
+              }
+            ],
+            "cues": [
+              {
+                "at": 6.53,
+                "line": 20,
+                "text": "keep it"
+              },
+              {
+                "at": 13.07,
+                "line": 22,
+                "text": "and return it, now"
+              }
+            ],
+            "durationSeconds": 18.67
+          },
+          "rendered": {
+            "out": "media/B16A.mp4",
+            "at": "2026-11-28T23:17:41.983036+00:00"
+          }
+        }
+      },
+      "actual_duration_s": 18.667,
+      "audio_file": "mp3/beat-B16A.mp3",
+      "render_duration_s": 18.683333333333334
+    },
+    {
+      "beat_id": "B16B",
+      "act": "TURN",
+      "role_note": "TRY, the check passing. The SAME file, byte for byte, that printed four failures a minute ago.",
+      "narration_text": "And the same check again. Not a different check, not a relaxed one - the same file, byte for byte. A script generates both projects from one source and asserts with filecmp that the two copies are identical, because an exercise whose check differs between the starter and the solution is not an exercise. Five of five.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 16.1,
+      "shot": {
+        "type": "STILL",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "hold",
+        "evidence_media": "media/B16B.png",
+        "title": "E1 on the solution",
+        "path": "evidence/a9/e1-solution.txt",
+        "image_label": "the same byte-identical check, on the other project",
+        "show": [
+          {
+            "at": "0.12",
+            "event": "the five PASS lines are framed"
+          },
+          {
+            "at": "0.72",
+            "event": "the byte-identical note holds"
+          }
+        ]
+      },
+      "actual_duration_s": 17.088,
+      "audio_file": "mp3/beat-B16B.mp3",
+      "render_duration_s": 17.1
     },
     {
       "beat_id": "B17",
@@ -998,12 +1218,52 @@
             ],
             "verdictLabel": "measured where it says measured",
             "durationSeconds": 51.98
+          },
+          "rendered": {
+            "out": "media/B18.mp4",
+            "at": "2026-11-28T23:04:50.690322+00:00"
           }
         }
       },
       "actual_duration_s": 51.977,
       "audio_file": "mp3/beat-B18.mp3",
       "render_duration_s": 51.983333333333334
+    },
+    {
+      "beat_id": "B18A",
+      "act": "VERDICT",
+      "role_note": "The close Assignment 9 asks for: the human and AI contributions, and the revision shown. The revision is read from git at build time, not typed.",
+      "narration_text": "Who did what. The author chose the technique, wrote the four objectives, designed the three exercises and the wording of their failure messages, wrote every explanation in the tutorial, and made every human verdict - including the decision not to run a tryout, and to label what follows from that. I wrote the tree, the tests, the two teaching projects, the capture driver and this film, and I got four things wrong along the way that are all written down. The game source you have been watching is the revision on screen, and the submission's own check is that a diff between it and the tag prints nothing for the game and the teaching projects.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 32.6,
+      "shot": {
+        "type": "STILL",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "hold",
+        "evidence_media": "media/B18A.png",
+        "title": "Who wrote what",
+        "path": "SOURCES.md",
+        "image_label": "the revision read from git at build time",
+        "show": [
+          {
+            "at": "0.08",
+            "event": "the author's column is framed"
+          },
+          {
+            "at": "0.52",
+            "event": "Claude's column lands"
+          },
+          {
+            "at": "0.86",
+            "event": "the revision holds"
+          }
+        ]
+      },
+      "actual_duration_s": 33.637,
+      "audio_file": "mp3/beat-B18A.mp3",
+      "render_duration_s": 33.65
     },
     {
       "beat_id": "B19",
@@ -1043,6 +1303,10 @@
             "modelLabel": "teach/starter",
             "effortLabel": "20 minutes",
             "durationSeconds": 26.43
+          },
+          "rendered": {
+            "out": "media/B19.mp4",
+            "at": "2026-11-28T23:06:37.482971+00:00"
           }
         }
       },
@@ -1075,9 +1339,14 @@
             "title": "TheLostGameAI_TiantongZhang",
             "handle": "@NikBearBrown",
             "durationSeconds": 5.0
+          },
+          "rendered": {
+            "out": "media/B20.mp4",
+            "at": "2026-11-28T23:07:03.458252+00:00"
           }
         }
       },
+      "audio_policy": "silence",
       "actual_duration_s": 5.0,
       "render_duration_s": 5.0
     }

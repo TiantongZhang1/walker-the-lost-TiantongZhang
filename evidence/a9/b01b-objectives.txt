@@ -1,0 +1,7 @@
+The learning objectives, read out of CHANGE-BRIEF.md section 3.
+Written by Tiantong Zhang, 2026-11-28. Not edited by an agent.
+
+LO1  Given the statuses returned by a list of child nodes, predict where a Sequence and a Selector will stop, then implement both nodes so their traces match your prediction.  [E1]
+LO2  Implement `TargetInSight` so it detects targets within range and in front of the guard, and verify that checking sight leaves the guard's movement unchanged.  [E2]
+LO3  Predict what the guard will do when it sees both a live hazard and a target, then swap `survive` and `fight` and run the same scenario to check your prediction.  [E3]
+LO4  Given a frame from the debug view, identify which branch ran and point to the condition or priority rule that explains it. A learner demonstrates this by explaining the trace aloud.  [—]

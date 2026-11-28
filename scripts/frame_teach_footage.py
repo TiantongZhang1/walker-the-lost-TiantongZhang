@@ -213,9 +213,10 @@ def main() -> int:
                 and k[i + 1]["armed"] == 0)
 
     frame("B06", "Patrol is the Selector's last child",
-          ["take-p - PLAYED, 3840x2160",
-           "held keys, real input map",
-           "debug view ON via F10",
+          ["take-p  3840x2160",
+           "SCRIPTED INPUT, not a",
+           "  human playtest",
+           "real input map, F10 on",
            "",
            "decisions       %d" % len(p),
            "take length     %.2f s" % p[-1]["t"],
@@ -234,7 +235,7 @@ def main() -> int:
           "above it answered FAILURE.")
 
     frame("B08", "The cone, the chase, the strike",
-          ["take-c - PLAYED",
+          ["take-c  SCRIPTED INPUT",
            "",
            "decisions       %d" % len(c),
            "take length     %.2f s" % c[-1]["t"],
@@ -255,7 +256,7 @@ def main() -> int:
           "blocked and its test would have passed for an unrelated reason.")
 
     frame("B10", "FAILURE, and what it changes",
-          ["take-c - PLAYED",
+          ["take-c  SCRIPTED INPUT",
            "a later window of the",
            "same take; SHOTLIST.md",
            "records the overlap",
@@ -277,7 +278,7 @@ def main() -> int:
           "screen, and this is the one place it does.")
 
     frame("B11", "Where a branch sits is a design decision",
-          ["take-k - PLAYED",
+          ["take-k  SCRIPTED INPUT",
            "",
            "decisions       %d" % len(k),
            "take length     %.2f s" % k[-1]["t"],
@@ -301,7 +302,7 @@ def main() -> int:
           "it was ever holding.")
 
     frame("B13", "The sword, and a tree that stops",
-          ["take-d - PLAYED",
+          ["take-d  SCRIPTED INPUT",
            "",
            "decisions       %d" % len(d),
            "take length     %.2f s" % d[-1]["t"],

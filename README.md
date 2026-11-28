@@ -414,6 +414,40 @@ youtube/          the explainer film and its documents
 
 ## Known limitations
 
+### Assignment 9
+
+- **No tryout.** Nobody has worked through `teach/TUTORIAL.md`. Every claim
+  in this repository about what a learner will find hard is **predicted**,
+  and `teach/REPORT.md` labels it so in six places. The assignment allows
+  this and states the consequence; nothing here is evidence that the
+  package teaches.
+- **The player's sword only hits east.** `player.tscn` puts `Hitbox` at
+  (10, −4) as a direct child of `Player`, `player.tres` keys only
+  `Hitbox:monitoring`, and the mirror `player_anim.gd` applies is
+  `Rig.scale.x`, which the hitbox is not inside. Measured, not read.
+  **Not fixed**: that file is Assignment 7's, tagged and submitted, and
+  moving a gameplay hitbox out of a presentation node needs a named
+  exception in a brief that is already committed. The guard's own strike had
+  the same defect and that one *is* fixed, because it is this assignment's
+  code.
+- **The guard can see through walls**, because the room has no interior
+  geometry to see through. Revision 9.0.1 made sight a facing cone for that
+  reason, and adding occlusion is the tutorial's closing challenge — in the
+  teaching arena, which has a pillar waiting.
+- **One guard in the room.** The design allows eight and the cost script
+  measures eight; a 640 × 360 room with eight guards is a different game.
+- **No blackboard and no `RUNNING` memory across ticks.** An action that
+  wants to remember something stores it on the guard. That works and does
+  not scale to two agents sharing a plan.
+- **Nothing interrupts the strike.** No stagger, no hit reaction, no flee
+  branch. The flee branch is the tutorial's second challenge.
+- **The cost figure is an over-estimate with a wide band.** 0.0070–0.0087 ms
+  per agent per decision tick across six runs against a 0.1000 ms budget —
+  and the empty-scene control itself moved 100.7 to 135.8 µs across those
+  six, which is more than the whole guard cost it is subtracted from. It is
+  wall time around `process_frame`, so it includes the guards' movement and
+  their area updates.
+
 ### Assignment 7
 
 - **The run cycle alternates; it does not stride.** Measured: across 88° of

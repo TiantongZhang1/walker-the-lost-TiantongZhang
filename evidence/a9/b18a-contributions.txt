@@ -1,0 +1,5 @@
+The revision shown in the film, read from git at build time:
+  a21ff051274fb8009c00d6ee8fe29ef11c9a0420
+  A9 film: the card showed the sight cone's outline on the wrong side
+
+git diff a21ff05..a9 -- godot teach  must print nothing.

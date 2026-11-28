@@ -17,6 +17,11 @@ one. **PREDICTED** means nobody has checked it and the film says so.
 | B01 | One guard, not eight | SOURCE | `main.tscn` instances one `Guard` |
 | B01 | It can see through walls | REASONING | The room has no interior geometry; revision 9.0.1 states this and made sight a cone for it |
 | B01 | The tutorial has never been put in front of a learner | MEASURED, in the negative | No tryout was run; `teach/REPORT.md` §3 |
+| B01A | Priority is the child order; branches compose; re-entry is free; three return values | SOURCE | `bt_selector.gd`, `bt_node.gd`, both on screen earlier in the film |
+| B01A | "No commercial game's AI is named in this film. No talk, postmortem or interview was read." | SOURCE, in the negative | True by construction, and the assignment's own fallback: *"Otherwise, say it's your own reading of the game."* `SOURCES.md` |
+| B01B | A Godot 4 programmer who has never written game AI | SOURCE | `CHANGE-BRIEF.md` §2 |
+| B01B | The four objectives, verbatim | SOURCE | Parsed out of `CHANGE-BRIEF.md` §3 by `compose_teach_evidence.py` at build time. The script stops if the table no longer yields exactly four |
+| B01B | Three of the four name their own verification; the fourth has no check | SOURCE | The three clauses are in the objectives themselves; LO4's Check column is "human only" |
 | B02 | SUCCESS / FAILURE / RUNNING and nothing else | SOURCE | `bt_node.gd:30`, on screen |
 | B02 | Godot 4.7.2 ships none of this | MEASURED | `ClassDB` probe, 2026-11-28, output in `CHANGE-BRIEF.md` §1 |
 | B03 | A Sequence stops at the first child that is not SUCCESS | SOURCE | `bt_sequence.gd:18-23`, on screen |
@@ -46,12 +51,18 @@ one. **PREDICTED** means nobody has checked it and the film says so.
 | B15 | Both teaching projects are generated from one source | SOURCE | `scripts/build_teach_projects.py` |
 | B15 | The checks are byte-identical | MEASURED | `filecmp` assertion inside that script |
 | B16 | Four of five red, none a script error | MEASURED | `evidence/a9/e1-starter.txt`; `grep -c "SCRIPT ERROR"` is 0 in all three starter logs |
+| B16A | The fix is four lines, and the Selector's is the same with FAILURE for SUCCESS | SOURCE | `teach/solution/bt/bt_sequence.gd` 18–23 and `bt_selector.gd` 14–19, both on screen |
+| B16B | The same file, byte for byte | MEASURED | `filecmp` assertion in `scripts/build_teach_projects.py` |
+| B16B | 5 checks, 0 failures | MEASURED | `evidence/a9/e1-solution.txt` |
 | B17 | 16 decisions where it could see a live hazard, and it chased on all of them | MEASURED | `evidence/a9/e3-starter.txt` |
 | B17 | The guard is unhurt, 3 of 3 | MEASURED | Same file, last PASS |
 | B17 | An earlier version asserted the consequence and passed | SOURCE | `FRICTIONAL.md`, "Two checks that were wrong about their own subject" |
 | B18 | Two defects found today, both on the wrong side of a west-facing guard | MEASURED | `test_guard_bt.gd` section G failed before the fix; `FRICTIONAL.md` has both |
 | B18 | The player's sword has the same defect and is not fixed | MEASURED | Throwaway probe, `hitbox world dx +10.0` in both facings |
 | B18 | No learner has touched the tutorial | PREDICTED claims labelled | `teach/REPORT.md` §3 |
+| B18A | Who wrote what | SOURCE | `SOURCES.md` and `CLAUDE.md`'s Ownership section |
+| B18A | The game-source revision shown | MEASURED | `git log -1 --format=%h -- godot teach`, run by the card's own builder. The submission's check is that `git diff <rev>..a9 -- godot teach` prints nothing |
+| B19 | The challenge, and the command that runs it | SOURCE | `teach/starter` exists, and `GODOT_PROJECT=teach/starter ./scripts/run-test.sh test_e3_priority.gd 60` is the command `teach/TUTORIAL.md` gives |
 
 ## One correction this document already forced
 

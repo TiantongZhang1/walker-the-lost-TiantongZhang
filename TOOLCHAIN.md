@@ -163,3 +163,34 @@ Three times in this repository a file the evidence needed was silently
 `scripts/finalise_beat_timing.py` and `scripts/fit_beat_panels.py` remain
 **Reshape** and must not be run: both `chdir` into
 `walker-ninja-TiantongZhang`.
+
+## Written for Assignment 9's film, 2026-11-28
+
+| Script | What it does | Status |
+|---|---|---|
+| `godot/tests/capture_guard.gd` | four takes, each asserting its own outcome; two of them wait on the world rather than on a clock | **Keep** |
+| `scripts/build_teach_beat_sheet.py` | the beat sheet. Run it **twice, not three times**, and after an edited narration run build → audio → build | **Keep** |
+| `scripts/build_teach_coverage.py` | `coverage.json`, with every time resolved by a **predicate over the take's own decision log** | **Keep** |
+| `scripts/compose_teach_evidence.py` | the four evidence cards and `evidence/a9/*.txt` | **Keep** |
+| `scripts/frame_teach_footage.py` | crops and frames the five gameplay beats, one band for all of them, checked against every take's x range | **Keep** |
+
+**`scripts/render_takes.py` gained a fourth per-driver `--quit-after`
+table.** Takes `p`, `c` and `d` now mean four different things across four
+drivers — `c` is in its fourth table — which is why these are keyed by
+driver path and never merged. A bound that is too low does not fail loudly:
+the engine quits mid-take and the only symptom is a missing `CAPTURE OK`.
+
+**`scripts/build_source_snapshot.py` was carried from Assignment 1's
+walkthrough unchanged and worked first time.** It is what makes
+`coverage.json`'s `build_id` a content hash of the source rather than a
+number somebody typed, and it includes the capture driver on purpose: the
+driver decides what the footage contains.
+
+**A note on the predicate idea, because it is the one new thing here.**
+Assignment 1's `scripts/build_coverage.py` resolved evidence times from text
+LABELS the driver wrote into its log. A label is the driver's opinion about
+what it was doing. `build_teach_coverage.py` instead runs a predicate over
+the guard's own recorded status dictionary — "the first tick whose deciding
+leaf is KeepClear and whose ArmedTrapAhead answered SUCCESS" — so the time
+of a claim is the time the tree actually said so, and a predicate that
+matches nothing stops the build instead of emitting a stale number.

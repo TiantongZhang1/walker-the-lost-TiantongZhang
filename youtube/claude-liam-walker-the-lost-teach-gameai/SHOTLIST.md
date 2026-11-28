@@ -4,29 +4,48 @@
 brief and the `walker` modifier both ask for. Durations are the measured
 Kokoro narration, not estimates.
 
-| # | Segment | Shot | Source | What is on screen |
-|---|---|---|---|---|
-| B00 | bookend | GRAPHIC | `ClaudeComposerAsk` | The reconstructed Walker prompt, labelled RECONSTRUCTION on screen and said aloud to be one in the first ten seconds. |
-| B01 | bookend | GRAPHIC | `BrutalistHesitantWriter` | What was actually built, and the slice's limits — one guard, sight through walls, no tryout. |
-| B02 | EXPLAIN | GRAPHIC | `bt_node.gd` 30–38 | The three statuses, read out of the file. |
-| B03 | EXPLAIN | GRAPHIC | `bt_sequence.gd` 18–23 | Sequence: stop at the first child that is not SUCCESS. |
-| B04 | EXPLAIN | GRAPHIC | `bt_selector.gd` 14–19 | Selector: stop at the first child that is not FAILURE — and the order IS the priority. |
-| B05 | EXPLAIN | GRAPHIC | `guard.gd` 111–118 | The tree's top half: the root Selector and `survive`. |
-| B06 | SHOW | FOOTAGE | take p, 0.20–11.53 s | Patrol between the posts, with the overlay up. |
-| B07 | SHOW | GRAPHIC | `guard.gd` 186–193 | The decision clock, counted in frames. |
-| B08 | SHOW | FOOTAGE | take c, 6.60–11.12 s | The player enters the cone; the label changes; the strike box flashes. |
-| B09 | SHOW | GRAPHIC | `guard.gd` 319–329 | `_strike` returns FAILURE during the cooldown. |
-| B10 | SHOW | FOOTAGE | take c, 9.40–13.97 s | The fall-through between strikes, then the player outrunning it. **Second window from one take; see below.** |
-| B11 | SHOW | FOOTAGE | take k, 0.90–8.07 s | The guard stops with the player in plain sight. |
-| B12 | SHOW | STILL | `media/B12.png` | The two decision ticks, frames 95 and 101 of take k, beside the log rows that describe them. |
-| B13 | SHOW | FOOTAGE | take d, 1.70–8.76 s | Three swings, the guard dies, the tick counter stops. |
-| B14 | SHOW | STILL | `media/B14.png` | Six cost runs, both sides of today's change. |
-| B15 | TRY | GRAPHIC | `teach/starter/bt/bt_sequence.gd` 16–19 | The stub that parses, runs, and claims everything worked. |
-| B16 | TRY | STILL | `media/B16.png` | E1's five assertions on the starter, the message in full, and the solution's tally. |
-| B17 | TRY | STILL | `media/B17.png` | E3 on both projects — including the PASS that says the starter's guard is unhurt. |
-| B18 | bookend | GRAPHIC | `ClaudeVerdictArtifact` | Observed / fixed / defect-left / limits / untested / planned. |
-| B19 | bookend | GRAPHIC | `ClaudeComposerAsk` | Your Turn, one experiment. Liam signs off here. |
-| B20 | bookend | GRAPHIC | `ClaudeTitleOutro` | The locked card. **No narration.** |
+| # | Segment | Shot | Source | Len | What is on screen |
+|---|---|---|---|---|---|
+| B00 | bookend | GRAPHIC | `ClaudeComposerAsk` | 20.9 | The reconstructed Walker prompt, labelled RECONSTRUCTION on screen and said aloud to be one in the first fifteen words. |
+| B01 | bookend | GRAPHIC | `BrutalistHesitantWriter` | 33.1 | What was actually built, and the slice's limits — one guard, sight through walls, no tryout. |
+| B01A | EXPLAIN | GRAPHIC | `ClaudeVerdictArtifact` | 29.1 | Why a game wants this structure — and the line saying no commercial game's AI is named here, because no talk, postmortem or interview was read. |
+| B01B | EXPLAIN | STILL | `media/B01B.png` | 37.4 | The learner, and the author's four learning objectives **verbatim**, parsed out of `CHANGE-BRIEF.md` §3 at build time and credited on the card. |
+| B02 | EXPLAIN | GRAPHIC | `bt_node.gd` 30–38 | 30.5 | The three statuses, read out of the file. |
+| B03 | EXPLAIN | GRAPHIC | `bt_sequence.gd` 18–23 | 19.9 | Sequence: stop at the first child that is not SUCCESS. |
+| B04 | EXPLAIN | GRAPHIC | `bt_selector.gd` 14–19 | 21.2 | Selector: stop at the first child that is not FAILURE — and the order IS the priority. |
+| B05 | EXPLAIN | GRAPHIC | `guard.gd` 111–118 | 18.2 | The tree's top half: the root Selector and `survive`. |
+| B06 | SHOW | FOOTAGE | take p, 0.20–11.53 s | 11.3 | Patrol between the posts, overlay up, F10 pressed on camera. |
+| B07 | SHOW | GRAPHIC | `guard.gd` 186–193 | 36.0 | The decision clock, counted in frames. |
+| B08 | SHOW | FOOTAGE | take c, 6.60–11.12 s | 4.5 | The player enters the cone; the label changes; the strike box flashes. |
+| B09 | SHOW | GRAPHIC | `guard.gd` 319–329 | 41.4 | `_strike` returns FAILURE during the cooldown. |
+| B10 | SHOW | FOOTAGE | take c, 9.40–13.97 s | 4.6 | The fall-through between strikes, then the player outrunning it. **Second window from one take; see below.** |
+| B11 | SHOW | FOOTAGE | take k, 0.90–8.07 s | 7.2 | The guard stops with the player in plain sight. |
+| B12 | SHOW | STILL | `media/B12.png` | 44.2 | The two decision ticks, frames 95 and 101 of take k, beside the log rows that describe them. |
+| B13 | SHOW | FOOTAGE | take d, 1.70–8.76 s | 7.1 | Three swings, the guard dies, the tick counter stops. |
+| B14 | SHOW | STILL | `media/B14.png` | 35.5 | Six cost runs, both sides of the change, and the budget. |
+| B15 | TRY | GRAPHIC | `teach/starter/bt/bt_sequence.gd` 16–19 | 27.8 | The stub that parses, runs, and claims everything worked. |
+| B16 | TRY | STILL | `media/B16.png` | 31.2 | E1's five assertions on the starter and the failure message in full. |
+| B16A | TRY | GRAPHIC | `teach/solution/bt/bt_sequence.gd` 18–23 | 18.7 | **The fix**, four lines. |
+| B16B | TRY | STILL | `media/B16B.png` | 17.1 | The same byte-identical check, passing. |
+| B17 | TRY | STILL | `media/B17.png` | 48.1 | E3 on both projects — including the PASS that says the starter's guard is unhurt. |
+| B18 | bookend | GRAPHIC | `ClaudeVerdictArtifact` | 52.0 | Observed / fixed / defect-left / limits / untested / planned. |
+| B18A | bookend | STILL | `media/B18A.png` | 33.6 | Who wrote what, and the game revision shown — read from git at build time. |
+| B19 | TRY | GRAPHIC | `ClaudeComposerAsk` | 26.4 | Your Turn: the challenge a viewer can attempt from the repository. Liam signs off here. |
+| B20 | bookend | GRAPHIC | `ClaudeTitleOutro` | 5.0 | The locked card. **No narration.** |
+
+**26 beats, 11:01.** The segments the assignment names:
+
+| Segment | Length | |
+|---|---|---|
+| **SHOW** | **191.7 s** | the longest, as the assignment asks |
+| TRY | 169.2 s | |
+| EXPLAIN | 156.3 s | |
+| bookends | 144.6 s | B00, B01, B18, B18A, B20 |
+
+**B19 is counted in TRY, not with the bookends.** It is the Walker "Your
+Turn" card *and* the Try segment's last required part — Assignment 9 asks
+Try to end with "a challenge the viewer can attempt from the repository",
+and B19 is that challenge.
 
 ## Two beats draw from one take, and that is a framing choice
 
