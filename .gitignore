@@ -164,3 +164,29 @@ godot/override.cfg
 # than a reviewer's dead end.
 !youtube/*/media/B13.png
 !youtube/*/media/B14.png
+
+# --- Assignment 9's film, claude-liam-walker-the-lost-teach-gameai ---
+#
+# Takes p, c, k and d. `take-p.mp4`, `take-c.mp4` and their logs were already
+# un-excluded above BY LUCK, because Assignment 6's film used the same two
+# letters for completely different takes. `k` and `d` are new, and without
+# these lines they would be present on this machine, invisible to
+# `git status`, hashed by coverage.json, and missing from every clone.
+#
+# That is the failure of 2026-10-28 (take-w.mp4), of A7 (take-s, take-m) and
+# of A7 again (media/B13, B14). Written BEFORE this reel's first commit and
+# verified with `git check-ignore -v` against every path coverage.json and
+# beat_sheet.json name, which is what tools/check_reel_tracked.py then
+# re-checks on every run.
+#
+# 2.0 and 1.9 MB. The 4K PNG sequences stay out under `capture/take-*/`.
+!youtube/*/capture/take-k.mp4
+!youtube/*/capture/take-d.mp4
+!youtube/*/capture/logs/take-k-inputs.jsonl
+!youtube/*/capture/logs/take-d-inputs.jsonl
+# Assignment 9's evidence cards. B14 is already un-excluded above, by the
+# same accident of shared filenames that hid the others; B12, B16 and B17
+# are new.
+!youtube/*/media/B12.png
+!youtube/*/media/B16.png
+!youtube/*/media/B17.png

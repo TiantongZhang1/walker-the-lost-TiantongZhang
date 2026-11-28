@@ -1419,3 +1419,130 @@ while measuring nothing — the text reports a state that is not the state.
 What survives the drop: everything in Part 2. Architecture, the decision
 clock, the measured 0.0083–0.0087 ms, and the stated limits are measurements
 and do not depend on a learner existing.
+
+## The film began by finding a fourth check that was not testing its subject
+
+Making the film is what audited the film in Assignment 6, and it happened
+again before a single frame was captured.
+
+The Show segment runs with the debug view on, so the first thing to read was
+`guard_debug.gd`. It draws the strike box at
+`attack.position * Vector2(signf(facing), 1)` — **mirrored**. `guard.tscn`
+gives `Attack` a `position` of `(10, -2)` and nothing in `guard.gd` ever
+touched it, so the Area2D was east, always.
+
+Two things were wrong and only one of them was visible:
+
+- **the guard striking west hit nothing.** The window opened on the correct
+  tick for the correct duration over empty floor behind the player;
+- **the overlay drew that window on the other side**, which is a hitbox that
+  does not exist, about to be filmed in 4K.
+
+**The suite could not see it, and the reason is in the suite.** Every strike
+assertion pinned `guard.facing = 1` first — section C does it three times
+inside its own loop — so twenty-nine checks agreed about a window no
+west-facing guard had ever opened. Measured before the fix:
+
+```
+PASS  R3 the guard faced west and still opened a window   [7 windows, facing -1]
+FAIL  R3 the window is on the side the guard faces        [49 open frames had Attack on the wrong side]
+FAIL  R3 a player on that side takes the damage           [5 -> 5]
+```
+
+The sprite is the same defect wearing presentation clothes:
+`tools/make_guard_sprite.py` puts the single red eye at x 11 and its own
+comment says *"facing right"*, and nothing flipped it. A guard whose eye
+points east while it walks west is the HUMAN row *does it read as a guard*
+failing on camera.
+
+`guard.gd` gained `_face()`, the suite gained section G, and the suite went
+from 29 checks to 32 with 0 failures. **This is the fourth defect of this
+exact family in this assignment and the second found by writing the thing a
+reader would see** — the third was found by writing a learner's failure
+message.
+
+## The player's sword only hits east, and that one is left alone
+
+Measured, not read, with a throwaway probe deleted in the same command that
+ran it:
+
+```
+facing +1  rig.scale.x +1  hitbox world dx +10.0  guard 3 -> 2
+facing -1  rig.scale.x -1  hitbox world dx +10.0  guard 3 -> 3
+```
+
+`player.tscn` puts `Hitbox` at `(10, -4)` as a direct child of `Player`, not
+under `Rig`; `godot/animations/player.tres` keys only `Hitbox:monitoring`;
+and `player_anim.gd` mirrors `Rig.scale.x`, which the hitbox is not inside.
+So a west-facing swing cannot damage anything.
+
+**Assignment 7 could not have caught this**, and said so in its own words:
+its hitbox *"has never touched anything"*. It touches something now.
+
+**It is not fixed here.** The file is Assignment 7's, tagged, filmed and
+submitted; the fix moves a gameplay hitbox from a presentation node, which
+needs a named exception in a brief, and this assignment's brief is already
+committed. It is recorded as a stated limit instead, and take `d` is
+arranged so the film does not depend on it: the player approaches from the
+west and swings east, which is the only direction that does anything.
+
+## Take k failed, and the log said why in one line
+
+The take that is the whole point of the film — the guard stopping with the
+player in plain sight because a trap went live between them — did not
+happen on the first render attempt:
+
+```
+CAPTURE FAILED  take k: no tick had KeepClear decide with the player in sight on the tick before
+```
+
+The first design ran the player east *through* trap 1 to x 252 and then
+tried to arm it again from the far side. The decision log shows the race:
+the player's own crossing had started the trap's 1.40 s cycle, and the guard
+walked through the 180–200 band — the only place trap 1 is inside
+`TRAP_LOOKAHEAD_PX` ahead of it — while the trap was still in COOLDOWN.
+**By 0.16 seconds.** A fixed `_hold(0.6)` before the trigger had eaten the
+window.
+
+The take would have rendered either way. Seven hundred 4K frames of a guard
+walking calmly past a dead trap, and the only thing that said so was an
+assertion the driver makes about itself.
+
+The fix was to stop crossing the trap at all: the player stands at x 166,
+west of the detect edge at 175, dips 15 px east and steps straight back —
+0.36 s, inside the 0.40 s warning, so the spikes come up behind them. The
+trigger now waits on three things at once, the guard's facing, its position
+and `trap1.state == ARMED`, because an entry while the trap is busy does
+nothing at all.
+
+**And the assertion got stronger while it was being fixed.** It used to
+check that the player had not moved much between the two ticks. It now
+reproduces `_player_in_sight` on the tick the guard held — inside
+`SIGHT_PX`, on the side it faces — so the claim is not *the player was
+around somewhere* but **the player was visible by the guard's own rule and
+the tree never asked**:
+
+```
+CAPTURE OK  take k: tick 17: MoveToPlayer(sight) -> KeepClear(armed) with the
+player 57 px away and still inside the cone; unhurt true; resumed true
+```
+
+That is the lesson of the whole tutorial, asserted by a machine.
+
+## The cost was re-measured, and the honest finding is that it did not move
+
+`_face()` adds two property writes per physics frame per guard. Three fresh
+runs after the change, against the three before it:
+
+| | before `_face()` | after |
+|---|---|---|
+| Run 1 | 0.0083 ms | 0.0073 ms |
+| Run 2 | 0.0084 ms | 0.0078 ms |
+| Run 3 | 0.0087 ms | 0.0083 ms |
+
+**The "after" column is faster, which is not a result.** It is the same
+instrument saying that the run-to-run spread across six runs, 0.0073 to
+0.0087 ms, is wider than anything this change could have done. The right
+sentence is that the change is below the resolution of the measurement, and
+the right figure to quote is the whole range rather than the newer half of
+it.

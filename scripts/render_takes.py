@@ -12,6 +12,7 @@ was produced.
 
     python scripts/render_takes.py a b c d --out <dir>
     python scripts/render_takes.py p t --out <dir>         --driver res://tests/capture_gamedev.gd
+    python scripts/render_takes.py p c k d --out <dir>     --driver res://tests/capture_guard.gd
 
 Each take writes <dir>/take-<letter>/frame########.png plus frame.wav, and its
 input log to <dir>/logs/take-<letter>-inputs.jsonl. The driver asserts its own
@@ -65,6 +66,18 @@ QUIT_AFTER_PARTICLES = {"p": 1200, "r": 1500, "c": 2000}
 ANIMATION_DRIVER = "res://tests/capture_animation.gd"
 QUIT_AFTER_ANIMATION = {"c": 1200, "s": 900, "m": 1400}
 
+# Assignment 9's driver names its takes p, c, k and d. `p`, `c` and `d` are
+# all in a table above with other meanings and other bounds -- `c` is now in
+# its FOURTH -- which is the whole argument for keying these by driver path
+# instead of merging them. Measured frame counts for this driver, from the
+# 640x360 dry runs: p 721, c 858, k 583, d 528. Two takes of this driver wait
+# on a world condition rather than on a clock (`_leg_until`, `_wait_until`),
+# so their length moves a little between runs; the bounds below are roughly
+# double, and the driver's own bound makes a never-satisfied condition say
+# CAPTURE FAILED instead of hanging the render.
+GUARD_DRIVER = "res://tests/capture_guard.gd"
+QUIT_AFTER_GUARD = {"p": 1500, "c": 1800, "k": 1800, "d": 1200}
+
 
 # Assignment 2's film uses a second driver. The default stays Assignment 1's,
 # so that film remains reproducible from this script unchanged.
@@ -81,6 +94,7 @@ def quit_after(take: str, driver: str) -> int:
     table = {
         PARTICLES_DRIVER: QUIT_AFTER_PARTICLES,
         ANIMATION_DRIVER: QUIT_AFTER_ANIMATION,
+        GUARD_DRIVER: QUIT_AFTER_GUARD,
     }.get(driver, QUIT_AFTER)
     return table.get(take, 1800)
 

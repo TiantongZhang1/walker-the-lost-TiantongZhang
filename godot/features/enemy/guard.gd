@@ -84,6 +84,12 @@ var _player: Node2D = null
 
 @onready var _hurtbox: Area2D = $Hurtbox
 @onready var _attack: Area2D = $Attack
+@onready var _sprite: Sprite2D = $Sprite2D
+
+## `Attack.position` as `guard.tscn` authors it, before any mirroring. Kept
+## because `_face()` writes that property every physics frame and would
+## otherwise be reading back its own last answer.
+var _attack_offset := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -92,6 +98,8 @@ func _ready() -> void:
 	_root = _build_tree()
 	_attack.monitoring = false
 	_attack.body_entered.connect(_on_attack_body_entered)
+	_attack_offset = _attack.position
+	_face()
 	_find_world()
 
 
@@ -187,8 +195,41 @@ func _physics_process(delta: float) -> void:
 		_move_dir = 0.0
 
 	velocity.x = _move_dir * SPEED
+	_face()
 	_attack.monitoring = strike_enabled and _strike_left > 0.0
 	move_and_slide()
+
+
+## Point the strike box and the sprite the way `facing` says.
+##
+## [b]Both of these were missing and the suite could not see it.[/b]
+## `guard.tscn` gives `Attack` a fixed `position` of (10, -2) -- east,
+## always -- and every strike assertion in `test_guard_bt.gd` pinned
+## `guard.facing = 1` before it looked. So twenty-nine checks agreed about a
+## window that had never once been opened by a guard facing west, where it
+## covered empty floor behind the player and did nothing.
+##
+## It was found by reading `guard_debug.gd`, which draws that box at
+## `attack.position * Vector2(signf(facing), 1)`. The overlay was mirrored
+## and the Area2D was not, so the debug view the assignment requires was
+## drawing a hitbox that did not exist -- and the film's Show segment runs
+## with it on. Section G of the suite is the assertion that was missing; it
+## fails on the version of this file without `_face()`.
+##
+## The sprite is the same defect wearing presentation clothes:
+## `tools/make_guard_sprite.py` puts the single red eye at x = 11 and
+## comments it "facing right", and nothing ever flipped it. A guard whose eye
+## points east while it walks west is the HUMAN row "does it read as a
+## guard" failing in 4K.
+##
+## [b]Not a separate presentation node.[/b] The player's facing lives in
+## `player_anim.gd` because TWO AnimationPlayers would otherwise write
+## `Rig.scale.x`; the guard has no clips and no second writer, so a node for
+## one boolean would be ceremony rather than the partition that rule is for.
+func _face() -> void:
+	_attack.position = Vector2(absf(_attack_offset.x) * signf(float(facing)),
+		_attack_offset.y)
+	_sprite.flip_h = facing < 0
 
 
 ## One decision. R7: the trace is cleared here, so its first entry is the

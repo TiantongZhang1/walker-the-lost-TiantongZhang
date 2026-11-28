@@ -107,6 +107,8 @@ func _init() -> void:
 	await _section_damage()
 	print("\n=== F · R6 what the guard writes, and the one exception ===")
 	await _section_writes()
+	print("\n=== G · R3 the strike is on the side the guard faces ===")
+	await _section_strike_side()
 
 	print("\n%d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -463,3 +465,64 @@ func _section_writes() -> void:
 		+ "was written", player2.health < hp2,
 		"%d -> %d" % [hp2, player2.health])
 	await _close(main2)
+
+
+# ---------------------------------------------------------------- section G
+
+## R3, from the other side.
+##
+## [b]Every strike assertion in this file pins `guard.facing = 1`.[/b]
+## Section C does it three times inside its own loop. So this suite has
+## twenty-nine checks and not one of them has ever seen the guard face
+## west -- and `guard.tscn` gives `Attack` a fixed `position` of (10, -2),
+## which is east, always.
+##
+## Found by reading `guard_debug.gd`, which draws the strike box at
+## `attack.position * Vector2(signf(facing), 1)` -- mirrored. The overlay and
+## the Area2D disagree whenever the guard faces west, and the film's Show
+## segment runs with that overlay on. A box drawn where no hitbox is would be
+## a false claim filmed in 4K.
+##
+## Three assertions, because there are three separate things to be wrong: the
+## window has to open at all, it has to land on the side the guard faces, and
+## a player standing on that side has to actually take the damage.
+func _section_strike_side() -> void:
+	var opened := await _open()
+	var main: Node = opened[0]
+	var guard: Guard = opened[1]
+	var player: Player = opened[2]
+	var attack: Area2D = guard.get_node(^"Attack")
+	await _settle(guard, player)
+
+	# The guard faces west and the player stands west of it, inside STRIKE_PX.
+	# Nothing here pins `facing` after this line: `_move_to_player` derives it
+	# from dx and would turn the guard back east if it disagreed.
+	guard.global_position = Vector2(CLEAR_X, 186.0)
+	guard.facing = -1
+	var hp := player.health
+	var side_wrong := 0
+	var windows := 0
+	var was_on := false
+	for i in range(300):  # 5 s, room for several cooldowns
+		guard.global_position.x = CLEAR_X
+		guard.velocity.x = 0.0
+		_pin(player, CLEAR_X - (Guard.STRIKE_PX - 4.0), 186.0)
+		await process_frame
+		var on: bool = attack.monitoring
+		if on:
+			var side: float = (attack.global_position.x
+				- guard.global_position.x) * float(guard.facing)
+			if side <= 0.0:
+				side_wrong += 1
+		if was_on and not on:
+			windows += 1
+		was_on = on
+
+	_check("R3 the guard faced west and still opened a window",
+		windows > 0, "%d windows, facing %d" % [windows, guard.facing])
+	_check("R3 the window is on the side the guard faces — this is what "
+		+ "guard_debug.gd draws", side_wrong == 0,
+		"%d open frames had Attack on the wrong side" % side_wrong)
+	_check("R3 a player on that side takes the damage",
+		player.health < hp, "%d -> %d" % [hp, player.health])
+	await _close(main)

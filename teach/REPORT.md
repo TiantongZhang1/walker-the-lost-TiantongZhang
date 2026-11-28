@@ -161,6 +161,17 @@ cannot.
   decision, 10 times a second per agent. At 8 agents that is invisible
   against the measurement above; at 800 it would not be, and the fix is to
   build it only when the debug view is on.
+- **The player's sword only hits east**, so half of R5 is unreachable by a
+  player facing the other way. `player.tscn` puts `Hitbox` at (10, -4) as a
+  direct child of `Player`, `player.tres` keys only `Hitbox:monitoring`, and
+  the mirror `player_anim.gd` applies is `Rig.scale.x`, which the hitbox is
+  not inside. Measured, not read; `FRICTIONAL.md` has the probe's two lines.
+  **It is not fixed here**: the file is Assignment 7's, tagged and
+  submitted, and moving a gameplay hitbox from a presentation node needs a
+  named exception in a brief that is already committed. The guard's own
+  strike had the same defect and that one *is* fixed, because it is this
+  assignment's code and the debug view was drawing the box on the mirrored
+  side while the Area2D stayed east.
 
 ---
 
