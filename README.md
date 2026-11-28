@@ -18,7 +18,32 @@ people standing in the room you come home to.
 | Resolution | 640 × 360 logical, 1280 × 720 windowed, `canvas_items` stretch, nearest filtering |
 | Scale convention | 16 px = 1 m |
 | Design document | `../the-lost-gdd/GDD.md` — **still outside this repository, and in no git repository at all.** This line used to say it would move into `design/` when A4 landed; A4 landed and it did not. `pitch/PROJECT-BRIEF.md` §A lists it as a gap rather than letting this line keep promising |
-| Current tag | **`a8`** |
+| Current tag | **`a9`** |
+
+---
+
+## What this repository is at the `a9` tag
+
+**Assignment 9 — Teach One Game-AI Technique.** The room gets its **first
+enemy**, and a **behaviour tree written from scratch** decides what it does.
+Assignment 8's pitch named the first piece of the final project in those
+words — *"an enemy the existing hitbox can hit"* — so this is that piece.
+The player's `Hitbox` has been built, measured at a 0.133 s window, pinned
+at three frame rates and filmed, and **it has never touched anything**.
+Now it does.
+
+| | |
+|---|---|
+| The tree | `godot/features/enemy/bt/` — six files, none of which knows this game exists. Godot 4.7.2 ships no `BehaviorTree`, `BTNode` or `Blackboard`; `ClassDB` was asked, on 2026-11-28 |
+| The guard | `godot/features/enemy/guard.gd`, deciding every **6th physics frame** (0.100 s) and moving every frame |
+| The debug view | **F10**. Shows the leaf that decided, its status, the sight cone, the trap lookahead and the strike window |
+| Teaching | [`teach/`](teach/) — two standalone Godot projects and three exercises, MIT licensed |
+| Evidence | **584 checks at 60 fps, 0 failures**, of which 29 are the guard's. Cost **0.0083–0.0087 ms per agent per decision tick** at 8 agents, against a 0.1000 ms budget |
+
+**The behaviour worth watching**: the spike traps arm when the **player**
+walks over them, so a trap the guard must wait out is one you just armed.
+Lead it across a trap and it stops. Nothing scripts that; it falls out of
+the order of two branches in the tree.
 
 ---
 
@@ -190,6 +215,7 @@ The main scene is `res://game/main.tscn`: the three-trap room.
 | Jump | **Space**, **W**, or **↑** |
 | **Swing** | **J** — Assignment 7's committing action |
 | **Toggle vsync** | **F9** — prints the mode and the current FPS to the console |
+| **Toggle the AI debug view** | **F10** — Assignment 9's behaviour-tree overlay |
 
 **The swing is committed.** Once it starts it plays all 18 frames: no
 cancel, no restart, and **no turn** — you may walk out of your own swing, and

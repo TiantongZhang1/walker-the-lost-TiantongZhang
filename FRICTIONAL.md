@@ -1218,3 +1218,125 @@ without fixing anything. And the thing nothing could have caught — two
 documents disagreeing about the renderer — was found by a person writing a
 paragraph about risk.
 
+
+---
+
+# Assignment 9 — Teach One Game-AI Technique, 2026-11-28
+
+A behaviour tree written from scratch, driving the room's first enemy.
+`teach/DEBUGGING.md` is the learner-facing version of several of these; this
+is the log.
+
+## The brief changed twice before a line of code was written, and both times for a measurement
+
+**9.0.1 — sight.** R2 promised a headless test of "no wall between guard and
+player". Then the room was inspected: `main.tscn` has a floor entirely below
+the walkway, a wall at x −8 and a wall at x 648, and **no interior geometry
+at all**. A raycast between guard and player in that room can never be
+blocked, so the clause would have been code returning one answer forever
+under a test that passed for an unrelated reason. Sight became a facing
+cone.
+
+**9.0.2 — R6.** R6 said the guard "writes no player state". That forbids
+`player.take_damage()`, which makes a guard a patrol animation. Named as the
+one exception, the way A7 named the swing clip writing `Hitbox.monitoring`.
+The test is better for it: with the strike disabled, assert **nothing**
+moved; with it enabled, assert health is the **only** thing that moved. A
+"writes nothing at all" test would have had to be deleted the moment the
+guard became dangerous.
+
+**Neither is a correction.** Both are dated revisions on a committed brief,
+written before the thing they govern existed, which is the only reason they
+are not corrections.
+
+## Four defects, all found by a check, none by reading
+
+I wrote all four. A check also written by Claude found all four. That is the
+argument for writing the checks, not for trusting the agent.
+
+1. **`get_tree().current_scene` is null for a scene a test instantiates.**
+   The guard looked for the player and the traps there. In the editor it was
+   perfect. Headless, eleven of twenty-nine checks failed and **not one
+   message said why** — the tree was running with every condition answering
+   FAILURE. This is the single most useful thing I learned today and it is
+   entry 1 of `teach/DEBUGGING.md`.
+2. **`Patrol` walked in the direction it faced, not toward the post.**
+   Identical inside the patrol range and wrong everywhere else.
+3. **`HoldPosition` held the guard on the spikes.** The trap cycles; during
+   its 0.60 s cooldown nothing is live, so the guard advances 33 px onto the
+   plate and then correctly holds there when it re-arms. **The branch was in
+   the right place and the action inside it was wrong**, and from outside
+   those look the same. Found by `teach/solution` failing its own exercise 3
+   with the ordering already correct.
+4. **Three probes were standing inside a trap's detect area.** The traps own
+   x 175–241, 287–353 and 399–465, and the *player* arms them. So a probe
+   armed a trap, `survive` outranked `fight`, and "the guard does not see
+   the player" passed while `PlayerInSight` was never visited once.
+
+## Two checks that were wrong about their own subject
+
+5. **A check that passed on the starter.** `test_e3_priority.gd` asserted
+   the consequence — "the agent is unhurt" — and on the starter the agent
+   was unhurt by accident, because the stubbed Selector runs every child so
+   `KeepClear` ran too. A check that passes on the starter has tested
+   nothing and a learner learns nothing from the PASS. It asserts the thing
+   only the ordering can change now.
+6. **A failure message that pointed at the wrong file.**
+   `test_e2_condition.gd` counted "`MoveToTarget` is in the trace" as
+   seeing. On a pristine starter that is true whatever the condition
+   answers. A learner who had not done E1 would have been sent to the sight
+   code to fix a composite.
+
+## Two line references went stale inside the commits that broke them
+
+The wrapper gaining `GODOT_PROJECT` pushed `GODOT:=` from line 51 to 69.
+Instancing the Guard pushed `stride_px` from 78 to 82. Adding the input
+action pushed `default_texture_filter` from 65 to 69.
+`tools/check_claude_refs.py` reported all three as DRIFT on the next run.
+**Nothing a human reads would have shown any of them** — the edits were
+correct and the pointers to them rotted in the same commit.
+
+## A thing that now fails, and should
+
+`./art godot-gamedev --check` on Assignment 7's reel reports
+`Inventory coverage mismatch`, because that ledger inventories `godot/` and
+this assignment added eleven files to it. Rather than assume that is fine, I
+cloned tag `a7` into an empty directory, imported it and ran the checker
+there: **PASS, 6 code_result_pairs, exit 0.** The ledger describes `a7` and
+a reviewer verifying that film clones `a7`.
+
+## CLAUDE.md hit its line limit and I did not raise it
+
+The file is capped at under 120 lines by `tools/check_claude_refs.py`, a
+limit set in Assignment 5 when this repository held one assignment. Adding
+A9's context took it to 132.
+
+The tempting move was to raise the cap. Assignment 9 says **"do not delete a
+failing assertion or weaken an expected result to obtain a green report"**,
+and a line-count check is an expected result. So A7's clip section was
+compressed to the standing facts, with the cells, cycle spec and phase table
+left in the `a7` tag's brief, and the file came back to 119.
+
+**That compression found a twelfth stale sentence.** CLAUDE.md's Unconfirmed
+list said *"`CHANGE-BRIEF.md` §6's phase numbers are [proposal] until the
+author plays it."* `CHANGE-BRIEF.md` is Assignment 9's now and its §6 is the
+exercise plan. The sentence had been pointing at a section that no longer
+meant what it said.
+
+## What the shell kept doing to me
+
+Three separate edits failed because a quoted heredoc in this tool collapses
+`\\` to `\`, which Python then reads as a line continuation inside a
+triple-quoted string. The fix was `chr(92)`. It cost twenty minutes and it is
+here because the symptom — a replacement that silently matches nothing —
+looks exactly like a typo in the pattern.
+
+## What is still open
+
+- Every HUMAN row in `TEST-REPORT.md` §6. The debug view, whether the guard
+  reads as a guard, whether the kite is a *moment*, the fresh-clone
+  walkthrough, and the tryout.
+- The author's rewrite of `CHANGE-BRIEF.md` §3 and §6 and of
+  `teach/TUTORIAL.md`'s nine `[WRITE THIS]` blocks. Until those land, the
+  tutorial is a scaffold and the film cannot honestly claim a tutorial
+  exists.

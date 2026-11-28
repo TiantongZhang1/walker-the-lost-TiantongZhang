@@ -31,7 +31,8 @@ EXPECT = {
     "godot/project.godot:14": "main_scene",
     "godot/project.godot:15": "Forward Plus",
     "godot/project.godot:19": "viewport_width",
-    "godot/project.godot:65": "default_texture_filter",
+    # 65 -> 69: A9 added the toggle_ai_debug action above it.
+    "godot/project.godot:69": "default_texture_filter",
     "godot/features/player/player.gd:32": "16 px = 1 m",
     # A6: the state Effect B reads, and the number Effect A's grit falls at.
     "godot/features/player/player.gd:35": "signal died",
@@ -64,7 +65,8 @@ EXPECT = {
     # key is.
     "godot/features/player/player.gd:42": "SPEED := 96.0",
     "godot/features/player/player.gd:43": "JUMP_VELOCITY",
-    "godot/game/main.tscn:78": "stride_px = 24.0",
+    # 78 -> 82: A9 instanced the Guard above it in the room.
+    "godot/game/main.tscn:82": "stride_px = 24.0",
     "godot/features/traps/trap_warning_driver.gd:1": "class_name TrapWarningDriver",
     "godot/tests/test_trap_warning.gd:33": "process_priority",
     # A6 replaced the wrapper, which moved this line from 25 to 42. A7 added

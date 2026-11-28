@@ -1,3 +1,9 @@
+# TEST-REPORT.md
+
+> **Assignment 9's results are at the bottom of this file**, under
+> *Assignment 9 — the guard's behaviour tree*. Everything above it is
+> A5, A6 and A7 as they were recorded, unedited.
+
 # TEST-REPORT.md — Assignment 5
 
 **Source revision:** `e8aee89`+ · **Godot** 4.7.2.stable.official `ed1daf0bf` ·
@@ -2117,3 +2123,181 @@ the one sentence in this report that has not needed correcting.
 | a fresh cache changes nothing | M4 | same |
 | what a windowed run actually draws | frame strips | `captures/swing/r1–r4`, `captures/run/r1` |
 | **whether any of it reads** | **the author, in play** | `TUNING.md` |
+
+
+---
+
+# Assignment 9 — the guard's behaviour tree
+
+**Source revision:** the commit this file is in · **Godot**
+4.7.2.stable.official `ed1daf0bf` · **Renderer** Forward+ (Vulkan 1.4.357,
+NVIDIA GeForce RTX 5080 Laptop GPU) · **OS** Windows 11 ·
+**Physics tick** 60
+
+Every row is a recorded run through `scripts/run-test.sh`. Nothing is marked
+done that has not been run.
+
+## 1. Baseline, and the same suites after
+
+Assignment 9 asks for every earlier test before and after, with pinned rate
+and counts. Both columns are real runs; the "before" column was taken at the
+start of this assignment, before the brief was committed.
+
+| Suite | fps | Before | After | Δ |
+|---|---|---|---|---|
+| `test_player_clips.gd` | 60 | 82 / 0 | **82 / 0** | — |
+| `test_swing_clip.gd` | 60 | 79 / 0 | **79 / 0** | — |
+| `test_player_states.gd` | 60 | 26 / 0 | **26 / 0** | — |
+| `test_swing_edges.gd` | 60 | 60 / 0 | **60 / 0** | — |
+| `pin_player_states.gd` | 60 | 15 / 0 | **15 / 0** | — |
+| `test_input_map.gd` | 60 | 13 / 0 | **17 / 0** | **+4, predicted** |
+| `measure_clocks.gd` | 60 | 5 / 0 | **5 / 0** | — |
+| `test_materials.gd` | 60 | 48 / 0 | **48 / 0** | — |
+| `test_hit_burst_config.gd` | 60 | 80 / 0 | **80 / 0** | — |
+| `test_hit_burst_state.gd` | 60 | 22 / 0 | **22 / 0** | — |
+| `test_dungeon_motes_config.gd` | 60 | 39 / 0 | **39 / 0** | — |
+| `test_dungeon_motes_state.gd` | 60 | 19 / 0 | **19 / 0** | — |
+| `test_step_dust_config.gd` | 60 | 63 / 0 | **63 / 0** | — |
+| `test_trap_warning.gd` | 30 · 60 · 144 | 22 / 0 each | **22 / 0 each** | — |
+| `test_trap_shader_driver.gd` | 30 · 60 · 144 | 24 / 0 each | **24 / 0 each** | — |
+| `test_step_dust_state.gd` | 30 · 60 · 144 | 26 / 0 each | **26 / 0 each** | — |
+| **`test_guard_bt.gd`** | 60 | — | **29 / 0** | **new** |
+
+**`test_input_map.gd` 13 → 17 is the crossing `CHANGE-BRIEF.md` §4.2
+predicted**, and it is four checks rather than one: the new
+`toggle_ai_debug` action, F10 pressed and released through
+`Input.parse_input_event`, and a new assertion that the map's non-`ui_`
+actions are **exactly** the five expected. The file previously held a list,
+and a list is not a count — every check in it passed while the map carried a
+sixth action nobody meant to ship.
+
+**584 checks at 60 fps, 0 failures**; 728 results counting the 30 and 144
+reruns.
+
+## 2. The technique, rule by rule
+
+`./scripts/run-test.sh test_guard_bt.gd 60 240` — **29 checks, 0 failures**.
+One section per observable rule in `CHANGE-BRIEF.md` §4.1.
+
+| § | Rule | Checks | What the output says |
+|---|---|---|---|
+| A | **R1** patrol | 4 | stays in 126.4 – 238.4 against posts at 128 / 240; covers 112.0 px of 112.0; 4 turns in 10 s; never sees the parked player |
+| A | **R7** re-entry from the root | 2 | **597 traces, 597 of them begin at `root`**; 100 decisions in 600 frames = 1 in 6 |
+| A | **R8** determinism | 3 | two runs in one process: same x to 4 dp (129.2000), same decision count (100), same final trace |
+| B | **R2** sight is a facing cone | 4 | seen at 71 px in front, not at 73 px, **not at 71 px behind** |
+| C | **R3** strike window and cooldown | 3 | 35 on-frames across 5 windows; 5 windows in 4 s at a 0.800 s cooldown |
+| D | **R4** the trap branch outranks the chase | 3 | 36 warning/firing frames; held from one decision tick after arming; **and `PlayerInSight` was SUCCESS throughout**, so this is priority and not absence |
+| E | **R5** damage | 5 | trap 3 → 2; **swing 3 → 0** through a real `attack` press; a dead guard makes no further decisions and does not move |
+| F | **R6** what it writes | 5 | strike off: player health 5 → 5, no trap state or `warn_amount` moved, 52 decisions taken, player in strike range throughout. Strike on: 5 → 0 and nothing else |
+
+**R2's three cases are one assertion in three parts.** 71 px alone passes
+with `position` instead of `global_position` — H2 in the brief. The behind
+case is what revision 9.0.1 added, and a radius would have passed it.
+
+## 3. The price
+
+`./scripts/run-test.sh cost_behaviour_tree.gd 60 300`, **three times, in
+three fresh processes**. Empty-scene control, 60 warm-up frames, 300 timed
+frames, debug view off. Assignment 6's method exactly.
+
+| Run | control, 0 guards | 8 guards | difference | per agent | **per agent per decision tick** |
+|---|---|---|---|---|---|
+| 1 | 135.8 µs/frame | 224.7 | 88.8 | 11.1 | **0.0083 ms** |
+| 2 | 131.1 | 221.3 | 90.1 | 11.3 | **0.0084 ms** |
+| 3 | 135.5 | 227.8 | 92.3 | 11.5 | **0.0087 ms** |
+
+**Budget (`CHANGE-BRIEF.md` §4.4): ≤ 0.1000 ms. Measured 0.0083 – 0.0087 ms,
+about twelve times under.** Decision ticks counted: 400 in each run, which is
+8 agents × 300 frames ÷ 6 exactly — so all eight are on the 1-in-6 clock and
+none of them drifted.
+
+**What this figure is not.** It is wall time around `process_frame` with and
+without the guards, so it includes their `move_and_slide`, their gravity and
+their area updates — everything a guard costs, not the tree alone. It is an
+**over-estimate** of the tree. A profiler would separate them; a headless run
+cannot, and the script says so in its own output.
+
+## 4. The exercise checks, on both projects
+
+| Check | `teach/solution` | `teach/starter` | `SCRIPT ERROR` lines in the starter log |
+|---|---|---|---|
+| `test_e1_composites.gd` | **5 / 0 — PASS** | **5 / 3 — FAIL** | **0** |
+| `test_e2_condition.gd` | **4 / 0 — PASS** | **4 / 1 — FAIL** | **0** |
+| `test_e3_priority.gd` | **4 / 0 — PASS** | **4 / 1 — FAIL** | **0** |
+
+Logs: `logs/solution_*_60fps.log` and `logs/starter_*_60fps.log`. The wrapper
+names the log after the project for exactly this reason — a shared name would
+let the second run overwrite the first, and the pair is the evidence.
+
+**Each starter failure is its own exercise's:**
+
+```
+starter test_e1_composites
+  FAIL  a Selector stops before Patrol only when a branch above it answered
+  FAIL  a Selector stops at the branch that answered: Patrol never ran while
+        the hazard was live
+  FAIL  and the agent stood still, one decision tick after it armed
+
+starter test_e2_condition
+  FAIL  TargetInSight on a target 71 px in front: SUCCESS
+
+starter test_e3_priority
+  FAIL  on all 16 decisions where the agent saw a live hazard ahead, the
+        chase branch never ran (16 did)
+```
+
+## 5. Inspect-and-revise, driven by an observation
+
+Assignment 9 asks for at least one cycle driven by something seen rather than
+something asserted. There were four. These two were driven by output.
+
+**`teach/solution` failed its own exercise 3.** Branch order correct, and
+`and the agent is unhurt: 1 of 3 health`. The hazard cycles, and during its
+0.60 s cooldown nothing is live, so the agent advanced 33 px onto the plate
+and then **held position on the spikes** when it re-armed. The branch was in
+the right place and the action inside it was wrong, and those look identical
+from outside. `HoldPosition` became `KeepClear` in **both** the teaching
+agent and the game's guard, and it reads the trap's own collision shape for
+the clear width rather than copying the number.
+
+**A check failed on the starter with a message about the wrong file.**
+`test_e2_condition.gd` counted "`MoveToTarget` is in the trace" as seeing,
+which is true on a pristine starter whatever the condition answers, because
+the stubbed Selector runs every child. A learner who had not yet done E1
+would have been sent to the sight code to fix a composite. It reads the
+condition's own published answer now.
+
+## 6. HUMAN CHECKS
+
+No headless run establishes any of these.
+
+| Check | Status |
+|---|---|
+| **The debug view shows the decision the tests assert** | **not yet** — `F10` in play |
+| **The guard reads as a guard, not a thing on rails** | **not yet** |
+| **The kite-across-a-trap moment happens in play** | **not yet** — the tests prove the rule; only playing shows whether it is a *moment* |
+| **The tutorial works from a fresh clone, followed exactly** | **not yet** |
+| **A real learner works an exercise** | **not yet** — one is arranged |
+
+## 7. One thing that now fails, and should
+
+```
+./art godot-gamedev --check <A7's reel> --game godot
+  → Godot gamedev evidence FAIL: Inventory coverage mismatch
+```
+
+Assignment 7's film ledger inventories `godot/`, and this assignment added
+eleven files to it. **That is correct behaviour**: the ledger describes the
+repository at tag `a7`, and a reviewer verifying that film clones that tag.
+Verified rather than assumed:
+
+```
+git clone --branch a7 --single-branch . /tmp/verify-a7
+godot --headless --path /tmp/verify-a7/godot --import
+./art godot-gamedev --check /tmp/verify-a7/youtube/...animation-gamedev
+  → PASS, 6 code_result_pairs, exit 0
+```
+
+`tools/check_reel_tracked.py` reports **OK for all four reels** at this
+revision, which is the different question of whether a file a ledger hashes
+is actually tracked by git.
