@@ -427,3 +427,38 @@ extends has somewhere to run.
 
 Everything else in §4 stands: the tick, the budget, the boundaries, the
 evidence split and R1 and R3 through R8 are untouched.
+
+
+---
+
+# Revision 9.0.2 — 2026-11-28 — R6's one exception, named before it is taken
+
+**Amends §4.1's R6.** Also written before the first line of the tree.
+
+R6 says the guard *"writes no player state and no trap state … and writes
+only its own nodes."* As written that forbids the guard from hurting the
+player, because `health` is player state — and a guard that cannot hurt you
+is a patrol animation, not an opponent.
+
+This is the same shape as Assignment 7's one exception, and it gets the same
+treatment: **named in the brief, not discovered in the diff.**
+
+> **R6 (amended).** The guard writes no player or trap **property**, and
+> calls no trap method. Its one write outside itself is
+> **`player.take_damage(1)`**, the player's own public damage method —
+> the same call `spike_trap.gd:101` already makes. Everything else is a
+> read: `player.global_position`, `player.health`, `trap.state`,
+> `trap.warning_remaining()`.
+
+**What the test asserts, therefore, is narrower and more useful than "writes
+nothing".** It snapshots the player's `global_position`, `velocity`,
+`facing` and every trap's `state`, `warn_amount` and `_elapsed` across ten
+seconds of guard activity **with the strike disabled**, and asserts they are
+untouched. With the strike enabled it asserts `health` is the **only** thing
+that moved. A test for "writes nothing at all" would have had to be deleted
+the moment the guard became dangerous; this one survives it.
+
+**Why not route damage the other way.** The player's `Hitbox` could own both
+directions, or a referee node could. Both put the decision to hurt someone
+somewhere other than the thing that decided to swing, and A7's authority
+rule is about exactly that: the node that owns a fact writes it.
