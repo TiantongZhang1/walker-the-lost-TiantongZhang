@@ -13,6 +13,18 @@ func _ready() -> void:
 	# initialised. Only a real run has anything to say.
 	if DisplayServer.get_name() == "headless":
 		return
+
+	# **The only place in this project that names a save path.**
+	# `Progress.save_path` is empty by default and empty means never write
+	# (`features/save/progress.gd` says why, and `CHANGE-BRIEF.md` §6
+	# predicted the failure it prevents). A real windowed run is the one
+	# session that should persist, and this early return has distinguished
+	# one from the other since Assignment 5 -- it was written for the
+	# renderer check and it is exactly the line this needs.
+	var progress := get_node_or_null(^"Progress") as Progress
+	if progress != null:
+		progress.save_path = "user://the_lost_save.json"
+		print("[save] ", progress.last_message)
 	var method: String = ProjectSettings.get_setting(
 		"rendering/renderer/rendering_method", "<unset>")
 	print("--- renderer check ---")

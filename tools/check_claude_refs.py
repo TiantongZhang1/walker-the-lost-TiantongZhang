@@ -65,8 +65,12 @@ EXPECT = {
     # key is.
     "godot/features/player/player.gd:42": "SPEED := 96.0",
     "godot/features/player/player.gd:43": "JUMP_VELOCITY",
-    # 78 -> 82: A9 instanced the Guard above it in the room.
-    "godot/game/main.tscn:84": "stride_px = 24.0",
+    # `stride_px` USED to be asserted here by line, and it drifted three
+    # times: 78 -> 82 when A9 instanced the Guard, 82 -> 84 when A10 added
+    # Run and HUD, 84 -> 85 when A10 added Progress -- twice in one day.
+    # CLAUDE.md's own rule four lines below that table says scenes are
+    # referenced by NODE NAME, never by line, and this entry was the one
+    # place the file broke its own rule. It is in CONTAINS now.
     "godot/features/traps/trap_warning_driver.gd:1": "class_name TrapWarningDriver",
     "godot/tests/test_trap_warning.gd:33": "process_priority",
     # A6 replaced the wrapper, which moved this line from 25 to 42. A7 added
@@ -86,7 +90,8 @@ CONTAINS = {
     ],
     "godot/game/main.tscn": [
         'name="SpikeTrap1"', 'name="SpikeTrap2"', 'name="SpikeTrap3"',
-        'name="CaptureRig"',
+        'name="CaptureRig"', 'name="Run"', 'name="HUD"', 'name="Progress"',
+        "stride_px = 24.0",
     ],
     "godot/scenes/asset_showcase.tscn": [
         'name="WorldEnvironment"', 'name="Sun"', 'name="Camera3D"',

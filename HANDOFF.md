@@ -5,6 +5,98 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 2 — persistence · 2026-11-29
+
+### What this run did
+
+Gave the game something that outlives it: **the fastest clear of the
+guard**. `CHANGE-BRIEF.md` §3 wrote the five rules before any of this
+existed and this run implements them, starting with the check for the
+failure §6 predicted in writing.
+
+### Files changed
+
+| File | What |
+|---|---|
+| `godot/features/save/save_file.gd` | **new.** `class_name SaveFile`, a RefCounted with a path. The five rules. No singleton, no hard-coded `user://` |
+| `godot/features/save/progress.gd` | **new.** `class_name Progress`. Owns the best, listens to `Run.state_changed`. **`save_path` is empty by default and empty means never write** |
+| `godot/game/main.gd` | the one place in the project that names a save path, inside the branch that already runs only in a real window |
+| `godot/game/main.tscn` | **+1 ext_resource, +1 node** (`Progress`). No existing node touched |
+| `godot/tests/test_save_rules.gd` | **new.** 23 checks, seven sections |
+| `tools/check_claude_refs.py` · `CLAUDE.md` | `stride_px` moved from a LINE assertion to a NAME one — see below |
+
+### Exact commands, and the real results
+
+```
+./scripts/run-test.sh test_save_rules.gd 60          23 checks, 0 failures
+./scripts/run-test.sh test_run_loop.gd 60            15 checks, 0 failures
+./scripts/run-test.sh test_guard_bt.gd 60            38 checks, 0 failures
+./scripts/run-test.sh test_player_clips.gd 60        82 checks, 0 failures
+./scripts/run-test.sh test_swing_clip.gd 60          79 checks, 0 failures
+./scripts/run-test.sh test_player_states.gd 60       26 checks, 0 failures
+./scripts/run-test.sh test_trap_warning.gd 60        22 checks, 0 failures
+./scripts/run-test.sh test_hit_burst_state.gd 60     22 checks, 0 failures
+./scripts/run-test.sh test_dungeon_motes_state.gd 60 19 checks, 0 failures
+python -I tools/check_claude_refs.py                 64 assertions, 0 problems
+godot --headless --path godot --import               0 error lines
+```
+
+**Zero `ERROR:` lines of any kind** in the save suite's log. The corrupt
+section feeds five malformed files on purpose, and `JSON.parse_string`
+*pushes* an engine error on each — so the parse was moved to
+`JSON.new().parse()`, which returns the code instead of raising it. A
+handled, expected condition should not print an error.
+
+### The prediction, and how it came out
+
+`CHANGE-BRIEF.md` §6 said, before any of this was written:
+
+> *`test_guard_bt.gd` section E already kills the guard, so it will start
+> writing to the real `user://` the moment a save hook exists unless
+> saving is behind a session flag that is off by default.*
+
+**Section A of `test_save_rules.gd` is that check and it passes.** It
+instantiates the shipped room, kills the guard exactly the way section E
+does, confirms the floor really cleared and the best really was tracked
+(0.033 s in memory), and asserts the real save path was not created. It
+was not — and a direct look at `%APPDATA%/Godot/app_userdata/` after the
+whole suite agrees: the file does not exist.
+
+### What the next run may rely on
+
+- `Progress` is `./Progress` in `main.tscn`, found by type by anything
+  that needs it. `progress.best_s` is `-1.0` when there is no best.
+- `progress.last_message` is the save layer's last word, verbatim — the
+  menu can show it, which is how a failure becomes visible instead of
+  swallowed.
+- `SaveFile` is independent of the scene tree. A test can build one with
+  any path.
+- `progress.record_clear(seconds)` is the public door; the retry path and
+  the tests use the same one.
+
+### What is unverified, and what is not done
+
+1. **Nobody has quit and relaunched.** The round trip is asserted
+   headlessly against a sandbox path. *"HUMAN CHECK: quit, relaunch,
+   confirm"* is a row in A10's Use It table and it is **not done**.
+2. **The `APPDATA` override is still unverified**, as `CHANGE-BRIEF.md` §3
+   said it would have to be. It is not relied on: the defence is the empty
+   path, and the headless refusal behind it. Nothing in this repository
+   reads `APPDATA`.
+3. **The best time is never shown.** `Progress.best_changed` fires and the
+   HUD does not listen yet; the end card shows the run's time, not the
+   best. That is the menu's job, next run.
+4. **Nobody has looked at the HUD.** Still true from run 1.
+
+### Next run, in the brief's order
+
+**The front door.** A start/pause menu, keyboard only, focus set when the
+scene starts (`$StartButton.grab_focus.call_deferred()`), showing
+`progress.best_s`. It is also what closes the loop: `run.restart()` exists
+and nothing calls it.
+
+---
+
 ## Run 1 — the run loop · 2026-11-29
 
 ### What this run did
