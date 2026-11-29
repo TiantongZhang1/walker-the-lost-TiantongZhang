@@ -31,7 +31,7 @@ extends Node2D
 
 ## The floor's top edge: Floor sits at y 280 with a 640 x 160 shape.
 const GROUND_Y := 200.0
-const ROOM_W := 640.0
+const ROOM_W := 1920.0
 
 ## Masonry. The wall is deliberately the quietest surface on screen; the
 ## contrast is spent on the torches and the floor lip, which is where the
@@ -54,7 +54,12 @@ const LIT_LIP := Color("c89a5a")
 ## brightest stretch of the room and the outer two sit in dim stretches —
 ## which is what makes "judge it at its darkest and lightest" a real check
 ## rather than a sentence.
-const TORCH_X: Array[float] = [64.0, 320.0, 576.0]
+## Three screens of room now, so the torches march the whole length.
+## 64 px from each wall and every 256 px between, which is the spacing
+## the first room had and the only number here that was ever chosen by
+## eye rather than derived.
+const TORCH_X: Array[float] = [64.0, 320.0, 576.0, 832.0, 1088.0,
+	1344.0, 1600.0, 1856.0]
 const TORCH_Y := 140.0
 const TORCH_POOL_R := 60.0
 

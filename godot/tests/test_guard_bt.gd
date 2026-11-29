@@ -109,6 +109,8 @@ func _init() -> void:
 	await _section_writes()
 	print("\n=== G · R3 the strike is on the side the guard faces ===")
 	await _section_strike_side()
+	print("\n=== H · A10: a struck guard reels, and survive still outranks it ===")
+	await _section_stagger()
 
 	print("\n%d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -583,4 +585,95 @@ func _section_strike_side() -> void:
 	_check("and the box it drew contains the Area2D it claims to show",
 		drawn > 0 and misplaced == 0,
 		"%d of %d drawn frames were on the wrong side" % [misplaced, drawn])
+	await _close(main2)
+
+
+# ---------------------------------------------------------------- section H
+
+## Assignment 10. The guard used to absorb a sword blow without breaking
+## stride, which made the player's 36-frame commitment a punishment with no
+## payoff: you gave up turning, moving and cancelling for 0.6 s and the
+## thing you hit did not notice.
+##
+## `reel` is a fourth branch, and **where it sits is the assertion that
+## matters**. Between `survive` and `fight`: a struck guard reels, and a
+## struck guard standing on a trap that is about to fire steps off first.
+## The second half is the one a reader would not predict, so it is the one
+## with its own scenario.
+func _section_stagger() -> void:
+	var opened := await _open()
+	var main: Node = opened[0]
+	var guard: Guard = opened[1]
+	var player: Player = opened[2]
+	await _settle(guard, player)
+
+	# --- it reels, and it cannot strike while it does -------------------
+	guard.global_position = Vector2(CLEAR_X, 186.0)
+	guard.facing = 1
+	_pin(player, CLEAR_X + Guard.STRIKE_PX - 4.0, 186.0)
+	for i in range(TICK * 2):
+		guard.global_position.x = CLEAR_X
+		_pin(player, CLEAR_X + Guard.STRIKE_PX - 4.0, 186.0)
+		await process_frame
+
+	guard.take_damage(1)
+	var leaf := ""
+	var struck_while_reeling := false
+	var attack: Area2D = guard.get_node(^"Attack")
+	for i in range(TICK + 2):
+		_pin(player, CLEAR_X + Guard.STRIKE_PX - 4.0, 186.0)
+		await process_frame
+		if attack.monitoring:
+			struck_while_reeling = true
+		for name_i in guard.bt_trace:
+			if name_i == "Reel":
+				leaf = "Reel"
+
+	_check("R-A10 a struck guard reels within one decision tick",
+		leaf == "Reel", "trace was %s" % ",".join(guard.bt_trace))
+	_check("R-A10 and cannot open a strike window while it does",
+		not struck_while_reeling)
+	_check("R-A10 the reel is shorter than the player's swing",
+		Guard.STAGGER_SECONDS < 0.6,
+		"%.3f s vs 0.600 s" % Guard.STAGGER_SECONDS)
+	await _close(main)
+
+	# --- survive still outranks it --------------------------------------
+	#
+	# The ordering claim, with a scenario built for it: put the guard where
+	# a live trap is ahead of it, hit it, and ask which branch won. If
+	# `reel` were above `survive` the guard would flinch backwards onto the
+	# spikes -- which is exactly the shape of the bug `HoldPosition` was in
+	# Assignment 9, arrived at from the other direction.
+	var opened2 := await _open()
+	var main2: Node = opened2[0]
+	var guard2: Guard = opened2[1]
+	var player2: Player = opened2[2]
+	var trap1: SpikeTrap = main2.get_node(^"Traps/SpikeTrap1")
+	await _settle(guard2, player2)
+
+	guard2.global_position = Vector2(trap1.global_position.x - 20.0, 186.0)
+	guard2.facing = 1
+	var kept_clear_while_hit := 0
+	var reeled_while_armed := 0
+	for i in range(140):
+		_pin(player2, trap1.global_position.x + 6.0, 186.0)
+		guard2.global_position.y = 186.0
+		await process_frame
+		var armed: bool = trap1.state == SpikeTrap.State.WARNING \
+			or trap1.state == SpikeTrap.State.FIRING
+		if not armed:
+			continue
+		if i % 20 == 0:
+			guard2.take_damage(0)      # a hit that deals nothing but staggers
+		for name_i in guard2.bt_trace:
+			if name_i == "KeepClear":
+				kept_clear_while_hit += 1
+			elif name_i == "Reel":
+				reeled_while_armed += 1
+
+	_check("R-A10 a live trap ahead still beats being struck",
+		kept_clear_while_hit > 0 and reeled_while_armed == 0,
+		"KeepClear on %d ticks, Reel on %d" % [kept_clear_while_hit,
+			reeled_while_armed])
 	await _close(main2)

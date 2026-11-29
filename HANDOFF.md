@@ -5,6 +5,108 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 5 — a bigger map, and a guard that flinches · 2026-11-29
+
+### What this run did
+
+The floor went from **one screen to three** and the guard stopped
+absorbing sword blows without noticing.
+
+```
+x  0 ──────────── 640 ──────────── 1280 ─────────── 1920
+   entrance          gauntlet          guard arena
+   trap @208      trap @880 + 3 ledges   trap @1420 + the guard
+```
+
+### Why the map and not more furniture in the old room
+
+Before this, the room was 640 wide, the guard patrolled 128–240, and
+**two of the three traps were scenery** — the fight never went near them.
+The jump was decorative for a different reason: the floor was one flat
+640 × 160 rectangle and nothing on the player's route needed clearing.
+
+Both are fixed by the same change. The player now walks 1,300 px to reach
+the guard, the traps are on that route, and **the jump was always able to
+clear a trap** — span 55.5 px against a 16 px hurt cell — it simply never
+had to.
+
+### Files changed
+
+| File | What |
+|---|---|
+| `godot/game/main.tscn` | floor 640 → 1920, right wall to 1928, traps to 208 / 880 / 1420, guard to 1400, three ledges, camera limits + script |
+| `godot/game/follow_camera.gd` | **new.** Horizontal follow, 40 px look-ahead, clamped to the room |
+| `godot/game/room_backdrop.gd` | `ROOM_W` 640 → 1920; torches 3 → 8, every 256 px |
+| `godot/features/enemy/guard.gd` | `POST_*` to the arena; **`reel`, a fourth branch**, with `STAGGER_SECONDS` and `STAGGER_PUSH` |
+| `godot/tests/test_guard_bt.gd` | **section H**, 4 checks |
+| `godot/tests/test_hit_burst_state.gd` | the walk is derived from the traps; guard and ledges freed |
+
+### The ordering claim, and the trace that proves it
+
+`reel` sits **between `survive` and `fight`**. A struck guard reels; a
+struck guard standing on a trap that is about to fire steps off first.
+Section H asserts both, and the first one's detail line is the evidence:
+
+```
+trace was root,survive,ArmedTrapAhead,reel,Staggered,Reel
+KeepClear on 32 ticks, Reel on 0        (while a trap was live)
+```
+
+If `reel` were above `survive` the guard would flinch backwards onto the
+spikes — the same shape as Assignment 9's `HoldPosition` bug, arrived at
+from the other side.
+
+**The patrol is 160 px and not wider on purpose.** Section A asserts at
+least three turns in ten seconds, which at 56 px/s caps a leg at about
+186 px. The arena is wider than the patrol so the guard has somewhere to
+chase you to.
+
+### Exact commands, and the real results
+
+Every test file, enumerated: **740 checks at 60 fps, 0 failures**, plus
+`check_assets_3d` and step-dust at 30 and 144.
+`tools/check_claude_refs.py`: 64 assertions, 0 problems.
+
+Two suites needed their scenarios widened with the room, and **no
+assertion in either was changed**:
+
+- `test_hit_burst_state.gd` stopped at a literal `520.0` finish line
+  chosen when the last trap was at 432, so it walked past one trap and
+  failed five assertions about bursts that never got a chance. The finish
+  is read off the traps now. It also frees the guard and the ledges: a
+  guard striking every 0.8 s through a 1,364 px walk kills the player
+  before the third trap, and a 24 px ledge stops a walk that only holds D.
+- `test_swing_edges.gd` already frees the guard, from run 3.
+
+### What is unverified, and what is not done
+
+1. **Nobody has walked the new floor.** Three screens, a follow camera
+   with look-ahead, three ledges and a shake were all added without a
+   human seeing any of it. Headless draws nothing. **This is the biggest
+   open item in the project.**
+2. **`capture_guard.gd` is now stale.** Its four takes hard-code x
+   positions from the 640-wide room (166, 204–240, 250). They are
+   Assignment 9's film evidence, rendered and tagged at `a9`; the driver
+   will not reproduce them against this map and A10 needs its own films
+   anyway.
+3. **Hysteresis is still owed.** `CHANGE-BRIEF.md` §6 names `SIGHT_PX`'s
+   missing hysteresis as the gap the audit will probe, and A10's option
+   table asks for *"hysteresis where a boundary could flicker"*. Neither
+   the fix nor `audit/sight_boundary.gd` exists yet.
+4. **The ledges are untested.** Nothing asserts the player can clear
+   them, or that they are reachable at all. The jump envelope says 37.6 px
+   high and 55.5 px across and the ledges are 24 px — the arithmetic says
+   yes and nothing has tried it.
+5. A3's `.glb` files are still in no scene.
+
+### Next run
+
+**The audit and the hysteresis**, together: implement the boundary
+hysteresis and write `audit/sight_boundary.gd` to measure flicker per
+0.5 px step, printing the number rather than asserting a threshold.
+
+---
+
 ## Run 3 — the front door · 2026-11-29
 
 ### What this run did

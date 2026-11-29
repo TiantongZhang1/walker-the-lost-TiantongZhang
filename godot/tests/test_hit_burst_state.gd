@@ -125,19 +125,60 @@ func _scenario_walk() -> void:
 	for trap in traps:
 		trap.fired.connect(_on_fired.bind(trap, spawner, main, events))
 
+	# **The guard is removed, and the walk is derived.**
+	#
+	# This scenario walks the player the length of the floor so that each
+	# trap fires on its own event. Two things about it were written when
+	# the room was one screen wide and the room is three now:
+	#
+	#   * the finish line was the literal `520.0`, chosen because the last
+	#     trap sat at 432. The traps are at 208, 880 and 1420 today, so it
+	#     stopped the walk after the FIRST one and five assertions failed
+	#     about bursts that were never given a chance to happen. The finish
+	#     is read off the traps now and cannot go stale again.
+	#   * the last trap is inside the guard's arena. A guard striking the
+	#     player every 0.8 s through a 1,364 px walk kills them before the
+	#     third trap, which would make this a test of the guard. Effect A
+	#     firing on the trap's own event is the subject; the guard is
+	#     interference, and it is removed exactly as `test_swing_edges.gd`
+	#     removes it and for the same reason. No assertion changed.
+	var guard := main.get_node_or_null(^"Guard")
+	if guard != null:
+		guard.free()
+	# And the ledges, for the same reason one more time. A10 put three
+	# 24 px steps in the middle third so the jump finally has something to
+	# clear -- and a 24 px step is a wall to a 28 px character, so a walk
+	# that only holds D stops dead at x 671. Making this test jump would
+	# make it a test of jumping, and a jump arc clears a 66 px detect area
+	# outright, so it would ALSO stop testing the thing it is named after.
+	var ledges := main.get_node_or_null(^"Ledges")
+	if ledges != null:
+		ledges.free()
+	await process_frame
+
+	var last_trap_x := 0.0
+	for trap in traps:
+		last_trap_x = maxf(last_trap_x, (trap as Node2D).global_position.x)
+	var finish := last_trap_x + 40.0
+
 	var max_live := 0
 	var player: Node = main.get_node("Player")
 	_key(KEY_D, true)
 	var travelled := 0.0
-	while travelled < 8.0 and player.global_position.x < 520.0:
+	# SPEED is 96 px/s; the budget is the distance plus half again, so a
+	# player slowed by a trap's knock still arrives and a player who never
+	# moves still ends the loop.
+	var budget: float = (finish - player.global_position.x) / 96.0 * 1.5 + 2.0
+	while travelled < budget and player.global_position.x < finish:
 		await process_frame
 		travelled += root.get_process_delta_time()
 		max_live = maxi(max_live, spawner.live_count())
 	_key(KEY_D, false)
 
 	_check("    the player walked past all three traps",
-		player.global_position.x >= 460.0,
-		"ended at x %.0f after %.2f s" % [player.global_position.x, travelled])
+		player.global_position.x >= last_trap_x,
+		"ended at x %.0f after %.2f s, last trap at %.0f"
+		% [player.global_position.x, travelled, last_trap_x])
 	_check("A1  one burst per `fired`, three traps, three bursts",
 		events.size() == 3, "%d events" % events.size())
 

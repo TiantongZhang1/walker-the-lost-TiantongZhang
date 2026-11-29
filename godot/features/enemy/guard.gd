@@ -37,8 +37,19 @@ signal died
 const SPEED := 56.0
 const GRAVITY := 900.0
 
-const POST_WEST := 128.0
-const POST_EAST := 240.0
+## The arena, at the east end of the floor. A10 widened the room from
+## one screen to three: the guard used to patrol 128..240, which was
+## the middle of the only room there was, and is now the keeper of the
+## last third.
+##
+## **160 px wide and not wider.** `test_guard_bt.gd` section A asserts
+## at least three turns in ten seconds, which at SPEED 56 px/s caps a
+## leg at about 186 px. A patrol that spanned the whole arena would
+## pass every other assertion in that section and quietly fail that
+## one, so the arena is wider than the patrol on purpose: the guard
+## has somewhere to chase you to.
+const POST_WEST := 1340.0
+const POST_EAST := 1500.0
 const POST_EPS := 2.0
 const DWELL_SECONDS := 0.60
 const DWELL_JITTER := 0.20
@@ -51,6 +62,17 @@ const TRAP_LOOKAHEAD_PX := 40.0
 ## How far behind the guard a trap may be and still count as "ahead": the
 ## guard standing ON a trap must hold, and its dx is then about zero.
 const TRAP_BEHIND_SLACK := 8.0
+
+## How long a blow takes the guard out of the fight. 0.18 s is eleven
+## physics frames — long enough to read as a reaction and shorter than the
+## player's own 0.6 s swing, so a staggered guard is interrupted, not
+## stunlocked. Before this it absorbed a sword blow without so much as
+## breaking stride, which made the player's 36-frame commitment feel like
+## a punishment with no payoff.
+const STAGGER_SECONDS := 0.18
+## It gives ground, at about a third of walking pace. 0.18 s at 0.6 x 56
+## is 6 px — a flinch, not a knockback.
+const STAGGER_PUSH := 0.6
 
 const DECISION_FRAMES := 6
 const MAX_HEALTH := 3
@@ -76,6 +98,7 @@ var _rng := RandomNumberGenerator.new()
 var _root: BTNode
 var _frames_since_decision := 0
 var _dwell_left := 0.0
+var _stagger_left := 0.0
 var _strike_left := 0.0
 var _cooldown_left := 0.0
 var _move_dir := 0.0
@@ -113,6 +136,15 @@ func _build_tree() -> BTNode:
 		BTSequence.new(&"survive", [
 			BTCondition.new(&"ArmedTrapAhead", _armed_trap_ahead),
 			BTAction.new(&"KeepClear", _keep_clear),
+		]),
+		# **Between `survive` and `fight`, and the order is the point.**
+		# A struck guard reels — but a struck guard standing on a trap
+		# that is about to fire still steps off first, because `survive`
+		# is above this. That is the same sentence `bt_selector.gd` makes
+		# about child order, now with four branches instead of three.
+		BTSequence.new(&"reel", [
+			BTCondition.new(&"Staggered", _staggered),
+			BTAction.new(&"Reel", _reel),
 		]),
 		BTSequence.new(&"fight", [
 			BTCondition.new(&"PlayerInSight", _player_in_sight),
@@ -186,6 +218,7 @@ func _physics_process(delta: float) -> void:
 	_strike_left = maxf(_strike_left - delta, 0.0)
 	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
 	_dwell_left = maxf(_dwell_left - delta, 0.0)
+	_stagger_left = maxf(_stagger_left - delta, 0.0)
 
 	if health > 0:
 		_frames_since_decision += 1
@@ -259,6 +292,10 @@ func _armed_trap_ahead(_ctx) -> bool:
 	return false
 
 
+func _staggered(_ctx) -> bool:
+	return _stagger_left > 0.0
+
+
 func _player_in_sight(_ctx) -> bool:
 	if _player == null or _player.health <= 0:
 		return false
@@ -316,6 +353,15 @@ func _lethal_half_width(trap: Node) -> float:
 	return (shape.shape as RectangleShape2D).size.x * 0.5
 
 
+## Give ground, away from whatever just hit it. There is no attacker on
+## the context object — the tree has never known who dealt damage and does
+## not need to — so it backs off the way it is facing, which is where the
+## blow came from whenever the player landed it.
+func _reel(_ctx) -> BTNode.Status:
+	_move_dir = -float(facing) * STAGGER_PUSH
+	return BTNode.Status.RUNNING
+
+
 func _strike(_ctx) -> BTNode.Status:
 	_move_dir = 0.0
 	if _strike_left > 0.0:
@@ -371,6 +417,7 @@ func take_damage(amount: int) -> void:
 	if health <= 0:
 		return
 	health = maxi(health - amount, 0)
+	_stagger_left = STAGGER_SECONDS
 	damaged.emit()
 	if health == 0:
 		_move_dir = 0.0

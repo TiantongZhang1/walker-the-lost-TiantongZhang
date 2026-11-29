@@ -16,10 +16,20 @@
 [ext_resource type="Script" path="res://features/save/progress.gd" id="7_progress"]
 [ext_resource type="PackedScene" path="res://features/ui/overlay.tscn" id="8_overlay"]
 [ext_resource type="Script" path="res://effects/combat_feedback.gd" id="9_feedback"]
+[ext_resource type="Script" path="res://game/follow_camera.gd" id="10_camera"]
 [ext_resource type="Script" path="res://tools/capture_rig.gd" id="4_capture"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
-size = Vector2(640, 160)
+size = Vector2(1920, 160)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ledgeA"]
+size = Vector2(72, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ledgeB"]
+size = Vector2(88, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ledgeC"]
+size = Vector2(72, 24)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
 size = Vector2(16, 360)
@@ -31,7 +41,7 @@ script = ExtResource("0_main")
 script = ExtResource("0_backdrop")
 
 [node name="Floor" type="StaticBody2D" parent="."]
-position = Vector2(320, 280)
+position = Vector2(960, 280)
 collision_layer = 1
 collision_mask = 0
 
@@ -39,7 +49,7 @@ collision_mask = 0
 texture_repeat = 2
 texture = ExtResource("1_floor")
 region_enabled = true
-region_rect = Rect2(0, 0, 640, 160)
+region_rect = Rect2(0, 0, 1920, 160)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Floor"]
 shape = SubResource("RectangleShape2D_floor")
@@ -53,12 +63,56 @@ collision_mask = 0
 shape = SubResource("RectangleShape2D_wall")
 
 [node name="WallRight" type="StaticBody2D" parent="."]
-position = Vector2(648, 180)
+position = Vector2(1928, 180)
 collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight"]
 shape = SubResource("RectangleShape2D_wall")
+
+[node name="Ledges" type="Node2D" parent="."]
+
+[node name="LedgeA" type="StaticBody2D" parent="Ledges"]
+position = Vector2(712, 188)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Ledges/LedgeA"]
+texture_repeat = 2
+texture = ExtResource("1_floor")
+region_enabled = true
+region_rect = Rect2(0, 0, 72, 24)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ledges/LedgeA"]
+shape = SubResource("RectangleShape2D_ledgeA")
+
+[node name="LedgeB" type="StaticBody2D" parent="Ledges"]
+position = Vector2(1024, 176)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Ledges/LedgeB"]
+texture_repeat = 2
+texture = ExtResource("1_floor")
+region_enabled = true
+region_rect = Rect2(0, 0, 88, 24)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ledges/LedgeB"]
+shape = SubResource("RectangleShape2D_ledgeB")
+
+[node name="LedgeC" type="StaticBody2D" parent="Ledges"]
+position = Vector2(1216, 188)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="Ledges/LedgeC"]
+texture_repeat = 2
+texture = ExtResource("1_floor")
+region_enabled = true
+region_rect = Rect2(0, 0, 72, 24)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ledges/LedgeC"]
+shape = SubResource("RectangleShape2D_ledgeC")
 
 [node name="Traps" type="Node2D" parent="."]
 
@@ -66,16 +120,16 @@ shape = SubResource("RectangleShape2D_wall")
 position = Vector2(208, 200)
 
 [node name="SpikeTrap2" parent="Traps" instance=ExtResource("3_trap")]
-position = Vector2(320, 200)
+position = Vector2(880, 200)
 
 [node name="SpikeTrap3" parent="Traps" instance=ExtResource("3_trap")]
-position = Vector2(432, 200)
+position = Vector2(1420, 200)
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(96, 150)
 
 [node name="Guard" parent="." instance=ExtResource("4_guard")]
-position = Vector2(160, 150)
+position = Vector2(1400, 150)
 
 [node name="DungeonMotes" parent="." instance=ExtResource("3_motes")]
 
@@ -94,6 +148,11 @@ script = ExtResource("0_audio")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(320, 180)
+limit_left = 0
+limit_top = 0
+limit_right = 1920
+limit_bottom = 360
+script = ExtResource("10_camera")
 
 [node name="CaptureRig" type="Node" parent="."]
 script = ExtResource("4_capture")
