@@ -1,480 +1,347 @@
-# CHANGE-BRIEF.md — Assignment 9 specification
+# CHANGE-BRIEF.md — Assignment 10 specification
 
 **The Lost · walker-the-lost-TiantongZhang · Tiantong Zhang**
 
-Drafted 2026-11-28. Committed **before the first build prompt of this
-assignment**, which is what Step 1 asks for. Assignment 8's brief stays in
-history at tag `a8`; `CLAUDE.md` imports this file with `@CHANGE-BRIEF.md`,
-so it is the contract the agent works to.
+Drafted 2026-11-28, **before the first agent run of this assignment**, which
+is what Step 1 asks for. Assignment 9's brief stays in history at tag `a9`
+(`git show a9:CHANGE-BRIEF.md`); `CLAUDE.md` imports this file, so it is the
+contract the agent works to. Dated revisions go **below** the original.
 
-> **Tags.** **[decided]** — chosen by the author. **[proposal]** — derived by
-> Claude and not yet confirmed. Anything the author adopts from a
-> **[proposal]** is typed in by them and recorded in `SOURCES.md` and
-> `FRICTIONAL.md`. Same convention as A5 through A8.
->
-> **One section of this brief is stricter than that.** Assignment 9 says the
-> learning objectives, the exercise designs and the tutorial's prose are the
-> author's own words, and that presenting agent-written tutorial prose as
-> your own misrepresents authorship. §3 and §6 below are therefore marked
-> **[AUTHOR]** where the words have to be theirs, and the **[proposal]**
-> inside them is a starting point to rewrite, not text to adopt.
+> **Tags.** **[decided]** — chosen by the author, or carried forward from a
+> committed earlier document. **[proposal]** — derived by Claude and not yet
+> confirmed. Same convention as A5 through A9.
+
+> **Where the clock stands.** 2026-11-28. Due 2026-12-20: **22 days.** Three
+> of the course's four preparation targets are already past — 3 November
+> (export target and renderer, attempt an export), 13 November (save rules),
+> 23 November (persistence and the menu). This brief says what that costs
+> and what it does not, rather than writing the dates as though they were
+> met.
 
 ---
 
 ## 0. What this change is, in one paragraph
 
-The room gets its **first enemy**, and a **behaviour tree written from
-scratch** decides what it does. Assignment 8's pitch named the first piece of
-the final project in those words — *"an enemy the existing hitbox can hit"* —
-and this is it, so this assignment is that pitch's first piece and
-`pitch/PROJECT-BRIEF.md` §5 is where it was promised. The player's `Hitbox`
-has been built, measured at a 0.133 s window, pinned at three frame rates and
-filmed, and **it has never touched anything**. After this change it does.
-**[decided]**
+The game gets the three things it has never had — **something that persists,
+a front door, and an export** — and the behaviour tree Assignment 9 built
+moves from the room it was tested in to a game that has a beginning and an
+end around it. Nothing in Assignment 8's pitch is quietly abandoned: §5
+below is the ledger, and an item that is dropped says why. **[decided]**
 
 ---
 
-## 1. The technique
+## 1. The element: Assignment 9's behaviour tree, finished
 
-**A behaviour tree, written from scratch in GDScript.**
+**No change of technique.** The option table's first row — *state-machine or
+behaviour-tree character* — is what `godot/features/enemy/bt/` already is,
+and its minimum is already met at tag `a9`: three behaviours with explicit
+priorities (`survive`, `fight`, `Patrol`), and read-only state the tests read
+instead of internals (`bt_trace`, `bt_status`, `decisions`). Changing
+technique with 22 days left would throw away 38 passing checks to re-earn the
+same 20 points. **[decided]**
+
+### Where it already works, and what it has never met
 
 | | |
 |---|---|
-| What it is | A tree of nodes, re-entered from the root on every decision tick. Each node returns one of three statuses — `SUCCESS`, `FAILURE`, `RUNNING` — and composites (`Selector`, `Sequence`) combine their children's statuses into their own. Behaviour emerges from the shape of the tree rather than from a graph of transitions |
-| Why it is worth teaching | It is the standard structure for NPC decision-making in shipped games, and **Godot 4 has no built-in behaviour tree**, so there is no node to drag in and nothing to hide behind. The three-status contract is small enough to hold in your head and subtle enough that the usual first attempt is wrong in a way the learner can see on screen |
-| Why not an FSM | Assignment 7 already built a five-state machine, for the **player**. Rebuilding one for an NPC would be the same lesson twice. A behaviour tree is a different idea: priority, re-entry and `RUNNING` have no counterpart in `player.gd` |
-| Built into Godot? | **No, and that was probed rather than assumed.** Every line is in `godot/features/enemy/bt/` and the tutorial reads the real file |
+| Works today | `godot/game/main.tscn` — one room, one guard, three traps, the player |
+| Tested in | that scene, instantiated by `test_guard_bt.gd`, 38 checks |
+| Has never met | a title screen, a scene it did not start in, a restart, a saved value, a pause |
 
-> **The probe, 2026-11-28.** `ClassDB.class_exists()` against the 4.7.2
-> binary, and a sweep of `ClassDB.get_class_list()` for any class name
-> containing *behavi*, *blackboard* or *btnode*:
->
-> ```
-> BehaviorTree no · BehaviourTree no · BTNode no · BTComposite no
-> Blackboard   no · StateMachine  no
-> NavigationAgent2D YES · AStarGrid2D YES · AnimationTree YES
-> classes matching behavi/blackboard/btnode: []
-> ```
->
-> Recorded because Assignment 9 asks the question and because this
-> repository has been wrong once before about what an engine provides —
-> A5 found that `get_shader_uniform_list()` does not report `source_color`
-> on a sampler at all. *"I am fairly sure Godot has no behaviour tree"* is
-> not the same kind of sentence as the block above.
+**What changes when the other systems are live.** Three things the guard has
+never had to survive, each introduced by this assignment:
 
-### Where it does real work
+1. **A game that starts somewhere else.** `_find_world()` walks up to the
+   scene root and finds the player and the traps *by type*. A title screen
+   that `change_scene_to_file`s into the room hands it a different tree shape
+   on the frame it enters. **[proposal]** The audit probes this.
+2. **A pause.** Nothing in this game has ever paused. The guard decides on a
+   frame counter, not on accumulated delta, so a pause that stops
+   `_physics_process` *should* be invisible to it — but `process_mode` has
+   never been set on anything in this project and the default is inherited.
+3. **A restart.** `Guard` carries `health`, `_rng`, `_strike_left` and
+   `_cooldown_left`. A reload builds a fresh one, so state should not leak —
+   but `player.died` is connected to nothing today and there is no reload
+   path at all.
+
+### The minimum, restated against this game
+
+- three behaviours with explicit priorities — **met at `a9`**, the root
+  Selector's child order;
+- **hysteresis where a boundary could flicker** — `SIGHT_PX` is a hard
+  threshold with no hysteresis. A player at exactly 72 px flickers between
+  `MoveToPlayer` and `Patrol` once per decision tick. **This is the gap §6
+  names and the audit measures.** **[proposal]**
+- a read-only state property tests read instead of internals — met.
+
+---
+
+## 2. The test contract
+
+**What tests read.** Only these:
+
+| Surface | What it is |
+|---|---|
+| `guard.bt_trace` | the visit order of the last decision |
+| `guard.bt_status` | leaf name → status, for the last decision |
+| `guard.decisions` | the decision counter |
+| `guard.health`, `guard.facing`, `guard.global_position` | public state |
+| `player.health`, `player.global_position`, `player.velocity` | public state |
+| `trap.state`, `trap.warn_amount` | public state |
+| `Attack.monitoring`, and the `Rect2` from `guard_debug.strike_rect()` | what the window and the overlay actually are |
+| the save file's bytes, **at a path the test chose** | never the real `user://` |
+
+**What tests never read, and never call.** Any `_`-prefixed member; the
+decision functions (`_patrol`, `_strike`, `_player_in_sight` and the rest);
+`BTNode.tick()` directly. A test that calls a decision function passes with
+the tree deleted — the Assignment 5 trap this course names, and the thing
+`test_guard_bt.gd`'s own header already forbids. **[decided]**
+
+**Time modes.** Frame-counted suites at `--fixed-fps 60` through
+`./scripts/run-test.sh`; audio `realtime`; the trap suites at 30, 60 and 144.
+Unchanged from `a9`.
+
+**The player is a fixture.** Moved by pinning a position or through
+`Input.parse_input_event`, never by calling player methods, and every pinned
+position is printed so a reader can see where the fixture stood.
+
+---
+
+## 3. Save rules — written before any code
+
+**[proposal]** throughout. This whole section is the design work the course
+says must exist before implementation.
+
+### What persists
+
+**One value: the fastest time from the start of a run to the guard's health
+reaching zero.** A personal best, which is Module 15's own example.
+
+It is chosen over settings or progress because it is the only candidate that
+**is produced by what this semester built**: it cannot be set without the
+player's swing (A7), the guard's tree deciding to close (A9), and the hitbox
+that connects them. A saved volume slider would survive a restart and prove
+nothing about this game.
+
+### The file
 
 | | |
 |---|---|
-| The character | **`Guard`**, a new `CharacterBody2D` in `godot/game/main.tscn` — the three-trap room |
-| What it replaces | **Nothing.** There is no enemy in this project and there never has been: `grep -ril "enemy\|boss" godot/**/*.tscn` is empty at tag `a8`. This is not a refactor, so there is no earlier behaviour to pin — the pin in Step 2 is the **player's**, unchanged |
-| What it decides | Where the guard walks, whether it stops, whether it chases, whether it strikes |
-| Not a side demo | The guard patrols the room the player plays in, is armed against by the same traps, and dies to the swing that A7 measured |
+| Path | `user://the_lost_save.json`, and **the path is injectable** |
+| Format | JSON, one object |
+| Fields | `version` (int), `best_guard_clear_s` (float or null), `written_at` (ISO-8601) |
+| Current version | `1` |
 
-**The one thing that makes this room worth putting a guard in.** The spike
-traps arm when the **player** walks into their detect area — `spike_trap.gd`'s
-`_on_detect_body_entered` masks layer 2 only. So a trap the guard must wait
-out is a trap **the player just armed by running over it**. The guard's
-highest-priority branch therefore depends on where the player has been, and
-the interesting behaviour — *the player kites the guard across a trap* — is
-not scripted anywhere. It falls out of the tree's priority order.
-**[decided — that this is the behaviour worth building]**
+### The five rules
 
----
+1. **Read `version` before any other field.** A file whose `version` is
+   greater than the running game's is **never overwritten** — the game warns
+   and plays with no best time, so a newer build's data survives an older
+   build being run once. Module 15's agent checked `level` before `version`
+   and overwrote a newer file.
+2. **Validate the whole file before changing live state.** Parse, check the
+   version, check every field's type and range, and only then assign. A file
+   that fails anywhere leaves the in-memory best exactly as it was.
+3. **Warn and stay playable on any failure.** No failure path stops the game
+   or shows a modal.
+4. **Write a temporary file, then rename it over the old one.**
+   `user://the_lost_save.json.tmp` → `DirAccess.rename_absolute`. A crash
+   mid-write leaves the previous file intact.
+5. **Tests never touch the player's real `user://`.** The path is injectable,
+   a test-mode session saves nothing unless the test sets a path, and a test
+   asserts the real save folder is unchanged.
 
-## 2. The learner
-
-**A Godot 4 programmer who can write GDScript and has never written game AI.**
-**[decided]**
-
-| They already know | They do not know |
+| Case | Behaviour |
 |---|---|
-| GDScript syntax, `_physics_process`, signals, scenes and nodes | What a behaviour tree is |
-| How to run a scene and read the output panel | That a tree is re-entered from the root every tick |
-| That an NPC needs *some* way to decide | That `RUNNING` exists, or why an action needs it |
-| Enough to recognise an `if/elif` chain growing out of control | Why priority order is a design decision rather than a detail |
+| missing | best = null, one info line, the first clear writes it |
+| corrupt | warn, best = null, **do not overwrite** until a new best is actually set |
+| newer `version` | warn, best = null in memory, **never write** |
+| unwritable | warn, keep playing, keep the in-memory best, retry on the next write |
 
-**Specifically not assumed:** that they have taken this course. The starter
-project opens on its own and the tutorial does not refer to `The Lost`.
-A classmate who has finished Assignments 1–7 is a *second* audience and the
-tutorial's closing challenge is aimed at them. **[decided]**
+### The Windows backstop, and why the course's line does not apply here
+
+The course says to point the user-data location at a scratch folder with
+`HOME`, verified on macOS. **On Windows `user://` lives under `%APPDATA%`, so
+`HOME` does nothing.** The equivalent is `APPDATA`, and *this brief does not
+assume it works*: the primary defence is the injectable path in the code, and
+the `APPDATA` override is a backstop that **must be verified on this machine
+and the verification recorded in `TEST-REPORT.md`** before any suite relies
+on it. If it cannot be verified, say so and rely on the injectable path.
 
 ---
 
-## 3. Learning objectives
+## 4. The export target and its renderer
 
-> **[AUTHOR] — written by Tiantong Zhang, 2026-11-28.** Assignment 9:
-> *"You write the learning objectives … in your own words."* Claude's
-> **[proposal]** draft is in this file's history at the commit before this
-> one; `FRICTIONAL.md` records what changed between the two and why.
+**Target: Windows Desktop. Renderer: Forward+. No renderer switch.**
+**[decided]** — carried forward from `pitch/PROJECT-BRIEF.md` §6, which made
+this call before this assignment existed and stated its cost:
 
-| # | After the tutorial, the learner can… | Exercise | Check |
+> *"Shipping desktop-only is what retires that, and the cost is stated rather
+> than hidden: a reviewer downloads and runs an `.exe` instead of clicking a
+> link, which is slower and asks more trust."*
+
+### What a Web target would have put at risk
+
+Web needs **Compatibility**, and this game would have taken six things
+somewhere nothing has ever tested them:
+
+| At risk under Compatibility | Where it lives |
+|---|---|
+| `dungeon_surface.gdshader` | the room's walls and floor |
+| `hint_bands.gdshader` | the trap's warning bands |
+| `trap_warning.gdshader` | the trap plate's ramp |
+| `GPUParticles2D` — step dust | `StepDustDriver` |
+| `GPUParticles2D` — hit burst | `HitBurstSpawner` |
+| `GPUParticles2D` — dungeon motes | `DungeonMotes` |
+
+Every number in `TEST-REPORT.md` was measured on Forward+, Vulkan 1.4.357, an
+RTX 5080 Laptop. **Staying on Forward+ is what keeps that report describing
+the thing a reviewer plays.**
+
+> **`GDD.md:369` says GL Compatibility and is wrong.** The pitch promised to
+> correct it rather than leave a contradiction for someone else to find. The
+> GDD is not in this repository yet; §7 brings it in and corrects that row in
+> the same change.
+
+### The state this brief expects to claim
+
+**Source-ready, not export-ready. [proposal]** Export templates for 4.7.2 are
+**not installed on this machine** — there is no `export_templates` directory
+— and the 4.7.2 template file is about 1.3 GB. The plan:
+
+1. commit an `export_presets.cfg` for Windows Desktop that **excludes
+   `tests/`** and carries no credentials;
+2. run `--export-pack` (no templates needed) and **inspect the listing** —
+   what ships that should not, and what must ship;
+3. run `--export-release` **and keep the error**, which is the evidence for
+   *source-ready*.
+
+Downloading 1.3 GB of templates is the author's call. With them, the claim
+upgrades to export-ready **only after the exported build is launched and
+played**, and the package's SHA-256 recorded.
+
+---
+
+## 5. The pitch ledger — predicted
+
+`pitch/PROJECT-BRIEF.md` §B listed sixteen things under *will exist*, with
+the line *"Nothing in this list has been started."* **The prediction below is
+not the grade** — `TEST-REPORT.md` will record what actually happened.
+
+| # | §B item | Predicted | Why |
 |---|---|---|---|
-| **LO1** | Given the statuses returned by a list of child nodes, predict where a Sequence and a Selector will stop, then implement both nodes so their traces match your prediction. | **E1** | `test_e1_composites.gd` |
-| **LO2** | Implement `TargetInSight` so it detects targets within range and in front of the guard, and verify that checking sight leaves the guard's movement unchanged. | **E2** | `test_e2_condition.gd` |
-| **LO3** | Predict what the guard will do when it sees both a live hazard and a target, then swap `survive` and `fight` and run the same scenario to check your prediction. | **E3** | `test_e3_priority.gd` |
-| **LO4** | Given a frame from the debug view, identify which branch ran and point to the condition or priority rule that explains it. A learner demonstrates this by explaining the trace aloud. | — | **human only.** §9 |
+| 1 | Enemy | **delivered** | `a9`, `godot/features/enemy/guard.gd` |
+| 2 | Enemy behaviour | **delivered** | `a9`, a behaviour tree from scratch, 38 checks |
+| 3 | A title screen | **delivered** | A10 requires a front door |
+| 4 | State that survives them | **delivered** | §3's best time |
+| 5 | Any export at all | **delivered** | a pack, inspected; release only with templates |
+| 6 | The corrected GDD renderer row | **delivered** | §7 |
+| 7 | Scene transitions | **changed** | menu → room → menu only. Not floor to floor. |
+| 8 | An end screen | **changed** | the run's result and the best time shown on the menu, not as its own scene |
+| 9 | The roll and its i-frame window | **dropped** | a new player state invalidates `test_swing_edges.gd`'s 60 checks |
+| 10 | A boss in two forms | **dropped** | no time; the guard is the enemy this game has |
+| 11 | The purification beat | **dropped** | depends on the boss |
+| 12 | The floor key and a door that checks for it | **dropped** | depends on a second floor |
+| 13 | A chest that ejects | **dropped** | no inventory exists to eject into |
+| 14 | The shrine, the goddess and the four outlines | **dropped** | art and narrative scope, not systems |
+| 15 | The outline that becomes a person | **dropped** | depends on 14 |
+| 16 | The flooded-dungeon tileset and its cold light | **dropped** | a tileset is not a system and the room already reads |
 
-**LO4 has no check and that is the point.** A headless run can assert which
-branch ran; it cannot assert that a person looking at the screen can tell.
-Assignment 9 asks which objectives only a real learner can show, and this is
-the one. The author's last sentence names how it is demonstrated instead —
-*by explaining the trace aloud* — which is a thing a person does and not a
-thing a file has.
-
-**Three of the four name the verification in the objective itself**
-(*"so their traces match your prediction"*, *"verify that … movement
-unchanged"*, *"run the same scenario to check your prediction"*). That was
-not in the draft and it is why these are testable: each one says what would
-show it had been met.
+**Six delivered or changed, ten dropped.** Dropping is scored honestly: the
+rubric asks for each item *delivered (with its evidence), changed (with its
+`FRICTIONAL.md` entry), or dropped (with the reason)*. **[proposal]** — the
+author may move any row, and **row 9 in particular is a design call rather
+than a time call.**
 
 ---
 
-## 4. The implementation specification
+## 6. Predictions, in writing
 
-### 4.1 Observable rules
+### The gap Assignment 9's tests do not cover
 
-Measurable, each with a number. **One decision tick = 0.100 s = 6 physics
-frames at 60 Hz.** **[proposal — the rules; the tick length is [decided]]**
+**`SIGHT_PX` has no hysteresis, and nothing has ever stood on the boundary.**
+Every sight test puts the player clearly inside 72 px or clearly outside it;
+`test_guard_bt.gd` section B uses 71 and 73. A player held at the edge
+flickers `MoveToPlayer` / `Patrol` once per decision tick, ten times a
+second, and **every assertion in the suite would still pass.**
 
-| # | Rule |
+`audit/sight_boundary.gd`, in the style of Module 14's `audit/` scripts,
+walks the player from 60 px to 85 px in 0.5 px steps and **counts branch
+changes per step, printing the number rather than asserting a threshold.**
+Module 14's guards ignored a player in plain sight for 165 frames because
+nobody had specified Search; this is the same question — *what has nobody
+specified?* — asked at a boundary.
+
+### Where the existing tests' runs will be saved once persistence exists
+
+**Nowhere, by design** — but the risk is named rather than assumed away. No
+existing suite writes a save today. The danger is a suite that drives the
+real loop long enough for the guard to die: **`test_guard_bt.gd` section E
+already kills the guard.** Prediction: section E begins writing to the real
+`user://` the moment the save hook exists, unless saving is behind a session
+flag that is off by default. That is the Module 15 failure exactly, and it is
+predicted here so the check for it is written first.
+
+### Which files a fresh clone's import creates that are not committed
+
+- `godot/.godot/` entirely — the engine cache, correctly ignored;
+- **`.uid` files for any script added without one.** 88 are committed today.
+  The prediction is that `git status --short` after an import in a clean
+  clone is **empty**; if it is not, the missing `.uid` files are committed in
+  the same change rather than ignored.
+
+### What `--export-release` and `--export-pack` will do without templates
+
+| Command | Predicted |
 |---|---|
-| **R1** | The guard patrols between `POST_WEST` x = 128 and `POST_EAST` x = 240, turning within one decision tick of reaching a post, and dwelling `DWELL_SECONDS` ± a seeded jitter at each |
-| **R2** | When the player is within `SIGHT_PX` = 72 px **and** no wall lies between them, the guard leaves Patrol for Chase **within one decision tick** |
-| **R3** | When the player is within `STRIKE_PX` = 16 px the guard strikes: its `Attack` area is monitoring for `STRIKE_ACTIVE` = 0.100 s and off otherwise, and it cannot strike again for `STRIKE_COOLDOWN` = 0.800 s |
-| **R4** | When a trap within `TRAP_LOOKAHEAD_PX` = 40 px ahead of the guard is `WARNING` or `FIRING`, the guard **holds position** — zero horizontal velocity — and resumes within one decision tick of that trap leaving those states. **This outranks Chase** |
-| **R5** | The guard takes one damage when a trap fires while its `Hurtbox` overlaps that trap's `HurtArea`, and one damage when the player's `Hitbox` overlaps its `Hurtbox`. At zero health it stops deciding |
-| **R6** | The guard writes **no** player state and **no** trap state. It reads `player.global_position`, `player.health`, `trap.state` and `trap.warning_remaining()`, and writes only its own nodes |
-| **R7** | The tree is re-entered **from the root** on every decision tick. No node holds a reference to "the branch we were in" |
-| **R8** | With the same seed, the same spawn positions and a pinned frame rate, two runs of the same scenario produce an identical decision trace |
+| `--export-pack "Windows Desktop" ../build/pack/game.zip` | **succeeds** — a pack needs no templates. The listing will contain `tests/` unless the preset excludes them, and **`teach/` is a separate project and will not appear at all** |
+| `--export-release "Windows Desktop" ../build/win/TheLost.exe` | **fails**, naming the missing `4.7.2.stable` templates. The error is kept and quoted as the evidence for *source-ready* |
 
-### 4.2 Boundaries
+### Three predicted failure cases, and how each is checked
 
-Unchanged by this work: **player movement, collision, input bindings, the
-game-state authority of Assignment 7** (both `AnimationPlayer`s and the
-partition), every A5 shader, every A6 effect scene, the trap's state machine
-and all four of its timings, and every existing test's expectations.
+1. **The guard keeps deciding while the game is paused.** `process_mode` has
+   never been set on anything in this project. *Check:* pause, step 60
+   physics frames, assert `guard.decisions` did not move; unpause, assert it
+   resumes.
+2. **A restart carries the previous run's clock, and writes it as though it
+   were the new run's time.** *Check:* complete a run, restart, die without
+   killing the guard, assert the file is unchanged.
+3. **The menu's focus is lost after returning from the game.** The course
+   asks for focus set when the scene starts; returning is a second start.
+   *Check:* enter the room, return to the menu, assert
+   `get_viewport().gui_get_focus_owner()` is the start button.
 
-**Two crossings this brief names in advance**, as A7 named three:
+---
 
-1. **A new input action `toggle_ai_debug`.** Assignment 9 requires the debug
-   view to be toggled by an input action. The map goes from four actions to
-   five, so `test_input_map.gd`'s count assertion **changes from 4 to 5** and
-   its key-press loop gains one entry. That is a predicted change to an
-   existing test, recorded here before it happens. **[decided]**
-2. **`godot/game/main.tscn` gains a `Guard` instance.** Adding a node to the
-   room is what "doing real work in the game, not a side demo" means, and A6
-   added effect nodes to the same scene.
+## 7. The other required layers, and what is missing today
 
-**Not crossed, and it would have been easier to cross.** The trap's
-`HurtArea` masks layer 2 only, so it cannot damage the guard. Widening that
-mask is one number in `spike_trap.tscn` and `CLAUDE.md` forbids it
-(*"collision layers and existing shapes"*). Instead the guard owns a
-`Hurtbox` on layer 3 `Enemy` masking layer 4 `Hazard`, connects to each
-trap's existing `fired` signal, and asks **its own** area whether it overlaps
-that trap's hurt cell. Same outcome; the damage rule lives with the thing
-being damaged. **[decided]**
+Verified against the working tree at `66c12d2` on 2026-11-28.
 
-### 4.3 The evidence split
-
-| Rule | Checked by | How |
-|---|---|---|
-| R1 patrol and turn | **headless** | drive the scene 10 s, assert the x range and ≥ 3 turns |
-| R2 sight, and the wall case | **headless** | place the player at 71 px and at 73 px, and once behind a wall |
-| R3 strike window and cooldown | **headless** | sample `Attack.monitoring` every physics frame across one strike |
-| R4 trap hold outranks chase | **headless** | drive the **player** over trap 1 through the real input map, then assert the guard's velocity is 0 while that trap warns |
-| R5 damage, both sources | **headless** | one test per source; the swing one presses `attack` through `Input.parse_input_event` |
-| R6 writes nothing | **headless + review** | snapshot every player and trap property before and after 10 s, plus `grep` for writers |
-| R7 re-entry from the root | **headless** | the tree records the node path it ran; assert it starts at the root every tick |
-| R8 determinism | **headless** | run the same scenario twice in one process and compare the traces byte for byte |
-| Cost | **measurement** | §4.4's script |
-| **Does the debug view show the decision the tests assert?** | **HUMAN** | play with it on |
-| **Does the guard read as a guard, or as a thing on rails?** | **HUMAN** | play the room several times |
-| **Does the kite-across-a-trap moment happen in play?** | **HUMAN** | the tests prove the rule; only playing shows whether it is a *moment* |
-| **Does the tutorial work from a fresh clone?** | **HUMAN** | follow it exactly, record every break |
-| **Where does a real learner get stuck?** | **HUMAN** | §7's tryout |
-
-**No headless run establishes any HUMAN row.** That is the point of the split
-and it is the same split A5 through A7 used.
-
-### 4.4 The budget
-
-| | |
+| A10 requires | State |
 |---|---|
-| Agents the design allows | **8** guards in one room |
-| Decision clock | a **0.100 s interval counted on the physics tick** — the tree is evaluated every 6th `_physics_process`, movement is applied every frame from the last decision |
-| Target | 60 fps, so 16.67 ms per frame |
-| **Budget** | **≤ 0.10 ms per agent per decision tick** at 8 agents, which is ≤ 0.8 ms every 6th frame, ≤ 0.8 % of the frame |
-| Measured by | `godot/tests/cost_behaviour_tree.gd`, Assignment 6's method: an empty-scene baseline, 60 warm-up frames, 300 timed frames, **three repeats in three fresh processes**, all at `--fixed-fps 60`, debug visualization **off** |
-
-**[proposal — the number. It is an estimate until the script runs, and the
-measurement goes in `TEST-REPORT.md` whether or not it agrees.]**
-
-### 4.5 The debug visualization
-
-Toggled by `toggle_ai_debug`. It draws, above each guard: the **name of the
-leaf that returned `RUNNING` or `SUCCESS` this tick**, the sight radius, the
-line to the player when sight succeeds, and the trap lookahead box in the
-colour of the trap's state. **[proposal]**
-
-It is drawn by a separate node that **reads** the tree's last trace and writes
-nothing — the same presentation/state rule as `trap_warning_driver.gd` and
-`player_anim.gd`.
+| generated art and sound | present (A2, A5, A6) |
+| **Blender assets from A3** | **three `.glb` in `godot/assets/models/`, referenced 0 times in `main.tscn`.** Either they enter the room or the README says why not |
+| a GDD, and A4's 3D interaction | **`GDD.md` is not in this repository** — it is at `../the-lost-gdd/`. It must come in, with every feature labelled proposed / implemented / tested / human decision pending, and `:369`'s renderer row corrected |
+| a shader and a material | present (A5) |
+| particle effects | present (A6) |
+| animation wired to player actions | present (A7) |
+| the game-AI technique | present (A9), 38 checks |
+| `teach/` still passes | verified in a clean clone on 2026-11-28 |
+| `LICENSE` | **missing.** MIT for the author's own contributions |
+| `HANDOFF.md` | **missing.** Written at the end of every agent run |
+| `PERFORMANCE.md` | **missing.** A6's particle cost and A9's AI cost re-run on the final build against their `a6` and `a9` numbers |
 
 ---
 
-## 5. The tree
+## 8. What this brief does not settle
 
-```mermaid
-graph TD
-  ROOT["Selector (root)"] --> SURV["Sequence · survive"]
-  ROOT --> FIGHT["Sequence · fight"]
-  ROOT --> PAT["Action · Patrol"]
-  SURV --> C1["Condition · ArmedTrapAhead"]
-  SURV --> A1["Action · HoldPosition"]
-  FIGHT --> C2["Condition · PlayerInSight"]
-  FIGHT --> SEL2["Selector"]
-  SEL2 --> S3["Sequence · in range"]
-  SEL2 --> A3["Action · MoveToPlayer (RUNNING)"]
-  S3 --> C3["Condition · PlayerInStrikeRange"]
-  S3 --> A2["Action · Strike (RUNNING while active)"]
-```
-
-Five node types, written from scratch: `BTNode` (the base and the status
-enum), `Sequence`, `Selector`, `Condition`, `Action`. **No blackboard class** —
-the guard itself is the context object every leaf is handed, which is one
-fewer idea for a first behaviour tree and is stated as a simplification in the
-tutorial rather than presented as the only way. **[proposal]**
-
----
-
-## 6. The exercise plan
-
-> **[AUTHOR] — the three failure messages below were written by Tiantong
-> Zhang, 2026-11-28**, and are installed verbatim as `WHY_SEQUENCE`,
-> `WHY_SIDE_EFFECT` and `WHY_HURT` in `scripts/teach_checks.py`. The
-> mechanics (what the starter stubs, what the check drives) are
-> implementation and are Claude's.
->
-> **There are ten messages, not three.** Each exercise's check has several
-> assertions and each has its own `WHY_`. The author owns one per exercise;
-> the remaining seven are Claude's and `SOURCES.md` says so. The one a
-> learner meets first in E2 is `WHY_BLIND`, not the author's
-> `WHY_SIDE_EFFECT` — the starter's sight condition is blind, not
-> side-effecting, so the author's message is the one a learner reaches after
-> their own first fix.
-
-`teach/starter/` and `teach/solution/` are **standalone Godot projects** —
-greybox rectangles, no art from the game, openable without the rest of the
-repository. Each has the same three scenarios and the same `tests/` folder.
-
-### E1 — what a composite does with its children's statuses · LO1
-
-| | |
-|---|---|
-| Starter provides | `BTNode`, the status enum, the leaves, a working scene, and `Sequence.tick()` / `Selector.tick()` **stubbed to return `SUCCESS` unconditionally** |
-| The learner writes | both composites: `Sequence` stops on the first non-`SUCCESS`; `Selector` stops on the first non-`FAILURE` |
-| The check asserts | with the player out of sight, the guard patrols and **never** enters Chase; with a condition failing inside `survive`, the tree falls through to `fight` rather than holding |
-| A typical wrong answer | returning `SUCCESS` from `Sequence` after a child `FAILURE` |
-| Its failure message **[AUTHOR]** | `HazardAhead returned FAILURE, but the sequence still ran its action. Check where Sequence.tick() returns the child's status.` |
-
-### E2 — a condition reads, and only reads · LO2
-
-| | |
-|---|---|
-| Starter provides | `PlayerInSight.tick()` **returning `FAILURE` unconditionally**, plus a working `MoveToPlayer` |
-| The learner writes | the distance test, the wall test, and nothing else |
-| The check asserts | the guard switches to Chase **within one decision tick** at 71 px, does not at 73 px, does not through a wall — **and** that the player's position and velocity are byte-identical before and after the tick in which the condition ran |
-| A typical wrong answer | moving the guard inside the condition, so the first tick both decides and acts |
-| Its failure message **[AUTHOR]** | `The guard ended up in different places when both targets were out of sight. Check whether _target_in_sight() changes movement or facing while it checks visibility.` |
-
-### E3 — where a branch sits is a design decision · LO3
-
-| | |
-|---|---|
-| Starter provides | the finished tree with `survive` and `fight` **in the wrong order**, and a scenario that kites the guard across an armed trap |
-| The learner writes | the one line that reorders them, and a sentence in a comment saying what they predicted |
-| The check asserts | the guard survives the kite: it holds while trap 1 is `WARNING` or `FIRING`, and its health is unchanged at the end of the scenario |
-| A typical wrong answer | leaving the order and adding a distance check inside `MoveToPlayer` |
-| Its failure message **[AUTHOR]** | `The guard chased the target onto a firing hazard. Check whether survive comes before fight in _build_tree().` |
-
-**Every check runs in both projects and must behave differently:**
-
-```bash
-GODOT_PROJECT=teach/solution ./scripts/run-test.sh test_e1_composites.gd 60   # PASS
-GODOT_PROJECT=teach/starter  ./scripts/run-test.sh test_e1_composites.gd 60   # FAIL, on an assertion
-```
-
-A check that fails on the starter with a `SCRIPT ERROR` has failed for the
-wrong reason and teaches the learner only that the starter is broken. Every
-stub therefore **parses and runs**.
-
----
-
-## 7. Three predicted learner challenges
-
-Compared against what the tryout actually shows, in `teach/REPORT.md`.
-**[proposal]**
-
-| # | Prediction |
-|---|---|
-| **C1** | **`RUNNING` is skipped.** The learner returns `SUCCESS` from `MoveToPlayer` on the tick it starts moving, because the move "worked". The guard then re-decides from the root every tick, the Sequence advances to `Strike` out of range, and the symptom — a guard that twitches instead of walking — looks like a movement bug, not a status bug |
-| **C2** | **The tree is read as a state machine.** The learner expects the guard to *stay* in Chase, and writes a flag to make it so. The symptom is that the trap branch stops working, because the flag outranks the tree |
-| **C3** | **A condition is given a side effect.** `PlayerInSight` sets `facing`, or starts the chase, because it already computed the direction. The tree still looks right and the guard acts one tick early |
-| **C4** | **E3's reorder is believed before it is run.** The learner reads the tree, sees that both branches are correct, and cannot predict that order alone changes the outcome. This is the one I most expect the tryout to contradict, in either direction |
-
-## 8. Four predicted implementation failures
-
-Each with the check that catches it. **[proposal]**
-
-| # | What could go wrong | The check that catches it |
-|---|---|---|
-| **H1** | The tree ticks every physics frame instead of every 6th, because the interval accumulator is reset in the wrong place. Nothing looks wrong — the guard behaves *better* — and the cost is six times the budget | `cost_behaviour_tree.gd` against §4.4, plus a tick-count assertion in R7's test |
-| **H2** | `PlayerInSight` uses `position` instead of `global_position`, so sight is measured from the guard's parent. In this room the parent is at the origin and the test at 71 px still passes | the wall case and the 73 px case, which only agree with the 71 px case if the origin is right |
-| **H3** | The guard writes `player.velocity` or calls `trap.disarm()` to "help" a branch succeed | R6's before/after snapshot, plus `grep -n "player\.\|trap\." godot/features/enemy/` in review |
-| **H4** | The seeded `RandomNumberGenerator` is created but never seeded, or seeded from `randomize()`. Two runs differ and nobody notices because each run passes on its own | R8's two-runs-in-one-process trace comparison. **A test that runs a thing once cannot see this** |
-| **H5** | A check passes on the starter because solution code was copied into it to make it behave | every check is run against **both** projects and both logs are recorded; `git diff teach/starter/` in review |
-
-## 9. The four brief answers
-
-**Is the technique built into Godot? If so, what will the tutorial show of
-what it does underneath?**
-**No.** Godot 4.7.2 ships `Node`, `NavigationAgent2D`, `AStarGrid2D` and no
-behaviour tree of any kind — no `BTNode`, no composite, no blackboard. Every
-line of the tree is in this repository and the tutorial reads the real file.
-There is nothing underneath to reveal, because there is nothing on top.
-
-**On which clock does the AI decide, and what does that cost at your agent
-count?**
-On the **physics tick**, every **6th** one — a 0.100 s decision interval
-counted in `_physics_process`, not a `Timer` and not `_process`. Physics,
-because the guard's movement and the hitbox overlap that kills it are both
-read on the physics tick, and A7's measurement is what established that a
-writer and a reader on the same tick disagree by **0 s**. Movement applies
-every frame; only the *decision* is throttled. The budget is §4.4's and the
-measurement is `TEST-REPORT.md`'s.
-
-**What makes the behaviour deterministic enough to test?**
-Four things, and the test fails without any one of them: a
-`RandomNumberGenerator` **instance** per guard, seeded from an exported
-`rng_seed` (never `randomize()`); fixed spawn positions declared in the
-scenario scene rather than computed; `--fixed-fps` through
-`scripts/run-test.sh`; and a decision interval counted in **physics frames**
-rather than in accumulated `delta`, so it cannot drift. R8 asserts the result
-by running the same scenario twice in one process and comparing traces.
-
-**Which objectives can a headless check verify, and which can only a real
-learner show?**
-LO1, LO2 and LO3 each have a check, and each check establishes exactly one
-thing: *this learner's code makes this assertion pass*. **LO4 has none** —
-whether a person can read a decision off the debug view is not a property of
-any file. Nor is whether the explanation landed: a learner can pass all three
-checks by pattern-matching the failure messages, which is why the tryout and
-the fresh-clone walkthrough carry points no check can earn.
-
----
-
-## 10. What this brief does not settle
-
-- Whether 72 px of sight and 16 px of strike range make a guard that is fun
-  to fight. They make one that is testable; §4.3 leaves the rest to play.
-- Whether three exercises is the right number. It is the assignment's
-  minimum, and the tutorial's closing challenge carries what did not fit.
-- Whether the guard should flee at low health. A fourth branch is one more
-  idea in a tutorial that already has three, and it is the challenge.
-- **Whether the author's rewrite of §3 and §6 keeps the shape above.** It may
-  not, and if it does not, this brief gets a dated revision rather than a
-  quiet edit.
-
-
----
-
-# Revision 9.0.1 — 2026-11-28 — sight is a facing cone, because this room has nothing to hide behind
-
-**Supersedes §4.1's R2 and the wall row in §4.3.** Written **before the first
-line of the behaviour tree**, which is the only reason it is a revision and
-not a correction.
-
-## 1. Why
-
-R2 said the guard sees the player *"within `SIGHT_PX` = 72 px **and** no wall
-lies between them"*, and §4.3 promised a headless test of the wall case.
-
-Then the room was inspected. `godot/game/main.tscn` holds a `Floor`
-(640 × 160, centred at y = 280, so entirely **below** the walkway), a
-`WallLeft` at x = −8 and a `WallRight` at x = 648. Three trap instances, a
-player, and emitters. **There is no interior geometry of any kind.** Every
-collider on layer 1 is either under the floor or outside the room.
-
-So a raycast between guard and player, in this room, **cannot ever be
-blocked**. R2's second clause would have been code that runs, returns the
-same answer every time, and is covered by a test that passes for a reason
-unrelated to what it claims to check. That is the shape of
-`test_input_map.gd` before Assignment 7 — an assertion that an action exists,
-passing happily while the action carried no key.
-
-## 2. What R2 becomes
-
-> **R2.** When the player is within `SIGHT_PX` = 72 px **and on the side the
-> guard is facing**, the guard leaves Patrol for Chase **within one decision
-> tick**. A player behind the guard is not seen at any distance.
-
-**[decided]** A facing cone needs no new geometry, is exercised by this room
-every time the guard turns at a post, and gives the player something to do
-with the information: you can get behind a guard. An always-true clause gives
-them nothing.
-
-## 3. What it costs, stated rather than hidden
-
-**Occlusion is now untested and unimplemented.** A guard in this room can see
-through a pillar, because there is no pillar. That is a limitation of the
-level, not of the tree, and it is the tutorial's **closing challenge**: the
-learner adds a `RayCast2D` against layer 1 and a scenario with something to
-hide behind. The starter and solution projects, which are greybox and build
-their own scenarios, **do** get an occluder — so the exercise the challenge
-extends has somewhere to run.
-
-## 4. What this changes in the tests
-
-| | before | after |
-|---|---|---|
-| §4.3 R2 row | 71 px, 73 px, and once behind a wall | 71 px, 73 px, and once **behind the guard** |
-| `PlayerInSight` | distance + raycast | distance + `sign(to_player.x) == facing` |
-
-Everything else in §4 stands: the tick, the budget, the boundaries, the
-evidence split and R1 and R3 through R8 are untouched.
-
-
----
-
-# Revision 9.0.2 — 2026-11-28 — R6's one exception, named before it is taken
-
-**Amends §4.1's R6.** Also written before the first line of the tree.
-
-R6 says the guard *"writes no player state and no trap state … and writes
-only its own nodes."* As written that forbids the guard from hurting the
-player, because `health` is player state — and a guard that cannot hurt you
-is a patrol animation, not an opponent.
-
-This is the same shape as Assignment 7's one exception, and it gets the same
-treatment: **named in the brief, not discovered in the diff.**
-
-> **R6 (amended).** The guard writes no player or trap **property**, and
-> calls no trap method. Its one write outside itself is
-> **`player.take_damage(1)`**, the player's own public damage method —
-> the same call `spike_trap.gd:101` already makes. Everything else is a
-> read: `player.global_position`, `player.health`, `trap.state`,
-> `trap.warning_remaining()`.
-
-**What the test asserts, therefore, is narrower and more useful than "writes
-nothing".** It snapshots the player's `global_position`, `velocity`,
-`facing` and every trap's `state`, `warn_amount` and `_elapsed` across ten
-seconds of guard activity **with the strike disabled**, and asserts they are
-untouched. With the strike enabled it asserts `health` is the **only** thing
-that moved. A test for "writes nothing at all" would have had to be deleted
-the moment the guard became dangerous; this one survives it.
-
-**Why not route damage the other way.** The player's `Hitbox` could own both
-directions, or a referee node could. Both put the decision to hurt someone
-somewhere other than the thing that decided to swing, and A7's authority
-rule is about exactly that: the node that owns a fact writes it.
+- **Whether the swing feels right against something that moves.** `a9` put a
+  guard in the room and the author has not yet played against it. The pitch
+  named this as the thing that could sink the project, and the verdict is the
+  author's, in `TUNING.md`, in their own words.
+- **Whether to install 1.3 GB of export templates.** The author's call, and
+  the claimed state follows from it rather than the other way round.
+- **Whether row 9 of the ledger — the roll — is dropped for time or for
+  design.** This brief says time; the author may say otherwise.
+- **What the audit will find.** It prints a number. The threshold, if any, is
+  a decision made after seeing it, not before.

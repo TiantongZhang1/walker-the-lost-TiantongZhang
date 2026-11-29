@@ -14,7 +14,7 @@ Every fact carries the file it came from. Check them; do not trust them.
 | Player | 16 px = 1 m; `SPEED = 96.0`, `JUMP_VELOCITY = -260.0`, `GRAVITY`, `health`, `signal died` | `godot/features/player/player.gd:32` `:42` `:43` `:44` `:51` `:35` |
 | Step-dust stride | `stride_px = 24.0` — the cycle's frame rate is derived from it | `godot/game/main.tscn:82` |
 | Trap timings | 0.40 + 0.18 + 0.22 + 0.60 = **1.40 s** | `godot/features/traps/spike_trap.gd:39` `:40` `:41` `:42` |
-| Guard, decision tick | behaviour tree, **every 6th physics frame = 0.100 s** | `godot/features/enemy/guard.gd`; `CHANGE-BRIEF.md` §4.4 |
+| Guard, decision tick | behaviour tree, **every 6th physics frame = 0.100 s** | `godot/features/enemy/guard.gd`; `git show a9:CHANGE-BRIEF.md` §4.4 |
 
 Scenes are referenced **by node name, never by line** — an editor save
 renumbers nodes; `tools/check_claude_refs.py` asserts both ways.
@@ -71,6 +71,8 @@ for audio; `gpu_cost_effects.gd` is **windowed**. `godot` is not on PATH —
 
 ## Current change — @CHANGE-BRIEF.md
 
+Every run ends by writing `HANDOFF.md`; the next reads it and reruns its tests.
+
 ## Ownership
 
 **`godot/shaders/` is hand-written by the human and never edited by an
@@ -79,10 +81,10 @@ godot/shaders/` must print nothing after any agent session; so must
 `scripts/run-test.sh`, changed twice ever, each time alone in its own commit.
 **Clips are resources** in `godot/animations/`, never built in code.
 
-**`teach/TUTORIAL.md`'s prose and `CHANGE-BRIEF.md` §3's objectives are the
-human's own words; an agent reviews them and never edits them.** Every
-prediction and `TUNING.md` verdict is theirs too. An adopted suggestion is
-recorded in `SOURCES.md`.
+**`teach/TUTORIAL.md`'s prose and `git show a9:CHANGE-BRIEF.md` §3's
+objectives are the human's own words; an agent reviews them and never edits
+them.** Every prediction and `TUNING.md` verdict is theirs too. An adopted
+suggestion is recorded in `SOURCES.md`.
 
 ## One authority
 
@@ -114,6 +116,4 @@ never write it** — A7's one exception is the `swing` clip writing
 
 ## Unconfirmed
 
-- The three `.glb` files: **`skins: 0`, no animations** (glTF probe,
-  2026-11-15). Godot 4.7.2 ships **no** `BehaviorTree`, `BTNode`,
-  `Blackboard` or `StateMachine` (`ClassDB` probe, 2026-11-28).
+- The three `.glb` files: `skins: 0`, no animations (glTF probe 2026-11-15).
