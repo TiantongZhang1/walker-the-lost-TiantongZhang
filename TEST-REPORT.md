@@ -2503,3 +2503,45 @@ sampler refused the master with *"content fills only 23% of the safe
 area"*, which traced to a beat whose props were invented rather than read
 off the component. `FRICTIONAL.md` has that one, and the two numbers on
 that card that were also wrong while nobody could read them.
+
+## The fresh clone
+
+Assignment 9 §5: *"Clone the a9 tag into a fresh folder. Import each
+project once."* Run against `fd64aa0`, the commit the tag will point at
+once `SUBMISSION.md` carries the film's URL.
+
+```bash
+git clone --no-hardlinks . <empty folder>
+godot --headless --path godot --import          # 0 error lines
+godot --headless --path teach/solution --import
+godot --headless --path teach/starter  --import
+```
+
+| In the clone | Result |
+|---|---|
+| `test_guard_bt.gd` at 60 | **38 checks, 0 failures** |
+| `test_e1_composites.gd` · solution | **5 checks, 0 failures** |
+| `test_e2_condition.gd` · solution | **4 checks, 0 failures** |
+| `test_e3_priority.gd` · solution | **4 checks, 0 failures** |
+| `test_e1_composites.gd` · starter | **5 checks, 4 failures** |
+| `test_e2_condition.gd` · starter | **4 checks, 1 failure** |
+| `test_e3_priority.gd` · starter | **4 checks, 1 failure** |
+| `SCRIPT ERROR` in the three starter logs | **0, 0, 0** |
+| `./art godot-waikthrough --check` | **PASS**, 13 implemented, 5 planned, 13 intervals |
+
+**And the hash reproduced.** `scripts/build_source_snapshot.py` rebuilt in
+the clone gives
+`293eadab2eb4944711c7f57d2c0771655deb9953beadaa5d8b46efb9bad446a6`, which
+is byte for byte the `build_id` committed in `coverage.json`.
+
+That line is the point of the whole exercise. **This check has failed
+twice in this repository's history and both times it was line endings** —
+`git status` clean, `git diff` empty, and a clone whose bytes differed
+from the machine the film was built on. It was worth re-running today
+because seven files flipped LF → CRLF this week and three of them are in
+the snapshot; they were restored before this commit and the clone proves
+it rather than the working tree asserting it.
+
+**What the clone cannot establish**, and is listed as open in §6: whether
+the tutorial works when a person follows it from here. That is the
+fresh-clone *walkthrough*, a HUMAN row, and it is not done.
