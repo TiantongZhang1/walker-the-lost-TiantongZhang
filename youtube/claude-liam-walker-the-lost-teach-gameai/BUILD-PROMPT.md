@@ -215,10 +215,24 @@ total.
 stamps `shot.remotion.rendered.at` into the sheet and `compile.py:485`
 refuses a beat that has a pattern and no stamp.
 
-**Render one code beat as a pilot and extract a frame and LOOK at it before
-batching.** The panel capacities below are measured off rendered frames,
-none of them is enforced by a schema, and overflowing any of them clips
-silently.
+**Render a pilot and extract a frame and LOOK at it before batching** —
+and **pick the pilot for its risk, not for how interesting it is.** The
+panel capacities below are measured off rendered frames, none of them is
+enforced by a schema, and overflowing any of them clips silently.
+
+> **Pilot the beat whose props you INVENTED.** This film piloted B04, a
+> `GodotDevWorkbench` code panel, and it was perfect — because its props
+> were copied wholesale from Assignment 7's sheet. The beat that was broken
+> was B01, whose props I had made up: the component takes `text`,
+> `triggerWords` and `contextItems`, I passed `title`, `body` and
+> `correction`, it rendered its defaults, and Gate V refused the master
+> three compiles later with `content fills only 23% of the safe area`.
+>
+> Before batching, **diff your prop keys against a sheet that is known to
+> render**, or open `runtime/remotion/src/scenes/<Pattern>.tsx` and read the
+> `zod` schema at the top. Either takes under a minute. Two further
+> components were wrong in this film and one of them, `ClaudeTitleOutro`'s
+> missing `slug`, has been wrong in Assignment 7 since November.
 
 | Surface | Holds | What overflowing looks like |
 |---|---|---|
@@ -238,7 +252,10 @@ smaller value without complaint and the panel clips anyway.
 - `python -I tools/check_claude_refs.py` reports 0 problems and `CLAUDE.md`
   is under 120 lines.
 - **`python -I tools/check_film_durations.py` reports OK.** Every clip is
-  the length its beat says it is.
+  the length its beat says it is. With no argument it checks the reel you
+  just built; `--all` checks every reel and will report Assignment 6's
+  `B11B.mp4`, whose uncommitted `clips/` predates a sheet rebuild and whose
+  shipped master is fine.
 - **`python -I tools/check_reel_tracked.py` reports OK for every reel.** It
   checks the thing a clean `git status` cannot tell you. `.gitignore`'s `!`
   exceptions are per-filename globs, and a file that is present here,

@@ -122,6 +122,75 @@ kept beside the frames, simply not mixed. The final card carries only the
 existing slug-seeded stock jingle, with no narration over it, per
 `OUTRO-LOCK.md`.
 
+## Two QC gates, two files
+
+`_qc/REPORT.md` is **Gate V's** — the compositor's frame sampler writes it
+on every compile and overwrites whatever is there. This file is the
+human one. The naming is the honest split: one is a machine sampling
+frames against thresholds, the other is a person saying what they opened
+and what they saw.
+
+Gate V earned its keep on the first complete compile. It refused the
+master with two MAJORs and zero BLOCKERs:
+
+```
+### B01_50.png
+- MAJOR `underfill` — content fills only 23% of the safe area (min 55%)
+```
+
+B01's props were all invented — the component takes `text`,
+`triggerWords`, `contextItems`; I passed `title`, `body`, `correction`.
+`FRICTIONAL.md` has the full entry, including the two further components
+it led me to check and the one Assignment 7 has been getting wrong since
+November.
+
+**What that says about the pilot render.** I did pilot a beat before
+batching, as `BUILD-PROMPT.md` instructs, and I looked at it at full size:
+B04, a `GodotDevWorkbench` code panel. It was perfect. Its props were
+copied wholesale from a sheet that already worked. **Piloting the beat
+whose props you copied tells you nothing about the beat whose props you
+invented** — the pilot should be chosen for its risk, not for how
+interesting it is to look at, and the rule in `BUILD-PROMPT.md` now says
+so.
+
 ## The master
 
 *Filled in after the final render.*
+
+## The master, watched
+
+`exports/landscape/claude-liam-walker-the-lost-teach-gameai.mp4` —
+**3840 × 2160, 30 fps, 19,944 frames, 664.833 s (11:04.83), 41.0 MB**,
+26/26 slots filled, SHA-256
+`928b3ecd1fc68b4cf40b7ebbbc936cc632ad6d23a373961274c1e000bc8e1f5b`.
+
+**Gate V: 52 frames sampled, 0 BLOCKER, 0 MAJOR.**
+**`tools/check_film_durations.py`: every clip matches its beat within
+0.050 s**, timeline 664.350 s against clips 664.533 s.
+**`./art godot-waikthrough --check`: PASS** at native 4K, 13 implemented
+features, 5 planned, 13 evidence intervals.
+
+Those are the machines. Twenty frames were then pulled out of the master
+by hand, across all four segments, and looked at:
+
+| Checked by eye | Result |
+|---|---|
+| B00's RECONSTRUCTION label is on the card, not only in the narration | ✓ |
+| B01's correction lands — "nobody has read" struck, "tried" in its place | ✓ |
+| B01's five typed lines clear the two context cards after `yOffset: -70` | ✓ |
+| B01A carries the "no commercial game is named here" row | ✓ |
+| B01B's four objectives are verbatim and credited to the author | ✓ |
+| Every code panel is inside 13 rows; nothing clipped | ✓, 8 panels |
+| **Every gameplay card says SCRIPTED INPUT, not PLAYED** | ✓, all five |
+| The overlay's label is legible at 4K in all five footage beats | ✓ |
+| B12's two frames carry the game's own `tick 16` / `tick 17` | ✓ |
+| B16 → B16A → B16B is fail → fix → pass, in that order | ✓ |
+| B18's eight verdict rows all fit the card | ✓ |
+| B18A names the revision read from git, `b1c08cf` | ✓ |
+| B19 shows a command a viewer can actually run | ✓ |
+| B20 is the locked outro, title + mascot + handle, **no narration** | ✓ |
+
+**What the checks did not establish**, and no part of this QC pass could:
+whether the explanation is any good. That is the tryout, nobody ran one,
+and the film says so in its own Verdict beat rather than leaving it to
+this file.

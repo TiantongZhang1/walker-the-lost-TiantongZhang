@@ -2,7 +2,7 @@
   "schema_version": 1,
   "game": {
     "name": "walker-the-lost-TiantongZhang",
-    "build_id": "7a5c9f6b983fb5af55c154ef23b986a8822c51e1dc5dfe817d86e1ebadb70df4"
+    "build_id": "293eadab2eb4944711c7f57d2c0771655deb9953beadaa5d8b46efb9bad446a6"
   },
   "scope": "A technique-teaching film, not a complete walkthrough of The Lost. The inventory is the behaviour tree's observable rules (CHANGE-BRIEF.md 4.1, R1-R8) plus the debug view. The room's traps, particles, shaders, audio and the player's move set are Assignments 5, 6 and 7 and were filmed in those reels; they are not claimed here and are not listed as planned, because they are neither.",
   "times": "Every start_s/action_s/end_s is resolved at build time by a predicate over the take's own decision log by scripts/build_teach_coverage.py. None is typed.",
@@ -10,7 +10,7 @@
     "take-c": {
       "path": "capture/take-c.mp4",
       "sha256": "9c76ed0600710fbedf45f3c2054e0d3440f641128bcab89ad3878823410caf51",
-      "build_id": "7a5c9f6b983fb5af55c154ef23b986a8822c51e1dc5dfe817d86e1ebadb70df4",
+      "build_id": "293eadab2eb4944711c7f57d2c0771655deb9953beadaa5d8b46efb9bad446a6",
       "method": "scripted-input",
       "input_log": "capture/logs/take-c-inputs.jsonl",
       "driver": "godot/tests/capture_guard.gd",
@@ -19,7 +19,7 @@
     "take-d": {
       "path": "capture/take-d.mp4",
       "sha256": "2d7989e5aa6d5b21f86555df0dcb271e84a3fb487a9fdc880677b0a8d412dd62",
-      "build_id": "7a5c9f6b983fb5af55c154ef23b986a8822c51e1dc5dfe817d86e1ebadb70df4",
+      "build_id": "293eadab2eb4944711c7f57d2c0771655deb9953beadaa5d8b46efb9bad446a6",
       "method": "scripted-input",
       "input_log": "capture/logs/take-d-inputs.jsonl",
       "driver": "godot/tests/capture_guard.gd",
@@ -28,7 +28,7 @@
     "take-k": {
       "path": "capture/take-k.mp4",
       "sha256": "b2dcc15101c3c6e1481df98d62d2e9c573d708298f14cd318381160936dfaad2",
-      "build_id": "7a5c9f6b983fb5af55c154ef23b986a8822c51e1dc5dfe817d86e1ebadb70df4",
+      "build_id": "293eadab2eb4944711c7f57d2c0771655deb9953beadaa5d8b46efb9bad446a6",
       "method": "scripted-input",
       "input_log": "capture/logs/take-k-inputs.jsonl",
       "driver": "godot/tests/capture_guard.gd",
@@ -37,7 +37,7 @@
     "take-p": {
       "path": "capture/take-p.mp4",
       "sha256": "08a6b3247bf749bcb506d09ef0fc93c38528e38dfb374ec633643ab7374ced90",
-      "build_id": "7a5c9f6b983fb5af55c154ef23b986a8822c51e1dc5dfe817d86e1ebadb70df4",
+      "build_id": "293eadab2eb4944711c7f57d2c0771655deb9953beadaa5d8b46efb9bad446a6",
       "method": "scripted-input",
       "input_log": "capture/logs/take-p-inputs.jsonl",
       "driver": "godot/tests/capture_guard.gd",

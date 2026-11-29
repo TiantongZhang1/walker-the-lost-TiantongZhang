@@ -307,6 +307,44 @@ and the captures are in `captures/a5/`.
 
 ## The film
 
+`youtube/claude-liam-walker-the-lost-teach-gameai/` —
+**TheLostGameAI_TiantongZhang.mp4**, 3840 × 2160, 30 fps, 26 beats,
+**11:04**. Built with the course's `godot-waikthrough` workflow and the
+`walker` modifier. **Explain → Show → Try**, with Show the longest act:
+
+| Segment | Length | |
+|---|---|---|
+| **Show** | **3:12** | four played takes, the debug view on in all of them |
+| Try | 2:49 | E1 failing, the fix, E1 passing, then E2 and E3 |
+| Explain | 2:36 | the three statuses, both composites, the tree |
+| bookends | 2:25 | the Walker ask, what was built, the verdict, the outro |
+
+Five beats are engine footage from four 4K Movie Maker takes, **all four
+scripted input and labelled as such on screen** — held and conditional keys
+through the real input map, nothing teleported, no state written — and each
+asserted its own outcome before a frame of it counted. Seven are code
+panels whose text is read out of the files at build time. Seven are
+evidence cards whose every figure is recomputed from the take logs and the
+recorded runs; one of them carries the author's four learning objectives
+**verbatim**, parsed out of `CHANGE-BRIEF.md` §3 so that an agent cannot
+reword them. Its coverage contract passes the course checker at native 4K —
+13 implemented features, 5 planned, 13 evidence intervals.
+
+**What it is about is not the behaviour tree.** It is that the order of a
+Selector's children is the only thing in the repository that says what the
+guard cares about most — and that the one surface whose whole job is to be
+looked at, the debug overlay, was drawing two things on the wrong side of a
+west-facing guard while thirty-eight checks said nothing. Both are in the
+film, and so is the one defect it did not fix.
+
+The film's URL, exact length and SHA-256 are in
+[`SUBMISSION.md`](SUBMISSION.md); the reel's `BUILD-PROMPT.md` rebuilds it
+from this repository.
+
+---
+
+## Assignment 7's film
+
 `youtube/claude-liam-walker-the-lost-animation-gamedev/` —
 **TheLostAnimation_TiantongZhang.mp4**, 3840 × 2160, 30 fps, 18 beats,
 **9:30.57**. Built with the course's `godot-gamedev` workflow and the

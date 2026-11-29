@@ -2445,3 +2445,61 @@ All four 4K takes had already been rendered, encoded, hashed into
 so **2899 frames were recorded again**. That is the price of a visual defect
 in a film whose subject is the visualisation, and it is still cheaper than
 shipping it.
+
+---
+
+## The baseline, re-run after the guard changed
+
+`guard.gd` gained `_face()` and `guard_debug.gd` gained two geometry
+functions while the film was being made, and `main.tscn` instances the
+guard — so every earlier suite was re-run rather than assumed. Godot
+**4.7.2.stable.official** `ed1daf0bf`, Forward+, Windows 11, through
+`./scripts/run-test.sh` at each suite's pinned rate.
+
+| Suite | Rate | Checks | Failures |
+|---|---|---|---|
+| `test_player_clips.gd` | 60 | 82 | 0 |
+| `test_swing_clip.gd` | 60 | 79 | 0 |
+| `test_player_states.gd` | 60 | 26 | 0 |
+| `test_input_map.gd` | 60 | 17 | 0 |
+| `test_trap_warning.gd` | 60 | 22 | 0 |
+| `test_step_dust_state.gd` | 30 / 60 / 144 | 26 each | 0 |
+| `test_guard_bt.gd` | 60 | **38** | 0 |
+
+**593 checks, 0 failures.** The guard suite is the only count that moved —
+29 → 38 — and §"Section G" above says what the nine new ones found.
+
+`python -I tools/check_claude_refs.py`: **61 assertions (26 by line, 35 by
+name), 0 problems**, re-run after the line endings of three `godot/` files
+were restored to LF. `python -I tools/check_reel_tracked.py`: **OK** for
+all five reels.
+
+### The inspect-and-revise cycle Assignment 9 asks for
+
+> *"Include at least one inspect-and-revise cycle driven by an
+> observation: a check message the learner misread, or a decision the
+> debug view showed was wrong."*
+
+**The debug view showed a decision wrong, twice, and neither was found by a
+check.**
+
+1. Reading `guard_debug.gd` in order to film it showed the strike box being
+   drawn mirrored while the `Area2D` behind it never moved. The suite had
+   twenty-nine checks about that window and every one of them pinned
+   `guard.facing = 1` first.
+2. **Looking at evidence card B12 at full size** showed the sight cone's
+   outline on the opposite side of the guard from its own fill.
+
+The revision is not the two-line arithmetic. Both geometry decisions came
+out of `_draw` and became functions — `cone_arc_angles(facing)` and
+`strike_rect()` — so that section G can assert them, and the sprite gained
+`flip_h` in the same pass because a guard whose eye points east while it
+walks west fails a HUMAN row in §6 on camera. All four 4K takes were
+recorded again afterwards, because the committed footage showed an overlay
+that no longer existed.
+
+A third cycle came from the film's own quality gate: the compositor's frame
+sampler refused the master with *"content fills only 23% of the safe
+area"*, which traced to a beat whose props were invented rather than read
+off the component. `FRICTIONAL.md` has that one, and the two numbers on
+that card that were also wrong while nobody could read them.

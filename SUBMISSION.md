@@ -110,9 +110,16 @@ can be made to pass them; they do not establish that an explanation landed.
 **Final film URL and filename:** `TheLostGameAI_TiantongZhang.mp4`
 (`youtube/claude-liam-walker-the-lost-teach-gameai/exports/landscape/claude-liam-walker-the-lost-teach-gameai.mp4`),
 built with the course's **`godot-waikthrough`** workflow and the **`walker`**
-modifier, 3840 × 2160, 30 fps. **[FILM-STATS]**
+modifier, 3840 × 2160, 30 fps. **11:04.83** (664.833 s), 19,944 frames, **41.0 MB**, 26 beats.
+Explain 2:36, **Show 3:12**, Try 2:49, bookends 2:25 — Show the
+longest act, as the assignment asks. Eight code panels, **five of
+them the code half of a code-then-result pair**: the tree → patrol,
+the clock → the chase, FAILURE → the fall-through, the stub → the
+failing check, and the fix → the same check passing. The other three
+are the Explain segment, where the result is the next idea rather
+than a behaviour.
 
-URL: **[FILM-URL]**
+URL: **not yet uploaded.** The file is `D:/Graduate/2026Fall/7270/TheLostGameAI_TiantongZhang.mp4`, staged beside `CHECKSUM-a9.txt`. It goes to the Northeastern OneDrive folder the earlier films use, and the share link replaces this line before the `a9` tag is cut — **the tag is deliberately not created until the URL is in this file**, so that the tag never has to move.
 
 The file is **not in this repository** — `.gitignore` keeps MP4s out — so
 the SHA-256 below is how a reviewer checks the download is the film this tag
@@ -123,7 +130,7 @@ re-encodes and the hash will not match what the preview plays. A
 **Final film SHA-256:**
 
 ```
-[FILM-SHA256]
+928b3ecd1fc68b4cf40b7ebbbc936cc632ad6d23a373961274c1e000bc8e1f5b
 ```
 
 **Summary of my work:**

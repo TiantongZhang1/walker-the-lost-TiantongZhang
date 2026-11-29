@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-11-28T22:42:20.224059+00:00",
+  "captured_at": "2026-11-28T23:42:46.708545+00:00",
   "project": "walker-jumpman-TiantongZhang",
   "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
   "hash_method": "sha256 of each file; build_id = sha256 of this object's `files` map serialized as canonical JSON (sort_keys=True, separators=(',', ':'), UTF-8)",
@@ -43,9 +43,9 @@
     "godot/features/enemy/bt/bt_node.gd": "8fe0ddd926b4ae74ff5e252a73474208897f8d9fba82e8f5c9ba5d6d7edc0766",
     "godot/features/enemy/bt/bt_selector.gd": "adbbb738f7340565da089a6b3b570f767b9e73b3f751edf23f45178fa1df4e71",
     "godot/features/enemy/bt/bt_sequence.gd": "a5587d22bb660f7c91288716d356456129fab482450cb6c74e15e3fac5c1504f",
-    "godot/features/enemy/guard.gd": "36e535c5958bf180e8ee4717748e64c1fb0c72338ad215dd62d2aa6485e4ea3f",
+    "godot/features/enemy/guard.gd": "6347d81a43e8fa6c5787de0487bde4f9976e7af8d9f1d32782e4de9469f370e8",
     "godot/features/enemy/guard.tscn": "60100f46e3d676c5d0f30feceea8d9f4f2f486d77fecce4af339a3bed65f5d9d",
-    "godot/features/enemy/guard_debug.gd": "992a903e2dcefcbafbe5ca9078dd448a93e5b3e71586df0b27b9d84aa92885ac",
+    "godot/features/enemy/guard_debug.gd": "865245d09f999f994f7c88647f81b3174a2ab77d4d31738a7740ed6705ac0562",
     "godot/features/player/player.gd": "e53d449fe4a1b535925f4410239be2b0c540ea47595dbcdae1bc9def533ad862",
     "godot/features/player/player.tscn": "be5af907cd7ffff9f576d8317272b67333b539b8aaf582bbebf4f5e03e0abfef",
     "godot/features/player/player_anim.gd": "0fe7e166a5605edd67e3a489903f6c736d6bc3cb2aa0276a1c7b47e918d2296c",
@@ -74,7 +74,7 @@
     "godot/scenes/asset_showcase.tscn": "5fe142458d8f9a840a5a2ce38db8d9eacecdf84cb6ba612d973bd9fdad3a05e2",
     "godot/scenes/hint_experiment.tscn": "4e32c118c382a6bfe278d807d30a61eef1b44665d215a8b9bff9d16e3e2416a3",
     "godot/tests/capture_animation.gd": "d6d3372806659c1029f968507654f40a7f7b43479d7cbcd5a6f9d2e594e8ea7c",
-    "godot/tests/capture_guard.gd": "634f798cdc69d524ff2b72269717917f87d80ac2b6c03d6e3d0edb23f4b5ac64",
+    "godot/tests/capture_guard.gd": "daab8fe9db32e41a768ea21e567345a47ec0ace45cc611e58b497e67f60f0505",
     "godot/tests/capture_particles.gd": "d42e07af63d42846b7c3480e10416d675dff35219d83f37b519068a567c8b40b",
     "godot/tests/capture_shader.gd": "9ffb77fdb4a54053b3d14fbdac0e33984319f90db4b627d1b8e587f4ace06f19",
     "godot/tests/check_assets_3d.gd": "8dd874a37e36b7237d4502d6a06124f32da1ad68e52327b0c467d1c2b2107bc1",
@@ -86,7 +86,7 @@
     "godot/tests/route_driver.gd": "25ab3c6a07d883bd2893dba6a35340b5d0b06acbbd8ebbb71ee5de4bdc4e0207",
     "godot/tests/test_dungeon_motes_config.gd": "b00b02a427163b4a2b082a33bc2d212b7db026f27fcb10cd5f57077ee9714b99",
     "godot/tests/test_dungeon_motes_state.gd": "7e231fec00ca4e45463901eddabc7a978d17aba8a66dbea36ac209ae536b1fb5",
-    "godot/tests/test_guard_bt.gd": "2511dda0e02ee38da45c06a43b53c7af09d76e5aff40b2d3453ea41d1d5f1429",
+    "godot/tests/test_guard_bt.gd": "aab769915fc059f821c90f3188c63a83cbbb2c25618b691590bd2361ab0556a5",
     "godot/tests/test_hit_burst_config.gd": "761e4ece77701ed1eea5432db4223e43031571baf4e0a88c5f3cd89f87c25e27",
     "godot/tests/test_hit_burst_state.gd": "f047c764432bab804087c485003ce22e87a7bb3dad7c32a95ccc751f85b73273",
     "godot/tests/test_input_map.gd": "28277bf79a57ff18c0b70eb66dea338be544079e35f338c9e83e00f2b570c5c8",
@@ -107,5 +107,5 @@
     "godot/tools/setup_input_map.gd": "3becc5db489e92565d33d816cbb7be380914a04c7e249d2f08bd677b6af5e0c0",
     "godot/tools/write_textures.gd": "440e56b79880331faf3352235661b37badf4ddd2511d126afc1ab15802cd5838"
   },
-  "build_id": "7a5c9f6b983fb5af55c154ef23b986a8822c51e1dc5dfe817d86e1ebadb70df4"
+  "build_id": "293eadab2eb4944711c7f57d2c0771655deb9953beadaa5d8b46efb9bad446a6"
 }

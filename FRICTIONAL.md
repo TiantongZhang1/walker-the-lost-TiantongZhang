@@ -1745,3 +1745,100 @@ repository that treats bytes as evidence. The right call is
 copied from Assignment 7's builder, where somebody had evidently learned
 this before me and I did not notice the `newline="\n"` sitting in the line
 I copied.
+
+## Gate V refused the master, and the reason was three components I never opened
+
+The compile produced all twenty-six beats and then stopped:
+
+```
+### B01_50.png
+- MAJOR `underfill` — content fills only 23% of the safe area (min 55%)
+```
+
+**Every prop on B01 was invented.** `BrutalistHesitantWriter`'s schema —
+sixty lines of `zod` at the top of its own `.tsx` — takes `text`,
+`triggerWords`, `replacementWords`, `charMs`, `face`, `fontSize`,
+`lineSpacing`, `align`, `contextTitle`, `contextItems` and `brandLabel`. I
+passed `title`, `body`, `correction`, `detail` and `measuredLabel`. Not one
+of them exists. The component rendered its defaults, the card was a quarter
+full, and **nothing between the beat sheet and the final frame sampler said
+a word about it** — not the Remotion render, which succeeded; not the
+compile, which succeeded; not my own reading of the sheet, where five
+plausible keys sat next to a pattern name.
+
+Comparing all four patterns against Assignment 7's working sheet found two
+more:
+
+| Component | What it takes | What I passed |
+|---|---|---|
+| `BrutalistHesitantWriter` | `text`, `triggerWords`, `contextItems`, … | `title`, `body`, `correction`, `detail` |
+| `ClaudeVerdictArtifact` | `artifactTitle`, `artifactHeading`, `brandLabel` | `title`, `subtitle`, `verdictLabel` |
+| `ClaudeTitleOutro` | `title`, **`slug`** | `title`, `handle` |
+
+So **both verdict cards had been rendering with the component's own
+placeholder heading** instead of mine, through three full compiles, and
+nobody noticed because `artifactLines` — the part with all the content — is
+spelled the same in both.
+
+`ClaudeTitleOutro` is the interesting one. There is no `handle` prop; there
+is `slug`, and its comment says *"New beat sheets MUST set this. Omitting
+it falls back to the title hash (legacy compat only)."* `slug` seeds the
+mascot, the polarity and the jingle under `OUTRO-LOCK.md`. **Assignment 7's
+outro omitted it too**, so that film has been running on the legacy
+fallback since November, and I copied the mistake forward by copying the
+beat.
+
+**This is the fourth time.** `FRICTIONAL.md`'s entry of 2026-10-26 is
+titled *"four times I wrote props without reading the component"*. I read
+that entry this week. I then did it again, in the same repository, against
+the same runtime, and was caught by a frame sampler rather than by
+noticing.
+
+The only real defence is the one the entry already named and I skipped:
+**open the `.tsx` and read the schema, or diff your prop keys against a
+sheet that is known to render.** Both take under a minute. The pilot render
+I did do — B04, inspected at 4K before batching — was a `GodotDevWorkbench`
+beat, whose props I had copied wholesale from A7 and which were therefore
+right. **Piloting the beat whose props you copied tells you nothing about
+the beat whose props you invented**, and I picked the pilot for its code
+panel rather than for its risk.
+
+### And two numbers on that card were wrong while nobody could read them
+
+`"6 files, 56 lines of tree"` — the real figure is **55**, and I had typed
+it. The narration said *"twenty lines of behaviour tree"*, which is
+`_build_tree()`'s eighteen spoken as though it were the whole technique.
+Both are computed from the files now, and the guard suite's check count —
+spoken in two beats, printed on two cards, and moved from 29 to 38 during
+this film's own build — is one constant declared once.
+
+**The card nobody could read was wrong in three places.** That is not a
+coincidence: an invisible surface is an unchecked one.
+
+### And then I fixed the props and rendered nothing
+
+With all three components corrected I re-ran the batch, and it printed:
+
+```
+[remotion] B01: filled already (skip)
+[remotion] B01A: filled already (skip)
+[remotion] B18: filled already (skip)
+[remotion] B20: filled already (skip)
+```
+
+**All four of the beats I had just fixed.** `remotion_scenes.py` skips any
+beat that already has a `media/<BID>.mp4`, whatever changed in its props —
+and `BUILD-PROMPT.md`, in this very reel, in a paragraph I wrote earlier
+today, says exactly that in bold. The compile was already running behind it
+on the identical broken B01; I stopped it and re-rendered the four with
+`--only <BID> --force`.
+
+So within one hour: I ignored a FRICTIONAL entry about reading components,
+and then I ignored a BUILD-PROMPT line about `--force` that I had typed
+myself. **Writing the warning down is not the same as reading it at the
+moment it applies**, and both of these were caught by a machine — the frame
+sampler and the skip log — rather than by me remembering.
+
+The thing that would actually have worked, in both cases, is the same: look
+at the artefact. Four extracted frames would have shown an empty card, a
+placeholder heading, and a stale render, in about ninety seconds.

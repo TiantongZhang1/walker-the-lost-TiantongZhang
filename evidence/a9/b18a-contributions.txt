@@ -1,5 +1,5 @@
 The revision shown in the film, read from git at build time:
-  a21ff051274fb8009c00d6ee8fe29ef11c9a0420
-  A9 film: the card showed the sight cone's outline on the wrong side
+  b1c08cf872091f287a2c8327563b7f7bf933e7da
+  A9: LF restored, and three Remotion components whose props I never read
 
-git diff a21ff05..a9 -- godot teach  must print nothing.
+git diff b1c08cf..a9 -- godot teach  must print nothing.

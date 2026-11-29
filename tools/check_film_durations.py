@@ -2,9 +2,19 @@
 """Every compiled clip is the length its beat says it is.
 
     python -I tools/check_film_durations.py [reel ...]
+    python -I tools/check_film_durations.py --all
 
-With no arguments it checks every reel under `youtube/` that has both a
-`beat_sheet.json` and a `clips/` directory.
+**With no arguments it checks the reel you are building** - the one whose
+`beat_sheet.json` was modified most recently. `--all` checks every reel
+that has both a `beat_sheet.json` and a `clips/` directory.
+
+That default is not laziness. `clips/` is uncommitted scratch, so an older
+reel keeps whatever its last local compile left behind: Assignment 6's
+`B11B.mp4` is 44.767 s against a beat that now says 40.100 s, because its
+sheet was rebuilt after its master was cut. **That film shipped and is
+fine**, and a checker that fails the whole run over it is a checker people
+learn to pass `|| true`. The reel being built is the one whose answer
+matters.
 
 **Why this exists.** On 2026-11-28 Assignment 9's master was refused with:
 
@@ -93,11 +103,22 @@ def check(reel: pathlib.Path) -> int:
     return problems
 
 
+def buildable() -> list[pathlib.Path]:
+    return [p for p in sorted((ROOT / "youtube").iterdir())
+            if (p / "beat_sheet.json").is_file() and (p / "clips").is_dir()]
+
+
 def main() -> int:
-    if len(sys.argv) > 1:
-        reels = [pathlib.Path(a) for a in sys.argv[1:]]
+    args = [a for a in sys.argv[1:] if a != "--all"]
+    if args:
+        reels = [pathlib.Path(a) for a in args]
+    elif "--all" in sys.argv[1:]:
+        reels = buildable()
     else:
-        reels = sorted(p for p in (ROOT / "youtube").iterdir() if p.is_dir())
+        reels = buildable()
+        if reels:
+            reels = [max(reels, key=lambda r: (r / "beat_sheet.json").stat().st_mtime)]
+            print("checking the most recently built reel; --all for every one")
     problems = 0
     checked = 0
     for reel in reels:

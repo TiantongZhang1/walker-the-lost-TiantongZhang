@@ -291,6 +291,12 @@ def beats():
             "fontSize": 62,
             "lineSpacing": 1.35,
             "align": "left",
+            # Five lines at fontSize 62 put the last line's descenders over
+            # the top border of the two context cards. `yOffset` is a
+            # translate in the component's own scaled space; -70 lifts the
+            # block clear without shrinking the type, which is the right
+            # trade when the gate that refused this beat measured FILL.
+            "yOffset": -70,
             "contextTitle": "What was built",
             "contextItems": [
                 {"label": "By hand",
