@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://features/ui/hud.tscn" id="6_hud"]
 [ext_resource type="Script" path="res://features/save/progress.gd" id="7_progress"]
 [ext_resource type="PackedScene" path="res://features/ui/overlay.tscn" id="8_overlay"]
+[ext_resource type="Script" path="res://effects/combat_feedback.gd" id="9_feedback"]
 [ext_resource type="Script" path="res://tools/capture_rig.gd" id="4_capture"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
@@ -106,3 +107,6 @@ script = ExtResource("5_run")
 script = ExtResource("7_progress")
 
 [node name="Overlay" parent="." instance=ExtResource("8_overlay")]
+
+[node name="CombatFeedback" type="Node" parent="."]
+script = ExtResource("9_feedback")
