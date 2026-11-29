@@ -71,8 +71,26 @@ func _init() -> void:
 # The prediction, checked. Kill the guard in the real room with the project
 # exactly as it ships, and assert that nothing appeared at the real path.
 
+## The real file's bytes, or "" when there is none. Compared before and
+## after, because EXISTENCE is not enough: once a real save exists — and
+## one does on this machine, written by a human clearing the floor in
+## 26.80 s on 2026-11-29 — an assertion that the file "was not created"
+## is true no matter what a test writes into it. A green check for the
+## wrong reason, which is this repository's most repeated fault.
+func _real_save_bytes() -> String:
+	if not FileAccess.file_exists(REAL_SAVE):
+		return ""
+	var handle := FileAccess.open(REAL_SAVE, FileAccess.READ)
+	if handle == null:
+		return "<unreadable>"
+	var text := handle.get_as_text()
+	handle.close()
+	return text
+
+
 func _section_isolation() -> void:
 	var existed_before := FileAccess.file_exists(REAL_SAVE)
+	var bytes_before := _real_save_bytes()
 
 	var main: Node = load(MAIN).instantiate()
 	root.add_child(main)
@@ -100,6 +118,11 @@ func _section_isolation() -> void:
 		FileAccess.file_exists(REAL_SAVE) == existed_before,
 		"existed before: %s, exists now: %s"
 		% [existed_before, FileAccess.file_exists(REAL_SAVE)])
+	# The one that actually bites once a real save exists.
+	_check("nor altered — byte for byte",
+		_real_save_bytes() == bytes_before,
+		"%d bytes before, %d after"
+		% [bytes_before.length(), _real_save_bytes().length()])
 
 	main.queue_free()
 	await process_frame

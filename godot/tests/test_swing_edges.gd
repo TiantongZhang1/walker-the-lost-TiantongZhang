@@ -107,6 +107,30 @@ func _init() -> void:
 	await process_frame
 	var main: Node = load(MAIN).instantiate()
 	root.add_child(main)
+
+	# **The guard is removed, and 17 assertions depend on it.**
+	#
+	# This suite was written in Assignment 7, when the room was empty. It
+	# instantiates `main.tscn` ONCE and steps roughly 1,200 frames through
+	# it, pressing attack at named frames of the swing. Assignment 9 put a
+	# guard in that room. The guard walks over, strikes every 0.800 s, and
+	# the player is dead by the fifth sub-case — so every later case
+	# pressed attack at a corpse and got `0 swing(s)`, and one failure
+	# message simply reads `[dead]`.
+	#
+	# **Tag `a9` shipped with this failing 17 of 60** and said 0 failures,
+	# because the suite was never in the list that got rerun. `FRICTIONAL.md`
+	# has the entry.
+	#
+	# Removing the guard changes the SCENARIO, not a single expectation:
+	# all 60 assertions below are byte-identical to the ones A7 wrote. This
+	# suite's subject is the player's swing state machine, frame by frame,
+	# and a second character hitting the player mid-case makes it measure
+	# nothing deterministic. Interference is removed; nothing is weakened.
+	var guard := main.get_node_or_null(^"Guard")
+	if guard != null:
+		guard.free()
+
 	await process_frame
 	var player: Player = main.get_node(^"Player")
 	var ap: AnimationPlayer = player.get_node(^"AnimationPlayer")

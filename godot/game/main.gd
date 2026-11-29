@@ -25,6 +25,12 @@ func _ready() -> void:
 	if progress != null:
 		progress.save_path = "user://the_lost_save.json"
 		print("[save] ", progress.last_message)
+
+	# Same shape, same reason: the room ships inert and a real run switches
+	# it on. See `features/ui/overlay.gd`'s comment on `pauses_on_end`.
+	var overlay := get_node_or_null(^"Overlay")
+	if overlay != null:
+		overlay.set("pauses_on_end", true)
 	var method: String = ProjectSettings.get_setting(
 		"rendering/renderer/rendering_method", "<unset>")
 	print("--- renderer check ---")

@@ -9,7 +9,7 @@ Every fact carries the file it came from. Check them; do not trust them.
 | Fact | Value | Reference |
 |---|---|---|
 | Engine, renderer | Godot **4.7.2.stable.official** `ed1daf0bf`, **Forward+** | the banner every `scripts/run-test.sh` run prints; `godot/project.godot:15` |
-| Main scene, resolution | `res://game/main.tscn`; 640 × 360, nearest-neighbour | `godot/project.godot:14` `:19` `:69` |
+| Main scene, the room | `res://game/menu.tscn` is the front door; the room is `res://game/main.tscn`. 640 × 360, nearest-neighbour | `godot/project.godot:14` `:19` `:69` |
 | **Physics tick** | **60** — `physics_ticks_per_second` is unset, so the engine default | `godot/project.godot`, no `[physics]` section |
 | Player | 16 px = 1 m; `SPEED = 96.0`, `JUMP_VELOCITY = -260.0`, `GRAVITY`, `health`, `signal died` | `godot/features/player/player.gd:32` `:42` `:43` `:44` `:51` `:35` |
 | Step-dust stride | `stride_px = 24.0` — the cycle's frame rate is derived from it | `godot/game/main.tscn`, node `StepDustDriver` |

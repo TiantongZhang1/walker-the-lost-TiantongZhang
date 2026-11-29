@@ -5,6 +5,101 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 3 — the front door · 2026-11-29
+
+### What this run did
+
+The game can now be started, paused and quit from a keyboard, and a run
+that ends offers a way back. **And it found that tag `a9` shipped with 17
+failing assertions** — see below; that is the important half.
+
+### Files changed
+
+| File | What |
+|---|---|
+| `godot/game/menu.tscn` · `menu.gd` | **new.** The front door. Title, best clear, START, QUIT. Focus on START, deferred |
+| `godot/features/ui/overlay.tscn` · `overlay.gd` | **new.** Pause and the end card — the only node that stops the tree or changes scene. `process_mode = ALWAYS` |
+| `godot/project.godot` | `run/main_scene` → `res://game/menu.tscn` |
+| `godot/game/main.tscn` | **+1 ext_resource, +1 node** (`Overlay`) |
+| `godot/game/main.gd` | switches `Overlay.pauses_on_end` on in a real run, beside the save path |
+| `godot/tests/test_menu.gd` | **new.** 21 checks |
+| `godot/tests/test_swing_edges.gd` | the guard is freed at the top. **No assertion changed** |
+| `godot/tests/test_save_rules.gd` | the isolation check now compares BYTES, not existence |
+
+### Exact commands, and the real results
+
+**Every test file, enumerated rather than listed** — `ls godot/tests/*.gd`:
+
+```
+check_assets_3d          ALL CHECKS PASSED      test_player_clips      82 / 0
+measure_clocks            5 / 0                 test_player_states     26 / 0
+pin_player_states        15 / 0                 test_run_loop          15 / 0
+test_dungeon_motes_config 39 / 0                test_save_rules        24 / 0
+test_dungeon_motes_state 19 / 0                 test_step_dust_config  63 / 0
+test_guard_bt            38 / 0                 test_step_dust_state   26 / 0
+test_hit_burst_config    80 / 0                 test_swing_clip        79 / 0
+test_hit_burst_state     22 / 0                 test_swing_edges       60 / 0
+test_input_map           17 / 0                 test_trap_shader_driver 24 / 0
+test_materials           48 / 0                 test_trap_warning      22 / 0
+test_menu                21 / 0
+```
+
+**725 checks at 60 fps, 0 failures.** `test_step_dust_state` also 26 / 0 at
+30 and at 144. `python -I tools/check_claude_refs.py`: 64 assertions, 0
+problems.
+
+`test_keyboard.gd` does not load — it preloads `res://game/session.gd`, a
+`walker-ninja` file that has never existed here, and has been unloadable
+since 2026-10-17. Known, documented in `README.md`, **and it is a file
+that fails to parse sitting in a submission's `tests/`. Deleting it is the
+author's call and has not been made.**
+
+### Two things this run found
+
+1. **`a9` shipped with `test_swing_edges.gd` at 17 of 60 failing**, while
+   its test report says 0. The guard Assignment 9 added kills the player
+   partway through Assignment 7's edge suite. Nothing caught it because
+   every sweep I ran, including the clean-clone verification, iterated a
+   **hand-written list** that did not contain it. `FRICTIONAL.md` has the
+   full entry. Fixed by freeing the guard in that suite's setup; all 60
+   assertions untouched.
+2. **The save-isolation check was passing for the wrong reason.** It
+   asserted the real save "was not created" by comparing existence — and
+   once a real save exists, that is true no matter what a test writes into
+   it. There is one on this machine now (a human cleared the floor in
+   **26.80 s** on 2026-11-29 and it persisted, which is the round trip
+   working end to end). The check compares bytes now.
+
+### A design rule this run established
+
+**A node in the shipped scene does not change the tree's mode until
+something outside it says so.** `Overlay.pauses_on_end` defaults to
+`false` and `main.gd` turns it on, exactly as `Progress.save_path` is
+empty until `main.gd` names one. The first version defaulted to true and
+froze 15 assertions across three suites whose only assumption was that
+killing an actor does not stop the world's clock — true until the game
+grew an end state.
+
+### What is unverified, and what is not done
+
+1. **No scene change has been exercised by a check.** `retry()` and
+   `to_menu()` are asserted to exist and to be reachable from the focused
+   button; `change_scene_to_file` inside a `SceneTree` test tears down the
+   tree the test stands in. Menu → room → menu is a **HUMAN CHECK**.
+2. **Nobody has looked at the menu or the end card.** Headless draws
+   nothing.
+3. **`test_keyboard.gd` still does not parse.**
+4. **The `.glb` assets from A3 are still not in any scene** —
+   `CHANGE-BRIEF.md` §7 names this and it is still true.
+
+### Next run, in the brief's order
+
+**The export preset.** `export_presets.cfg` for Windows Desktop excluding
+`tests/`, then `--export-pack` and an inspected listing, then
+`--export-release` kept failing as the evidence for *source-ready*.
+
+---
+
 ## Run 2 — persistence · 2026-11-29
 
 ### What this run did

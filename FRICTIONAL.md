@@ -1842,3 +1842,62 @@ sampler and the skip log — rather than by me remembering.
 The thing that would actually have worked, in both cases, is the same: look
 at the artefact. Four extracted frames would have shown an empty card, a
 placeholder heading, and a stale render, in about ninety seconds.
+
+---
+
+# Assignment 10 — Final Project, 2026-11-29
+
+## Tag `a9` shipped with 17 failing assertions and a report that said zero
+
+Found on 2026-11-29, during Assignment 10's third run, by doing the one
+thing I had not done all week: running **every** test file instead of a
+list.
+
+```
+a9:  test_swing_edges     60 checks, 17 failures
+```
+
+`TEST-REPORT.md` and `SUBMISSION.md` at tag `a9` both say **593 checks, 0
+failures**. That was not true when it was written, and I wrote it.
+
+**How it happened.** `test_swing_edges.gd` is Assignment 7's edge suite —
+60 assertions, the pitch calls it *"this project's best evidence"*. It
+instantiates `main.tscn` **once** and steps about 1,200 frames through it,
+pressing attack at named frames of the swing: frame 0, 11, 12, 13, 19, 20,
+21, 35, 37. Assignment 9 put a guard in that room. The guard walks over,
+strikes every 0.800 s, and **the player is dead by the fifth sub-case** —
+so every case after it pressed attack at a corpse and got `0 swing(s)`.
+One failure message just reads `[dead]`.
+
+**Why nothing caught it.** Because I rean a *curated list*. Every sweep I
+did in the A9 session — and the clean-clone verification I was most proud
+of, the one that proved `build_id` reproduced — ran the same hand-written
+sequence of suite names, and `test_swing_edges.gd` was not in it. The
+clean clone imported, ran what I asked it to run, and passed. **A clean
+clone that runs a subset is a subset that runs cleanly.**
+
+That is the fourth time in this repository a check has been green for the
+wrong reason, and the first time the wrong reason was *which checks I
+chose to run*. The others were all about a single assertion measuring
+nothing; this one is about the set.
+
+**The fix, and what it deliberately is not.** The guard is freed at the
+top of the suite, with the reason in a comment beside it. **All 60
+assertions are byte-identical to the ones A7 wrote.** The scenario changed
+— this suite's subject is the player's swing state machine frame by frame,
+and a second character hitting the player mid-case makes it measure
+nothing deterministic — and not one expected value moved. The assignment's
+line is *"never delete a failing assertion or weaken an expected value to
+get green"*, and removing interference is neither.
+
+**What it costs `a9`, stated rather than quietly fixed here.** The tag is
+submitted. Its test report overstates it. This entry is the correction,
+and `TEST-REPORT.md`'s A10 section carries the true figure for both tags.
+Whether to issue an `a9.1` is the author's call; the repository's history
+already has the honest version either way.
+
+**What changed in how I work.** Every sweep from here runs
+`ls godot/tests/*.gd` and iterates it, so the set cannot be curated by
+accident. Today's full run: **725 checks at 60 fps, 0 failures**, plus
+`check_assets_3d` (which prints `ALL CHECKS PASSED` rather than a tally)
+and `test_step_dust_state` at 30 and 144.
