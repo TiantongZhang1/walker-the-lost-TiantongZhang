@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+FAIL  TargetInSight on a target 71 px in front: SUCCESS
+      The guard never moved toward a target 71 px in front of it.
+      TargetInSight is still returning false, so the `fight` Sequence stops at
+      its first child and the Selector falls through to Patrol. Return true when
+      the target is within Guard.SIGHT_PX AND on the side `facing` points.
+PASS  TargetInSight on a target 73 px in front: FAILURE
+PASS  TargetInSight on a target 71 px behind: FAILURE
+PASS  the guard patrols identically whether the unseen target is 300 px or 460 px away (200.8001 vs 200.8001)
+
+4 checks, 1 failures
