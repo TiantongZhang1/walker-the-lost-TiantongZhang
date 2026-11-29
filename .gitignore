@@ -219,5 +219,8 @@ godot/override.cfg
 !logs/solution_test_e1_composites_60fps.log
 !logs/solution_test_e2_condition_60fps.log
 !logs/solution_test_e3_priority_60fps.log
-!logs/godot_test_guard_bt_60fps.log
-!logs/godot_cost_behaviour_tree_60fps.log
+# NOT these two. They were tracked for a9 and they churn on every run,
+# putting a meaningless diff in front of every future review. The
+# assignment asks for "cited logs for both the starter and the solution" --
+# the six above -- and these two are cited as figures in TEST-REPORT.md
+# instead, which is where a reader looks anyway.

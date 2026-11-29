@@ -11,6 +11,8 @@
 [ext_resource type="PackedScene" path="res://features/traps/spike_trap.tscn" id="3_trap"]
 [ext_resource type="PackedScene" path="res://effects/dungeon_motes.tscn" id="3_motes"]
 [ext_resource type="PackedScene" path="res://features/enemy/guard.tscn" id="4_guard"]
+[ext_resource type="Script" path="res://features/run/run.gd" id="5_run"]
+[ext_resource type="PackedScene" path="res://features/ui/hud.tscn" id="6_hud"]
 [ext_resource type="Script" path="res://tools/capture_rig.gd" id="4_capture"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
@@ -92,3 +94,8 @@ position = Vector2(320, 180)
 
 [node name="CaptureRig" type="Node" parent="."]
 script = ExtResource("4_capture")
+
+[node name="Run" type="Node" parent="."]
+script = ExtResource("5_run")
+
+[node name="HUD" parent="." instance=ExtResource("6_hud")]

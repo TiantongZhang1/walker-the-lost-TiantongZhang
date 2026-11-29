@@ -1,0 +1,84 @@
+extends CanvasLayer
+
+## The first thing this game has ever drawn that is not the world.
+##
+## Until now the player's health existed only as an integer nobody could
+## see: `player.health` changed, `health_changed` fired, and nothing was
+## listening. The same was true of the run clock, because there was no run.
+##
+## [b]It reads and writes nothing.[/b] It subscribes to `Run`'s two signals
+## and to the player's `health_changed`, and draws. Delete this node and
+## the game plays identically - the same rule `guard_debug.gd` follows, and
+## for the same reason: a presentation node that can change the game is a
+## presentation node that can break it.
+##
+## **640 x 360 logical.** Every size here is in that space, so the font
+## sizes look absurd next to a desktop UI and are correct here: 10 px is a
+## third of the player's height.
+
+const INK := Color(0.96, 0.95, 0.90)
+const DIM := Color(0.96, 0.95, 0.90, 0.55)
+const LOST_INK := Color(0.84, 0.24, 0.18)
+const CLEARED_INK := Color(0.84, 0.69, 0.38)
+
+@onready var _health: Label = $Health
+@onready var _timer: Label = $Timer
+@onready var _end_card: Label = $EndCard
+
+var _run: Run = null
+var _player: Node = null
+
+
+func _ready() -> void:
+	_end_card.visible = false
+	_find()
+	if _player != null:
+		_player.health_changed.connect(_on_health_changed)
+		_on_health_changed(_player.health, _player.MAX_HEALTH)
+	if _run != null:
+		_run.tick.connect(_on_tick)
+		_run.state_changed.connect(_on_state_changed)
+		_on_tick(_run.elapsed_s)
+
+
+## Same walk as `run.gd` and `guard.gd`, and for the same reason: a scene a
+## test instantiated has no `current_scene`.
+func _find() -> void:
+	var root: Node = self
+	while root.get_parent() != null and root.get_parent() != get_tree().root:
+		root = root.get_parent()
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node is Run and _run == null:
+			_run = node
+		elif node is Player and _player == null:
+			_player = node
+		for child in node.get_children():
+			stack.append(child)
+
+
+func _on_health_changed(current: int, maximum: int) -> void:
+	_health.text = "HP %d/%d" % [current, maximum]
+	_health.add_theme_color_override("font_color",
+		LOST_INK if current <= 1 else INK)
+
+
+func _on_tick(elapsed_s: float) -> void:
+	_timer.text = "%5.2f" % elapsed_s
+
+
+func _on_state_changed(to: Run.State) -> void:
+	match to:
+		Run.State.PLAYING:
+			_end_card.visible = false
+		Run.State.CLEARED:
+			_show("FLOOR CLEARED\n%5.2f" % _run.elapsed_s, CLEARED_INK)
+		Run.State.LOST:
+			_show("THE LOST\n%5.2f" % _run.elapsed_s, LOST_INK)
+
+
+func _show(text: String, colour: Color) -> void:
+	_end_card.text = text
+	_end_card.add_theme_color_override("font_color", colour)
+	_end_card.visible = true
