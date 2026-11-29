@@ -30,12 +30,20 @@ CLEAR = (0, 0, 0, 0)
 # The blade's two greys are the character's own, already in every pose,
 # so its steel reads as this character's rather than as something pasted
 # on. TUNING.md, 2026-11-18.
-# The sword's length, 2026-11-18 (r4). 16 px first; the author played r3 and
-# asked for a longer blade, so it is 20. `Blade.offset` in player.tscn is
-# (0, -LEN/2) so the HILT sits on the pivot, and `test_swing_clip.gd`'s
-# BLADE_PX must equal LEN -- the tip-reach assertions are computed from it.
-SWORD_LEN = 20
-SWORD_EDGE = 15                   # rows 0..14 are blade; row 15 is the guard
+# The sword's length. 16 px first; the author played r3 on 2026-11-18 and
+# asked for a longer blade, so it became 20. They played Assignment 10's
+# run 6 on 2026-11-29 and asked again, so it is 26. `Blade.offset` in
+# player.tscn is (0, -LEN/2) so the HILT sits on the pivot, and
+# `test_swing_clip.gd`'s BLADE_PX must equal LEN -- the tip-reach
+# assertions are computed from it. `tools/check_sword_reach.py` asserts
+# every one of those agrees with this number.
+SWORD_LEN = 26
+# **Derived, not typed.** The hilt is 1 px of crossguard and 4 px of grip;
+# everything above it is blade. It was a literal 15 while LEN was 20, and
+# raising LEN alone would have grown the GRIP by six pixels and left the
+# blade exactly as long as before -- a longer sword that reaches no
+# further, which is the kind of change that looks done and is not.
+SWORD_EDGE = SWORD_LEN - 5        # rows 0..EDGE-1 blade, EDGE the guard
 STEEL = (0x9A, 0xA7, 0xBD, 255)
 STEEL_DK = (0x5E, 0x64, 0x72, 255)
 GRIP = (0x16, 0x23, 0x3D, 255)

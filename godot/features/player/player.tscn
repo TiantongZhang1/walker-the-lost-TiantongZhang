@@ -12,16 +12,20 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(10, 28)
 
-; A10. Was 14 x 16 at x +10 -- front edge 17 px from the player's centre.
-; `audit_swing_reach.gd` part 3 reads the swing clip and says where the
-; DRAWN blade tip goes over the active window: it sweeps from -12.3 px
-; behind the player, up overhead to y -23, and down in front to +32.7 px.
-; The box claimed half of that. 26 x 20 at x +16 spans +3 .. +29, so the
-; near edge does not move -- no new backward reach -- and the far edge
-; stops 3.7 px short of the tip the player can see. A hitbox is allowed to
-; be shorter than the art. It is not allowed to be half of it.
+; A10. Was 14 x 16 at x +10 -- front edge 17 px from the player's centre,
+; against a drawn blade tip that reached +32.7. `audit_swing_reach.gd`
+; part 3 computes that tip from the swing clip and the Blade sprite rather
+; than from anybody's eye.
+;
+; The author asked for a longer sword twice. SWORD_LEN is 26 now, which
+; puts the tip at +38.6, and this box is 32 x 20 at x +19: it spans
+; +3 .. +35, so the NEAR edge has never moved -- the swing gains nothing
+; behind the player -- and the far edge stops 3.6 px short of the tip,
+; the same margin it had at 20. A hitbox is allowed to be shorter than
+; the art. It is not allowed to be half of it, and it is never allowed to
+; be longer.
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
-size = Vector2(26, 20)
+size = Vector2(32, 20)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
@@ -57,13 +61,13 @@ rotation = -2.6179939
 [node name="Blade" type="Sprite2D" parent="Rig/SwordArm"]
 visible = false
 texture = ExtResource("7_sword")
-offset = Vector2(0, -10)
+offset = Vector2(0, -13)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")
 
 [node name="Hitbox" type="Area2D" parent="."]
-position = Vector2(16, -4)
+position = Vector2(19, -4)
 monitoring = false
 monitorable = false
 collision_layer = 32

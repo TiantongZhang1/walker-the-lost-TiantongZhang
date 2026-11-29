@@ -250,11 +250,16 @@ func _sweep_reach(sign_x: int) -> void:
 
 ## What the ART claims, read out of the clip rather than eyeballed.
 ##
-## `Blade` is a 3 x 20 sprite with `offset = (0, -10)`, so in `SwordArm`'s
-## own space the blade runs from the pivot to (0, -20): a 20 px blade on a
-## pivot. The clip keys `SwordArm:rotation_degrees` and `SwordArm:position`
-## across the active window, so the tip's position is those two tracks and
-## one rotation.
+## `Blade` is a 3 x N sprite with `offset = (0, -N/2)`, so in `SwordArm`'s
+## own space the blade runs from the pivot to (0, -N). The clip keys
+## `SwordArm:rotation_degrees` and `SwordArm:position` across the active
+## window, so the tip's position is those two tracks and one rotation.
+##
+## **N is read from the texture, never typed here.** It has changed twice
+## on the author's verdict -- 16, then 20, then 26 -- and an audit carrying
+## its own copy of a number that moves is an audit that reports the past.
+## `tools/check_sword_reach.py` is what keeps the texture, `SWORD_LEN` and
+## `test_swing_clip.gd`'s `BLADE_PX` agreeing.
 func _blade_from_the_art() -> void:
 	print("\n--- 3 · where the DRAWN blade tip goes, from player.tres")
 	var lib: AnimationLibrary = load("res://animations/player.tres")
@@ -266,7 +271,9 @@ func _blade_from_the_art() -> void:
 		print("  the swing clip does not key the sword arm; nothing to read")
 		return
 
-	var tip_len := 20.0       # Blade: 3 x 20, offset (0, -10) -> tip at -20
+	var sword: Texture2D = load("res://assets/sprites/sword.png")
+	var tip_len := float(sword.get_height())
+	print("  blade texture is %d px tall, hilt on the pivot" % sword.get_height())
 	var best_x := -INF
 	var best_t := 0.0
 	print("     t       deg      arm        tip x    tip y")

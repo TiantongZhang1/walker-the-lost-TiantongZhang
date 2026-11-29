@@ -546,21 +546,25 @@ func _init() -> void:
 		is_equal_approx(absf(left_x) - half, 3.0),
 		"%.1f px" % (absf(left_x) - half))
 
-	# A10 widened the box to the length of the drawn blade. The clip is
-	# where that length is decided, so the clip is what the check reads --
-	# otherwise the box and the art drift apart the next time either moves.
+	# A10 widened the box to the length of the drawn blade, twice. The clip
+	# and the Blade sprite are where that length is decided, so they are
+	# what the check reads -- otherwise the box and the art drift apart the
+	# next time either moves, and the author has moved the blade three
+	# times now (16, 20, 26).
 	var lib: AnimationLibrary = load("res://animations/player.tres")
 	var clip: Animation = lib.get_animation(&"swing")
 	var rot := clip.find_track(^"Rig/SwordArm:rotation_degrees",
 		Animation.TYPE_VALUE)
 	var apos := clip.find_track(^"Rig/SwordArm:position", Animation.TYPE_VALUE)
+	var blade := player.get_node(^"Rig/SwordArm/Blade") as Sprite2D
+	var blade_px := float(blade.texture.get_height()) * absf(blade.scale.y)
 	var tip_x := -INF
 	if rot >= 0 and apos >= 0:
 		var tt := T_ACTIVE_OPEN
 		while tt <= T_ACTIVE_CLOSE + 0.0001:
 			var a := deg_to_rad(float(clip.value_track_interpolate(rot, tt)))
 			var arm: Vector2 = clip.value_track_interpolate(apos, tt)
-			tip_x = maxf(tip_x, arm.x + 20.0 * sin(a))
+			tip_x = maxf(tip_x, arm.x + blade_px * sin(a))
 			tt += 1.0 / PHYS
 	_check("E6 the box never claims more reach than the drawn blade",
 		tip_x > -INF and absf(left_x) + half <= tip_x,

@@ -432,3 +432,26 @@ added.**
 `CLAUDE.md` says that file has been changed twice ever, each time alone in
 its own commit, so it is **not** changed here. The suggested line is a
 fourth pattern, `Parse Error`, in the same grep.
+
+### 9.0.5 — 2026-11-29 · the blade is 26 px
+
+The author played run 6, said the feel was right, and asked for a longer
+sword. `SWORD_LEN` 20 → 26, and the four places that length is written moved
+together: `tools/make_sprites.py`, the regenerated `sword.png`,
+`player.tscn`'s `Blade.offset.y = -LEN/2`, and `test_swing_clip.gd`'s
+`BLADE_PX`. `tools/check_sword_reach.py` reports 0 mismatches.
+
+Drawn tip **32.7 → 38.6 px**; hitbox front edge **29 → 35**; the furthest
+distance a swing connects **33/34 → 39/40 px**. The near edge is unmoved at
++3 for the third revision running, and the box still stops 3.6 px short of
+the tip.
+
+`SWORD_EDGE` became `SWORD_LEN - 5` rather than a literal 15. Raising the
+length alone would have grown the **grip** by six pixels and left the blade
+the same length — a longer sword that reaches no further.
+
+**Two things measured and left to the author.** The follow-through tip now
+sits 1.2 px below the feet on the last visible frame, which for a downward
+slash reads as finishing into the ground. And the player outranges the
+guard roughly two to one — 40 px against 22. Neither is a bug and neither
+is this brief's call; both belong in `TUNING.md`.

@@ -5,6 +5,89 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 7 — a longer blade, moved where its length actually lives · 2026-11-29
+
+The author played run 6, said the feel was right and asked for a longer
+sword. **`SWORD_LEN` 20 -> 26.**
+
+### Why that line and not the hitbox
+
+The blade's length already had one source and a checker that enforces it:
+
+```
+tools/make_sprites.py SWORD_LEN  ->  godot/assets/sprites/sword.png
+                                 ->  player.tscn  Blade.offset.y = -LEN/2
+                                 ->  test_swing_clip.gd  BLADE_PX
+                 tools/check_sword_reach.py asserts all four agree
+```
+
+Widening only the hitbox would have given the reach and left the drawn
+sword the same size — the exact disagreement run 6 was about, pointed the
+other way. All four moved together and `check_sword_reach.py` reports
+**0 mismatches**.
+
+**`SWORD_EDGE` is now derived, `SWORD_LEN - 5`.** It was a literal 15 while
+`SWORD_LEN` was 20, and raising the length alone would have grown the
+*grip* by six pixels and left the blade exactly as long as before: a longer
+sword that reaches no further. One crossguard row plus four grip rows is
+what the 5 is.
+
+### The numbers
+
+| | run 5 | run 6 | run 7 |
+|---|---|---|---|
+| drawn blade tip, furthest | 32.7 px | 32.7 px | **38.6 px** |
+| hitbox front edge | 17 px | 29 px | **35 px** |
+| connects out to, facing right | 22 px | 33 px | **39 px** |
+| connects out to, facing left | **2 px** | 34 px | **40 px** |
+
+The near edge is still **+3 px** and has not moved once across the three:
+every pixel of this is reach in front of the player, none of it behind.
+The box still stops **3.6 px short** of the tip, the same margin run 6
+chose.
+
+### Two consequences, both measured, neither decided here
+
+1. **The follow-through tip dips about 1.2 px below the feet.** At the last
+   visible frame the tip sits at y +15.2 and the player's feet are at +14.
+   For a downward slash that reads as finishing into the ground; it is
+   1 px at 640 x 360 and it is the author's call in `TUNING.md`.
+2. **The player now outranges the guard almost two to one** — 40 px against
+   the guard's 22 (`Attack` 14 x 18 at x +10, plus 5 px of body). Nothing
+   about the guard was touched: a reach change on one side of a fight is a
+   balance decision and the author did not ask for one.
+
+### Files changed
+
+| File | What |
+|---|---|
+| `tools/make_sprites.py` | `SWORD_LEN` 20 -> 26; `SWORD_EDGE` derived |
+| `godot/assets/sprites/sword.png` | regenerated, 3 x 26 (the only sprite that changed) |
+| `godot/features/player/player.tscn` | `Blade.offset.y` -13; `Hitbox` 32 x 20 @ +19 |
+| `godot/tests/test_swing_clip.gd` | `BLADE_PX` 26 |
+| `godot/tests/test_swing_edges.gd` | E6 reads the blade off the Sprite2D, not a literal |
+| `godot/tests/audit_swing_reach.gd` | part 3 reads the texture height, not a literal |
+
+**Both places that used to type `20.0` now read it.** The length has moved
+three times on the author's verdict — 16, 20, 26 — and a check carrying its
+own copy of a number that moves is a check that measures the past.
+
+### Rerun
+
+```bash
+python tools/check_sword_reach.py                  # 0 mismatches
+./scripts/run-test.sh test_swing_clip.gd 60        # 79 checks
+./scripts/run-test.sh test_swing_edges.gd 60       # 67 checks
+./scripts/run-test.sh audit_swing_reach.gd 60      # prints, asserts nothing
+```
+
+A sprite change needs `godot --headless --path godot --import` before any
+of it means anything: the first run after regenerating `sword.png` read
+**20 px tall** out of the import cache and would have let the box outreach
+the blade without a word.
+
+---
+
 ## Run 6 — the sword was never short, it was on the wrong side · 2026-11-29
 
 ### What started this run
