@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://features/enemy/guard.gd" id="1_guard"]
 [ext_resource type="Texture2D" path="res://assets/sprites/guard.png" id="2_tex"]
 [ext_resource type="Script" path="res://features/enemy/guard_debug.gd" id="3_debug"]
+[ext_resource type="Script" path="res://features/enemy/health_pips.gd" id="4_pips"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(10, 28)
@@ -36,6 +37,12 @@ collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Attack"]
 shape = SubResource("RectangleShape2D_strike")
+
+; A10. The guard's health has been public since A9 and drawn nowhere.
+; Presentation only: it reads `health`, writes nothing, and the guard
+; behaves identically without it.
+[node name="HealthPips" type="Node2D" parent="."]
+script = ExtResource("4_pips")
 
 [node name="Debug" type="Node2D" parent="."]
 script = ExtResource("3_debug")

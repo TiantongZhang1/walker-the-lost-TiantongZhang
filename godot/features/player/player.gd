@@ -43,6 +43,13 @@ const SPEED := 96.0           # 6 m/s
 const JUMP_VELOCITY := -260.0
 const GRAVITY := 900.0
 
+## Below this the player is standing still as far as the facing is
+## concerned. `_physics_process` decelerates with `move_toward(..., SPEED)`,
+## so x velocity lands exactly on 0 rather than drifting, and any value
+## above this means input. Moved here from `player_anim.gd` in A10 together
+## with the facing itself.
+const MOVING_EPS := 1.0
+
 const SWING_CLIP := "swing"
 ## CHANGE-BRIEF.md §6: recovery begins on frame 10 at 30 fps. A second
 ## attack is ignored before this and buffered after it.
@@ -54,14 +61,42 @@ var action := Action.NONE
 ## it to know a NEW swing began, because `AnimationPlayer.play()` called with
 ## the name already playing resumes instead of restarting.
 var swing_count := 0
+## Which way the player is aimed: `+1` right, `-1` left. The poses are drawn
+## facing right, so this is the last direction actually walked.
+##
+## [b]A10 moved this out of `player_anim.gd`, because it turned out to be
+## gameplay.[/b] It lived in presentation for three assignments and looked
+## like it belonged there -- all it did was set `Rig.scale.x`, which mirrors
+## the body, the legs and the sword arm. What nobody checked was the one
+## node the mirror does NOT reach: `Hitbox` is a child of `Player`, not of
+## `Rig`, so `Rig.scale.x = -1` never touched it and nothing else ever
+## wrote `Hitbox.position`. A leftward swing put the hitbox behind the
+## player's back.
+##
+## `audit_swing_reach.gd` measured it before the fix: facing right a swing
+## connected out to **22 px**, facing left out to **2 px** -- the guard had
+## to be standing inside the player. The author played the floor and said
+## the sword felt too short; it was not short, it was on the wrong side
+## half the time.
+##
+## This is the same bug `guard.gd`'s `_face()` had at Assignment 9, from
+## the other direction: there the strike box was never mirrored, here it is
+## the player's. A mirrored sprite and an unmirrored box look identical in
+## every headless assertion, which is why both were found by playing.
+var facing := 1
 
 var _buffered_attack := false
+## `Hitbox.position` as the scene author placed it. The design lives in
+## `player.tscn`; this script only mirrors it.
+var _hitbox_offset := Vector2.ZERO
 
 @onready var _anim: AnimationPlayer = $AnimationPlayer
+@onready var _hitbox: Area2D = $Hitbox
 
 
 func _ready() -> void:
 	_anim.animation_finished.connect(_on_animation_finished)
+	_hitbox_offset = _hitbox.position
 
 
 ## True while the swing owns the player. Read by `_physics_process` every
@@ -132,7 +167,28 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = direction * SPEED
 
+	# **The facing, and the hitbox that follows it.** Read after the
+	# velocity block so it sees this tick's input, which is where
+	# `player_anim.gd` read it from before A10 -- the behaviour is
+	# unchanged, only the owner is. `is_locked()` freezes it, which is what
+	# makes a swing uncancellable in direction as well as in time.
+	#
+	# Tree order puts this node ahead of `AnimationPlayer`, so the hitbox
+	# has already moved on the frame the clip opens the window.
+	if not is_locked() and absf(velocity.x) > MOVING_EPS:
+		facing = int(signf(velocity.x))
+	_face()
+
 	move_and_slide()
+
+
+## Mirrors the hitbox onto the side the player is aimed at. The only writer
+## of `Hitbox.position` in this project.
+func _face() -> void:
+	if _hitbox == null:
+		return
+	_hitbox.position = Vector2(absf(_hitbox_offset.x) * float(facing),
+		_hitbox_offset.y)
 
 
 func _start_swing() -> void:

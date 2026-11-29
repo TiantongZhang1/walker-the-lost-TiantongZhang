@@ -486,6 +486,110 @@ func _init() -> void:
 		+ "author's call in play")
 	await _settle(player)
 
+	# ----------------------------------------------------------------- E
+	#
+	# **Assignment 10. The side the sword is actually on.**
+	#
+	# Everything above this line was written in A7 and every one of its 60
+	# assertions is about WHEN the window is open. Not one of them asks
+	# WHERE the box is, and the A7 suite could not have: it taps `KEY_D`
+	# once at the top and every swing it measures faces right.
+	#
+	# `Hitbox` is a child of `Player`, not of `Rig`. `Rig.scale.x = -1`
+	# mirrors the body, the legs and the sword arm and does not reach it,
+	# and until A10 nothing else wrote `Hitbox.position` either. A leftward
+	# swing put the box behind the player's back and every check in this
+	# file still passed. `audit_swing_reach.gd` has the measurement: 22 px
+	# of reach facing right, 2 px facing left.
+	#
+	# This is the same bug `guard.gd` had at A9, from the other side, and
+	# the lesson is the one A9 wrote down and this file did not apply: a
+	# suite that only ever tests one facing cannot see a mirror.
+	print("")
+	print("=== E \u00b7 A10: the hitbox is on the side the player faces ===")
+
+	var shape := (hitbox.get_node(^"CollisionShape2D") as CollisionShape2D)
+	var half: float = (shape.shape as RectangleShape2D).size.x * 0.5
+
+	await _settle(player)
+	await _tap(KEY_D)
+	await process_frame
+	var right_x: float = hitbox.position.x
+	var right_face: float = rig.scale.x
+	_check("E1 facing right, the hitbox is in front of the player",
+		right_x > 0.0, "Hitbox.position.x %.1f" % right_x)
+
+	await _settle(player)
+	await _tap(KEY_A)
+	await process_frame
+	var left_x: float = hitbox.position.x
+	var left_face: float = rig.scale.x
+	_check("E2 facing left, it is in front of the player too",
+		left_x < 0.0, "Hitbox.position.x %.1f" % left_x)
+	_check("E3 and it is a mirror, not a second number",
+		is_equal_approx(left_x, -right_x),
+		"%.1f vs %.1f" % [left_x, right_x])
+
+	# The assertion that would have caught it. The drawn mirror and the box
+	# are two different writers -- `player_anim.gd` owns `Rig.scale.x`,
+	# `player.gd` owns `Hitbox.position` -- and this is the only check in
+	# the project that says they must agree.
+	_check("E4 the drawn mirror and the box never disagree",
+		signf(right_x) == signf(right_face)
+			and signf(left_x) == signf(left_face),
+		"right %.1f/%.1f, left %.1f/%.1f"
+			% [right_x, right_face, left_x, left_face])
+
+	# Widening the reach is a tuning call; gaining reach BEHIND the player
+	# is not, and nothing else would notice it. The near edge is pinned.
+	_check("E5 the near edge stays 3 px in front of the player's centre",
+		is_equal_approx(absf(left_x) - half, 3.0),
+		"%.1f px" % (absf(left_x) - half))
+
+	# A10 widened the box to the length of the drawn blade. The clip is
+	# where that length is decided, so the clip is what the check reads --
+	# otherwise the box and the art drift apart the next time either moves.
+	var lib: AnimationLibrary = load("res://animations/player.tres")
+	var clip: Animation = lib.get_animation(&"swing")
+	var rot := clip.find_track(^"Rig/SwordArm:rotation_degrees",
+		Animation.TYPE_VALUE)
+	var apos := clip.find_track(^"Rig/SwordArm:position", Animation.TYPE_VALUE)
+	var tip_x := -INF
+	if rot >= 0 and apos >= 0:
+		var tt := T_ACTIVE_OPEN
+		while tt <= T_ACTIVE_CLOSE + 0.0001:
+			var a := deg_to_rad(float(clip.value_track_interpolate(rot, tt)))
+			var arm: Vector2 = clip.value_track_interpolate(apos, tt)
+			tip_x = maxf(tip_x, arm.x + 20.0 * sin(a))
+			tt += 1.0 / PHYS
+	_check("E6 the box never claims more reach than the drawn blade",
+		tip_x > -INF and absf(left_x) + half <= tip_x,
+		"box %.1f px, blade tip %.1f px" % [absf(left_x) + half, tip_x])
+
+	# The facing is frozen by the lock, and A7 proved that on `Rig.scale.x`.
+	# The box is the half that matters: a swing that turned would move the
+	# damage, and "committed" would mean nothing.
+	await _settle(player)
+	await _tap(KEY_A)
+	await process_frame
+	var box_at_start: float = hitbox.position.x
+	_key(KEY_J, true)
+	await process_frame
+	_key(KEY_J, false)
+	_key(KEY_D, true)
+	var box_moved := 0
+	for i in range(F_END):
+		await process_frame
+		if player.is_locked() \
+				and not is_equal_approx(hitbox.position.x, box_at_start):
+			box_moved += 1
+	_key(KEY_D, false)
+	_check("E7 holding the opposite way mid-swing does not move the box",
+		box_moved == 0,
+		"%d of %d locked frames moved it from %.1f"
+			% [box_moved, F_END, box_at_start])
+	await _settle(player)
+
 	main.queue_free()
 	await process_frame
 	print("")

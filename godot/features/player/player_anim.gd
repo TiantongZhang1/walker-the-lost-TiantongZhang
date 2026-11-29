@@ -6,11 +6,18 @@ extends Node
 ## **no animated property at all**. `CHANGE-BRIEF.md` §5: exactly one node
 ## writes to each animated node, and that node is the `AnimationPlayer`.
 ##
-## What this script does write is `Rig.scale.x`, the facing. **No clip keys
+## What this script does write is `Rig.scale.x`, the mirror. **No clip keys
 ## it**, so there is still one writer per property — and it is `Rig.scale.x`
 ## rather than `Body.flip_h` because the cut-out legs are separate nodes:
 ## flipping only the body would leave the legs swinging the wrong way.
 ## Revision 7.0.1 records the change from `flip_h`.
+##
+## **A10 took the FACING away from this script and left the mirror.** The
+## two are not the same thing, and believing they were cost the player a
+## working leftward swing for three assignments: `Rig.scale.x` mirrors
+## everything under `Rig`, and `Hitbox` is not under `Rig`. The direction
+## is now `player.gd`'s `facing`, decided where the hitbox is decided; this
+## reads it. See `player.gd`'s comment on `facing` for the measurement.
 ##
 ## **`play()` called with the clip already playing RESUMES, it does not
 ## restart.** Chapter 10 states it and `CHANGE-BRIEF.md` H6 predicts the bug
@@ -20,11 +27,6 @@ extends Node
 ##
 ## It reads `velocity`, `is_on_floor()`, `health` and `action`. It writes
 ## none of them. Presentation reads game state and never writes it.
-
-## Below this the player is standing still as far as the clip is concerned.
-## `player.gd` decelerates with `move_toward(..., SPEED)`, so x velocity lands
-## exactly on 0 rather than drifting, and any small value means input.
-const MOVING_EPS := 1.0
 
 @onready var _body: Player = get_parent() as Player
 @onready var _anim: AnimationPlayer = _body.get_node_or_null(^"AnimationPlayer")
@@ -36,10 +38,6 @@ const MOVING_EPS := 1.0
 @onready var _leg_anim: AnimationPlayer = _body.get_node_or_null(^"LegAnim")
 @onready var _rig: Node2D = _body.get_node_or_null(^"Rig")
 
-## The poses are drawn facing right. `player.gd` has no facing of its own --
-## it does not need one -- so the last direction actually walked is remembered
-## here, where it is a presentation detail.
-var _facing := 1.0
 var _last_swing := -1
 
 
@@ -59,9 +57,7 @@ func _physics_process(_delta: float) -> void:
 	if _body == null or _anim == null or _rig == null or _leg_anim == null:
 		return
 
-	if not _body.is_locked() and absf(_body.velocity.x) > MOVING_EPS:
-		_facing = signf(_body.velocity.x)
-	_rig.scale.x = _facing
+	_rig.scale.x = float(_body.facing)
 
 	var want := _clip_for_state()
 	var restart := want == "swing" and _body.swing_count != _last_swing
@@ -101,7 +97,7 @@ func _leg_clip() -> StringName:
 		# A swing that is going somewhere gets the gait; a swing standing
 		# still gets a braced stance. This is what stops a moving swing
 		# sliding, which is what the author rejected on 2026-11-20.
-		return (&"legs_run" if absf(_body.velocity.x) > MOVING_EPS
+		return (&"legs_run" if absf(_body.velocity.x) > Player.MOVING_EPS
 			else &"legs_planted")
 	return &"legs_hidden"
 
@@ -113,6 +109,6 @@ func _clip_for_state() -> StringName:
 		return &"swing"
 	if not _body.is_on_floor():
 		return &"rising" if _body.velocity.y < 0.0 else &"falling"
-	if absf(_body.velocity.x) > MOVING_EPS:
+	if absf(_body.velocity.x) > Player.MOVING_EPS:
 		return &"run"
 	return &"idle"

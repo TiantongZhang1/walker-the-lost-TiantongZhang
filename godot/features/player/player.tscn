@@ -12,8 +12,16 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(10, 28)
 
+; A10. Was 14 x 16 at x +10 -- front edge 17 px from the player's centre.
+; `audit_swing_reach.gd` part 3 reads the swing clip and says where the
+; DRAWN blade tip goes over the active window: it sweeps from -12.3 px
+; behind the player, up overhead to y -23, and down in front to +32.7 px.
+; The box claimed half of that. 26 x 20 at x +16 spans +3 .. +29, so the
+; near edge does not move -- no new backward reach -- and the far edge
+; stops 3.7 px short of the tip the player can see. A hitbox is allowed to
+; be shorter than the art. It is not allowed to be half of it.
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hit"]
-size = Vector2(14, 16)
+size = Vector2(26, 20)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
@@ -55,7 +63,7 @@ offset = Vector2(0, -10)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="Hitbox" type="Area2D" parent="."]
-position = Vector2(10, -4)
+position = Vector2(16, -4)
 monitoring = false
 monitorable = false
 collision_layer = 32

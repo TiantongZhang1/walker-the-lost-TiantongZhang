@@ -345,3 +345,90 @@ Verified against the working tree at `66c12d2` on 2026-11-28.
   design.** This brief says time; the author may say otherwise.
 - **What the audit will find.** It prints a number. The threshold, if any, is
   a decision made after seeing it, not before.
+
+---
+
+## 9. Revisions
+
+### 9.0.1 — 2026-11-29 · the player's hitbox is widened, and that is out of scope
+
+**What changed.** `player.tscn`'s `Hitbox` went from `14 × 16` at x +10 to
+**`26 × 20` at x +16**. `CLAUDE.md`'s *Out of scope* list says *do not touch
+existing collision layers and shapes*, so this is recorded rather than
+slipped in.
+
+**Why, with the number.** The author played the three-screen floor and said
+the sword felt too short. `godot/tests/audit_swing_reach.gd` part 3 reads
+`animations/player.tres` and `player.tscn` and computes where the **drawn**
+blade tip goes across the active window: from −12.3 px behind the player,
+up overhead to y −23, and down in front to **+32.7 px**. The box claimed
+**17 px** — a little over half of what the player watches the sword do.
+
+The new box spans +3 .. +29. The near edge does not move, so the swing
+gains nothing behind it; the far edge stops **3.7 px short of the tip**. A
+hitbox may be shorter than the art. It may not be half of it.
+
+**This is a tuning change and the verdict is the author's**, in `TUNING.md`,
+in their own words — §8's first open question, unchanged.
+
+### 9.0.2 — 2026-11-29 · a bug the brief did not predict
+
+§6 predicted three failure cases and named `SIGHT_PX`'s missing hysteresis
+as the gap Assignment 9's tests do not cover. **It did not predict this
+one, and this one was worse.**
+
+`Hitbox` is a child of `Player`, not of `Rig`. `player_anim.gd` mirrored the
+character with `Rig.scale.x = -1`, which does not reach outside `Rig`, and
+**no code in this project had ever written `Hitbox.position`**. Measured
+before the fix: a swing connected out to 22 px facing right and **2 px
+facing left** — the guard had to be standing inside the player.
+
+It survived Assignments 7, 8 and 9 and 60 passing assertions in
+`test_swing_edges.gd`, because that suite taps `KEY_D` once at the top and
+every swing it measures faces right. **It is the same bug `guard.gd` had at
+A9**, arrived at from the other side, and A9's own lesson — *a suite that
+pins one facing cannot see a mirror* — was written down in
+`git show a9:CHANGE-BRIEF.md` and not applied here.
+
+Section E of `test_swing_edges.gd` now asserts it, in seven checks, and was
+watched failing on the old code first: three failures, E4's detail line
+reading `right 16.0/1.0, left 16.0/-1.0` — the sprite mirrored, the box did
+not.
+
+**What this costs the predictions.** §6 stays as written; nothing in it is
+retracted. What it gains is a line it should have had: *the predictions in
+this brief are about the systems this assignment adds, and the bug that
+actually mattered was in a system three assignments old that nobody had
+played.*
+
+### 9.0.3 — 2026-11-29 · two things the author asked for that did not exist
+
+- **`features/enemy/health_pips.gd`** — `Guard.MAX_HEALTH` has been 3 since
+  A9 and `guard.health` public the whole time, read by six test sections
+  and drawn nowhere. Three pips over the guard's head, count derived from
+  `MAX_HEALTH`, geometry in `pip_rect()` / `row_rect()` rather than inside
+  `_draw` so it can be asserted. 14 checks.
+- **The hit stop** — `combat_feedback.gd`'s `hit_stop_frames`, four physics
+  frames of frozen tree on a landed blow. **Ships at 0**; `game/main.gd`
+  switches it on, the third use of that shape after `Progress.save_path`
+  and `Overlay.pauses_on_end`. It refuses to fire on the killing blow,
+  which belongs to the end card. 9 new checks.
+
+### 9.0.4 — 2026-11-29 · a hole in the wrapper, left for the author
+
+`scripts/run-test.sh` fails a run on `SHADER ERROR`, `SCRIPT ERROR` and
+`Failed loading resource`. A script whose own **parse** fails prints
+
+```
+ERROR: Failed to load script "res://features/player/player_anim.gd" with error "Parse error".
+```
+
+which matches none of the three. This run hit it live: a constant had moved
+and `player_anim.gd` stopped loading, the audit ran anyway with the
+player's animation node dead, and the output looked plausible. **This is
+the failure the wrapper exists to prevent, one layer out from the one A7
+added.**
+
+`CLAUDE.md` says that file has been changed twice ever, each time alone in
+its own commit, so it is **not** changed here. The suggested line is a
+fourth pattern, `Parse Error`, in the same grep.

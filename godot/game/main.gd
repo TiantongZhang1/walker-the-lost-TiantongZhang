@@ -31,6 +31,14 @@ func _ready() -> void:
 	var overlay := get_node_or_null(^"Overlay")
 	if overlay != null:
 		overlay.set("pauses_on_end", true)
+
+	# Third of the same shape, A10: the hit stop pauses the tree for four
+	# physics frames on a landed blow, which is 67 ms of weight in a real
+	# run and a stalled suite in a headless one. `effects/combat_feedback.gd`
+	# ships it at 0 and says why.
+	var feedback := get_node_or_null(^"CombatFeedback")
+	if feedback != null:
+		feedback.set("hit_stop_frames", 4)
 	var method: String = ProjectSettings.get_setting(
 		"rendering/renderer/rendering_method", "<unset>")
 	print("--- renderer check ---")

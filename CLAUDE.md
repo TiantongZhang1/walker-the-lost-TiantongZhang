@@ -11,26 +11,25 @@ Every fact carries the file it came from. Check them; do not trust them.
 | Engine, renderer | Godot **4.7.2.stable.official** `ed1daf0bf`, **Forward+** | the banner every `scripts/run-test.sh` run prints; `godot/project.godot:15` |
 | Main scene, the room | `res://game/menu.tscn` is the front door; the room is `res://game/main.tscn`. 640 × 360, nearest-neighbour | `godot/project.godot:14` `:19` `:69` |
 | **Physics tick** | **60** — `physics_ticks_per_second` is unset, so the engine default | `godot/project.godot`, no `[physics]` section |
-| Player | 16 px = 1 m; `SPEED = 96.0`, `JUMP_VELOCITY = -260.0`, `GRAVITY`, `health`, `signal died` | `godot/features/player/player.gd:32` `:42` `:43` `:44` `:51` `:35` |
+| Player | 16 px = 1 m; `SPEED = 96.0`, `JUMP_VELOCITY = -260.0`, `GRAVITY`, `health`, `signal died` | `godot/features/player/player.gd:32` `:42` `:43` `:44` `:58` `:35` |
 | Step-dust stride | `stride_px = 24.0` — the cycle's frame rate is derived from it | `godot/game/main.tscn`, node `StepDustDriver` |
 | Trap timings | 0.40 + 0.18 + 0.22 + 0.60 = **1.40 s** | `godot/features/traps/spike_trap.gd:39` `:40` `:41` `:42` |
 | Guard, decision tick | behaviour tree, **every 6th physics frame = 0.100 s** | `godot/features/enemy/guard.gd`; `git show a9:CHANGE-BRIEF.md` §4.4 |
 
-Scenes are referenced **by node name, never by line** — an editor save
-renumbers nodes; `tools/check_claude_refs.py` asserts both ways.
+Scenes are referenced **by node name, never by line** (an editor save
+renumbers nodes); `tools/check_claude_refs.py` asserts both ways.
 
 ### The player's two clips (A7)
 
 `run` is a **2D cutout rig** on `LegAnim`; `swing` is a **`Sprite2D` frame
-track** on `AnimationPlayer` — 18 frames at 30 fps, `LOOP_NONE`, with
-`Hitbox:monitoring` true from **0.200 s to 0.333 s**. Both are in
+track** — 18 frames at 30 fps, `LOOP_NONE`, `Hitbox:monitoring` true from
+**0.200 s to 0.333 s**. Both are in
 `godot/animations/{player,legs}.tres` on `player.tscn`; the sheet is
-**32 × 32, 4 × 2**, cut losslessly by `tools/make_sprites.py`. `player.gd`
-owns the state machine (`IDLE`, `RUN`, `AIRBORNE`, `SWING`, `DEAD`) and **a
-swing cannot be cancelled, restarted or TURNED**; `player_anim.gd` reads that
-state, plays both clips and writes no game state. **Cells, cycle spec and
-phase table are in the `a7` tag's brief** — this file carries standing
-facts, the current brief carries the current change.
+**32 × 32, 4 × 2**, cut by `tools/make_sprites.py`. `player.gd` owns the
+state machine (`IDLE`, `RUN`, `AIRBORNE`, `SWING`, `DEAD`) and **a swing
+cannot be cancelled, restarted or TURNED**; `player_anim.gd` reads that
+state and writes no game state. **Cells, cycle spec and phase table are in
+the `a7` tag's brief.**
 
 **Test commands.** Always through the wrapper: it alone fails on
 `SHADER ERROR`, `SCRIPT ERROR` and `Failed loading resource`, which Godot
@@ -44,26 +43,23 @@ GODOT_PROJECT=teach/starter  ./scripts/run-test.sh <check>.gd 60   # all FAIL
 ```
 
 **Every exercise check runs against both and must disagree**: PASS on the
-solution, FAIL **on an assertion** on the starter. A `SCRIPT ERROR` there is
-the wrong reason. `teach/*/tests/<check>.gd` are byte-identical.
+solution, FAIL **on an assertion** (not a `SCRIPT ERROR`) on the starter.
 
-At **60**: every `test_*_config.gd`, `test_input_map.gd`,
-`check_assets_3d.gd`, `test_materials.gd`, the read-backs, pins, edge tests,
-`measure_clocks.gd`, the guard suite. At **30, 60 and 144**: the two trap
-suites and `test_step_dust_state.gd`. Cost scripts as `60 300`; `realtime`
-for audio; `gpu_cost_effects.gd` is **windowed**. `godot` is not on PATH —
-`scripts/run-test.sh:69` resolves it.
+**Sweep with `ls godot/tests/*.gd`, never a remembered list** — tag `a9`
+shipped 17 failing assertions in a suite nobody reran. Everything at **60**;
+the two trap suites and `test_step_dust_state.gd` also at **30 and 144**; cost
+scripts as `60 300`; `realtime` for audio; `gpu_cost_effects.gd` is
+**windowed**. `godot` is not on PATH — `scripts/run-test.sh:69` resolves it.
 
 ### Headless facts
 
 - A dummy renderer **draws nothing** but **advances clips and reads their
   structure** — whether the motion *reads* is not observable here.
 - **Key times are 32-bit floats; compare with a tolerance**, never `==`.
-- **Branch on track type.** `value_track_get_update_mode` is for value tracks
-  only; on a transform track it errors and answers `UPDATE_CONTINUOUS`.
-- **Frame strips come from a windowed Movie Maker run the author starts** and
-  the verdict is theirs. Uniform defaults are not reported headlessly; never
-  add `--rendering-driver`.
+- **Branch on track type.** `value_track_get_update_mode` is for value
+  tracks; on a transform track it errors and answers `UPDATE_CONTINUOUS`.
+- **Frame strips come from a windowed Movie Maker run the author starts**,
+  and the verdict is theirs. Never add `--rendering-driver`.
 - **An AI test drives the real loop** — never call a decision function
   directly. Input through `Input.parse_input_event`, a seeded
   `RandomNumberGenerator` **instance** per agent, `--fixed-fps`, decision
@@ -82,9 +78,9 @@ godot/shaders/` must print nothing after any agent session; so must
 **Clips are resources** in `godot/animations/`, never built in code.
 
 **`teach/TUTORIAL.md`'s prose and `git show a9:CHANGE-BRIEF.md` §3's
-objectives are the human's own words; an agent reviews them and never edits
-them.** Every prediction and `TUNING.md` verdict is theirs too. An adopted
-suggestion is recorded in `SOURCES.md`.
+objectives are the human's own words; an agent reviews and never edits
+them.** Every prediction and `TUNING.md` verdict too; adopted suggestions
+go in `SOURCES.md`.
 
 ## One authority
 
@@ -95,24 +91,28 @@ suggestion is recorded in `SOURCES.md`.
 `Hitbox:monitoring`). `test_player_clips.gd` asserts it **both ways** — a
 partition checked one way round is only a subset. `player_anim.gd` plays both
 and writes only `Rig.scale.x`, which no clip keys. All on the physics tick.
+**A10: `player.gd` owns `facing` and `Hitbox.position` and section E of
+`test_swing_edges.gd` asserts the two agree** — `Hitbox` is a child of
+`Player`, not `Rig`, so the mirror never reached it and a leftward swing
+reached 2 px for three assignments.
 
 ## Godot 4 names
 
 Godot 3's boolean `loop`, `playback_speed` and `AnimatedSprite` load
 **without complaint** at the default: use `loop_mode`, `speed_scale`,
 `AnimatedSprite2D`. `ParticlesMaterial`/`Particles2D` fail loudly; their
-*property* names do not — `initial_velocity_min/_max`, `scale_min/_max`.
-**If unsure something exists here, probe it**; `ClassDB` settles it.
+*property* names do not. **If unsure something exists, probe it**; `ClassDB`
+settles it.
 
 ## Out of scope
 
-Do not touch: existing collision layers and shapes, `SPEED`,
-`JUMP_VELOCITY`, `GRAVITY`, the existing input bindings, the trap's state
-machine or its timings, the `.glb` files, `godot/shaders/`, every A6 effect
-scene, `godot/assets/poses/`, and any existing test's expectations except
-`test_input_map.gd`'s action count. **Presentation and AI read game state and
-never write it** — A7's one exception is the `swing` clip writing
-`Hitbox.monitoring`, a gameplay fact that belongs on the timeline.
+Do not touch: existing collision layers and shapes, `SPEED`, `JUMP_VELOCITY`,
+`GRAVITY`, the input bindings, the trap's state machine or its timings, the
+`.glb` files, `godot/shaders/`, every A6 effect scene, `godot/assets/poses/`,
+and any test's expectations except `test_input_map.gd`'s action count. **One
+dated exception, in `CHANGE-BRIEF.md` §9:** A10 widened the player's `Hitbox`
+to the drawn blade's length. **Presentation and AI read game state and never
+write it** — A7's exception is the `swing` clip writing `Hitbox.monitoring`.
 
 ## Unconfirmed
 

@@ -37,11 +37,11 @@ EXPECT = {
     # A6: the state Effect B reads, and the number Effect A's grit falls at.
     "godot/features/player/player.gd:35": "signal died",
     "godot/features/player/player.gd:44": "const GRAVITY",
-    "godot/features/player/player.gd:51": "var health",
+    "godot/features/player/player.gd:58": "var health",
     # 127 -> 147: revision 7.0.5 dropped the is_on_floor() gate on the
     # attack and made the lock plant only on the ground, which added
     # twenty lines of comment above this one.
-    "godot/features/player/player.gd:171": "died.emit()",
+    "godot/features/player/player.gd:227": "died.emit()",
     "godot/features/traps/spike_trap.gd:27": "enum State",
     # A6: the four timings whose sum is the 1.40 s cycle that bounds how many
     # Effect A bursts can be alive at once. CHANGE-BRIEF.md section 1.4, A4.

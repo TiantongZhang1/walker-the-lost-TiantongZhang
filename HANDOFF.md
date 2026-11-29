@@ -5,6 +5,154 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 6 — the sword was never short, it was on the wrong side · 2026-11-29
+
+### What started this run
+
+The author played run 5's three-screen floor and reported three things,
+in their own words: the guard's health is invisible, hitting the guard
+has no impact, and **the sword feels too short**.
+
+Two of the three were features that did not exist. The third was a bug,
+and it had been in the game since Assignment 7.
+
+### The bug
+
+`player.tscn`'s `Hitbox` is a child of **`Player`**, not of `Rig`.
+`player_anim.gd` mirrored the character by writing `Rig.scale.x = -1`,
+which flips the body, both legs and the sword arm — and reaches nothing
+outside `Rig`. **No code in this project had ever written
+`Hitbox.position`.** A leftward swing left the damage box sitting behind
+the player's back.
+
+`audit_swing_reach.gd` was written before the fix, to turn "feels short"
+into a number. It sweeps the guard from 0 to 44 px away, one px at a
+time, swings once at each distance and asks the engine whether the blow
+landed:
+
+| | before | after |
+|---|---|---|
+| facing **right**, furthest connecting distance | 22 px | **33 px** |
+| facing **left** | **2 px** | **34 px** |
+
+2 px means the guard had to be standing *inside* the player. Half of
+every fight was unarmed.
+
+**This is `guard.gd`'s Assignment 9 bug arriving from the other side.**
+There, the guard's strike box was never mirrored and 29 checks missed it
+because every one of them pinned `facing = 1`. Here, `test_swing_edges.gd`
+taps `KEY_D` once at the top and all 60 of its assertions measure a
+right-facing swing. A suite that only ever tests one facing cannot see a
+mirror, and this repository has now learnt that twice.
+
+### The second number: the box was half the blade
+
+Part 3 of the audit reads the swing clip instead of the scene.
+`Rig/SwordArm` is keyed through the active window and `Blade` is a 3 × 20
+sprite on a pivot, so the drawn tip's path is arithmetic:
+
+```
+  t        deg      arm        tip x    tip y
+  0.2000  -50.0  ( +3.0, -5.0)  -12.3   -17.9     behind the player
+  0.2667  +25.0  ( +8.0, -2.0)  +16.5   -20.1     overhead
+  0.3333 +100.0  (+13.0, +1.0)  +32.7    +4.5     down in front
+```
+
+The hitbox claimed **17 px**. The blade the player watches reaches
+**32.7 px**. It is now 26 × 20 at x +16 — front edge 29 px, **3.7 px
+short of the tip**, near edge unmoved at +3 so the swing gains nothing
+behind. A hitbox is allowed to be shorter than the art; it is not allowed
+to be half of it.
+
+**This changes a collision shape, which `CLAUDE.md`'s *Out of scope* list
+forbids.** It was done on the author's direct report and is recorded in
+`CHANGE-BRIEF.md` §9 rather than slipped in.
+
+### The two missing features
+
+**`features/enemy/health_pips.gd`** — three pips over the guard's head,
+one per point of `Guard.MAX_HEALTH`, 0.1 s flash on change. The count is
+derived from `MAX_HEALTH`, never typed. Its geometry lives in
+`pip_rect()` and `row_rect()` rather than inside `_draw`, which is the
+`guard_debug.gd` lesson from A9: a geometry decision inside `_draw` is a
+decision nothing can assert.
+
+**The hit stop** — `combat_feedback.gd` gained `hit_stop_frames`, four
+physics frames (67 ms) of frozen tree on a landed blow. Burst, flash,
+sound and shake were all already firing; what was missing was the game
+stopping for a moment.
+
+It **ships at 0** and `game/main.gd` switches it on, the third use of
+that shape after `Progress.save_path` and `Overlay.pauses_on_end`: *a
+node in the shipped scene must not impose a side effect on a harness.*
+Every suite that drives the real loop loads `main.tscn`, and a scene that
+paused itself four frames per sword blow would stall them.
+
+It also refuses to fire on the **killing** blow. That hit ends the run
+and hands the pause to the end card; a hit stop counting underneath would
+lift it and leave the player standing in a game that had already
+finished. Section F covers it.
+
+### Files changed
+
+| File | What |
+|---|---|
+| `godot/features/player/player.gd` | **owns `facing` now**, and `_face()` mirrors the hitbox; `MOVING_EPS` moved here |
+| `godot/features/player/player_anim.gd` | reads `_body.facing`; keeps `Rig.scale.x`, loses the direction |
+| `godot/features/player/player.tscn` | `Hitbox` 14 × 16 @ +10 → **26 × 20 @ +16** |
+| `godot/features/enemy/health_pips.gd` | **new.** The guard's health, drawn |
+| `godot/features/enemy/guard.tscn` | the `HealthPips` child |
+| `godot/effects/combat_feedback.gd` | `hit_stop_frames`, off by default |
+| `godot/game/main.gd` | switches the hit stop on for a windowed run |
+| `godot/tests/audit_swing_reach.gd` | **new.** Prints numbers, asserts nothing |
+| `godot/tests/test_swing_edges.gd` | **section E**, 7 checks: 60 → 67 |
+| `godot/tests/test_combat_feedback.gd` | **sections E and F**, 9 checks: 11 → 20 |
+| `godot/tests/test_health_pips.gd` | **new**, 14 checks |
+
+### Rerun these
+
+```bash
+./scripts/run-test.sh test_swing_edges.gd 60        # 67 checks
+./scripts/run-test.sh test_combat_feedback.gd 60    # 20 checks
+./scripts/run-test.sh test_health_pips.gd 60        # 14 checks
+./scripts/run-test.sh test_guard_bt.gd 60           # 42 checks
+./scripts/run-test.sh audit_swing_reach.gd 60       # prints, asserts nothing
+```
+
+Section E was watched failing before it was believed: with `_face()`
+commented out it reports **3 failures**, E2, E3 and E4, and E4's detail
+line reads `right 16.0/1.0, left 16.0/-1.0` — the sprite mirrored, the
+box did not.
+
+### Two things the next run should know
+
+**1. `scripts/run-test.sh` does not fail on a parse error.** It greps
+`SCRIPT ERROR`, `SHADER ERROR` and `Failed loading resource`. A script
+whose own parse fails prints
+
+```
+ERROR: Failed to load script "res://features/player/player_anim.gd" with error "Parse error".
+```
+
+which matches none of them. This run hit it live: `player_anim.gd` was
+left referencing a constant that had moved, the audit ran anyway with the
+player's animation node dead, and the summary looked plausible. **This is
+the exact failure the wrapper exists to prevent, one layer out from the
+one Assignment 7 added.** `CLAUDE.md` says that file has been changed
+twice ever, each time alone in its own commit, so it is left for the
+author rather than bundled into this one.
+
+**2. The audit's first answer was wrong, and it now says so itself.**
+Staged at x 640, the rightward sweep reported a hit at *every* distance
+up to its ceiling. `Ledges/LedgeA` spans 676–748, so a guard pinned past
+671 was shoved back every frame and the gap was never what the script had
+set. The stage moved to 450 and the audit now prints `SUSPECT:` when the
+measured gap disagrees with the requested one, or when the sweep never
+finds a limit. A sweep that returns its own ceiling is reporting the
+test's parameter, not the game.
+
+---
+
 ## Run 5 — a bigger map, and a guard that flinches · 2026-11-29
 
 ### What this run did

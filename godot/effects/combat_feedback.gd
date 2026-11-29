@@ -26,6 +26,23 @@ extends Node
 ## amplitude; this uses 120 ms. A shake you notice as a shake is a shake
 ## that is too long, and a static camera over a 640 × 360 room has very
 ## little room to move before the walls leave the frame.
+##
+## [b]A10 adds the hit stop, and it is off by default.[/b] The author
+## played the floor and said hitting the guard still had no weight. Burst,
+## flash, sound and shake were all firing; what was missing was the thing
+## none of them can fake — the game stopping for a moment. Four physics
+## frames at 60 is 67 ms, inside the 50–100 ms a fighting game uses, and
+## it is the only part of this node that touches anything outside itself:
+## it pauses the whole tree.
+##
+## That is why `hit_stop_frames` ships at 0. `features/ui/overlay.gd`'s
+## `pauses_on_end` established the shape in run 3 and the reason is the
+## same one: **a node in the shipped scene must not impose a side effect
+## on a harness.** Every suite that drives the real loop instantiates
+## `main.tscn`, and a scene that paused itself four frames per sword blow
+## would stall them. `game/main.gd` switches it on for a windowed run, the
+## same early return that switches on the save path and the end-card
+## pause.
 
 const BURST := preload("res://effects/hit_burst.tscn")
 const SLASH := preload("res://assets/sfx-slash.ogg")
@@ -41,6 +58,12 @@ const FLASH_SECONDS := 0.1
 const FLASH_TINT := Color(2.2, 2.0, 1.8)
 
 @export var room_path: NodePath = ^".."
+## Physics frames the tree is paused for on a landed blow. **0 means off**,
+## which is what the scene ships; `game/main.gd` sets it for a real run.
+## Counted in frames rather than seconds for the reason the guard's
+## decision clock is: a duration accumulated from `delta` drifts, and four
+## frames is four frames at 30, 60 and 144.
+@export var hit_stop_frames: int = 0
 
 var _room: Node2D = null
 var _camera: Camera2D = null
@@ -51,6 +74,11 @@ var _slash: AudioStreamPlayer = null
 var _shake_left := 0.0
 var _flash: Dictionary = {}     ## Node2D -> seconds remaining
 var _player_health := -1
+var _stop_left := 0
+## Only this node may undo this node's pause. Something else may have
+## paused the tree in the meantime -- the end card does exactly that -- and
+## unpausing it would put the game back under a menu nobody dismissed.
+var _paused_by_us := false
 
 
 func _ready() -> void:
@@ -60,6 +88,10 @@ func _ready() -> void:
 	_camera = _room.get_node_or_null(^"Camera2D") as Camera2D
 	_guard = _room.get_node_or_null(^"Guard") as Node2D
 	_player = _room.get_node_or_null(^"Player") as Node2D
+
+	# The hit stop pauses the tree, so this node has to keep running while
+	# it is paused or nothing would ever unpause it.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 
 	_slash = AudioStreamPlayer.new()
 	_slash.stream = SLASH
@@ -77,6 +109,13 @@ func _ready() -> void:
 ## needs: the signal fires once per blow that landed.
 func _on_guard_damaged() -> void:
 	_hit(_guard, true)
+	# **Not on the killing blow.** That hit ends the run, `run.gd` goes to
+	# CLEARED and the overlay pauses for the end card. A hit stop running
+	# underneath would count its four frames out and unpause the end card.
+	# Checked here rather than defended against later, because the two
+	# pauses are indistinguishable once both are set.
+	if _guard != null and int(_guard.get(&"health")) > 0:
+		_begin_hit_stop()
 
 
 ## The player's signal fires on any change, so the direction is checked.
@@ -86,6 +125,8 @@ func _on_player_health_changed(current: int, _maximum: int) -> void:
 	_player_health = current
 	if hurt:
 		_hit(_player, false)
+		if current > 0:
+			_begin_hit_stop()
 
 
 func _hit(who: Node2D, with_steel: bool) -> void:
@@ -103,7 +144,43 @@ func _hit(who: Node2D, with_steel: bool) -> void:
 		_slash.play()
 
 
+## Pause the tree for `hit_stop_frames` physics frames.
+##
+## Refused if the stop is already running, if the tree is already paused by
+## something else, or if the feature is off. Each refusal is a case that
+## happened or could: two blows in one frame, and a blow landed while the
+## pause menu is up.
+func _begin_hit_stop() -> void:
+	if hit_stop_frames <= 0 or _stop_left > 0:
+		return
+	var tree := get_tree()
+	if tree == null or tree.paused:
+		return
+	tree.paused = true
+	_paused_by_us = true
+	_stop_left = hit_stop_frames
+
+
+## Frame-counted, and on the physics tick so the count means the same thing
+## at 30, 60 and 144.
+func _physics_process(_delta: float) -> void:
+	if _stop_left <= 0:
+		return
+	_stop_left -= 1
+	if _stop_left > 0:
+		return
+	if _paused_by_us:
+		_paused_by_us = false
+		var tree := get_tree()
+		if tree != null:
+			tree.paused = false
+
+
 func _process(delta: float) -> void:
+	# A freeze frame that kept decaying its own flash would not be a freeze
+	# frame. The tint, the burst and the shake all hold where they are.
+	if _stop_left > 0:
+		return
 	for who in _flash.keys():
 		var left: float = _flash[who] - delta
 		if left <= 0.0:
