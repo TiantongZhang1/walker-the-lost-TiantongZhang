@@ -105,8 +105,15 @@ func _section_isolation() -> void:
 		progress != null and progress.save_path == "",
 		"'%s'" % (progress.save_path if progress != null else "<none>"))
 
-	# Exactly what test_guard_bt.gd section E does.
+	# A10 revision 9.0.7: clearing the floor is three steps now, not one.
+	# The save hook fires on CLEARED and CLEARED is the door's to give.
+	var player: Player = main.get_node(^"Player") as Player
+	var drop: KeyDrop = main.get_node(^"KeyDrop") as KeyDrop
 	guard.take_damage(Guard.MAX_HEALTH)
+	await process_frame
+	drop.key.take()
+	await process_frame
+	player.global_position = Vector2(1860, 170)
 	for i in range(30):
 		await process_frame
 

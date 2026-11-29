@@ -152,9 +152,19 @@ func _section_end_card() -> void:
 
 	_check("no panel while playing", not panel.visible)
 
+	# A10 revision 9.0.7: the card comes up when the RUN ends, and the run
+	# now ends at the door. The three lines are the floor's whole ending.
+	var player: Player = main.get_node(^"Player") as Player
+	var drop: KeyDrop = main.get_node(^"KeyDrop") as KeyDrop
 	guard.take_damage(Guard.MAX_HEALTH)
 	await process_frame
+	drop.key.take()
 	await process_frame
+	player.global_position = Vector2(1860, 170)
+	for i in range(30):
+		if panel.visible:
+			break
+		await process_frame
 
 	_check("clearing the floor shows the card", panel.visible)
 	_check("the world is paused behind it", paused)

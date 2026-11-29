@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://game/main.gd" id="0_main"]
 [ext_resource type="Script" path="res://game/room_backdrop.gd" id="0_backdrop"]
@@ -18,6 +18,8 @@
 [ext_resource type="Script" path="res://effects/combat_feedback.gd" id="9_feedback"]
 [ext_resource type="Script" path="res://game/follow_camera.gd" id="10_camera"]
 [ext_resource type="Script" path="res://tools/capture_rig.gd" id="4_capture"]
+[ext_resource type="PackedScene" path="res://features/exit/floor_door.tscn" id="11_door"]
+[ext_resource type="Script" path="res://features/exit/key_drop.gd" id="11_keydrop"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1920, 160)
@@ -114,6 +116,9 @@ region_rect = Rect2(0, 0, 72, 24)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Ledges/LedgeC"]
 shape = SubResource("RectangleShape2D_ledgeC")
 
+[node name="Door" parent="." instance=ExtResource("11_door")]
+position = Vector2(1860, 178)
+
 [node name="Traps" type="Node2D" parent="."]
 
 [node name="SpikeTrap1" parent="Traps" instance=ExtResource("3_trap")]
@@ -159,6 +164,10 @@ script = ExtResource("4_capture")
 
 [node name="Run" type="Node" parent="."]
 script = ExtResource("5_run")
+
+[node name="KeyDrop" type="Node" parent="."]
+script = ExtResource("11_keydrop")
+rest_y = 194.0
 
 [node name="HUD" parent="." instance=ExtResource("6_hud")]
 

@@ -9,6 +9,14 @@ extends SceneTree
 ## advances, a shader compiles, a trap warns or a tree decides. This asks
 ## whether an attempt at the floor begins, times itself, and ends.
 ##
+## **A10 revision 9.0.7 changed section C.** This file was written when the
+## guard's death WAS the win condition. It is not any more -- the floor now
+## ends at a door that wants the key the purified boss leaves behind -- and
+## this is the one suite whose expectation had to move with it. The section
+## did not shrink: it asserts the old rule is gone AND the new one works,
+## end to end, through the same public calls. `test_floor_exit.gd` owns the
+## detail; this section owns "a run can still be won".
+##
 ## **The test contract** (`CHANGE-BRIEF.md` §2) is kept: this file reads
 ## `run.state`, `run.frames`, `run.elapsed_s`, `player.health`,
 ## `guard.health` and nothing else. It never calls `_finish`, never emits a
@@ -51,7 +59,7 @@ func _init() -> void:
 	await _section_clock()
 	print("\n=== B · the player dying ends the run as LOST ===")
 	await _section_lost()
-	print("\n=== C · the guard dying ends the run as CLEARED ===")
+	print("\n=== C · purify, take the key, leave: the run ends CLEARED ===")
 	await _section_cleared()
 	print("\n=== D · a finished run stops, and restart() reopens it ===")
 	await _section_restart()
@@ -118,12 +126,33 @@ func _section_cleared() -> void:
 	var run: Run = opened[1]
 	var guard: Guard = opened[2 + 1]
 
+	var player: Player = opened[2]
+	var drop: KeyDrop = main.get_node(^"KeyDrop") as KeyDrop
+
 	guard.take_damage(Guard.MAX_HEALTH)
 	await process_frame
 
-	_check("the guard reaching 0 health clears the floor",
-		run.state == Run.State.CLEARED,
+	# The rule that changed, asserted in the suite that used to assert the
+	# opposite. Leaving this as a comment would have been cheaper and would
+	# have left nothing behind that fails if someone puts it back.
+	_check("the guard reaching 0 health no longer clears the floor on its own",
+		run.state == Run.State.PLAYING,
 		"state %d, guard hp %d" % [run.state, guard.health])
+
+	drop.key.take()
+	await process_frame
+	player.global_position = Vector2(1860, 170)
+	# The doorway is an Area2D and the slab it replaces is disabled
+	# deferred, so the overlap is not reported on the frame of the move.
+	# Waited for rather than counted, because the count is not the point.
+	for i in range(30):
+		if run.state != Run.State.PLAYING:
+			break
+		await process_frame
+
+	_check("purified, key taken, through the door: THAT clears the floor",
+		run.state == Run.State.CLEARED,
+		"state %d, has_key %s" % [run.state, run.has_key])
 	var at_end := run.frames
 	for i in range(30):
 		await process_frame

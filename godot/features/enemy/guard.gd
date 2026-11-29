@@ -33,6 +33,18 @@ extends CharacterBody2D
 
 signal damaged
 signal died
+## The same event as [signal died], seen the way the design document sees
+## it. `died` is the mechanical fact -- health reached zero -- and every
+## test written before A10 subscribes to it; `purified` is what that fact
+## MEANS in this game, and it is the only one the ending listens to.
+##
+## Two signals for one moment is usually a smell. Here it is the point: the
+## design document's §2 says "you do not kill the bosses, you cure them",
+## and a file that emits only `died` has quietly decided otherwise.
+## `run.gd` already refused to make that call for the author -- it named
+## its win state CLEARED and said so in its header. This is the other half
+## of that refusal.
+signal purified
 
 const SPEED := 56.0
 const GRAVITY := 900.0
@@ -101,6 +113,16 @@ const STAGGER_PUSH := 0.6
 const DECISION_FRAMES := 6
 const MAX_HEALTH := 3
 
+## The form underneath. A texture swap on the Sprite2D this scene already
+## has -- not a second node, not a second scene, not a re-parent.
+##
+## `tools/make_exit_sprites.py` draws it to the armoured sprite's own
+## measurements and asserts both of them: feet on row 27 and ink inside the
+## 10 px collision box. The swap therefore cannot move the figure, which
+## matters because this is the one frame of the game the player is going to
+## be looking straight at.
+const HUMAN_TEXTURE: Texture2D = preload("res://assets/sprites/guard_human.png")
+
 ## Seeded, never randomize(). R8 is untestable without this and a test that
 ## runs a scenario once cannot see that it is missing.
 @export var rng_seed: int = 20261128
@@ -110,6 +132,9 @@ const MAX_HEALTH := 3
 @export var strike_enabled: bool = true
 
 var health := MAX_HEALTH
+## Read-only outside this file, like `bt_status` and `decisions`. Named
+## `is_purified` and not `purified` only because the signal has that name.
+var is_purified := false
 var facing := 1
 
 ## Written by BTNode.run(), read by the tests and the debug view. Cleared at
@@ -491,6 +516,39 @@ func take_damage(amount: int) -> void:
 		velocity.x = 0.0
 		_attack.monitoring = false
 		died.emit()
+		_purify()
+
+
+## What the last hit actually did, as opposed to what it subtracted.
+##
+## Three things happen and none of them is a death animation:
+##
+## 1. The texture becomes the person. See [constant HUMAN_TEXTURE].
+## 2. He turns to face whoever is standing there. He has been down here
+##    aware for a long time (§6 of the design document) and the first thing
+##    a person does on coming back is look at you. It is one assignment to
+##    `facing` and it is the cheapest characterisation in the project.
+## 3. The hurtbox stops monitoring. You cannot hit him any more. The design
+##    document does not say this anywhere -- it is the obvious consequence
+##    of there no longer being a monster, and leaving it out would let a
+##    player keep swinging at a man and have the game respond.
+##
+## [b]It does not drop the key.[/b] `key_drop.gd` does, from outside, the
+## same way `combat_feedback.gd` reacts to [signal damaged] from outside.
+## An enemy that knows what item it carries is an enemy that cannot be
+## reused on floor two with a different one.
+func _purify() -> void:
+	if is_purified:
+		return
+	is_purified = true
+	_sprite.texture = HUMAN_TEXTURE
+	_hurtbox.monitoring = false
+	if _player != null:
+		var dx: float = _player.global_position.x - global_position.x
+		if not is_zero_approx(dx):
+			facing = int(signf(dx))
+	_face()
+	purified.emit()
 
 
 ## R5, first source. The trap's HurtArea masks layer 2 only, so it cannot

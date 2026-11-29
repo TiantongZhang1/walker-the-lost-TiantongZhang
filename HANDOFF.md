@@ -5,6 +5,118 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 9 — the floor gets an ending: purify, the key, the door · 2026-11-29
+
+The author read the GDD back into the project and asked for the GAME to be
+finished before any more paperwork. Measured against the design document's
+§5 "In" list, five things were missing: the roll with i-frames, a chest
+that ejects, the boss in two forms, purification and the floor key, the
+door that checks for it, and the shrine. This run does the ending; the
+roll is next.
+
+### What the floor did before this, and why that was wrong
+
+The guard's health reaching zero set `Run.state` to CLEARED and a card
+came up over the body. The design document describes something else:
+
+    BOSS FIGHT -> boss purified -> reverts to human, walks out
+               -> drops the KEY to floor n+1
+
+Neither the reward nor the thing the reward is for existed. The guard
+patrols 1340..1500 of a 1920 px room, so the east quarter of the floor was
+decoration nobody had a reason to walk into.
+
+### The three files
+
+| File | What |
+|---|---|
+| `godot/features/enemy/guard.gd` | `signal purified`, `is_purified`, `_purify()`: the texture becomes the person, the hurtbox stops monitoring, he turns to face you |
+| `godot/features/exit/floor_key.gd` / `.tscn` | **new.** Thrown, not placed. Integrates its own arc and clamps at `rest_y` |
+| `godot/features/exit/key_drop.gd` | **new.** The broker: guard → key → `Run.take_key()`. Neither end imports the other |
+| `godot/features/exit/floor_door.gd` / `.tscn` | **new.** Locked is a StaticBody2D on layer 1 World. Unlocking disables one shape |
+| `tools/make_exit_sprites.py` | **new.** `guard_human`, `floor_key`, `door_locked`, `door_open`, each asserted |
+| `godot/game/room_audio.gd` | the music stops on the frame the hit lands |
+
+`guard.gd` still emits `died`. Every suite written before A10 listens for
+it, and `purified` is the same moment under the name the design document
+uses. The guard does not know what it is carrying -- `key_drop.gd` does --
+because the document says the same body is reskinned across four floors
+with a different key on each.
+
+### The rule that changed, and how it was kept cheap
+
+`Run` now clears on the door, not on the guard. That is a claim about
+every hand-built test world in this repository, none of which has a door
+-- `test_guard_bt.gd` section E kills the guard in a room containing a
+guard, a player and a floor and has every right to expect that to end the
+run.
+
+So the question is asked of the SCENE rather than of a flag somebody has
+to remember to set in each world:
+
+> A floor with an exit is cleared by LEAVING it. A floor with no exit is
+> cleared when the thing standing in it falls.
+
+`main.tscn` is the only scene with a door, and it is the only scene whose
+ending changed. **Section G of `test_floor_exit.gd` is that rule's test**,
+built on a hand-made world, so the sentence above is checked rather than
+promised.
+
+Three suites did have to move, because all three clear the floor through
+`main.tscn`: `test_run_loop.gd` C, `test_save_rules.gd` A, `test_menu.gd`
+C. None of them shrank -- C of the run loop now asserts the old rule is
+gone AND the new one works end to end. Recorded as revision 9.0.7.
+
+### A bug the 144 fps run found, twice
+
+`test_floor_exit.gd` runs at 30, 60 and 144 like the trap suites. Its
+first version spent its waits in FRAMES: "it lands inside two seconds" was
+a 120-frame budget, which at 144 fps is 0.83 s of game time and the key is
+still in the air. Green at 30 and 60, red at 144.
+
+The second version scaled the budget by `Engine.physics_ticks_per_second`
+-- which is **60 at all three rates**. The wrapper pins `--fixed-fps`,
+which is the main loop, and this project sets no physics rate at all. Same
+120 iterations, same failure. `test_step_dust_state.gd` had solved this
+before run 9 started: accumulate `root.get_process_delta_time()` and wait
+in game seconds. Every wait in the new suite does that now.
+
+### Rerun
+
+```bash
+./scripts/run-test.sh test_floor_exit.gd 60     # 48 checks
+./scripts/run-test.sh test_floor_exit.gd 30
+./scripts/run-test.sh test_floor_exit.gd 144
+python -I tools/make_exit_sprites.py            # four sprites, each asserted
+```
+
+Three mutations, each caught by a different set:
+
+| Mutation | Caught by |
+|---|---|
+| the guard falling clears the floor again (the pre-A10 rule) | **11** checks across B, D and E |
+| `exit_floor` trusts the door instead of re-checking the key | **1** check, F's last — the one written for it |
+| the door changes picture but not collider | **5** checks across D, E and F |
+
+**Verification.** 1070 assertions over 43 runs, 0 failures, enumerated with
+`ls godot/tests/*.gd`. Still red and all pre-existing: `test_keyboard.gd`
+(preloads a walker-ninja file), `capture_particles.gd` and
+`capture_shader.gd` (resources-at-exit warning), `gpu_cost_effects.gd`
+(refuses headless on purpose), `route_driver.gd` (not a SceneTree script).
+`check_claude_refs.py` 64/0, `check_sword_reach.py` 0 mismatches,
+`check_film_durations.py` / `check_reel_tracked.py` /
+`check_language_notes.py` all OK. `git diff --stat godot/shaders/` and
+`scripts/run-test.sh` both empty. CLAUDE.md 119 lines.
+
+### Still missing from the design document's §5 "In"
+
+The roll with i-frames (next), a chest that ejects, the shrine with the
+goddess and the four outlines. The purified man stands where he fell: the
+document has him walk out and be standing in the hall on your return, and
+there is no hall yet.
+
+---
+
 ## Run 8 — the sight boundary gets a band, and the brief was half wrong · 2026-11-29
 
 `CHANGE-BRIEF.md` §1 lists three things the option table's minimum asks

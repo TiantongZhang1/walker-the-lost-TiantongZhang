@@ -64,6 +64,9 @@ func _ready() -> void:
 	var player := get_node_or_null(^"../Player")
 	if player != null and player.has_signal(&"died"):
 		player.died.connect(_on_player_died)
+	var guard := get_node_or_null(^"../Guard")
+	if guard != null and guard.has_signal(&"purified"):
+		guard.purified.connect(_on_purified)
 
 	# Headless uses a dummy audio driver, so this costs nothing there and
 	# starting it unconditionally keeps one code path.
@@ -85,3 +88,17 @@ func _on_trap_fired() -> void:
 
 func _on_player_died() -> void:
 	_death.play()
+
+
+## [b]The music stops on the frame the last hit lands.[/b] Not a fade, not
+## a stinger, no victory sound -- the design document's §9 asks for exactly
+## this and says why: "The game does not play a victory fanfare over a
+## person waking up."
+##
+## It is one call, and it is the cheapest thing in this repository that a
+## player will actually feel. What the document asks for next -- the floor
+## ambience returning into the silence -- needs an ambience track, and
+## there is one stream in this project. So the silence is real silence
+## until there is something to come back to.
+func _on_purified() -> void:
+	_music.stop()

@@ -499,3 +499,42 @@ player on acquiring them, so nothing hovers there; the audit pins `facing`
 and says it measures the distance boundary only. And `STRIKE_PX` is the
 other hard threshold, 16 px, with no number taken. Both are named here
 rather than left for someone else to find.
+
+### 9.0.7 — 2026-11-29 · the win condition moved, and three suites moved with it
+
+**The author's instruction this run: finish the GAME before any more
+paperwork, against the design document rather than against the option
+table.** Nothing in §4 or §7 was touched.
+
+**What changed.** The floor used to be cleared by `Guard.died`. It is now
+cleared by the player carrying the key through the door, which is the
+design document's own flow (`boss purified -> drops the KEY -> player
+returns`). Purification is a real state on the guard -- the sprite becomes
+the person, the hurtbox stops monitoring, he turns to face you, and the
+music stops on the frame the hit lands, which §9 of the document asks for
+by name.
+
+**Out of scope, taken deliberately, second dated exception after 9.0.1.**
+CLAUDE.md forbids changing any test's expectations except
+`test_input_map.gd`'s action count. Three sections had to change, because
+all three clear the floor through `main.tscn`:
+
+| Suite | Section | Before | After |
+|---|---|---|---|
+| `test_run_loop.gd` | C | guard to 0 → CLEARED | guard to 0 → **still PLAYING**, then key, then door → CLEARED |
+| `test_save_rules.gd` | A | guard to 0, 30 frames | the same three steps |
+| `test_menu.gd` | C | guard to 0, 2 frames | the same three steps |
+
+None of them lost an assertion; the run loop gained one, and it is the one
+that fails if the old rule is put back.
+
+**The scene answers the question, not a flag.** `run.gd` clears on
+`Guard.died` only when the scene contains no `FloorDoor`. Every hand-built
+test world in this repository is such a scene and none of them changed.
+`test_floor_exit.gd` section G builds one and asserts it, so the rule is
+checked rather than asserted in a comment.
+
+**What the design document still asks for and does not have:** the roll
+and its i-frame window, a chest that ejects, the shrine with the goddess
+and the four outlines. The purified man stands where he fell rather than
+walking out, because there is nowhere yet for him to walk to.

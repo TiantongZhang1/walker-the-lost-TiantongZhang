@@ -20,10 +20,15 @@ const INK := Color(0.96, 0.95, 0.90)
 const DIM := Color(0.96, 0.95, 0.90, 0.55)
 const LOST_INK := Color(0.84, 0.24, 0.18)
 const CLEARED_INK := Color(0.84, 0.69, 0.38)
+## Brass, the colour the key is actually drawn in -- see
+## `tools/make_exit_sprites.py`. The HUD and the sprite agreeing is the
+## only thing connecting the two for a player.
+const KEY_INK := Color(0.78, 0.59, 0.38)
 
 @onready var _health: Label = $Health
 @onready var _timer: Label = $Timer
 @onready var _end_card: Label = $EndCard
+@onready var _key: Label = $Key
 
 var _run: Run = null
 var _player: Node = null
@@ -31,6 +36,12 @@ var _player: Node = null
 
 func _ready() -> void:
 	_end_card.visible = false
+	# **Blank, not greyed out, until the key exists.** The design document
+	# asks for a UI that is "minimal and in-world" and refuses even a floor
+	# number. A permanently visible empty key slot is a hint that the floor
+	# has a key, delivered before the player has met the thing carrying it.
+	_key.text = ""
+	_key.add_theme_color_override("font_color", KEY_INK)
 	_find()
 	if _player != null:
 		_player.health_changed.connect(_on_health_changed)
@@ -38,7 +49,10 @@ func _ready() -> void:
 	if _run != null:
 		_run.tick.connect(_on_tick)
 		_run.state_changed.connect(_on_state_changed)
+		_run.key_taken.connect(_on_key_taken)
 		_on_tick(_run.elapsed_s)
+		if _run.has_key:
+			_on_key_taken()
 
 
 ## Same walk as `run.gd` and `guard.gd`, and for the same reason: a scene a
@@ -72,10 +86,15 @@ func _on_state_changed(to: Run.State) -> void:
 	match to:
 		Run.State.PLAYING:
 			_end_card.visible = false
+			_key.text = ""
 		Run.State.CLEARED:
 			_show("FLOOR CLEARED\n%5.2f" % _run.elapsed_s, CLEARED_INK)
 		Run.State.LOST:
 			_show("THE LOST\n%5.2f" % _run.elapsed_s, LOST_INK)
+
+
+func _on_key_taken() -> void:
+	_key.text = "KEY"
 
 
 func _show(text: String, colour: Color) -> void:
