@@ -54,7 +54,31 @@ const POST_EPS := 2.0
 const DWELL_SECONDS := 0.60
 const DWELL_JITTER := 0.20
 
+## [b]Two thresholds, not one. A Schmitt trigger.[/b]
+##
+## The guard starts seeing the player at `SIGHT_PX` and stops seeing them
+## at `SIGHT_RELEASE_PX`. Between the two it keeps whatever answer it gave
+## last, which is what the option table means by *hysteresis where a
+## boundary could flicker*.
+##
+## [b]`CHANGE-BRIEF.md` §6 predicted the flicker and was half right.[/b] It
+## said a player held at exactly 72 px would flip `MoveToPlayer` / `Patrol`
+## once per decision tick. `audit_sight_boundary.gd` walked the boundary
+## and found that a player held PERFECTLY STILL flips **zero** times at all
+## 51 distances — a hard threshold fed a constant answers the same way
+## every tick. The flicker needs a moving input, and a person standing at
+## the edge of a guard's vision is a moving input: with the player
+## oscillating ±2 px at 4 Hz, the tree changed its mind **19 times in 24
+## decisions**, 0.95 changes per crossing. It followed every wobble.
+##
+## [b]Why 12 px.[/b] The guard decides every 6th physics frame, 0.100 s,
+## and the player moves `Player.SPEED` 96 px/s — **9.6 px between
+## decisions**. A band narrower than that can be crossed in both directions
+## inside a single decision, which is a band that does not exist. 12 px is
+## that number rounded up, and it costs the player 0.125 s of extra retreat
+## to break away. It is not a feel number and it was not guessed.
 const SIGHT_PX := 72.0
+const SIGHT_RELEASE_PX := 84.0
 const STRIKE_PX := 16.0
 const STRIKE_ACTIVE := 0.100
 const STRIKE_COOLDOWN := 0.800
@@ -99,6 +123,9 @@ var _root: BTNode
 var _frames_since_decision := 0
 var _dwell_left := 0.0
 var _stagger_left := 0.0
+## The sight latch. Per-run state: a reload builds a fresh Guard, so it
+## cannot leak across a restart.
+var _has_player := false
 var _strike_left := 0.0
 var _cooldown_left := 0.0
 var _move_dir := 0.0
@@ -296,15 +323,55 @@ func _staggered(_ctx) -> bool:
 	return _stagger_left > 0.0
 
 
+## Which radius is live right now: `SIGHT_PX` while the guard has not got
+## the player, `SIGHT_RELEASE_PX` while it has.
+##
+## [b]Public because the overlay has to tell the truth.[/b] `guard_debug.gd`
+## draws the sight radius, and a debug overlay that drew one circle while
+## the tree used two would be the Assignment 9 failure again: the film
+## points at that overlay while claiming what the tree decided. It is also
+## the read-only state the option table asks for, next to `bt_trace`.
+func sight_limit_px() -> float:
+	return SIGHT_RELEASE_PX if _has_player else SIGHT_PX
+
+
+## Does the guard have the player? [b]A latch, and the hysteresis lives in
+## it.[/b]
+##
+## [b]It is only updated when this condition is actually evaluated.[/b] The
+## root Selector stops at the first branch that does not FAIL, so on a tick
+## where `survive` or `reel` wins, `fight` is never reached and this never
+## runs: a guard stepping off a trap keeps whatever it last knew. That is
+## the behaviour worth having — it did not get a chance to look — and it is
+## written down because the alternative, polling sight every tick whether
+## the tree asked or not, would be a second decision clock running beside
+## the one `CHANGE-BRIEF.md` §4.4 specifies.
 func _player_in_sight(_ctx) -> bool:
 	if _player == null or _player.health <= 0:
+		_has_player = false
 		return false
-	if global_position.distance_to(_player.global_position) > SIGHT_PX:
+	# The threshold DEPENDS on the current answer. Outside the band both
+	# values agree, so everything `test_guard_bt.gd` section B asserted at
+	# 71 px and 73 px from a cold start still holds.
+	var reach := sight_limit_px()
+	if global_position.distance_to(_player.global_position) > reach:
+		_has_player = false
 		return false
 	# Revision 9.0.1: a facing cone, not a raycast. This room has no interior
 	# geometry, so a raycast could never be blocked and its test would pass
 	# for a reason unrelated to what it claims to check.
-	return (_player.global_position.x - global_position.x) * float(facing) >= 0.0
+	#
+	# **The cone has no hysteresis and does not need one here.** The only
+	# way to cross it is to pass through the guard's own x, and the guard
+	# turns to face the player the moment it has them (`_move_to_player`
+	# writes `facing`), so the two sides are not a boundary anything hovers
+	# on. `audit_sight_boundary.gd` measures the DISTANCE boundary only and
+	# says so.
+	if (_player.global_position.x - global_position.x) * float(facing) < 0.0:
+		_has_player = false
+		return false
+	_has_player = true
+	return true
 
 
 func _player_in_strike_range(_ctx) -> bool:

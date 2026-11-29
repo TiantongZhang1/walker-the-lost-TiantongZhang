@@ -14,7 +14,7 @@ Every fact carries the file it came from. Check them; do not trust them.
 | Player | 16 px = 1 m; `SPEED = 96.0`, `JUMP_VELOCITY = -260.0`, `GRAVITY`, `health`, `signal died` | `godot/features/player/player.gd:32` `:42` `:43` `:44` `:58` `:35` |
 | Step-dust stride | `stride_px = 24.0` — the cycle's frame rate is derived from it | `godot/game/main.tscn`, node `StepDustDriver` |
 | Trap timings | 0.40 + 0.18 + 0.22 + 0.60 = **1.40 s** | `godot/features/traps/spike_trap.gd:39` `:40` `:41` `:42` |
-| Guard, decision tick | behaviour tree, **every 6th physics frame = 0.100 s** | `godot/features/enemy/guard.gd`; `git show a9:CHANGE-BRIEF.md` §4.4 |
+| Guard, decision tick | behaviour tree, **every 6th physics frame = 0.100 s**; sight is a **band** — acquire `SIGHT_PX` 72, release `SIGHT_RELEASE_PX` 84 | `godot/features/enemy/guard.gd`; `git show a9:CHANGE-BRIEF.md` §4.4 |
 
 Scenes are referenced **by node name, never by line** (an editor save
 renumbers nodes); `tools/check_claude_refs.py` asserts both ways.

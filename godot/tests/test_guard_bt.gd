@@ -111,6 +111,8 @@ func _init() -> void:
 	await _section_strike_side()
 	print("\n=== H · A10: a struck guard reels, and survive still outranks it ===")
 	await _section_stagger()
+	print("\n=== I · A10: the sight boundary has a band, and it is asked for ===")
+	await _section_sight_band()
 
 	print("\n%d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -677,3 +679,158 @@ func _section_stagger() -> void:
 		"KeepClear on %d ticks, Reel on %d" % [kept_clear_while_hit,
 			reeled_while_armed])
 	await _close(main2)
+
+
+
+# ---------------------------------------------------------------- section I
+
+## Assignment 10. The option table asks for **hysteresis where a boundary
+## could flicker**, and `CHANGE-BRIEF.md` §6 named `SIGHT_PX` as the
+## boundary. `audit_sight_boundary.gd` is where the measuring happens and
+## it asserts nothing on purpose; this is where the rules that came out of
+## the measurement are pinned.
+##
+## **The measurement, so the numbers below have a source.** With the band
+## collapsed to zero -- the pre-A10 behaviour -- a player oscillating
+## ±2 px at 4 Hz made the tree change its mind **104 times over 134
+## crossings** of the 72 px line, 0.95 changes per crossing in the worst
+## three centres. With the 12 px band: **7**, one per affected centre, and
+## every one of those is the single legitimate acquisition.
+##
+## **What a band must NOT do is make the guard better at seeing.** I1 and
+## I2 are the cheap half of this section and they are the half a careless
+## implementation breaks: from a cold start the guard still acquires at 72
+## and still misses at 73. The band is only reachable by having had the
+## player first.
+func _section_sight_band() -> void:
+	_check("I0 the two thresholds exist and the band is wider than the "
+		+ "player travels between decisions",
+		Guard.SIGHT_RELEASE_PX > Guard.SIGHT_PX
+			and Guard.SIGHT_RELEASE_PX - Guard.SIGHT_PX
+				>= Player.SPEED * float(TICK) / FPS,
+		"band %.1f px, the player covers %.1f px per decision"
+			% [Guard.SIGHT_RELEASE_PX - Guard.SIGHT_PX,
+				Player.SPEED * float(TICK) / FPS])
+
+	# `_sees_at` opens a fresh room per call, so these are cold starts and
+	# the band is not engaged. Section B's own two cases are the same
+	# distances; this restates them as the ENTER threshold specifically.
+	var cold_in := await _sees_at(Guard.SIGHT_PX - 1.0)
+	var cold_out := await _sees_at(Guard.SIGHT_PX + 1.0)
+	_check("I1 from cold the guard still acquires at %.0f px and not at "
+		% (Guard.SIGHT_PX - 1.0) + "%.0f" % (Guard.SIGHT_PX + 1.0),
+		cold_in and not cold_out)
+	var cold_band := await _sees_at(Guard.SIGHT_PX + 6.0)
+	_check("I2 and a cold guard does NOT see into the band at %.0f px"
+		% (Guard.SIGHT_PX + 6.0), not cold_band,
+		"a band that worked in both directions would just be a bigger "
+			+ "sight radius")
+
+	# --- the band itself: one room, the player walked outwards ----------
+	var opened := await _open()
+	var main: Node = opened[0]
+	var guard: Guard = opened[1]
+	var player: Player = opened[2]
+	await _settle(guard, player)
+
+	var inside := Guard.SIGHT_PX - 12.0
+	var in_band := (Guard.SIGHT_PX + Guard.SIGHT_RELEASE_PX) * 0.5
+	var beyond := Guard.SIGHT_RELEASE_PX + 2.0
+
+	_check("I3 it has the player at %.0f px" % inside,
+		await _hold_and_see(guard, player, inside))
+	_check("I4 and KEEPS them at %.0f px, inside the band" % in_band,
+		await _hold_and_see(guard, player, in_band),
+		"limit is now %.1f px" % guard.sight_limit_px())
+	_check("I5 until %.0f px, past the release" % beyond,
+		not await _hold_and_see(guard, player, beyond),
+		"limit is back to %.1f px" % guard.sight_limit_px())
+	_check("I6 and %.0f px does not get them back -- the way in is still "
+		% in_band + "%.0f" % Guard.SIGHT_PX,
+		not await _hold_and_see(guard, player, in_band),
+		"a latch that re-acquired inside the band would be a 84 px sight "
+			+ "radius wearing a disguise")
+	_check("I7 coming back inside %.0f px does" % Guard.SIGHT_PX,
+		await _hold_and_see(guard, player, Guard.SIGHT_PX - 1.0))
+
+	# --- the wobble, which is what the audit actually caught -------------
+	#
+	# Not a player standing still: a hard threshold fed a CONSTANT distance
+	# answers the same way every tick, and the audit's first sweep found
+	# zero changes at all 51 distances for exactly that reason. The flicker
+	# needs a moving input, and a person holding one key and tapping the
+	# other at the edge of a guard's vision is a moving input.
+	await _hold_and_see(guard, player, 200.0)      # clear the latch
+	var flips := 0
+	var last_saw := -1
+	var last_decision: int = guard.decisions
+	var seen := 0
+	var frame := 0
+	while seen < 24 and frame < 24 * 12:
+		var off := 2.0 * sin(TAU * 4.0 * float(frame) / FPS)
+		guard.global_position = Vector2(CLEAR_X, 186.0)
+		guard.velocity = Vector2.ZERO
+		guard.facing = 1
+		_pin(player, CLEAR_X + Guard.SIGHT_PX + off, 186.0)
+		await process_frame
+		frame += 1
+		if guard.decisions != last_decision:
+			last_decision = guard.decisions
+			seen += 1
+			var saw := 1 if guard.bt_status.get(&"PlayerInSight", -1) \
+				== BTNode.Status.SUCCESS else 0
+			if last_saw >= 0 and saw != last_saw:
+				flips += 1
+			last_saw = saw
+	_check("I8 a player wobbling +/-2 px on the line changes the tree's "
+		+ "mind at most twice in 24 decisions",
+		flips <= 2,
+		"%d changes (the same wobble with the band collapsed: 19)" % flips)
+
+	# The overlay has to draw the radius the TREE is using, or the film
+	# points at a 72 px ring while the guard chases from 80. Section G
+	# caught two of these at A9; this is the third decision lifted out of
+	# `_draw` so something can ask it.
+	var dbg: Node2D = guard.get_node(^"Debug") as Node2D
+	_check("I9 the overlay draws the release radius while the guard has "
+		+ "the player",
+		is_equal_approx(dbg.call(&"sight_radius"), Guard.SIGHT_RELEASE_PX),
+		"%.1f px" % float(dbg.call(&"sight_radius")))
+	_check("I10 and drops back to the acquire radius when it loses them",
+		not await _hold_and_see(guard, player, Guard.SIGHT_RELEASE_PX + 4.0)
+			and is_equal_approx(dbg.call(&"sight_radius"), Guard.SIGHT_PX),
+		"%.1f px" % float(dbg.call(&"sight_radius")))
+
+	await _close(main)
+
+
+## Hold the player `dx` px east of a pinned guard for three DECISIONS and
+## report whether sight succeeded on any of them. Unlike `_sees_at` this
+## REUSES the room, which is the whole point: hysteresis is a fact about
+## the previous answer, and a fresh scene per distance would erase it.
+##
+## [b]It samples on the decision, not on the frame, and that is a bug this
+## section had.[/b] The first version read `bt_status` every physics frame.
+## `bt_status` holds the LAST decision's answers and the guard decides
+## every 6th frame, so for up to five frames after the player is moved it
+## still reports the previous distance's verdict — and "did sight succeed
+## at any point" then answered for where the fixture used to be. I5 and I6
+## passed on that version by luck of where the tick landed; I10 did not,
+## which is the only reason it was found.
+func _hold_and_see(guard: Guard, player: Player, dx: float) -> bool:
+	var start: int = guard.decisions
+	var seen := false
+	var decided := 0
+	var frame := 0
+	while decided < 3 and frame < TICK * 8:
+		guard.global_position = Vector2(CLEAR_X, 186.0)
+		guard.velocity = Vector2.ZERO
+		guard.facing = 1
+		_pin(player, CLEAR_X + dx, 186.0)
+		await process_frame
+		frame += 1
+		if guard.decisions - start > decided:
+			decided = guard.decisions - start
+			if guard.bt_status.get(&"PlayerInSight", -1) 					== BTNode.Status.SUCCESS:
+				seen = true
+	return seen

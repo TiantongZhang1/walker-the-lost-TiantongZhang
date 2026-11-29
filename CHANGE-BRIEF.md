@@ -455,3 +455,47 @@ sits 1.2 px below the feet on the last visible frame, which for a downward
 slash reads as finishing into the ground. And the player outranges the
 guard roughly two to one — 40 px against 22. Neither is a bug and neither
 is this brief's call; both belong in `TUNING.md`.
+
+### 9.0.6 — 2026-11-29 · §1's last open item, and what §6 got wrong
+
+**§1's minimum is now met in full.** Three behaviours with explicit
+priorities and a read-only state property were met at `a9`; *hysteresis
+where a boundary could flicker* was the open one. `SIGHT_PX` 72 acquires,
+`SIGHT_RELEASE_PX` 84 releases, latched on `_has_player`.
+
+**12 px is derived.** The decision tick is 0.100 s and `Player.SPEED` is
+96 px/s, so 9.6 px pass between decisions; a band narrower than that can be
+crossed both ways inside one decision and is not a band. Rounded up to 12.
+
+**§6's prediction was half wrong and `audit_sight_boundary.gd` says which
+half.** §6 said a player held at the edge flickers once per decision tick.
+The audit's first sweep holds the player perfectly still at 51 distances
+and finds **0 branch changes at every one of them** — a hard threshold fed
+a constant answers the same way every tick. The flicker is real but it
+needs a *moving* input. Second sweep, the player oscillating ±2 px at 4 Hz,
+which is what standing at the edge of a guard's vision actually looks
+like:
+
+| | branch changes | crossings of the 72 px line | per crossing |
+|---|---|---|---|
+| before | **104** | 134 | 0.78 |
+| after | **7** | 134 | 0.05 |
+
+The surviving 7 are one per affected centre and each is the single
+legitimate acquisition. Worst centre before: 19 changes in 24 decisions.
+
+The audit prints and asserts nothing, as §8 said it would; section I of
+`test_guard_bt.gd` is where the rules that came out of the numbers are
+pinned, 11 checks, watched failing (I0, I6, I8) with the band collapsed to
+zero.
+
+**The overlay moved with it.** `guard_debug.gd` drew one 72 px ring, which
+with two thresholds is correct half the time; `sight_radius()` is the third
+geometry decision lifted out of `_draw` after A9's two.
+
+**What is still unmeasured.** The sight CONE has no hysteresis — the only
+way across it is through the guard's own x, and the guard turns to face the
+player on acquiring them, so nothing hovers there; the audit pins `facing`
+and says it measures the distance boundary only. And `STRIKE_PX` is the
+other hard threshold, 16 px, with no number taken. Both are named here
+rather than left for someone else to find.

@@ -29,6 +29,11 @@ extends Node2D
 ## because a geometry decision that lives inside `_draw` is a geometry
 ## decision nothing can assert — and this overlay is the thing the film
 ## points at while it claims what the tree decided.
+##
+## [b]A10 adds a third, [method sight_radius].[/b] Sight is a band now —
+## acquire at `SIGHT_PX`, release at `SIGHT_RELEASE_PX` — so there is no
+## one circle to draw, and a single 72 px ring would be wrong whenever the
+## guard actually had the player.
 
 const TOGGLE_ACTION := &"toggle_ai_debug"
 
@@ -95,18 +100,43 @@ static func cone_arc_angles(facing: int) -> Vector2:
 	return Vector2(-PI / 2.0, PI / 2.0)
 
 
+## The radius the overlay draws solid, and it is the one the TREE is using.
+##
+## [b]A10 gave sight two thresholds and this is why that is a drawing
+## problem.[/b] `guard.gd` acquires the player at `SIGHT_PX` and lets go at
+## `SIGHT_RELEASE_PX`, so there is no single circle to draw: between the
+## two the answer depends on what the guard already had. An overlay that
+## kept drawing 72 px would be correct for half of the guard's life and
+## confidently wrong for the other half — and this overlay is what the
+## film points at while claiming what the tree decided.
+##
+## Extracted rather than inlined for the same reason [method strike_rect]
+## and [method cone_arc_angles] were: at A9 two geometry decisions lived
+## inside `_draw`, both drew on the wrong side of a west-facing guard, and
+## nothing could assert either because nothing could reach them.
+func sight_radius() -> float:
+	return _guard.sight_limit_px()
+
+
 func _draw_sight() -> void:
-	var r := Guard.SIGHT_PX
+	var r := sight_radius()
 	var facing := float(_guard.facing)
 	# A half-disc on the side the guard faces. 9.0.1: the cone IS the rule.
 	var points := PackedVector2Array()
 	points.append(Vector2.ZERO)
 	for i in range(13):
 		var a := -PI / 2.0 + PI * float(i) / 12.0
-		points.append(Vector2(cos(a) * r * facing, sin(a) * r))
+		points.append(Vector2(cos(a) * Guard.SIGHT_PX * facing,
+			sin(a) * Guard.SIGHT_PX))
 	draw_colored_polygon(points, CONE)
 	var lit: bool = _guard.bt_status.get(&"PlayerInSight", -1) == BTNode.Status.SUCCESS
 	var span := cone_arc_angles(_guard.facing)
+	# The filled half-disc is always the ACQUIRE radius -- that is the line
+	# you have to cross to be noticed, and it does not move. The solid
+	# outline is the live limit, so when the guard has you it visibly sits
+	# 12 px further out and you can see the band you are inside.
+	if not is_equal_approx(r, Guard.SIGHT_PX):
+		draw_arc(Vector2.ZERO, Guard.SIGHT_PX, span.x, span.y, 24, DIM, 1.0)
 	draw_arc(Vector2.ZERO, r, span.x, span.y, 24,
 		WARN if lit else DIM, 1.0)
 

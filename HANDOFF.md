@@ -5,6 +5,129 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 8 — the sight boundary gets a band, and the brief was half wrong · 2026-11-29
+
+`CHANGE-BRIEF.md` §1 lists three things the option table's minimum asks
+for. Two were met at `a9`. The third — **hysteresis where a boundary could
+flicker** — was the one open item, and §6 commissioned an audit to measure
+it first. This run does both, in that order.
+
+### What the audit found, and where the brief was wrong
+
+§6 predicted: *"A player held at the edge flickers `MoveToPlayer` / `Patrol`
+once per decision tick, ten times a second."*
+
+`godot/tests/audit_sight_boundary.gd` walks 60 px to 85 px in 0.5 px steps
+and counts branch changes. It runs the sweep **twice**:
+
+| sweep | what the player does | branch changes, before the fix |
+|---|---|---|
+| A | stands perfectly still | **0, at all 51 distances** |
+| B | oscillates ±2 px at 4 Hz | **104 over 134 crossings** |
+
+**Sweep A is the half the brief got wrong, and it is the more interesting
+half.** A hard threshold fed a *constant* distance answers the same way
+every tick: standing on the line forever produces no flicker at all. The
+prediction was right that the boundary was a problem and wrong about what
+makes it one. **Flicker needs a moving input** — and a person holding one
+key and tapping the other at the edge of a guard's vision is a moving
+input. In sweep B the three centres either side of 72 px changed the
+tree's mind **19 times in 24 decisions**, 0.95 per crossing. It followed
+every wobble.
+
+Sweep A is kept, and prints `0` with a paragraph saying what that does and
+does not prove. It is the sweep a reader would assume settles the
+question.
+
+### The fix
+
+```
+const SIGHT_PX         := 72.0      # acquire
+const SIGHT_RELEASE_PX := 84.0      # release
+```
+
+A Schmitt trigger with a latch, `_has_player`. **12 px is derived, not
+chosen for feel:** the guard decides every 6th physics frame (0.100 s) and
+the player moves `Player.SPEED` 96 px/s, so **9.6 px pass between
+decisions**. A band narrower than that can be crossed in both directions
+inside a single decision, which is a band that does not exist. 12 is that
+number rounded up, and it costs 0.125 s of extra retreat to break away.
+
+After, with the same sweep: **7 branch changes over the same 134
+crossings** — one per affected centre, and each one is the single
+legitimate acquisition as the player first crosses in. 0.78 → 0.05 changes
+per crossing.
+
+**The latch only moves when the condition is actually evaluated.** The root
+Selector stops at the first branch that does not FAIL, so on a tick where
+`survive` or `reel` wins, `fight` is never reached and the guard keeps
+what it last knew. That is the behaviour worth having — it did not get a
+chance to look — and polling sight every tick regardless would be a second
+decision clock beside the one §4.4 specifies.
+
+### The overlay had to move too
+
+`guard_debug.gd` drew one 72 px ring. With two thresholds there is no one
+circle, so a fixed ring would be correct half the time and confidently
+wrong the other half — in the overlay **the film points at while claiming
+what the tree decided**. `sight_radius()` is now the third geometry
+decision lifted out of `_draw`, after `cone_arc_angles()` and
+`strike_rect()`, and I9/I10 assert it tracks the tree. The filled half-disc
+stays at the acquire radius (the line you cross to be noticed does not
+move); the solid outline is the live limit, so when the guard has you it
+visibly sits 12 px further out.
+
+### A bug in the test harness, found by one check refusing to pass
+
+`_hold_and_see` reused the room on purpose — hysteresis is a fact about the
+*previous* answer, so a fresh scene per distance would erase it. The first
+version read `guard.bt_status` **every physics frame**. `bt_status` holds
+the last DECISION's answers and the guard decides every 6th frame, so for
+up to five frames after the fixture moved it still reported the verdict for
+where the fixture used to be.
+
+I5 and I6 passed on that version by luck of where the tick landed. **I10
+did not, and that is the only reason it was found.** It now samples on the
+decision: three decisions after the move, nothing before. I8's count
+changed from 0 to 1 when this was fixed — 0 was the stale reading, 1 is the
+real acquisition, and it matches the audit.
+
+### Files changed
+
+| File | What |
+|---|---|
+| `godot/features/enemy/guard.gd` | `SIGHT_RELEASE_PX`, the `_has_player` latch, public `sight_limit_px()` |
+| `godot/features/enemy/guard_debug.gd` | `sight_radius()`; the outline follows the live limit |
+| `godot/tests/audit_sight_boundary.gd` | **new.** Two sweeps, prints numbers, asserts nothing |
+| `godot/tests/test_guard_bt.gd` | **section I**, 11 checks: 42 → 53; `_hold_and_see` samples on the decision |
+
+### Rerun
+
+```bash
+./scripts/run-test.sh test_guard_bt.gd 60          # 53 checks
+./scripts/run-test.sh audit_sight_boundary.gd 60   # prints, asserts nothing
+```
+
+Section I was watched failing with `SIGHT_RELEASE_PX` collapsed to
+`SIGHT_PX` — the pre-A10 behaviour exactly — and reports **3 failures**:
+I0, I6 and I8, with I8's detail reading `19 changes`, the audit's own
+number.
+
+### Two things the audit does not cover
+
+1. **The cone has no hysteresis.** The only way across it is to pass
+   through the guard's own x, and the guard turns to face the player the
+   moment it has them, so it is not a boundary anything hovers on. The
+   audit pins `facing = 1` and keeps the player east; it measures the
+   DISTANCE boundary and says so in its header.
+2. **`STRIKE_PX` is the other hard threshold** — 16 px, `Strike` against
+   `MoveToPlayer`. Nothing has stood on that line either. It is a smaller
+   problem (both branches are inside `fight`, so the guard does not switch
+   between fighting and patrolling) but it is the same shape, and no
+   number has been taken.
+
+---
+
 ## Run 7 — a longer blade, moved where its length actually lives · 2026-11-29
 
 The author played run 6, said the feel was right and asked for a longer
