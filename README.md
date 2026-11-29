@@ -337,9 +337,16 @@ looked at, the debug overlay, was drawing two things on the wrong side of a
 west-facing guard while thirty-eight checks said nothing. Both are in the
 film, and so is the one defect it did not fix.
 
-The film's URL, exact length and SHA-256 are in
-[`SUBMISSION.md`](SUBMISSION.md); the reel's `BUILD-PROMPT.md` rebuilds it
-from this repository.
+**The film:** <https://northeastern-my.sharepoint.com/:v:/g/personal/zhang_tiant_northeastern_edu/IQBKVT0PYRcsRZDhS2gsI-ELAVjjoSeWCfm0Ina9DqtkdmA?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=8GcoxB>
+— Northeastern OneDrive, Microsoft sign-in required. **Download the
+file rather than using the web preview**: the preview re-encodes and
+its bytes will not match the SHA-256 in
+[`SUBMISSION.md`](SUBMISSION.md), which is the one place the link, the
+exact length and the hash are recorded so they cannot disagree. A
+`CHECKSUM-a9.txt` carrying the same figure sits beside it in
+<https://northeastern-my.sharepoint.com/:f:/g/personal/zhang_tiant_northeastern_edu/IgDHgQ0R7sLJTr02MgVq327vAQBkZWJTQbZtVEsDHau3ajw?e=jYQ8eL>.
+
+The reel's `BUILD-PROMPT.md` rebuilds the film from this repository.
 
 ---
 

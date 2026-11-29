@@ -13,9 +13,9 @@
 its own SHA; it is in the Canvas note and recoverable with
 `git rev-list -n 1 a9`.
 
-**Game-source revision shown in the film:** **`a21ff05`**. Every code panel,
+**Game-source revision shown in the film:** **`b1c08cf`**. Every code panel,
 every capture and every figure in the film is taken at it, and
-**`git diff a21ff05..a9 -- godot teach` prints nothing** — commits after it
+**`git diff b1c08cf..a9 -- godot teach` prints nothing** — commits after it
 add film documentation, film scripts and the reel only. The revision is
 read out of git by `scripts/compose_teach_evidence.py` and printed on the
 film's own closing card, so the film states it rather than this file
@@ -119,7 +119,12 @@ failing check, and the fix → the same check passing. The other three
 are the Explain segment, where the result is the next idea rather
 than a behaviour.
 
-URL: **not yet uploaded.** The file is `D:/Graduate/2026Fall/7270/TheLostGameAI_TiantongZhang.mp4`, staged beside `CHECKSUM-a9.txt`. It goes to the Northeastern OneDrive folder the earlier films use, and the share link replaces this line before the `a9` tag is cut — **the tag is deliberately not created until the URL is in this file**, so that the tag never has to move.
+URL: <https://northeastern-my.sharepoint.com/:v:/g/personal/zhang_tiant_northeastern_edu/IQBKVT0PYRcsRZDhS2gsI-ELAVjjoSeWCfm0Ina9DqtkdmA?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=8GcoxB>
+
+Folder (film + `CHECKSUM-a9.txt`): <https://northeastern-my.sharepoint.com/:f:/g/personal/zhang_tiant_northeastern_edu/IgDHgQ0R7sLJTr02MgVq327vAQBkZWJTQbZtVEsDHau3ajw?e=jYQ8eL>
+
+Northeastern OneDrive; Microsoft sign-in required. The same folder
+carries Assignments 5 through 8's films.
 
 The file is **not in this repository** — `.gitignore` keeps MP4s out — so
 the SHA-256 below is how a reviewer checks the download is the film this tag
