@@ -18,6 +18,7 @@ Every fact carries the file it came from. Check them; do not trust them.
 | **The roll (A10)** | `roll` on K / Shift. 0.300 s committed; i-frames **0.050 → 0.250**, twice `Guard.STRIKE_ACTIVE`. **They are `collision_layer`**: the player leaves layer 2, so every attacker misses without knowing the roll exists | `player.gd`'s `invulnerable`; `test_roll.gd` C, E |
 | **The chest (A10)** | `interact` on E opens it; three states, and the contents eject into the ROOM as `Loot` nodes. **There is no inventory and that is the design**, not a gap — §7.2 is [decided]. `Run.gold` counts up and has nothing to spend it on until a Shrine exists | `godot/features/chest/`; `test_chest.gd` A, F |
 | **The Shrine (A10)** | `menu` → **hall** → floor → hall. Three people, four reserved places; a cleared floor fills one. **The room is the progress bar — nothing in it prints a count**, §2 [decided]. Fixed camera, no `CanvasLayer` | `godot/features/shrine/`; `test_shrine.gd` C, E, J |
+| **Dialogue (A10)** | `interact` talks; **an open box swallows that key** and `ui_cancel` closes it rather than quitting. A line may react to WHO is home, **never to how many** — §2 [decided]; no line anywhere holds a digit | `godot/features/dialogue/`; `test_dialogue.gd` A, E |
 | **How a floor is won (A10)** | purify → the key is thrown → carry it to the door. **The guard falling clears a floor only when that floor has no `FloorDoor` in it**, which `run.gd` asks the scene, not a flag | `godot/features/exit/`; `test_floor_exit.gd` G |
 
 Scenes are referenced **by node name, never by line**; `tools/check_claude_refs.py` asserts both ways.
@@ -48,10 +49,10 @@ GODOT_PROJECT=teach/starter  ./scripts/run-test.sh <check>.gd 60   # all FAIL
 solution, FAIL **on an assertion** (not a `SCRIPT ERROR`) on the starter.
 
 **Sweep with `ls godot/tests/*.gd`, never a remembered list** — tag `a9` shipped
-17 failing assertions in a suite nobody reran. Everything at **60**; the two trap
-suites and `test_{step_dust_state,floor_exit,roll,chest,shrine}.gd` also at
-**30 and 144**; cost scripts as `60 300`; `realtime` for audio; `gpu_cost_effects.gd` is
-**windowed**. `godot` is not on PATH — `scripts/run-test.sh:69` resolves it.
+17 failing assertions in a suite nobody reran. Everything at **60**; the two trap suites
+and `test_{step_dust_state,floor_exit,roll,chest,shrine,dialogue}.gd` also at **30 and
+144**; cost scripts as `60 300`; `realtime` for audio; `gpu_cost_effects.gd` is **windowed**.
+`godot` is not on PATH — `scripts/run-test.sh:69` resolves it.
 
 ### Headless facts
 
@@ -62,9 +63,9 @@ suites and `test_{step_dust_state,floor_exit,roll,chest,shrine}.gd` also at
   tracks; on a transform track it errors and answers `UPDATE_CONTINUOUS`.
 - **Frame strips come from a windowed Movie Maker run the author starts**,
   and the verdict is theirs. Never add `--rendering-driver`.
-- **An AI test drives the real loop** — never call a decision function directly.
-  Input through `Input.parse_input_event`, a seeded `RandomNumberGenerator`
-  **instance** per agent, `--fixed-fps`, decisions counted in physics frames.
+- **An AI test drives the real loop** — never call a decision function directly. Input through
+  `Input.parse_input_event`, a seeded `RandomNumberGenerator` **instance** per agent, `--fixed-fps`,
+  decisions counted in physics frames. **Bound every `while` that walks a state machine** — the mutation that breaks the exit hangs the suite instead of failing it.
 
 ## Current change — @CHANGE-BRIEF.md
 
@@ -72,15 +73,14 @@ Every run ends by writing `HANDOFF.md`; the next reads it and reruns its tests.
 
 ## Ownership
 
-**`godot/shaders/` is hand-written by the human and never edited by an
-agent**; if one looks wrong, say so and stop. `git diff --stat
-godot/shaders/` must print nothing after any agent session; so must
-`scripts/run-test.sh`, changed twice ever, each time alone in its own commit.
+**`godot/shaders/` is hand-written by the human and never edited by an agent**; if one
+looks wrong, say so and stop. `git diff --stat godot/shaders/` must print nothing after any
+agent session; so must `scripts/run-test.sh`, changed twice ever, each time alone in its own commit.
 **Clips are resources** in `godot/animations/`, never built in code.
 
-**`teach/TUTORIAL.md`'s prose and `git show a9:CHANGE-BRIEF.md` §3's
-objectives are the human's own words; an agent reviews and never edits
-them** — every prediction and `TUNING.md` verdict too. Adopted suggestions: `SOURCES.md`.
+**`teach/TUTORIAL.md`'s prose and `git show a9:CHANGE-BRIEF.md` §3's objectives
+are the human's own words; an agent reviews and never edits them** — every
+prediction and `TUNING.md` verdict too. Adopted suggestions: `SOURCES.md`.
 
 ## One authority
 

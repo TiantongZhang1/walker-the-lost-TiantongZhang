@@ -841,3 +841,131 @@ of this brief describe — the export preset and its three commands,
 `GDD.md` into the repository with `:369`'s renderer row corrected,
 `LICENSE`, `PERFORMANCE.md`, A3's three unreferenced `.glb` files, and the
 two A10 films — is untouched and is now the next thing.
+
+### 9.0.11 — 2026-12-11 · the hall talks, and the ledger's dropped rows become a plan
+
+**The author's instruction this run, in one sentence:** *the people in
+the Shrine have to be able to talk, and we are doing four floors, not
+one.* This revision records the first half as built and the second half
+as a plan with a date against it.
+
+#### §7.3 was [decided] and had nothing behind it
+
+> §7.3, the author's own option C: hub NPCs are worth "a small service
+> plus dialogue, **with the weight on the dialogue**."
+>
+> §7.2's input table, [decided] since before run 11: "Interact: open
+> chest, **talk to NPC**, use the floor door."
+
+The middle clause of that table was the one with nothing behind it.
+**This run added no input binding** — `interact` has been on E since
+§9.0.9, so `test_input_map.gd`'s action count is **unchanged at seven**
+and the one expectation an agent may edit was not used.
+
+#### The rule the dialogue is written to, and why it needed writing down
+
+**A line may react to WHO is home. No line may report HOW MANY.**
+
+§2 is [decided] twice. Run 12 kept it by refusing to add a label, and
+§9.0.10 said so. The way to break it now is not a label — it is the
+goddess saying *"three of them are still down there"*, which is the
+counter §2 forbids with extra steps and a voice.
+
+So the goddess notices **Oren** by name, the blacksmith notices **the
+sword he made** and not the roster's size, and nobody tallies.
+`test_dialogue.gd` section A asks all seven speakers what they say in
+**all sixteen possible roster states** — 266 lines — and fails if any one
+of them contains a digit. Section H repeats the scan over every `Label`
+in the hall with each conversation actually open.
+
+The one number a line may state is the story's premise, *four went down*,
+because it never changes and so reports no progress. That distinction is
+in `dialogue_lines.gd`'s header rather than only here.
+
+#### What §9.0.10 admitted, said out loud by the people it was about
+
+§9.0.10 recorded that the blacksmith and the merchant "stand in the room
+and sell nothing". They still do. They now say so themselves: the forge
+went cold the night the last of them went down, and the shelves are bare
+and he will not pretend otherwise. **An empty shop the game explains is a
+cold forge; an empty shop the game ignores is a missing feature.** The
+service half of §7.1 is still unbuilt and this does not pretend
+otherwise — it moves the admission from a brief nobody plays into the
+room the player stands in.
+
+#### One key, three meanings, and the order is the room's
+
+`shrine.gd` decides, not any of the three nodes that could claim it: an
+open conversation swallows the key always, then a talker in reach, then
+the stair. **Rule one is the one that matters** — without it, reading the
+last line of a script while standing on the stair would close the box and
+load the floor on the same frame. Nobody can stand in both today, 244 px
+apart, so section E **moves the stair onto the blacksmith** and asserts
+the order anyway.
+
+`ui_cancel` inside a conversation ends the conversation rather than
+quitting to the title, which is the other half of the same decision and
+the one a player would meet first.
+
+#### Still no `CanvasLayer`, and the fixed camera is why
+
+§8's fixed camera at (320, 180) in a 640 × 360 viewport makes hall
+coordinates and screen coordinates the same numbers, so a box placed in
+the world is a box placed on the screen. `test_shrine.gd` section E
+counts `CanvasLayer`s and expects zero; the box keeps that true rather
+than asking for the assertion to be relaxed. **That suite went from 71
+checks to 81 without being edited** — section E emits one check per
+`Label` and the hall gained ten. All ten pass.
+
+#### A mutation that hung instead of failing, which is worse than crashing
+
+Seven mutations, **all seven caught** (1, 2, 4, 2, 1, 1 and 7 checks).
+But the seventh — `advance()` clamping instead of closing — first made
+section H spin on `while dialogue().is_open()` until
+`scripts/run-test.sh` killed it at the timeout, which prints **no check
+count at all**. A run that reads as infrastructure trouble is worse than
+run 11's M1, which at least crashed loudly. The loop is bounded now and
+the bound is itself a check.
+
+**Added to the lesson §9.0.10 generalised:** a test that walks a state
+machine must bound the walk, because the mutation that breaks the exit
+condition is exactly the mutation that makes an unbounded walk silent.
+
+#### Four names this document did not supply
+
+`DialogueLines.PREDECESSOR_NAMES` is `["OREN", "VASHTI", "CALDER",
+"ISOLDE"]`. **The design document names nobody** — §6 says "a named
+predecessor" and §7.4's table names themes, not people — so these are
+**[proposal]**, invented by Claude, flagged in the file, and the author's
+to overwrite by editing one array. Every word the four of them say
+carries the same flag.
+
+#### The four floors, and the sentence this brief will not re-argue
+
+The ledger's five still-dropped rows are floors two to four, the Shrine's
+services and §9's music. **The author has moved the floors.** Their own
+document's opinion about that is quoted once, here, so it is on the
+record and not raised again every run:
+
+> §7.4: "Four floors with distinct tilesets and four two-form bosses is
+> the largest part of this design by a wide margin. If the schedule
+> compresses, **the correct cut is floor count, not floor quality** — two
+> finished floors with two rescued predecessors tell the same story as
+> four and leave the hub mechanic intact. [proposal]"
+
+It is marked [proposal] and the author has decided otherwise, which is
+the convention this document has run on since A5. **Due 2026-12-20: nine
+days, with §4 and §7's paperwork at zero.** The plan is three runs, each
+shippable alone so that stopping early stops somewhere whole:
+
+| Run | What | Done means |
+|---|---|---|
+| 14 | the floor becomes data: one scene plus a per-floor spec carrying palette, layout, boss tuning, key and `predecessor_index` | floor one behaves identically, proved by `test_run_loop`, `test_save_rules`, `test_guard_bt`, `test_floor_exit` and `test_menu` unedited |
+| 15 | floors two, three and four from §7.4's table — palettes, light directions, hazards, bosses, keys | four floors load, each reads as its own place |
+| 16 | the descent gate (§3: "requires the key from the floor above; floor 1 needs no key"), four purified-human sprites, the roster reaching four | `Shrine.FACES` holds four textures and the hall can show four of four |
+
+**`Shrine.FACES` still holds one texture and three nulls**, so the hall
+shows one of four and not one of one. Three of the four reserved places
+now have a voice written and no body to put it in, which is the honest
+state and is asserted rather than hidden: section F checks that a place
+with nobody in it does not talk.

@@ -59,6 +59,13 @@ var last_message := "no save path set"
 @onready var _slots: Node2D = $Places
 @onready var _stair: Area2D = $Stair
 @onready var _prompt: Label = $Stair/Prompt
+@onready var _box: DialogueBox = $DialogueBox
+
+## Every `Talker` in the hall, in scene order -- left to right, residents
+## then reserved places. Collected once by walking the tree rather than
+## listed here, for `place_count()`'s reason: the thing the player can
+## walk up to is the thing a test counts.
+var _talkers: Array[Talker] = []
 
 ## Texture per predecessor index. One of the four exists; the other three
 ## are null, which is not a gap -- it is three bosses that are not built,
@@ -74,7 +81,17 @@ const OUTLINE_TEXTURE: Texture2D = preload("res://assets/sprites/outline.png")
 
 func _ready() -> void:
 	_prompt.visible = false
+	_talkers = _find_talkers(self)
 	reload()
+
+
+func _find_talkers(node: Node) -> Array[Talker]:
+	var found: Array[Talker] = []
+	if node is Talker:
+		found.append(node)
+	for child in node.get_children():
+		found.append_array(_find_talkers(child))
+	return found
 
 
 ## Re-read the file and re-dress the hall. Public because `shrine_boot.gd`
@@ -108,6 +125,12 @@ func _dress() -> void:
 		# The ghost is translucent in its own pixels; a person is not, and
 		# `modulate` has to be put back or the rescued one arrives faded.
 		slot.modulate = Color.WHITE
+		# One roster decides both the picture and the voice. Two reads of
+		# `rescued` in two functions is how an outline starts talking.
+		var voice: Talker = slot.get_node_or_null(^"Talker")
+		if voice != null:
+			voice.enabled = home
+			voice.set_prompt_visible(false)
 
 
 ## How many reserved places the hall has. Four, from the scene, not from a
@@ -126,20 +149,61 @@ func people_home() -> int:
 	return n
 
 
+## One key, three meanings, and the order between them is decided here
+## rather than inside any of the three nodes that could claim it.
+##
+## §7.2's input table, [decided]: "Interact: open chest, **talk to NPC**,
+## use the floor door." In this room two of those three are reachable, so
+## the precedence is written out:
+##
+## 1. a conversation that is already open swallows the key, always;
+## 2. otherwise somebody in reach is talked to;
+## 3. otherwise the stair is used.
+##
+## [b]Rule 1 is the one that matters.[/b] Without it, reading the last
+## line of the goddess's script while standing on the stair would both
+## close the box and load the floor on the same frame. Nobody stands on
+## the stair and next to the goddess today -- they are 244 px apart -- but
+## the rule costs one line and the bug costs a scene change nobody asked
+## for. `test_dialogue.gd` section E stands the fixture in both at once by
+## moving the stair, and asserts the order.
 func _physics_process(_delta: float) -> void:
-	var near := player_at_stair()
+	var pressed := Input.is_action_just_pressed("interact")
+	if _box.is_open():
+		for talker in _talkers:
+			talker.set_prompt_visible(false)
+		_prompt.visible = false
+		if pressed:
+			_box.advance()
+		return
+
+	var who := talker_in_reach()
+	for talker in _talkers:
+		talker.set_prompt_visible(talker == who)
+	var near := who == null and player_at_stair()
 	_prompt.visible = near
-	if near and Input.is_action_just_pressed("interact"):
+	if not pressed:
+		return
+	if who != null:
+		talk_to(who)
+	elif near:
 		descend()
 
 
 ## `ui_cancel` leaves the game. The hall has no `Overlay` -- that node
 ## pauses the tree and belongs to a run, and there is no run here -- so
 ## without this the title screen is unreachable from the Shrine.
+## `ui_cancel` leaves the game -- unless somebody is talking, in which
+## case it ends the conversation. A player who presses ESC to get out of a
+## dialogue box and lands on the title screen has lost their run to a
+## reflex, and every game they have ever played taught them that reflex.
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
 	get_viewport().set_input_as_handled()
+	if _box.is_open():
+		_box.close()
+		return
 	to_menu()
 
 
@@ -159,3 +223,32 @@ func player_at_stair() -> bool:
 ## Public so a test can descend without steering a player onto the stair.
 func descend() -> void:
 	get_tree().change_scene_to_file(floor_scene)
+
+
+## Who the player is standing next to, or null. Scene order breaks a tie,
+## which is left to right; the hall's spacing makes ties impossible, and
+## the function is written so that it would still answer if it did not.
+func talker_in_reach() -> Talker:
+	for talker in _talkers:
+		if talker.player_in_reach():
+			return talker
+	return null
+
+
+## Start a conversation. The roster is passed in rather than read inside
+## `dialogue_lines.gd`, so that file stays a script with no idea where the
+## save lives and a test can ask it what anybody says in any state.
+func talk_to(talker: Talker) -> void:
+	_box.open(DialogueLines.display_name(talker.speaker_id),
+		DialogueLines.lines_for(talker.speaker_id, rescued))
+
+
+## The box itself, for tests and for nothing else in the game -- `shrine.gd`
+## is the only node that drives it.
+func dialogue() -> DialogueBox:
+	return _box
+
+
+## Every talker in the hall, reserved places included, switched on or not.
+func talkers() -> Array[Talker]:
+	return _talkers.duplicate()

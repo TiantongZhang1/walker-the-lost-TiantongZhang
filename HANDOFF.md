@@ -5,6 +5,189 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 13 — the Shrine talks back · 2026-12-11
+
+The author asked for two things in one sentence: *the people in the
+Shrine have to be able to talk, and we are doing four floors, not one.*
+This run is the first half. The second is runs 14 to 16 and is the larger
+piece of work by a wide margin — see **What is left**, which quotes the
+design document's own opinion about it.
+
+### What the document actually asks for here
+
+§7.3 is **[decided]** and it is the author's own option C: the hub NPCs
+are worth *"a small service plus dialogue, **with the weight on the
+dialogue**"*. §4 lists *"Dialogue box for hub NPCs"* as [proposal]. And
+§7.2's input table has been [decided] since before run 11:
+
+> "Interact: open chest, **talk to NPC**, use the floor door."
+
+So this run added **no input binding**. `interact` has been on E since
+`CHANGE-BRIEF.md` §9.0.9, and the middle clause of that table is the one
+that had nothing behind it.
+
+### The one rule the dialogue is written to
+
+**A line may react to WHO is home. No line may report HOW MANY.**
+
+§2 is [decided] twice over — *"two progress bars and only one of them is
+in the UI… the invisible one is how many people are standing in the room
+you come home to"* — and run 12 kept it by refusing to add a label. The
+way to break it now is not a label. It is the goddess helpfully saying
+*"three of them are still down there"*, which turns the room back into a
+counter with extra steps.
+
+So the goddess notices **Oren** by name, the blacksmith notices **the
+sword he made**, and nobody tallies. `test_dialogue.gd` section A asserts
+the mechanical half: it asks all seven speakers what they say in **all
+sixteen possible roster states** — 266 lines of dialogue — and fails if
+**any one of them contains a digit**. Section H runs the same scan over
+every `Label` in the hall while each conversation is actually open, 132
+label readings deep.
+
+The one number a line may state is the story's own premise — four went
+down — because that never changes and so reports nothing about progress.
+The distinction is written into `dialogue_lines.gd`'s header.
+
+### The blacksmith and the merchant say the thing run 12 admitted
+
+§9.0.10 recorded honestly that the two shopkeepers *"stand in the room
+and sell nothing"*. The services are still not built. They now say so
+themselves, in fiction rather than in a release note: the forge went cold
+the night the last of them went down, and the merchant's shelves are
+bare and he will not pretend otherwise. An empty shop the game explains
+is a cold forge; an empty shop the game ignores is a missing feature.
+
+### Precedence: one key, three meanings
+
+`shrine.gd._physics_process` decides, because the order is a property of
+the room and not of any node that could claim it:
+
+1. an open conversation swallows the key, **always**;
+2. otherwise somebody in reach is talked to;
+3. otherwise the stair is used.
+
+Rule 1 is the one that matters. Without it, reading the last line of a
+script while standing on the stair would close the box **and** load the
+floor on the same frame. Nobody can stand in both today — they are 244 px
+apart — so section E **moves the stair onto the blacksmith** and asserts
+the order anyway.
+
+And `ui_cancel` inside a conversation ends the conversation instead of
+quitting to the title. A player who presses ESC to dismiss a dialogue box
+and lands on the title screen has lost their run to a reflex every game
+they have played taught them.
+
+### One roster, two readouts
+
+`Shrine._dress()` already chose each reserved place's sprite from
+`rescued`. It now sets that place's `Talker.enabled` in the same loop,
+from the same read. Two reads of the roster in two functions is how an
+outline starts talking.
+
+### Where the box lives, and why there is still no `CanvasLayer`
+
+§8 nails the hall's camera down at (320, 180) in a 640 × 360 viewport, so
+hall coordinates and screen coordinates are the same numbers and a box
+placed in the world is a box placed on the screen. `test_shrine.gd`
+section E counts `CanvasLayer`s in the hall and expects **zero**; the box
+keeps that true rather than asking for the assertion to be relaxed.
+`ExitHint` moved from the bottom-left to the top-left to get out from
+under it.
+
+### Seven mutations, seven caught
+
+| Mutation | Caught by |
+|---|---|
+| the goddess ignores the roster | 1 check (B) |
+| a ghost's reach works anyway | 2 checks (F) |
+| `_dress()` switches every place on | 4 checks (F) |
+| an open box does not swallow the key | 2 checks (E) |
+| ESC always quits to the title | 1 check (E) |
+| `close()` leaves the last line in the labels | 1 check (C) |
+| `advance()` clamps instead of closing | 7 checks (C, H) |
+
+**The seventh hung the suite before it failed it.** Section H walked a
+conversation with `while dialogue().is_open()`, and a box that never
+closes spins there until `scripts/run-test.sh` kills it at the timeout —
+which prints no check count at all, so the run reads as infrastructure
+trouble rather than as a caught bug. That is worse than run 11's M1,
+which at least crashed. The loop is bounded now and the bound is a check:
+*"blacksmith stops talking when the script runs out [32 advances and
+still open]"*.
+
+### Four names that are not the author's
+
+`DialogueLines.PREDECESSOR_NAMES` is `["OREN", "VASHTI", "CALDER",
+"ISOLDE"]` and **the design document names nobody** — §6 says only "a
+named predecessor", and §7.4's floor table names themes, not people.
+Four blanks read worse than four placeholders, so there are placeholders,
+flagged **[proposal]** in the file, in one array. Changing them is
+editing that constant and nothing else. The same flag is on every word
+the four of them say.
+
+### Tests
+
+```bash
+./scripts/run-test.sh test_dialogue.gd 60     # 80 checks, 0 failures
+./scripts/run-test.sh test_dialogue.gd 30
+./scripts/run-test.sh test_dialogue.gd 144
+./scripts/run-test.sh test_shrine.gd 60       # 81 checks (was 71) 0 failures
+./scripts/run-test.sh test_menu.gd 60         # 22 checks, 0 failures
+```
+
+`test_shrine.gd` went from 71 checks to 81 **without being edited**: its
+section E emits one check per `Label` in the hall, and the hall now has
+ten more labels. All ten pass, which is the no-digit rule holding at rest.
+
+Windowed, because §9.0.10's lesson says every "ships inert" node is
+launched in a window before it is called done:
+
+```bash
+godot --path godot --quit-after 240 res://features/shrine/shrine.tscn
+godot --path godot --script res://tests/capture_dialogue.gd --quit-after 900
+```
+
+The capture driver writes `out/dialogue-{blacksmith,goddess,oren}.png`.
+It must run windowed and it uses a **deliberately deleted** roster path,
+never an empty one — an empty `save_path` is the one case `shrine_boot.gd`
+steps in and hands over the player's real save, which is how run 12's
+"after" frame photographed the wrong hall.
+
+### What is left
+
+**The four floors.** The author's instruction was "we are doing four
+floors, not one", and that is their call to make. The design document's
+own §7.4 paragraph is quoted here once so it is on the record and not
+re-argued every run:
+
+> "Four floors with distinct tilesets and four two-form bosses is the
+> largest part of this design by a wide margin. If the schedule
+> compresses, **the correct cut is floor count, not floor quality** — two
+> finished floors with two rescued predecessors tell the same story as
+> four and leave the hub mechanic intact. [proposal]"
+
+The plan is three runs, each of which is shippable on its own so that
+stopping early stops somewhere whole:
+
+| Run | What |
+|---|---|
+| 14 | the floor becomes data — one scene plus a per-floor spec; floor one must come out byte-identical in behaviour, proved by the existing suites |
+| 15 | floors two, three and four: §7.4's palettes and light directions, their hazards, their bosses and their keys |
+| 16 | the descent gate (§3's flow chart: *"requires the key from the floor above; floor 1 needs no key"*), four purified-human sprites to fill `Shrine.FACES`' three nulls, and the roster able to reach four |
+
+**`Shrine.FACES` still holds one texture and three nulls**, so the hall
+still shows 1 of 4 and not 1 of 1. Three of the four reserved places have
+a voice written and no body to put it in.
+
+And the paperwork §4 and §7 of `CHANGE-BRIEF.md` describe is still
+untouched: the export preset and its three commands, `GDD.md` into the
+repository with `:369`'s renderer row corrected, `LICENSE`,
+`PERFORMANCE.md`, A3's three unreferenced `.glb` files, and the two A10
+films. **Nine days.**
+
+---
+
 ## Run 12 — the Shrine: the room the game is about · 2026-11-29
 
 Runs 9, 10 and 11 built the floor's ending, the roll and the chest. This

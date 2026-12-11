@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://features/shrine/shrine.gd" id="1_shrine"]
 [ext_resource type="PackedScene" path="res://features/player/player.tscn" id="2_player"]
@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/outline.png" id="6_outline"]
 [ext_resource type="Texture2D" path="res://assets/sprites/altar.png" id="7_altar"]
 [ext_resource type="Script" path="res://features/shrine/shrine_boot.gd" id="8_boot"]
+[ext_resource type="PackedScene" path="res://features/dialogue/talker.tscn" id="9_talker"]
+[ext_resource type="PackedScene" path="res://features/dialogue/dialogue_box.tscn" id="10_box"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(640, 160)
@@ -112,14 +114,23 @@ texture = ExtResource("7_altar")
 [node name="Blacksmith" type="Sprite2D" parent="People"]
 position = Vector2(150, 246)
 texture = ExtResource("4_smith")
+[node name="Talker" parent="People/Blacksmith" instance=ExtResource("9_talker")]
+speaker_id = "blacksmith"
+
 
 [node name="Merchant" type="Sprite2D" parent="People"]
 position = Vector2(206, 246)
 texture = ExtResource("5_merchant")
+[node name="Talker" parent="People/Merchant" instance=ExtResource("9_talker")]
+speaker_id = "merchant"
+
 
 [node name="Goddess" type="Sprite2D" parent="People"]
 position = Vector2(300, 246)
 texture = ExtResource("3_goddess")
+[node name="Talker" parent="People/Goddess" instance=ExtResource("9_talker")]
+speaker_id = "goddess"
+
 
 [node name="Places" type="Node2D" parent="."]
 
@@ -127,17 +138,37 @@ texture = ExtResource("3_goddess")
 position = Vector2(420, 246)
 texture = ExtResource("6_outline")
 
+[node name="Talker" parent="Places/Place0" instance=ExtResource("9_talker")]
+speaker_id = "pred0"
+enabled = false
+
+
 [node name="Place1" type="Sprite2D" parent="Places"]
 position = Vector2(462, 246)
 texture = ExtResource("6_outline")
+
+[node name="Talker" parent="Places/Place1" instance=ExtResource("9_talker")]
+speaker_id = "pred1"
+enabled = false
+
 
 [node name="Place2" type="Sprite2D" parent="Places"]
 position = Vector2(504, 246)
 texture = ExtResource("6_outline")
 
+[node name="Talker" parent="Places/Place2" instance=ExtResource("9_talker")]
+speaker_id = "pred2"
+enabled = false
+
+
 [node name="Place3" type="Sprite2D" parent="Places"]
 position = Vector2(546, 246)
 texture = ExtResource("6_outline")
+
+[node name="Talker" parent="Places/Place3" instance=ExtResource("9_talker")]
+speaker_id = "pred3"
+enabled = false
+
 
 [node name="Stair" type="Area2D" parent="."]
 position = Vector2(56, 238)
@@ -161,12 +192,14 @@ position = Vector2(118, 214)
 
 [node name="ExitHint" type="Label" parent="."]
 offset_left = 8.0
-offset_top = 330.0
+offset_top = 8.0
 offset_right = 140.0
-offset_bottom = 346.0
+offset_bottom = 24.0
 theme_override_colors/font_color = Color(0.878, 0.643, 0.298, 0.45)
 theme_override_font_sizes/font_size = 10
 text = "ESC  TITLE"
+
+[node name="DialogueBox" parent="." instance=ExtResource("10_box")]
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(320, 180)

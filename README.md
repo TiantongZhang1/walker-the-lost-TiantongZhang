@@ -210,6 +210,20 @@ reserved places — and **E** on the stair descends to `res://game/main.tscn`,
 the three-trap room. Clearing the floor sends you back to the hall with one
 more person standing in it, which is the whole of what the game is about.
 
+**Everybody in the hall talks.** Stand next to the goddess, the blacksmith,
+the merchant or anybody you have brought home and press **E**. What they say
+changes with **who** is standing in the room — never with how many. The
+design document's §2 is explicit that the room is the game's only progress
+readout, so no line of dialogue anywhere in the game contains a digit, and
+`test_dialogue.gd` asks all seven speakers what they say in all sixteen
+possible states of the roster and fails if one of them does.
+
+> The four predecessors' names — OREN, VASHTI, CALDER, ISOLDE — and every
+> word they say are **Claude's [proposal]**, not the author's. The design
+> document names nobody. They live in one array in
+> `godot/features/dialogue/dialogue_lines.gd` and changing them is editing
+> that array.
+
 ### Controls
 
 
@@ -219,8 +233,8 @@ more person standing in it, which is the whole of what the game is about.
 | Jump | **Space**, **W**, or **↑** |
 | **Swing** | **J** — Assignment 7's committing action |
 | **Roll** | **K** or **Left Shift** — Assignment 10's committing dodge, with i-frames |
-| **Interact** | **E** — open the chest, take the stair down |
-| **Leave the Shrine** | **Esc** — back to the title screen |
+| **Interact** | **E** — open the chest, talk to anybody in the Shrine, take the stair down |
+| **Leave the Shrine** | **Esc** — back to the title screen, or out of a conversation |
 | **Toggle vsync** | **F9** — prints the mode and the current FPS to the console |
 | **Toggle the AI debug view** | **F10** — Assignment 9's behaviour-tree overlay |
 

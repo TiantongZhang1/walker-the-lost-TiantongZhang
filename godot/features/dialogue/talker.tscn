@@ -1,0 +1,24 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://features/dialogue/talker.gd" id="1_talker"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_reach"]
+size = Vector2(40, 48)
+
+[node name="Talker" type="Area2D"]
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("1_talker")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_reach")
+
+[node name="Prompt" type="Label" parent="."]
+offset_left = -30.0
+offset_top = -54.0
+offset_right = 30.0
+offset_bottom = -38.0
+theme_override_colors/font_color = Color(0.878, 0.643, 0.298, 1)
+theme_override_font_sizes/font_size = 10
+text = "E  TALK"
+horizontal_alignment = 1
