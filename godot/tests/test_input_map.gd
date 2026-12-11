@@ -27,13 +27,18 @@ func _init() -> void:
 	# invincibility frames" -- and CHANGE-BRIEF.md's ledger row 9 had dropped
 	# it; §8 of that brief said the author may overrule that row, and they
 	# did. Revision 9.0.8.
+	#
+	# A10 run 11 adds `interact`, and six become seven -- the fourth use of
+	# the same permission. The design document's §7.2 input table has
+	# "Interact: open chest, talk to NPC, use the floor door" and the chest
+	# is [decided] twice over. Revision 9.0.9.
 	var expected := ["move_left", "move_right", "jump", "attack",
-		"toggle_ai_debug", "roll"]
+		"toggle_ai_debug", "roll", "interact"]
 	for action in expected:
 		_check("InputMap has '%s'" % action, InputMap.has_action(action))
 
 	# A list is not a count. Every check above passes while the map carries
-	# a sixth action nobody meant to ship -- the same shape as the two gaps
+	# an extra action nobody meant to ship -- the same shape as the two gaps
 	# this file has already been bitten by: a hard-coded 5 that stayed 5, and
 	# an action that existed carrying no key. So the set is compared both
 	# ways. InputMap.get_actions() includes the engine's built-in ui_* set,
@@ -80,6 +85,39 @@ func _init() -> void:
 		Input.flush_buffered_events()
 		_check("releasing %s clears roll" % OS.get_keycode_string(code),
 			not Input.is_action_pressed("roll"))
+
+	# A10 run 11. `interact` carries E alone, the way `attack` carries J
+	# alone. One binding still has to be the RIGHT binding.
+	var iev := InputEventKey.new()
+	iev.physical_keycode = KEY_E
+	iev.pressed = true
+	Input.parse_input_event(iev)
+	Input.flush_buffered_events()
+	_check("physical E presses interact", Input.is_action_pressed("interact"))
+	iev = iev.duplicate()
+	iev.pressed = false
+	Input.parse_input_event(iev)
+	Input.flush_buffered_events()
+	_check("releasing E clears interact",
+		not Input.is_action_pressed("interact"))
+
+	# E must not be a second binding for something else: this is the first
+	# letter key added since `attack` took J, and a key that fires two
+	# actions is the kind of thing nobody notices until a chest opens
+	# mid-swing.
+	iev = iev.duplicate()
+	iev.pressed = true
+	Input.parse_input_event(iev)
+	Input.flush_buffered_events()
+	for other in expected:
+		if other == "interact":
+			continue
+		_check("E does not also press '%s'" % other,
+			not Input.is_action_pressed(other))
+	iev = iev.duplicate()
+	iev.pressed = false
+	Input.parse_input_event(iev)
+	Input.flush_buffered_events()
 
 	# 2026-11-18. The author asked for jump to be on the spacebar. It already
 	# was -- `jump` carries SPACE, W and UP -- but "it already is" is a claim

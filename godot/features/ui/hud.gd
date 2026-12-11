@@ -24,11 +24,16 @@ const CLEARED_INK := Color(0.84, 0.69, 0.38)
 ## `tools/make_exit_sprites.py`. The HUD and the sprite agreeing is the
 ## only thing connecting the two for a player.
 const KEY_INK := Color(0.78, 0.59, 0.38)
+## Brass again, and on purpose: `tools/make_chest_sprites.py` draws the
+## coin in the key's colour because both are things a floor hands you.
+## Two HUD lines in one colour is the same sentence said twice.
+const GOLD_INK := Color(0.78, 0.59, 0.38)
 
 @onready var _health: Label = $Health
 @onready var _timer: Label = $Timer
 @onready var _end_card: Label = $EndCard
 @onready var _key: Label = $Key
+@onready var _gold: Label = $Gold
 
 var _run: Run = null
 var _player: Node = null
@@ -42,6 +47,10 @@ func _ready() -> void:
 	# has a key, delivered before the player has met the thing carrying it.
 	_key.text = ""
 	_key.add_theme_color_override("font_color", KEY_INK)
+	# Blank until the first coin, for the key's reason: a visible "0" is a
+	# promise that gold matters, made before the player has seen any.
+	_gold.text = ""
+	_gold.add_theme_color_override("font_color", GOLD_INK)
 	_find()
 	if _player != null:
 		_player.health_changed.connect(_on_health_changed)
@@ -50,9 +59,12 @@ func _ready() -> void:
 		_run.tick.connect(_on_tick)
 		_run.state_changed.connect(_on_state_changed)
 		_run.key_taken.connect(_on_key_taken)
+		_run.gold_changed.connect(_on_gold_changed)
 		_on_tick(_run.elapsed_s)
 		if _run.has_key:
 			_on_key_taken()
+		if _run.gold > 0:
+			_on_gold_changed(_run.gold)
 
 
 ## Same walk as `run.gd` and `guard.gd`, and for the same reason: a scene a
@@ -87,6 +99,7 @@ func _on_state_changed(to: Run.State) -> void:
 		Run.State.PLAYING:
 			_end_card.visible = false
 			_key.text = ""
+			_gold.text = ""
 		Run.State.CLEARED:
 			_show("FLOOR CLEARED\n%5.2f" % _run.elapsed_s, CLEARED_INK)
 		Run.State.LOST:
@@ -95,6 +108,10 @@ func _on_state_changed(to: Run.State) -> void:
 
 func _on_key_taken() -> void:
 	_key.text = "KEY"
+
+
+func _on_gold_changed(total: int) -> void:
+	_gold.text = "" if total <= 0 else "GOLD %d" % total
 
 
 func _show(text: String, colour: Color) -> void:

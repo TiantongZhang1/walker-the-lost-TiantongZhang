@@ -5,6 +5,155 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 11 — the chest, and the second ledger reason that was false · 2026-11-29
+
+Run 9 gave the floor an ending; run 10 gave the player a way out of a hit.
+This run is the treasure room the design document puts between them: §7.4
+lays a floor out as "a hand-built sequence of combat rooms, one treasure
+room, and a boss arena behind a locked door", and this floor had the
+combat and the boss and nothing in between.
+
+### The ledger said this was dropped, and the reason was backwards
+
+`CHANGE-BRIEF.md` §5 row 13 reads:
+
+> | 13 | A chest that ejects | **dropped** | no inventory exists to eject into |
+
+The design document says the opposite twice, both [decided]:
+
+> §4: "Contents eject automatically on open -- **the player never opens a
+> menu to take them.**"
+>
+> §7.2: "Chests open on interact and spit their contents out as **physical
+> objects the player walks over. No inventory screen interrupts a run.**"
+
+**The absence of an inventory is the feature.** A chest ejects into the
+ROOM. There is no array of held items anywhere in `features/chest/`, and
+what the player ends up with is `Run.gold` and `Player.health` -- two
+numbers that already existed. This is the second ledger row in two runs
+whose stated reason did not survive being read (row 9's was checked and
+falsified in §9.0.8); both are recorded in §9.0.9 rather than quietly
+corrected.
+
+### The files
+
+| File | What |
+|---|---|
+| `godot/features/pickup/pickup.gd` | **new.** The arc, the bob, the landing clamp and the overlap poll -- `floor_key.gd` from run 9, with the key taken out |
+| `godot/features/exit/floor_key.gd` | now `extends Pickup`, and what is left is a doc comment. That is the correct size for it |
+| `godot/features/chest/chest.gd` / `.tscn` | **new.** Three states, the interact gate, the fan, and the broker that applies what was taken |
+| `godot/features/chest/loot.gd` + `coin.tscn` / `flask.tscn` | **new.** A `Pickup` that knows what it is worth and nothing about who wants it |
+| `tools/make_chest_sprites.py` | **new.** `chest_closed`, `chest_open`, `coin`, `flask`, each asserted |
+| `godot/features/run/run.gd` | `gold`, `add_gold()`, `gold_changed`; `restart()` zeroes it |
+| `godot/features/player/player.gd` | `heal()`, clamped at `MAX_HEALTH` |
+| `godot/features/ui/hud.gd` / `.tscn` | a `GOLD` line, blank until the first coin |
+| `godot/project.godot` | `interact` on **E** |
+
+### The extraction, and the thing that proves it was behaviour-preserving
+
+`Pickup` was lifted out of `floor_key.gd` rather than copied beside it.
+The proof that it changed nothing is not an argument: **`test_floor_exit.gd`
+is 48 checks and all 48 still pass, with the file untouched.** That suite
+reads `key.landed`, `key.rest_y`, `FloorKey.take()` and `key.taken`, and
+every one of those names now lives in the base class.
+
+### Three states, two pictures
+
+`CLOSED`, `OPENING`, `OPEN` are the document's own names. The lid changes
+at the **start** of `OPENING`; the contents come out at the **end** of it.
+So `OPENING` is the beat where the chest is open and still full, which is
+the only moment the player is looking at it, and a third sprite would be a
+picture of a lid at an angle nobody sees for twelve frames.
+
+`OPENING_SECONDS` is **0.200 and it is chosen, not derived** -- said out
+loud in the code, because four of the five constants added in run 10 were
+derived and a reader is entitled to know which kind this is. Two bounds
+fix it: long enough that the lid changing is seen rather than missed, and
+shorter than `ROLL_SECONDS` 0.300 so that opening a chest is never a
+bigger commitment than the game's one defensive move.
+
+### What the test found that an argument would not have
+
+Section F stood the player 20 px from the chest -- where a player who just
+opened it actually stands -- and **one coin never landed.** It was taken
+at (1101, 169): in the air, over the player's head, on the way down.
+
+That is correct. `pickup.gd` polls `get_overlapping_bodies()` every
+physics frame instead of waiting for `body_entered`, and run 9's comment
+says why -- a key spawning *under* the player has no transition to fire
+on. Catching a coin in flight is the same property seen from the other
+side. So the section was split: part one clears the drop zone and measures
+the landing, **part two puts the player back and asserts the catch on
+purpose**, and the whole thing is written up in the section's own header
+rather than fixed silently.
+
+### Mutation testing: five breaks, five caught
+
+| Mutation | Caught by |
+|---|---|
+| the chest opens empty | 6 checks across D, F, G, H |
+| no `OPENING` beat -- contents eject on the same frame | 4 checks, all in D |
+| `open()` forgets it already opened | 2 checks in E |
+| reach is never checked -- interact works from anywhere | 2 checks in C |
+| `heal` is not clamped to `MAX_HEALTH` | 1 check in H |
+
+The first mutation also **crashed** the suite at section I instead of
+failing it, which is worse than a red check: a suite that stops has
+stopped checking everything after it. Section I now guards the null and
+fails cleanly. That is a finding about this test, not about the chest.
+
+### Two decisions written down because nobody would have asked
+
+- **A flask taken at full health is spent.** §7.2 is [decided] that there
+  is no inventory, so there is nowhere to put an unused one back. The two
+  available designs are "it heals nothing" and "it cannot be picked up",
+  and the second leaves an object lying in the room the player can never
+  clear. Asserted in section H, so it is a decision rather than an
+  accident.
+- **Gold has nothing to spend it on.** §7.2 makes gold one of three
+  resources and says it "is only earned in the dungeon and only spent in
+  the Shrine". The Shrine does not exist, so this is the earning half of a
+  loop whose other half is not built. `restart()` zeroes it, which is §10's
+  own rule -- "Death handler -- zeroes gold, keeps everything else."
+
+### The roll's side effect showed up again, in a second place
+
+`chest.gd`'s `player_in_reach()` carries the note: **a rolling player
+cannot open a chest**, because the roll's i-frames are `collision_layer =
+0` and a rolling player is in nobody's overlap list, this `Sense` area
+included. §9.0.8 named the first instance (a trap's `DetectArea`); this is
+the second. Nobody wrote either rule. They fall out of the one mechanism
+§10 of the document asked for.
+
+### Tests to rerun before changing anything
+
+```bash
+./scripts/run-test.sh test_chest.gd 60      # 64 checks; also 30 and 144
+./scripts/run-test.sh test_floor_exit.gd 60 # 48 — the extraction's proof
+./scripts/run-test.sh test_input_map.gd 60  # 31 checks, seven actions now
+./scripts/run-test.sh test_roll.gd 60       # 64; also 30 and 144
+python -I tools/check_claude_refs.py        # 64 assertions, 0 problems
+python -I tools/check_sword_reach.py        # 0 mismatches
+python -I tools/make_chest_sprites.py       # redraws and re-asserts the art
+```
+
+Full sweep at the end of this run: **1468 assertions over 37 runs, 0
+failures** -- 972 across 25 suites at 60, plus 496 from the six rate-swept
+suites at 30 and 144. Still red and all pre-existing, unchanged since run
+9: `test_keyboard.gd` (preloads a walker-ninja file), `capture_particles.gd`
+and `capture_shader.gd` ("resources still in use at exit"),
+`gpu_cost_effects.gd` (refuses headless on purpose), `route_driver.gd` (not
+a SceneTree script).
+
+### What the design document still asks for and does not have
+
+The **shrine with the goddess and the four outlines** (§4, ledger rows 14
+and 15). The purified man still stands where he fell, because there is
+still nowhere for him to walk to. That is now the last unbuilt thing on
+the document's floor-one list.
+
+---
+
 ## Run 10 — the roll, and the i-frame window that is one property · 2026-11-29
 
 Run 9 gave the floor an ending. This run gives the player the one verb the

@@ -32,6 +32,8 @@ signal tick(elapsed_s: float)
 ## The player picked the floor's key up. The door listens to this; nothing
 ## else needs to.
 signal key_taken
+## Gold changed. The HUD listens to this; nothing else needs to.
+signal gold_changed(total: int)
 
 enum State { PLAYING, CLEARED, LOST }
 
@@ -40,6 +42,14 @@ var state: State = State.PLAYING
 var frames := 0
 ## Read by the HUD and the door. Written by [method take_key] only.
 var has_key := false
+## [b]Gold has nothing to spend it on yet, and that is said rather than
+## hidden.[/b] §7.2 of the design document makes gold one of three
+## resources and says it "is only earned in the dungeon and only spent in
+## the Shrine", and the Shrine does not exist. So this counter is the
+## earning half of a loop whose other half is not built: it goes up, it
+## survives a floor, and `restart()` zeroes it. Written by
+## [method add_gold] only.
+var gold := 0
 
 var _player: Node = null
 var _guard: Node = null
@@ -143,6 +153,16 @@ func take_key() -> void:
 	key_taken.emit()
 
 
+## The player walked over a coin. Called by `chest.gd`, which brokers it,
+## so that neither the coin nor this file has to know the other exists --
+## the same arrangement `key_drop.gd` makes for the key.
+func add_gold(amount: int) -> void:
+	if amount <= 0 or state != State.PLAYING:
+		return
+	gold += amount
+	gold_changed.emit(gold)
+
+
 ## The player walked through the open door. Called by `floor_door.gd`.
 ##
 ## It re-checks the key rather than trusting the door, because "the run
@@ -165,6 +185,11 @@ func restart() -> void:
 	frames = 0
 	state = State.PLAYING
 	has_key = false
+	# **Gold goes back to zero, and that is the design document's rule, not
+	# a convenience.** §10: "Death handler -- zeroes gold, keeps everything
+	# else." A retry is the only kind of death this game has.
+	gold = 0
 	if _door != null:
 		_door.relock()
+	gold_changed.emit(gold)
 	state_changed.emit(state)

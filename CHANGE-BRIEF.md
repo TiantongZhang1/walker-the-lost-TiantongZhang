@@ -613,3 +613,103 @@ it. The survivor is in the test's own comment.
 The **chest that ejects its contents** (§4 and §7.2, both [decided]) and
 the **shrine with the goddess and the four outlines**. Ledger rows 13, 14
 and 15. The purified man still stands where he fell.
+
+### 9.0.9 — 2026-11-29 · the chest, and a second ledger reason read backwards
+
+**§5 ledger row 13 is no longer dropped.** It read *"A chest that ejects —
+dropped — no inventory exists to eject into."* The design document says the
+opposite twice, both [decided]:
+
+> §4: "Contents eject automatically on open — **the player never opens a
+> menu to take them.**"
+>
+> §7.2: "Chests open on interact and spit their contents out as **physical
+> objects the player walks over. No inventory screen interrupts a run.**"
+
+**The absence of an inventory is the feature, not the blocker.** The chest
+ejects into the room. There is no array of held items anywhere in
+`godot/features/chest/`; what the player ends up with is `Run.gold` and
+`Player.health`, two numbers that already existed. Row 13 is **delivered**,
+which with §9.0.8's row 9 makes the ledger **eight delivered or changed,
+eight dropped**.
+
+**This is the second row in two runs whose stated reason did not survive
+being read.** Row 9's was checked and falsified (`test_swing_edges.gd` is
+67 passing checks, not 60 invalidated); row 13's was backwards. Both rows
+were written on 2026-11-28 in one sitting, before any of this assignment's
+code existed, and the common failure is the same: **a reason that was never
+checked against the document it was summarising.** §5's own header says the
+prediction is not the grade; this is the second piece of evidence for that
+sentence and it belongs in the brief rather than only in `HANDOFF.md`.
+
+#### Out of scope, fourth use of the one expectation an agent may change
+
+`test_input_map.gd`'s action count goes **six to seven** (`interact`, on
+E alone, the way `attack` carries J alone). §7.2's input table has
+"Interact: open chest, talk to NPC, use the floor door". The suite also
+gained a check that **E does not fire any other action** — the first letter
+key added since `attack` took J, and a key that fires two actions is the
+kind of thing nobody notices until a chest opens mid-swing.
+
+Nothing else on the *Out of scope* list was touched. No existing collision
+layer or shape changed: the chest's `Sense`, the coin and the flask are all
+on layer 5 Interactable masking layer 2, the same pair `floor_key.tscn` has
+carried since run 9.
+
+#### An extraction, and what proves it changed nothing
+
+`floor_key.gd`'s arc became `features/pickup/pickup.gd` and `FloorKey` now
+`extends Pickup`, leaving a file that is a doc comment. The proof is not an
+argument: **`test_floor_exit.gd` is 48 checks, all 48 still pass, and the
+file was not edited.** It reads `key.landed`, `key.rest_y`, `FloorKey.take()`
+and `key.taken`, every one of which now lives in the base class.
+
+#### One constant is chosen rather than derived, and says so
+
+`OPENING_SECONDS` 0.200 is bounded from both sides — long enough that the
+lid changing is seen rather than missed, shorter than `ROLL_SECONDS` 0.300
+so that opening a chest is never a bigger commitment than the game's one
+defensive move — but it is not derived from another number the way run 10's
+five were. The code says "chosen, not derived" in those words. A reader who
+has just read §9.0.8's derivations is entitled to know which kind this is.
+
+#### What the test found, which an argument would not have
+
+Section F stood the fixture 20 px from the chest, where a player who just
+opened it actually stands, and **one coin never landed**: it was taken at
+(1101, 169), in the air, over the player's head, on the way down. That is
+correct — `pickup.gd` polls overlaps every physics frame rather than waiting
+for `body_entered`, which run 9 wrote for a key spawning *under* the player.
+The section was split rather than quietly repaired: part one clears the drop
+zone and measures the landing, part two puts the player back and **asserts
+the catch on purpose**.
+
+Five mutations were run and **all five were caught** (6, 4, 2, 2 and 1
+checks). The first also crashed the suite at section I rather than failing
+it, which is worse than a red check, and section I now guards the null.
+
+#### Two decisions nobody would have thought to ask about
+
+1. **A flask taken at full health is spent.** There is no inventory to put
+   it back into — §7.2, [decided] — so the choice is between "it heals
+   nothing" and "it cannot be picked up", and the second leaves an object in
+   the room the player can never clear. Asserted in section H.
+2. **Gold has nothing to spend it on.** §7.2 says gold "is only earned in
+   the dungeon and only spent in the Shrine", and the Shrine does not exist,
+   so this is the earning half of a loop whose other half is not built. It is
+   shipped saying so rather than held back. `restart()` zeroes it, which is
+   §10's own rule: "Death handler — zeroes gold, keeps everything else."
+
+#### The roll's side effect, second sighting
+
+§9.0.8 named one consequence of i-frames being `collision_layer = 0` that
+nobody decided: a rolling player is invisible to a trap's `DetectArea`. Here
+is the second: **a rolling player cannot open a chest**, because they are in
+no `Area2D`'s overlap list, this chest's `Sense` included. The note is in
+`chest.gd` where someone debugging it would look.
+
+#### What the design document still asks for and does not have
+
+The **shrine with the goddess and the four outlines** — ledger rows 14 and
+15. The purified man still stands where he fell. It is the last unbuilt item
+on the document's floor-one list.

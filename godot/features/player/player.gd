@@ -394,6 +394,21 @@ func _on_animation_finished(name: StringName) -> void:
 		_buffered_attack = false
 
 
+## Put health back, up to [constant MAX_HEALTH]. Called by `chest.gd`
+## when the player walks over a flask.
+##
+## [b]A flask at full health is spent.[/b] This returns without emitting,
+## so the HUD does not flicker, but it does NOT refuse the pickup -- §7.2
+## of the design document is [decided] that there is no inventory, so there
+## is nowhere to put an unused flask back. `chest.gd`'s comment carries the
+## decision; this is the half of it that is code.
+func heal(amount: int) -> void:
+	if amount <= 0 or health <= 0 or health >= MAX_HEALTH:
+		return
+	health = mini(health + amount, MAX_HEALTH)
+	health_changed.emit(health, MAX_HEALTH)
+
+
 func take_damage(amount: int) -> void:
 	if health <= 0:
 		return

@@ -26,11 +26,19 @@ theme_override_font_sizes/font_size = 10
 text = " 0.00"
 horizontal_alignment = 2
 
-[node name="Key" type="Label" parent="."]
+[node name="Gold" type="Label" parent="."]
 offset_left = 6.0
 offset_top = 18.0
 offset_right = 120.0
 offset_bottom = 34.0
+theme_override_font_sizes/font_size = 10
+text = ""
+
+[node name="Key" type="Label" parent="."]
+offset_left = 6.0
+offset_top = 32.0
+offset_right = 120.0
+offset_bottom = 48.0
 theme_override_font_sizes/font_size = 10
 text = ""
 

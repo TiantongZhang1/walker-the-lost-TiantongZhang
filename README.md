@@ -214,6 +214,8 @@ The main scene is `res://game/main.tscn`: the three-trap room.
 | Walk | **A** / **D**, or **←** / **→** |
 | Jump | **Space**, **W**, or **↑** |
 | **Swing** | **J** — Assignment 7's committing action |
+| **Roll** | **K** or **Left Shift** — Assignment 10's committing dodge, with i-frames |
+| **Interact** | **E** — open the chest |
 | **Toggle vsync** | **F9** — prints the mode and the current FPS to the console |
 | **Toggle the AI debug view** | **F10** — Assignment 9's behaviour-tree overlay |
 
@@ -510,7 +512,9 @@ youtube/          the explainer film and its documents
   real, opened and closed by a discrete track on the clip's own timeline and
   asserted at every boundary; what it would *do* is a later assignment.
 - **`roll`, `cast` and combo-2/3** from `GDD.md:393` are not built. One
-  swing is one committing action.
+  swing is one committing action. **A10 built the roll** — `test_roll.gd`,
+  64 checks — so of the three only `cast` and combo-2/3 are still missing.
+  The line is corrected rather than rewritten: it was true when written.
 - **The idle-mode clock's jitter is not measured**, only its one-step
   offset. `--fixed-fps` locks the render tick to the physics tick, so every
   run of the measurement is identical; the variance needs a windowed run.
