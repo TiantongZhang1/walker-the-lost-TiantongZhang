@@ -1,0 +1,161 @@
+class_name Shrine
+extends Node2D
+
+## The hall you come home to. Three people are already in it and four
+## places are reserved.
+##
+## The design document builds this room out of four sentences, and all four
+## are load-bearing:
+##
+## > §2, [decided]: "the game has two progress bars and only one of them is
+## > in the UI. The visible one is floors cleared. **The invisible one is
+## > how many people are standing in the room you come home to.**"
+## >
+## > §2: "Four silhouettes are ghosted into the hall from the first minute
+## > of the game, so the player can see how many are still missing before
+## > they know who any of them are."
+## >
+## > §7.1: "The Shrine starts with three people and four grey outlines...
+## > The player is playing to walk back into a room that has changed."
+## >
+## > §8: "The hall is drawn from one fixed camera position that never
+## > changes for the whole game, so the only thing that differs between
+## > visits is the number of people standing in it."
+##
+## [b]So this file draws no counter, and `test_shrine.gd` asserts that it
+## draws no counter.[/b] There is no `CanvasLayer` in `shrine.tscn`, no
+## label saying "1 / 4", and no line of dialogue announcing a rescue. The
+## room is the readout. That is the one thing about the Shrine the document
+## states twice and marks [decided], and it is the easiest thing in this
+## feature to accidentally undo by adding a helpful HUD.
+##
+## [b]The camera does not move, and it is not a `FollowCamera`.[/b] §8
+## makes the fixed camera a *graphics* decision -- two visits are
+## comparable only if they are the same photograph. The floor's camera
+## follows the player; this one is nailed down, and the suite checks that
+## it is still where it was put after the player has walked across the room.
+##
+## [b]It reads the save file directly, the way `menu.gd` does.[/b]
+## `Progress` lives in `main.tscn` and has never been in this scene.
+## Reading is safe from anywhere; writing is not, and nothing here writes.
+
+## The hall's own save path, and the reason it is a variable rather than a
+## constant is the reason `Progress.save_path` is: a test must be able to
+## point this somewhere that is not the player's real `user://`. Empty
+## means read nothing, which is a hall with four outlines.
+@export var save_path: String = ""
+## The floor this hall descends to. One floor exists.
+@export var floor_scene: String = "res://game/main.tscn"
+## The title screen. The hall has no pause menu, so this is the only way
+## back out of the game from here.
+@export var menu_scene: String = "res://game/menu.tscn"
+
+## Which predecessors are home, as read at `_ready`. Read by tests.
+var rescued: Array[int] = []
+## What the save layer said, verbatim, for the same reason `Progress` keeps
+## it: a failure that is invisible is a failure nobody fixes.
+var last_message := "no save path set"
+
+@onready var _slots: Node2D = $Places
+@onready var _stair: Area2D = $Stair
+@onready var _prompt: Label = $Stair/Prompt
+
+## Texture per predecessor index. One of the four exists; the other three
+## are null, which is not a gap -- it is three bosses that are not built,
+## and a null here keeps the outline showing, which is correct.
+const FACES: Array[Texture2D] = [
+	preload("res://assets/sprites/guard_human.png"),
+	null,
+	null,
+	null,
+]
+const OUTLINE_TEXTURE: Texture2D = preload("res://assets/sprites/outline.png")
+
+
+func _ready() -> void:
+	_prompt.visible = false
+	reload()
+
+
+## Re-read the file and re-dress the hall. Public because `shrine_boot.gd`
+## hands the path over after `_ready` has already run once with none.
+func reload() -> void:
+	_read_roster()
+	_dress()
+
+
+func _read_roster() -> void:
+	var result := SaveFile.new(save_path).load_best()
+	last_message = result.message
+	# Every status that is not OK leaves the hall empty, which is the
+	# truthful answer: a save we cannot read is not evidence that anybody
+	# came home. Rule 3 -- warn and stay playable.
+	rescued = result.rescued.duplicate() if result.status == SaveFile.Status.OK \
+		else ([] as Array[int])
+	if result.status not in [SaveFile.Status.OK, SaveFile.Status.MISSING,
+			SaveFile.Status.NO_PATH]:
+		push_warning("[shrine] %s" % result.message)
+
+
+## Put the right picture in each reserved place. Called once; the hall does
+## not change while you are standing in it, because the only thing that
+## changes it happens on a floor.
+func _dress() -> void:
+	for i in place_count():
+		var slot: Sprite2D = _slots.get_child(i)
+		var home: bool = i in rescued and i < FACES.size() and FACES[i] != null
+		slot.texture = FACES[i] if home else OUTLINE_TEXTURE
+		# The ghost is translucent in its own pixels; a person is not, and
+		# `modulate` has to be put back or the rescued one arrives faded.
+		slot.modulate = Color.WHITE
+
+
+## How many reserved places the hall has. Four, from the scene, not from a
+## constant here -- §2 says the player counts them, so the thing the player
+## counts is the thing a test counts.
+func place_count() -> int:
+	return _slots.get_child_count()
+
+
+## How many of them have somebody in them.
+func people_home() -> int:
+	var n := 0
+	for i in place_count():
+		if i in rescued and i < FACES.size() and FACES[i] != null:
+			n += 1
+	return n
+
+
+func _physics_process(_delta: float) -> void:
+	var near := player_at_stair()
+	_prompt.visible = near
+	if near and Input.is_action_just_pressed("interact"):
+		descend()
+
+
+## `ui_cancel` leaves the game. The hall has no `Overlay` -- that node
+## pauses the tree and belongs to a run, and there is no run here -- so
+## without this the title screen is unreachable from the Shrine.
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	get_viewport().set_input_as_handled()
+	to_menu()
+
+
+func to_menu() -> void:
+	get_tree().change_scene_to_file(menu_scene)
+
+
+## §7.2's input table: "Interact: open chest, talk to NPC, **use the floor
+## door**." The same key the chest uses, which is why the chest went first.
+func player_at_stair() -> bool:
+	for body in _stair.get_overlapping_bodies():
+		if body is Player and body.health > 0:
+			return true
+	return false
+
+
+## Public so a test can descend without steering a player onto the stair.
+func descend() -> void:
+	get_tree().change_scene_to_file(floor_scene)

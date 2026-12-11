@@ -204,7 +204,11 @@ runs it from `godot/project.godot`. The `.bat` finds Godot by a path relative
 to itself, so moving the whole course folder is fine; separating this
 repository from the Godot download is not.
 
-The main scene is `res://game/main.tscn`: the three-trap room.
+The main scene is `res://game/menu.tscn`. **START opens the Shrine** —
+`res://features/shrine/shrine.tscn`, the hall with three people and four
+reserved places — and **E** on the stair descends to `res://game/main.tscn`,
+the three-trap room. Clearing the floor sends you back to the hall with one
+more person standing in it, which is the whole of what the game is about.
 
 ### Controls
 
@@ -215,7 +219,8 @@ The main scene is `res://game/main.tscn`: the three-trap room.
 | Jump | **Space**, **W**, or **↑** |
 | **Swing** | **J** — Assignment 7's committing action |
 | **Roll** | **K** or **Left Shift** — Assignment 10's committing dodge, with i-frames |
-| **Interact** | **E** — open the chest |
+| **Interact** | **E** — open the chest, take the stair down |
+| **Leave the Shrine** | **Esc** — back to the title screen |
 | **Toggle vsync** | **F9** — prints the mode and the current FPS to the console |
 | **Toggle the AI debug view** | **F10** — Assignment 9's behaviour-tree overlay |
 

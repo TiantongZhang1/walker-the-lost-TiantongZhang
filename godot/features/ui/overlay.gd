@@ -25,6 +25,7 @@ extends CanvasLayer
 ## `test_input_map.gd`'s set comparison still holds.
 
 const MENU_SCENE := "res://game/menu.tscn"
+const SHRINE_SCENE := "res://features/shrine/shrine.tscn"
 
 @onready var _panel: PanelContainer = $Panel
 @onready var _title: Label = $Panel/Rows/Title
@@ -126,13 +127,34 @@ func _on_state_changed(to: Run.State) -> void:
 			_end("THE LOST")
 
 
+## **The two endings no longer offer the same two doors**, and A10 run 12
+## is where that changed. The document's flow chart gives each of them its
+## own arrow:
+##
+## > player dies -> soul returns to the Shrine, all gold lost, floor resets
+## > boss purified -> ... -> player returns to the Shrine; the hall has one
+## > more person
+##
+## A cleared floor offering "TRY AGAIN" was the card arguing with the
+## game: you cleared it, and the thing waiting for you is a room with one
+## more person in it. So CLEARED leads with the hall and keeps the title
+## screen as the way out; LOST keeps the retry, because reloading the floor
+## you just died on is a real thing a player wants and the flow chart's
+## "floor resets" is what it is, and offers the hall underneath it.
+func _doors_for(state: Run.State) -> Array:
+	if state == Run.State.CLEARED:
+		return ["TO THE SHRINE", "QUIT TO MENU"]
+	return ["TRY AGAIN", "TO THE SHRINE"]
+
+
 func _end(title: String) -> void:
 	# The run has stopped counting but the world has not stopped moving:
 	# without this the guard keeps swinging at a corpse behind the card.
 	if pauses_on_end:
 		get_tree().paused = true
+	var doors := _doors_for(_run.state)
 	_show(title, "%5.2f     %s" % [_run.elapsed_s, _best_line()],
-		"TRY AGAIN", "QUIT TO MENU")
+		doors[0], doors[1])
 
 
 func _show(title: String, detail: String, primary: String,
@@ -153,12 +175,18 @@ func _show(title: String, detail: String, primary: String,
 func _on_primary() -> void:
 	if _run != null and _run.state == Run.State.PLAYING:
 		resume()
+	elif _run != null and _run.state == Run.State.CLEARED:
+		to_shrine()
 	else:
 		retry()
 
 
 func _on_secondary() -> void:
-	to_menu()
+	# Paused, or lost: the second door is the hall. Cleared: the title.
+	if _run != null and _run.state == Run.State.LOST:
+		to_shrine()
+	else:
+		to_menu()
 
 
 func retry() -> void:
@@ -169,3 +197,8 @@ func retry() -> void:
 func to_menu() -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+
+func to_shrine() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(SHRINE_SCENE)

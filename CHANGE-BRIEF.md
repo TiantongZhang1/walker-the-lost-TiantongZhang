@@ -713,3 +713,131 @@ no `Area2D`'s overlap list, this chest's `Sense` included. The note is in
 The **shrine with the goddess and the four outlines** — ledger rows 14 and
 15. The purified man still stands where he fell. It is the last unbuilt item
 on the document's floor-one list.
+
+### 9.0.10 — 2026-11-29 · the Shrine, and the ledger closes on floor one
+
+**§5 ledger rows 14 and 15 are no longer dropped.** Row 14 — "the shrine,
+the goddess and the four outlines" — was dropped as *"art and narrative
+scope, not systems"*. Row 15 — "the outline that becomes a person" —
+depended on it.
+
+**Row 14's reason was the third in three runs that did not survive being
+read**, and it is the most instructive of them, because unlike rows 9 and
+13 it is not simply wrong — it is a category error. The four outlines are
+not art. They are the readout of a persisted roster, a scene that reads
+it, and a floor that writes it: `rescued` in the save file,
+`Progress.record_rescue()`, `Run.predecessor_index`, `Shrine._dress()`.
+§2 says so itself, [decided]: *"the game has two progress bars and only
+one of them is in the UI. The visible one is floors cleared. The invisible
+one is how many people are standing in the room you come home to."* A
+progress bar made of people is still a progress bar. Calling it art is how
+the system in it got dropped.
+
+**The ledger is now eleven delivered or changed, five dropped**, and
+**every row that belongs to floor one is delivered.** The five still
+dropped are rows 1–8's successors on floors two to four, the services the
+Shrine would sell, and §9's music — none of which is floor one.
+
+#### The flow changed, and one test expectation moved with it
+
+`menu → floor → menu` became **`menu → hall → floor → hall`**. The
+document's flow chart has one arrow out of the title screen and it goes to
+the hub.
+
+**Out of scope, taken deliberately, third dated exception after 9.0.1 and
+9.0.7.** `test_menu.gd` section C asserted that the end card offers
+`TRY AGAIN`. That card is the CLEARED card, and a cleared floor offering a
+retry is the card arguing with the game: the flow chart's arrow out of a
+purification goes home — "player returns to the Shrine; the hall has one
+more person". It now expects `TO THE SHRINE`. The retry is not deleted: it
+is what the LOST card leads with, which is the other branch of the same
+chart ("floor resets"), and section C still asserts the method exists.
+
+One assertion changed. `test_run_loop.gd` and `test_save_rules.gd` are
+untouched and green.
+
+#### The save field is additive and the version did not move
+
+`rescued` is an optional field at version **1**. A file written before it
+existed has no key, which reads as "nobody is home" and is true; a build
+written before it existed reads the key and ignores it, because it only
+ever asked for `version` and `best_guard_clear_s`.
+
+**Bumping to version 2 would have turned §3's rule 1 against this game's
+own save**: every older build would see a NEWER file and refuse to write,
+for a field that costs nothing to miss. That is rule 1 doing exactly what
+it was written to do, to the wrong file, and it is worth recording as the
+one case where the rule's cost is visible.
+
+The price is that two writers must not wipe each other, so `save_best` and
+`save_rescued` are two doors onto one private `_write()` that preserves
+whichever field the caller did not name. A second payload literal
+elsewhere in that file is how a field gets dropped on a Tuesday.
+
+One bug was caught writing it: a roster saved before the floor was ever
+cleared wrote `best_guard_clear_s: -1.0`, which the loader rejects as
+corrupt. It is `null` on disk now. That is the order the game plays in
+only if the player dies before they win, which is most players.
+
+#### Two bugs that existed only in a window
+
+Neither was visible to any of the 71 headless checks, because
+`shrine_boot.gd` returns early when headless — and that early return is
+the line that makes the hall testable at all.
+
+1. **`ShrineBoot` called `shrine.reload()`.** Children get `_ready` before
+   their parent, so it ran before the hall's `@onready` node references
+   existed and walked into a null. A green suite and a game that crashed
+   on launch.
+2. **`ShrineBoot` overwrote an injected save path.** `capture_shrine.gd`
+   runs windowed on purpose — a dummy renderer photographs nothing — and
+   hands the hall a roster of its own. Boot replaced it with the player's
+   real save, so the "after" frame of the design document's own
+   before/after figure photographed the author's save and came out
+   identical to the "before".
+
+**The lesson generalises and is written here rather than in a comment:**
+the guard that makes a feature testable is also the guard that hides it
+from the tests. §6 of this brief predicted three failure cases and none of
+them was this shape. Every run from here that adds a "ships inert, one
+node switches it on" node — the fourth of which is `ShrineBoot`, after
+`Progress.save_path`, `Overlay.pauses_on_end` and
+`CombatFeedback.hit_stop_frames` — should be launched in a window before
+it is called done.
+
+#### A second mutation survived, for the same reason as the first
+
+Seven mutations, six caught (2, 2, 7, 8, 2 and 1 checks). The survivor:
+removing the guard that makes `shrine.gd` discard a roster unless the read
+succeeded. It changes nothing, because every failing `Result` already
+carries an empty roster — the same over-determination that let run 10's
+M3 survive.
+
+Treated the same way, too: no contrived assertion, and the CONTRACT the
+guard rests on is pinned instead. Five checks assert that no failing read
+— newer, negative best, unparseable, versionless, missing — ever hands
+back a roster. Break that and those five go red before anything else does.
+
+#### What the hall does not have, stated rather than implied
+
+The blacksmith and the merchant stand in the room and sell nothing: §7.1
+is explicit that the Shrine starts with *three people*, and four empty
+places only read as empty beside occupied ones. Gold exists (§9.0.9) and
+§7.2 says the Shrine is where it is spent; that half is not built. There
+is no dialogue (§4, [proposal]) and no music that gains a voice per rescue
+(§9). The purified man does not walk there — §6 says he "walks up to the
+Shrine to wait", and here he stands where he fell and is in the hall on
+the next visit.
+
+**Three of the four places can never fill**, because three of the four
+bosses are not built. `Shrine.FACES` holds one texture and three nulls,
+and a null keeps the ghost. The hall shows 1 of 4, not 1 of 1, and that is
+the honest number.
+
+#### What is left
+
+Nothing on the design document's floor-one list. The paperwork §4 and §7
+of this brief describe — the export preset and its three commands,
+`GDD.md` into the repository with `:369`'s renderer row corrected,
+`LICENSE`, `PERFORMANCE.md`, A3's three unreferenced `.glb` files, and the
+two A10 films — is untouched and is now the next thing.

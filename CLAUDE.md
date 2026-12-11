@@ -17,6 +17,7 @@ Every fact carries the file it came from. Check them; do not trust them.
 | Guard, decision tick | behaviour tree, **every 6th physics frame = 0.100 s**; sight is a **band** — acquire `SIGHT_PX` 72, release `SIGHT_RELEASE_PX` 84 | `godot/features/enemy/guard.gd`; `git show a9:CHANGE-BRIEF.md` §4.4 |
 | **The roll (A10)** | `roll` on K / Shift. 0.300 s committed; i-frames **0.050 → 0.250**, twice `Guard.STRIKE_ACTIVE`. **They are `collision_layer`**: the player leaves layer 2, so every attacker misses without knowing the roll exists | `player.gd`'s `invulnerable`; `test_roll.gd` C, E |
 | **The chest (A10)** | `interact` on E opens it; three states, and the contents eject into the ROOM as `Loot` nodes. **There is no inventory and that is the design**, not a gap — §7.2 is [decided]. `Run.gold` counts up and has nothing to spend it on until a Shrine exists | `godot/features/chest/`; `test_chest.gd` A, F |
+| **The Shrine (A10)** | `menu` → **hall** → floor → hall. Three people, four reserved places; a cleared floor fills one. **The room is the progress bar — nothing in it prints a count**, §2 [decided]. Fixed camera, no `CanvasLayer` | `godot/features/shrine/`; `test_shrine.gd` C, E, J |
 | **How a floor is won (A10)** | purify → the key is thrown → carry it to the door. **The guard falling clears a floor only when that floor has no `FloorDoor` in it**, which `run.gd` asks the scene, not a flag | `godot/features/exit/`; `test_floor_exit.gd` G |
 
 Scenes are referenced **by node name, never by line**; `tools/check_claude_refs.py` asserts both ways.
@@ -48,8 +49,8 @@ solution, FAIL **on an assertion** (not a `SCRIPT ERROR`) on the starter.
 
 **Sweep with `ls godot/tests/*.gd`, never a remembered list** — tag `a9` shipped
 17 failing assertions in a suite nobody reran. Everything at **60**; the two trap
-suites and `test_{step_dust_state,floor_exit,roll,chest}.gd` also at **30 and
-144**; cost scripts as `60 300`; `realtime` for audio; `gpu_cost_effects.gd` is
+suites and `test_{step_dust_state,floor_exit,roll,chest,shrine}.gd` also at
+**30 and 144**; cost scripts as `60 300`; `realtime` for audio; `gpu_cost_effects.gd` is
 **windowed**. `godot` is not on PATH — `scripts/run-test.sh:69` resolves it.
 
 ### Headless facts
@@ -79,8 +80,7 @@ godot/shaders/` must print nothing after any agent session; so must
 
 **`teach/TUTORIAL.md`'s prose and `git show a9:CHANGE-BRIEF.md` §3's
 objectives are the human's own words; an agent reviews and never edits
-them.** Every prediction and `TUNING.md` verdict too; adopted suggestions
-go in `SOURCES.md`.
+them** — every prediction and `TUNING.md` verdict too. Adopted suggestions: `SOURCES.md`.
 
 ## One authority
 
@@ -110,10 +110,10 @@ Do not touch: existing collision layers and shapes, `SPEED`, `JUMP_VELOCITY`,
 `GRAVITY`, the input bindings, the trap's state machine or its timings, the
 `.glb` files (probed 2026-11-15: `skins: 0`, no animations),
 `godot/shaders/`, every A6 effect scene, `godot/assets/poses/`,
-and any test's expectations except `test_input_map.gd`'s action count. **Two
-dated exceptions, in `CHANGE-BRIEF.md` §9:** 9.0.1 widened the player's
-`Hitbox` to the drawn blade's length; 9.0.7 moved the win condition, so
-section C of `test_run_loop.gd`, A of `test_save_rules.gd` and C of
-`test_menu.gd` now clear the floor through the door. **Presentation and AI
+and any test's expectations except `test_input_map.gd`'s action count.
+**Three dated exceptions, in `CHANGE-BRIEF.md` §9:** 9.0.1 widened the
+player's `Hitbox`; 9.0.7 moved the win condition to the door, so three
+suites clear the floor in three steps; 9.0.10 sends a cleared floor home,
+so `test_menu.gd` C expects `TO THE SHRINE`, not `TRY AGAIN`. **Presentation and AI
 read game state and never write it** — A7's exception is the `swing` clip
 writing `Hitbox.monitoring`.

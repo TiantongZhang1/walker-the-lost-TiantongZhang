@@ -168,10 +168,19 @@ func _section_end_card() -> void:
 
 	_check("clearing the floor shows the card", panel.visible)
 	_check("the world is paused behind it", paused)
-	_check("the card offers a retry", primary.text == "TRY AGAIN",
+	# **A10 revision 9.0.10, and the second time this suite's expectation
+	# has moved with the game.** This is the CLEARED card, and it used to
+	# offer "TRY AGAIN" -- the card arguing with the floor you just beat.
+	# The design document's flow chart gives a cleared floor exactly one
+	# arrow and it goes home: "player returns to the Shrine; the hall has
+	# one more person." The retry still exists and is still asserted; it
+	# is what the LOST card leads with, which is the branch of the same
+	# chart that says "floor resets".
+	_check("a cleared floor leads home", primary.text == "TO THE SHRINE",
 		primary.text)
-	_check("and the retry door exists", overlay.has_method("retry"))
+	_check("the retry door still exists", overlay.has_method("retry"))
 	_check("as does the way back to the menu", overlay.has_method("to_menu"))
+	_check("and the way to the hall", overlay.has_method("to_shrine"))
 	_check("the card took focus", primary.has_focus(),
 		"focus owner: %s" % str(main.get_viewport().gui_get_focus_owner()))
 	await _close(main)

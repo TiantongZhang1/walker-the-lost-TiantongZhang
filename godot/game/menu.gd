@@ -17,7 +17,11 @@ extends Control
 ## is safe from anywhere; writing is not, which is why only `main.gd`
 ## hands out a path to write to.
 
-const ROOM_SCENE := "res://game/main.tscn"
+## **START opens the HALL, not the floor.** The design document's flow
+## chart has exactly one arrow out of the title screen and it goes to the
+## hub: `Title screen | HUB -- the Shrine | [descend] | FLOOR n`. Going
+## straight to the floor skipped the room the game is about.
+const ROOM_SCENE := "res://features/shrine/shrine.tscn"
 const SAVE_PATH := "user://the_lost_save.json"
 
 @onready var _start: Button = $Rows/Start
@@ -26,7 +30,7 @@ const SAVE_PATH := "user://the_lost_save.json"
 
 
 func _ready() -> void:
-	_start.accessibility_name = "Start the floor"
+	_start.accessibility_name = "Enter the Shrine"
 	_quit.accessibility_name = "Quit the game"
 	_start.pressed.connect(start)
 	_quit.pressed.connect(quit)

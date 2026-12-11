@@ -37,6 +37,16 @@ signal gold_changed(total: int)
 
 enum State { PLAYING, CLEARED, LOST }
 
+## [b]Which of the design document's four predecessors this floor's boss
+## is.[/b] §2: four lost adventurers, one per floor; §7.1: the Shrine shows
+## four reserved places from the first minute. `main.tscn` is floor one, so
+## this is 0 there, and it is exported rather than assumed because the
+## whole point of the Shrine is that the OTHER three places stay empty.
+##
+## It is on `Run` because clearing the floor is what rescues them, and
+## `Run` is the file that owns what clearing the floor means.
+@export var predecessor_index: int = 0
+
 ## Read by tests and by the HUD. Never written from outside this file.
 var state: State = State.PLAYING
 var frames := 0

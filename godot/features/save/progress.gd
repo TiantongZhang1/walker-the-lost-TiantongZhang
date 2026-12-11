@@ -26,6 +26,10 @@ extends Node
 ## and reads `Run.elapsed_s`. Delete it and the floor still clears.
 
 signal best_changed(best_s: float)
+## One more person is standing in the Shrine. The hall listens to the save
+## file rather than to this, because it is a different scene -- but a test
+## and a future in-floor cue can listen here.
+signal rescued_changed(rescued: Array[int])
 
 ## Set by `main.gd` in a real windowed run, and by a test that wants to
 ## write somewhere of its own. Empty means: read nothing, write nothing.
@@ -37,6 +41,9 @@ var save_path := "":
 
 ## -1.0 means "no best recorded". Read by the HUD and by tests.
 var best_s := -1.0
+## Which predecessors are home. Read by tests; the Shrine reads the FILE,
+## because it is a scene this node has never been in.
+var rescued: Array[int] = []
 ## The last thing the save layer said, verbatim. Shown in the menu and read
 ## by tests, so a failure is visible rather than swallowed.
 var last_message := "no save path set"
@@ -71,6 +78,8 @@ func _reload() -> void:
 	var result := _file.load_best()
 	last_message = result.message
 	best_s = result.best_s if result.status == SaveFile.Status.OK else -1.0
+	rescued = result.rescued.duplicate()
+	rescued_changed.emit(rescued)
 	if result.status not in [SaveFile.Status.OK, SaveFile.Status.MISSING,
 			SaveFile.Status.NO_PATH]:
 		push_warning("[save] %s" % result.message)
@@ -80,7 +89,36 @@ func _reload() -> void:
 func _on_state_changed(to: Run.State) -> void:
 	if to != Run.State.CLEARED:
 		return
+	# **The rescue is recorded before the time is.** They are two writes to
+	# one file and either can fail; the one that matters is the person. A
+	# best time is a number on a menu, and the document is explicit that
+	# the real progress bar is "how many people are standing in the room
+	# you come home to" -- so if only one write survives, it is that one.
+	record_rescue(_run.predecessor_index)
 	record_clear(_run.elapsed_s)
+
+
+## This floor's predecessor is home. Permanent: the document says
+## "Purified bosses stay purified; nobody has to be rescued twice."
+##
+## Same two guards as [method record_clear], in the same order and for the
+## same reasons: an empty path writes nothing, and a headless session
+## writes nothing even with one. `CHANGE-BRIEF.md` §6 predicted a suite
+## quietly writing to the player's real `user://` the moment a save hook
+## existed; this is a second hook and it gets the same treatment rather
+## than a new argument.
+func record_rescue(index: int) -> void:
+	if index < 0 or index >= SaveFile.PREDECESSOR_COUNT or index in rescued:
+		return
+	rescued.append(index)
+	rescued.sort()
+	rescued_changed.emit(rescued)
+	if save_path == "" or DisplayServer.get_name() == "headless":
+		return
+	var result := _file.save_rescued(rescued)
+	last_message = result.message
+	if not result.ok():
+		push_warning("[save] %s" % result.message)
 
 
 ## Public so the retry path and the tests can use the same door.

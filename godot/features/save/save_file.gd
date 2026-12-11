@@ -30,6 +30,11 @@ extends RefCounted
 
 const CURRENT_VERSION := 1
 const TMP_SUFFIX := ".tmp"
+## The design document's four predecessors, one per floor (§2, §7.1). This
+## game has floor one, so only index 0 can currently be set -- but the
+## Shrine draws FOUR reserved places from the first minute, so four is what
+## the file has to be able to hold and to refuse to exceed.
+const PREDECESSOR_COUNT := 4
 
 enum Status {
 	OK,          ## read and valid, or written
@@ -45,12 +50,17 @@ class Result:
 	extends RefCounted
 	var status: SaveFile.Status
 	var best_s: float = -1.0   ## -1.0 means "no best recorded"
+	## Which predecessors are home, sorted and deduplicated. Empty is the
+	## honest answer for every status that is not OK.
+	var rescued: Array[int] = []
 	var message := ""
 
-	func _init(p_status: SaveFile.Status, p_best := -1.0, p_message := "") -> void:
+	func _init(p_status: SaveFile.Status, p_best := -1.0, p_message := "",
+			p_rescued: Array[int] = []) -> void:
 		status = p_status
 		best_s = p_best
 		message = p_message
+		rescued = p_rescued
 
 	func ok() -> bool:
 		return status == SaveFile.Status.OK
@@ -104,9 +114,21 @@ func load_best() -> Result:
 			% [int(version), CURRENT_VERSION])
 
 	# RULE 2: everything else is checked before anything is handed back.
+	# **`rescued` is additive and the version did NOT move.** A file
+	# written before this field existed has no key, which reads as "nobody
+	# is home" and is true. A build written before this field existed reads
+	# the key and ignores it, because it only ever asked for `version` and
+	# `best_guard_clear_s`. Bumping to version 2 would have made every
+	# older build treat this file as NEWER and refuse to write -- rule 1
+	# turned against its own save for a field that costs nothing to miss.
+	var roster := _read_rescued(parsed)
+	if roster.message != "":
+		return Result.new(Status.CORRUPT, -1.0, roster.message)
+
 	var best: Variant = parsed.get("best_guard_clear_s")
 	if best == null:
-		return Result.new(Status.OK, -1.0, "no best recorded yet")
+		return Result.new(Status.OK, -1.0, "no best recorded yet",
+			roster.list)
 	if typeof(best) != TYPE_FLOAT and typeof(best) != TYPE_INT:
 		return Result.new(Status.CORRUPT, -1.0,
 			"best_guard_clear_s is not a number")
@@ -114,27 +136,89 @@ func load_best() -> Result:
 		return Result.new(Status.CORRUPT, -1.0,
 			"best_guard_clear_s is %s" % str(best))
 
-	return Result.new(Status.OK, float(best))
+	return Result.new(Status.OK, float(best), "", roster.list)
+
+
+## RULE 2 again: the roster is checked completely before anything is handed
+## back. Returns `{list, message}`; a non-empty message means CORRUPT.
+##
+## Duplicates and order are NOT errors -- they are normalised. "Rescued
+## twice" is not a contradiction about the world, and the document says so
+## itself: "Purified bosses stay purified; nobody has to be rescued twice."
+## An index that does not name one of the four IS an error, because
+## something wrote a predecessor this game does not have.
+func _read_rescued(parsed: Dictionary) -> Dictionary:
+	var raw: Variant = parsed.get("rescued")
+	if raw == null:
+		return {"list": [] as Array[int], "message": ""}
+	if typeof(raw) != TYPE_ARRAY:
+		return {"list": [] as Array[int], "message": "rescued is not a list"}
+	var out: Array[int] = []
+	for entry: Variant in (raw as Array):
+		if typeof(entry) != TYPE_FLOAT and typeof(entry) != TYPE_INT:
+			return {"list": [] as Array[int],
+				"message": "rescued holds %s, which is not a number"
+					% str(entry)}
+		var index := int(entry)
+		if index < 0 or index >= PREDECESSOR_COUNT:
+			return {"list": [] as Array[int],
+				"message": "rescued holds predecessor %d; there are %d"
+					% [index, PREDECESSOR_COUNT]}
+		if index not in out:
+			out.append(index)
+	out.sort()
+	return {"list": out, "message": ""}
 
 
 ## Rules 1, 3 and 4. Refuses to write over a newer file even though the
 ## caller asked, because "whatever else changed" includes the caller being
 ## sure.
 func save_best(best_s: float) -> Result:
+	return _write(best_s, null)
+
+
+## The other half of the same file. A rescue is permanent -- "Purified
+## bosses stay purified" -- so this never removes anyone; it merges.
+##
+## [b]Neither door may wipe the other's field.[/b] `save_best` preserves
+## the roster and `save_rescued` preserves the best, both by reading the
+## file first. That is the whole reason there is one private writer and not
+## two public ones: a second payload literal somewhere else in this file is
+## how a field gets dropped on a Tuesday.
+func save_rescued(rescued: Array[int]) -> Result:
+	return _write(null, rescued)
+
+
+## `best_s` or `rescued` may be null, meaning "keep whatever is on disk".
+func _write(best_s: Variant, rescued: Variant) -> Result:
 	if path == "":
 		return Result.new(Status.NO_PATH, -1.0,
 			"no save path was set, so nothing was written")
 
 	# RULE 1 again, on the way OUT. A file that appeared since the game
 	# started -- a second copy of the game, a cloud sync -- is still newer.
-	if FileAccess.file_exists(path):
-		var existing := load_best()
-		if existing.status == Status.NEWER:
-			return Result.new(Status.NEWER, -1.0, existing.message)
+	var existing := load_best()
+	if existing.status == Status.NEWER:
+		return Result.new(Status.NEWER, -1.0, existing.message)
 
+	var keep_best: float = existing.best_s if best_s == null else float(best_s)
+	var keep_roster: Array[int] = existing.rescued.duplicate()
+	if rescued != null:
+		for index: int in (rescued as Array[int]):
+			if index >= 0 and index < PREDECESSOR_COUNT and index not in keep_roster:
+				keep_roster.append(index)
+		keep_roster.sort()
+
+	# **`null`, not -1.0.** "No best recorded" is -1.0 in memory and `null`
+	# on disk, and the loader rejects a negative number as corrupt -- so a
+	# roster saved before the floor was ever cleared would have written a
+	# file this build then refuses to read. Found by writing the rescue
+	# path before the clear path, which is the order the game plays in only
+	# if the player dies first.
 	var payload := {
 		"version": CURRENT_VERSION,
-		"best_guard_clear_s": best_s,
+		"best_guard_clear_s": null if keep_best < 0.0 else keep_best,
+		"rescued": keep_roster,
 		"written_at": Time.get_datetime_string_from_system(true),
 	}
 
@@ -153,4 +237,4 @@ func save_best(best_s: float) -> Result:
 		return Result.new(Status.UNWRITABLE, -1.0,
 			"wrote %s but could not rename it over %s (error %d)"
 			% [tmp, path, err])
-	return Result.new(Status.OK, best_s)
+	return Result.new(Status.OK, keep_best, "", keep_roster)

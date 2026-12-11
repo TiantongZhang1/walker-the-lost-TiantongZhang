@@ -5,6 +5,170 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 12 — the Shrine: the room the game is about · 2026-11-29
+
+Runs 9, 10 and 11 built the floor's ending, the roll and the chest. This
+is the last item on the design document's floor-one list, and it is the
+one the document is least ambiguous about:
+
+> §2, [decided]: "the game has two progress bars and only one of them is
+> in the UI. The visible one is floors cleared. **The invisible one is how
+> many people are standing in the room you come home to.**"
+>
+> §7.1: "The Shrine starts with three people and four grey outlines...
+> **The player is playing to walk back into a room that has changed.**"
+>
+> §8: "The hall is drawn from **one fixed camera position that never
+> changes for the whole game**, so the only thing that differs between
+> visits is the number of people standing in it."
+
+### The flow changed, which it had to
+
+`menu → floor → menu` became `menu → hall → floor → hall`. The document's
+flow chart has exactly one arrow out of the title screen and it goes to
+the hub; going straight to the floor skipped the room the game is about.
+
+| | Before | After |
+|---|---|---|
+| `menu.gd` START | `main.tscn` | `shrine.tscn` |
+| cleared card | TRY AGAIN / QUIT TO MENU | **TO THE SHRINE** / QUIT TO MENU |
+| lost card | TRY AGAIN / QUIT TO MENU | TRY AGAIN / **TO THE SHRINE** |
+
+A cleared floor offering "TRY AGAIN" was the card arguing with the game.
+The flow chart gives each ending its own arrow — "player dies → soul
+returns to the Shrine, all gold lost, floor resets" and "boss purified →
+... → player returns to the Shrine; the hall has one more person" — so
+LOST keeps the retry and offers the hall underneath it.
+
+### The files
+
+| File | What |
+|---|---|
+| `tools/make_shrine_sprites.py` | **new.** goddess, blacksmith, merchant, outline, altar — all asserted onto the same floor row |
+| `godot/features/shrine/shrine.gd` / `.tscn` | **new.** The hall: fixed camera, three people, four places, a stair |
+| `godot/features/shrine/shrine_boot.gd` | **new.** Hands the hall its save path in a windowed run, and only if nobody already has |
+| `godot/features/save/save_file.gd` | `rescued`, additive, version unmoved; `save_rescued()` beside `save_best()` |
+| `godot/features/save/progress.gd` | `record_rescue()`, same two guards as `record_clear()` |
+| `godot/features/run/run.gd` | `@export predecessor_index` — which of the four this floor's boss is |
+| `godot/features/ui/overlay.gd` | `to_shrine()`, and `_doors_for()` so the two endings stop offering the same two doors |
+| `godot/game/menu.gd` | START opens the hall |
+| `godot/tests/capture_shrine.gd` | **new.** §8's own before/after figure, taken from the running game |
+
+### The version did NOT move, and that is the decision in this run
+
+`rescued` is an **additive optional field at version 1**. A file written
+before it existed has no key, which reads as "nobody is home" and is true.
+A build written before it existed reads the key and ignores it, because it
+only ever asked for `version` and `best_guard_clear_s`.
+
+Bumping to version 2 would have turned rule 1 against this game's own
+save: every older build would see a NEWER file and refuse to write, for a
+field that costs nothing to miss. Section H asserts the whole thing —
+including that a pre-roster save still loads, with its best intact.
+
+The cost is that **two writers must not wipe each other**, so there is one
+private `_write()` and two public doors that each preserve the other's
+field. A second payload literal elsewhere in that file is how a field gets
+dropped on a Tuesday.
+
+### Two bugs that only existed in a window
+
+Both were found by actually launching the game, and **neither was visible
+to any of the 71 headless checks** — because `shrine_boot.gd` returns
+early when headless, which is the line that makes the hall testable.
+
+1. **`ShrineBoot` called `shrine.reload()`.** Children get `_ready` before
+   their parent, so it ran before the hall's `@onready` references to
+   `Places`, `Stair` and `Prompt` existed, and walked into a null. Green
+   suite, game crashes on launch. Setting the path is enough: the hall's
+   own `_ready` runs next and reads it — which is also exactly the order
+   `test_shrine.gd` builds every hall in.
+2. **`ShrineBoot` overwrote an injected path.** `capture_shrine.gd` runs
+   windowed on purpose and hands the hall a roster of its own; boot
+   replaced it with the player's real save, so the "after" frame of the
+   document's before/after figure quietly photographed the author's save
+   and came out identical to the "before". Inert by default means inert
+   for anyone holding the switch, not just for tests.
+
+The lesson is one line long and it belongs here: **the guard that makes a
+feature testable is also the guard that hides it from the tests.**
+
+### Mutation testing: seven breaks, six caught, one survived
+
+| Mutation | Result |
+|---|---|
+| every place shows a person | 2 checks (B, C) |
+| every place stays a ghost | 2 checks (C) |
+| `save_best` drops the roster | 7 checks (C, H) |
+| no best written as `-1.0` instead of `null` | 8 checks (C, H) |
+| the stair is everywhere | 2 checks (G) |
+| an out-of-range predecessor is ignored | 1 check (H) |
+| **an unreadable save is trusted** | **SURVIVED** |
+
+The survivor is honest and it is the same shape as run 10's: the guard is
+**over-determined**. `shrine.gd` discards the roster unless the status is
+OK, and every failing `Result` already carries an empty roster, so the
+hall is empty either way. Rather than contrive an assertion, the CONTRACT
+the guard leans on is pinned instead — five checks that no failing read
+(newer, negative best, unparseable, versionless, missing) ever hands back
+a roster. Break that and the guard starts mattering, and those five go red
+first. Written into the test's own comment.
+
+### What the hall does not have
+
+- **No blacksmith or merchant service.** Both stand in the room, because
+  §7.1 is explicit that it starts with *three people*, and the four empty
+  places only read as empty next to occupied ones. Neither sells anything:
+  gold exists (run 11) and the Shrine is where §7.2 says it is spent, and
+  that half is not built.
+- **No dialogue.** §4 lists a dialogue box for hub NPCs as [proposal].
+- **No music that gains a voice per rescue** (§9).
+- **The purified man does not walk there.** §6 says he "walks up to the
+  Shrine to wait"; here he stands where he fell and is in the hall on your
+  next visit. The walk is not animated.
+- **Three of the four places can never fill**, because three of the four
+  bosses are not built. `Shrine.FACES` has one texture and three nulls,
+  and a null keeps the ghost — which is correct, and is why the hall shows
+  1 of 4 rather than 1 of 1.
+
+### Tests to rerun before changing anything
+
+```bash
+./scripts/run-test.sh test_shrine.gd 60     # 71 checks; also 30 and 144
+./scripts/run-test.sh test_menu.gd 60       # 22 — the end card moved
+./scripts/run-test.sh test_save_rules.gd 60 # 24 — unedited, and still green
+./scripts/run-test.sh test_run_loop.gd 60   # 16
+./scripts/run-test.sh test_chest.gd 60      # 64; also 30 and 144
+python -I tools/make_shrine_sprites.py      # redraws and re-asserts the art
+python -I tools/check_claude_refs.py        # 64 assertions, 0 problems
+```
+
+And, because this run proved it is not optional, **a windowed launch**:
+
+```bash
+"../Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64.exe" --path godot --quit-after 200
+"../Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64.exe" --path godot --script res://tests/capture_shrine.gd --quit-after 600
+```
+
+Full sweep at the end of this run: **1682 assertions over 40 runs, 0
+failures** — 1044 across 26 suites at 60, plus 638 from the seven
+rate-swept suites at 30 and 144. Still red and all pre-existing, unchanged
+since run 9: `test_keyboard.gd` (preloads a walker-ninja file),
+`capture_particles.gd` and `capture_shader.gd` ("resources still in use at
+exit"), `gpu_cost_effects.gd` and `capture_shrine.gd` (both refuse
+headless on purpose), `route_driver.gd` (not a SceneTree script).
+
+### What the design document asks for on floor one, and does not have
+
+**Nothing.** Rows 9 to 15 of `CHANGE-BRIEF.md` §5's ledger are delivered.
+What is left on the document's list belongs to floors two, three and four,
+to the services the Shrine would sell, and to §9's music. The paperwork
+the author deferred — the export preset, `GDD.md` into the repository,
+`LICENSE`, `PERFORMANCE.md`, the two films — is still waiting, and is
+now the next thing.
+
+---
+
 ## Run 11 — the chest, and the second ledger reason that was false · 2026-11-29
 
 Run 9 gave the floor an ending; run 10 gave the player a way out of a hit.
