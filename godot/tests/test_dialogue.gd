@@ -225,58 +225,90 @@ func _section_script() -> void:
 
 
 ## -------------------------------------------------------------- B
-## §7.1: "The player is playing to walk back into a room that has
-## changed." The room changes by one sprite; the people in it change by
-## what they say about it.
+## Two things the author asked for in one sentence, and they pull in
+## opposite directions: the FIRST conversation has to introduce these
+## people and the game, and after that the script may only change when
+## somebody new comes home from a floor nobody had reached.
 func _section_changes() -> void:
 	var nobody: Array[int] = []
-	var first: Array[int] = [0]
-	var all_four: Array[int] = [0, 1, 2, 3]
+	var one: Array[int] = [0]
+	var two: Array[int] = [0, 1]
+	var three: Array[int] = [0, 1, 2]
+	var four: Array[int] = [0, 1, 2, 3]
 
-	var g_before := DialogueLines.lines_for("goddess", nobody)
-	var g_after := DialogueLines.lines_for("goddess", first)
-	var g_full := DialogueLines.lines_for("goddess", all_four)
-	_check("the goddess says something different once one is home",
-		g_before != g_after)
-	_check("and different again when the hall is full", g_after != g_full)
-	_check("she names the one who came back",
-		"Oren" in "\n".join(g_after) or "OREN" in "\n".join(g_after))
-
-	var b_before := DialogueLines.lines_for("blacksmith", nobody)
-	var b_after := DialogueLines.lines_for("blacksmith", first)
-	_check("the blacksmith's forge is cold before anybody is home",
-		b_before != b_after)
-
-	# Keyed on WHO, not on HOW MANY: he made the first one's sword, so a
-	# hall holding somebody else does not get the sword line.
-	var third: Array[int] = [2]
-	var b_other := DialogueLines.lines_for("blacksmith", third)
-	_check("and he does not mention a sword he did not make",
-		b_other != b_after and b_other != b_before)
-	_note("one person home, two different scripts -- the key is who, not how many")
-
-	var m_before := DialogueLines.lines_for("merchant", nobody)
-	var m_after := DialogueLines.lines_for("merchant", first)
-	_check("the merchant's shelves are bare either way but he says so differently",
-		m_before != m_after)
-
+	# The depth is the only thing the script branches on, and §3's descent
+	# gate is why that is the same as "who arrived last".
+	_check("an empty hall is nobody deep", DialogueLines.newest_home(nobody) == -1,
+		"%d" % DialogueLines.newest_home(nobody))
+	_check("the deepest rescue is the one the hall is keyed on",
+		DialogueLines.newest_home(two) == 1 and DialogueLines.newest_home(four) == 3)
+	_check("an index outside the four is not somebody",
+		DialogueLines.newest_home([9] as Array[int]) == -1,
+		"%d" % DialogueLines.newest_home([9] as Array[int]))
 	_check("all_home is membership, not a count",
-		DialogueLines.all_home(all_four)
+		DialogueLines.all_home(four)
 		and not DialogueLines.all_home([0, 0, 0, 0] as Array[int]))
+
+	# Each of the four changes all three residents, once.
+	for id in ["goddess", "blacksmith", "merchant"]:
+		var scripts: Array = []
+		for roster in [nobody, one, two, three, four]:
+			var typed: Array[int] = []
+			typed.assign(roster)
+			scripts.append("\u0001".join(DialogueLines.lines_for(id, typed)))
+		var distinct := {}
+		for text in scripts:
+			distinct[text] = true
+		_check("the %s has five different conversations, one per arrival" % id,
+			distinct.size() == 5, "%d distinct" % distinct.size())
+
+	# The first one is the introduction, and it is the only place this
+	# game explains itself: §8 is [decided] that the UI says nothing.
+	var intro := DialogueLines.lines_for("goddess", nobody)
+	var after_oren := DialogueLines.lines_for("goddess", one)
+	_check("the goddess's first conversation is the longest one she has",
+		intro.size() > after_oren.size(),
+		"%d against %d" % [intro.size(), after_oren.size()])
+	for word in ["miasma", "four floors", "catch you when you die"]:
+		_check("and it explains '%s'" % word, word in "\n".join(intro))
+	var smith_intro := "\n".join(DialogueLines.lines_for("blacksmith", nobody))
+	for name in DialogueLines.PREDECESSOR_NAMES:
+		_check("the blacksmith's first conversation names %s" % name,
+			name.capitalize() in smith_intro)
+	_note("nobody is home, and between them the three of them have told the whole premise")
+
+	# After that she notices the person, by name, one at a time.
+	for i in 4:
+		var roster: Array[int] = []
+		for k in i + 1:
+			roster.append(k)
+		var said := "\n".join(DialogueLines.lines_for("goddess", roster))
+		var who: String = DialogueLines.PREDECESSOR_NAMES[i].capitalize()
+		_check("with %s newly home the goddess talks about %s" % [who, who],
+			who in said, said.split("\n")[0])
+
+	# Keyed on depth, not on the set: a roster that only reaches the third
+	# floor says the same thing however it got there. Unreachable in the
+	# real game -- the gate forbids it -- and asserted so that the rule is
+	# a rule rather than an accident of which rosters got tried.
+	_check("the script follows the deepest arrival and nothing else",
+		DialogueLines.lines_for("goddess", [2] as Array[int])
+			== DialogueLines.lines_for("goddess", three))
 
 	# The hall reads the file, so the same change has to survive the trip.
 	_wipe()
-	SaveFile.new(TEST_SAVE).save_rescued(first)
+	SaveFile.new(TEST_SAVE).save_rescued(one)
 	var hall := await _open(TEST_SAVE)
 	var goddess := _talker(hall, "goddess")
 	hall.talk_to(goddess)
-	var said := hall.dialogue().current_line()
-	_check("the hall opens the AFTER script, having read the file",
-		said == g_after[0], said)
+	var line := hall.dialogue().current_line()
+	_check("the hall opens the script for the roster it read",
+		line == after_oren[0], line)
 	_check("and the box knows who is talking",
 		hall.dialogue().speaker() == DialogueLines.display_name("goddess"),
 		hall.dialogue().speaker())
 	await _close(hall)
+	_wipe()
 
 
 ## -------------------------------------------------------------- C

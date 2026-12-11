@@ -211,18 +211,30 @@ the three-trap room. Clearing the floor sends you back to the hall with one
 more person standing in it, which is the whole of what the game is about.
 
 **Everybody in the hall talks.** Stand next to the goddess, the blacksmith,
-the merchant or anybody you have brought home and press **E**. What they say
-changes with **who** is standing in the room — never with how many. The
-design document's §2 is explicit that the room is the game's only progress
-readout, so no line of dialogue anywhere in the game contains a digit, and
-`test_dialogue.gd` asks all seven speakers what they say in all sixteen
-possible states of the roster and fails if one of them does.
+the merchant or anybody you have brought home and press **E**.
 
-> The four predecessors' names — OREN, VASHTI, CALDER, ISOLDE — and every
-> word they say are **Claude's [proposal]**, not the author's. The design
-> document names nobody. They live in one array in
+**On a save with nobody rescued they introduce themselves and the game** —
+what the miasma did, who the four were, why hitting a boss is a rescue, and
+why the forge is cold and the shelves are bare. That first conversation is
+the only place the game explains itself: §8 of the design document is
+[decided] that the UI says nothing, not even a floor number.
+
+After that, **each predecessor you bring home changes what all three of them
+say, once.** What changes is keyed on **who** came back — never on how many.
+§2 is explicit that the room itself is the game's only progress readout, so
+no line of dialogue anywhere contains a digit, and `test_dialogue.gd` asks
+all seven speakers what they say in all sixteen possible states of the
+roster and fails if one of them does.
+
+> You will only see the introductions on a fresh save. If `rescued` in
+> `the_lost_save.json` already has somebody in it, the hall is correctly
+> showing you the second visit.
+
+> The four predecessors' names — OREN, VASHTI, CALDER, ISOLDE — their trades,
+> and every word they say are **Claude's [proposal]**, not the author's. The
+> design document names nobody. They live in
 > `godot/features/dialogue/dialogue_lines.gd` and changing them is editing
-> that array.
+> that one file.
 
 ### Controls
 

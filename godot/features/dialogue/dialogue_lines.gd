@@ -10,16 +10,33 @@ extends RefCounted
 ## [proposal]. So this file is the weight, and `dialogue_box.gd` is the
 ## furniture it sits on.
 ##
+## [b]The first conversation is an introduction.[/b] With nobody rescued,
+## a player is meeting these three for the first time and has read no
+## design document: the goddess explains what the miasma did, who went
+## down, and why hitting them is a rescue; the blacksmith explains that he
+## armed all four of them, which is why his forge is cold; the merchant
+## explains that gold is earned below and spent here. The game has no
+## other place to say any of that -- §8 is [decided] that there is no
+## floor number on screen and the UI stays out of the way.
+##
+## [b]After that, the script is keyed on HOW DEEP the rescues have got.[/b]
+## §3's flow chart gates each descent on the key from the floor above, so
+## the four are always rescued in floor order and the deepest index in the
+## roster is also the most recent arrival. Each of the four therefore
+## changes what all three residents say, once -- which is the author's
+## instruction for this run, in their words: the dialogue changes when
+## somebody new comes home from a different floor, and not before.
+##
 ## [b]The one rule: a line may react to WHO is home. No line may report
 ## HOW MANY.[/b]
 ##
 ## §2 is [decided] twice over -- "two progress bars and only one of them
 ## is in the UI... the invisible one is how many people are standing in
 ## the room you come home to" -- and the obvious way to break it is not a
-## label. It is the goddess helpfully saying "three of them are still
-## down there". That turns the room back into a counter with extra steps.
-## So the goddess notices [i]Oren[/i], the blacksmith notices [i]the sword
-## he made[/i], and nobody tallies.
+## label. It is the goddess helpfully saying "three of them are still down
+## there". That turns the room back into a counter with extra steps. So
+## she names Oren, the blacksmith names the sword he made, the merchant
+## names what somebody asked him for, and nobody tallies.
 ##
 ## The one thing a line may count is the story's own premise -- four went
 ## down, and that number never changes, so saying it reports nothing about
@@ -28,12 +45,12 @@ extends RefCounted
 ## which is the same scan `test_shrine.gd` section E runs over the hall's
 ## labels.
 ##
-## [b]The four names are [proposal] and they are the author's to
-## overwrite.[/b] The design document names nobody -- §6 says only "a
-## named predecessor", and §7.4's floor table names themes, not people.
-## Four blanks read worse than four placeholders, so there are placeholders
-## here, in one array, flagged. Changing them is editing this constant and
-## nothing else.
+## [b]The four names, their trades and every word they say are [proposal]
+## and they are the author's to overwrite.[/b] The design document names
+## nobody -- §6 says only "a named predecessor", and §7.4's floor table
+## names themes, not people. The trades are read off §7.4's own hazards so
+## that each predecessor belongs to the floor that took them: still water,
+## moving ground, bad sightlines, a temple that looks safe.
 
 ## Four predecessors, in floor order: Flooded Dungeon, Lava, Ruined
 ## Churches, Temple. **[proposal] -- invented here, not in the GDD.**
@@ -76,6 +93,20 @@ static func predecessor_index(id: String) -> int:
 	return tail.to_int()
 
 
+## The deepest predecessor who is home, or -1 for an empty hall. This is
+## the one number this file branches on, and it is a floor index rather
+## than a head count: §3's descent gate means the four arrive in order, so
+## "the deepest one home" and "the one who just got home" are the same
+## person. The roster on disk is a sorted set with no arrival order in it,
+## which is why the depth is the thing that can be asked.
+static func newest_home(rescued: Array[int]) -> int:
+	var deepest := -1
+	for i in rescued:
+		if i > deepest and i < PREDECESSOR_NAMES.size():
+			deepest = i
+	return deepest
+
+
 ## True when every one of the four is standing in the hall. Membership,
 ## not a tally -- see the header.
 static func all_home(rescued: Array[int]) -> bool:
@@ -89,13 +120,14 @@ static func all_home(rescued: Array[int]) -> bool:
 ## a speaker with nothing to say is a speaker the player walks up to and
 ## gets silence from, which reads as a bug.
 static func lines_for(id: String, rescued: Array[int]) -> PackedStringArray:
+	var deep := newest_home(rescued)
 	match id:
 		"goddess":
-			return _goddess(rescued)
+			return _goddess(deep)
 		"blacksmith":
-			return _blacksmith(rescued)
+			return _blacksmith(deep)
 		"merchant":
-			return _merchant(rescued)
+			return _merchant(deep)
 	var index := predecessor_index(id)
 	if index >= 0 and index < PREDECESSOR_NAMES.size():
 		return _predecessor(index)
@@ -103,26 +135,46 @@ static func lines_for(id: String, rescued: Array[int]) -> PackedStringArray:
 
 
 ## She is the reason the player respawns at all -- §7.5, [decided]: "The
-## goddess's protection is the in-fiction reason the player respawns."
+## goddess's protection is the in-fiction reason the player respawns." So
+## the empty-hall script is hers to carry: it is the only place the game
+## explains the miasma, the four, and what a boss fight in this game is
+## actually for.
+##
 ## She is also the one character who would obviously say the number, which
 ## is why she is the one this file is careful about.
-static func _goddess(rescued: Array[int]) -> PackedStringArray:
-	if all_home(rescued):
-		return PackedStringArray([
-			"The hall is full.",
-			"There is nothing left below you but the thing that emptied it.",
-			"Go down one more time. I will not need to bring you back.",
-		])
-	if 0 in rescued:
-		return PackedStringArray([
-			"Oren is standing behind you. He does not remember the water.",
-			"That is one door that will not have to be held again.",
-			"The others are still holding doors of their own. Go down.",
-		])
+static func _goddess(deep: int) -> PackedStringArray:
+	match deep:
+		0:
+			return PackedStringArray([
+				"Oren is behind you. He has not said much since he came up, but he is standing, and he is himself.",
+				"That is what is underneath every one of them. Hold onto it when the next one is swinging at you.",
+				"The others are further down than he was. Go down, and keep going down.",
+			])
+		1:
+			return PackedStringArray([
+				"Vashti came up through the heat and did not speak for a day.",
+				"She is talking to Oren now. I had not thought about what it would be like for the two of them to meet again.",
+				"Below her the floors stop being rooms and start being drops. Mind your footing.",
+			])
+		2:
+			return PackedStringArray([
+				"Calder will not come near the altar fire. He says he has had enough of coloured light to last him.",
+				"There is one floor under his, and it is the one all of this came out of.",
+				"The temple is the only place down there that still looks like it was ever loved. Do not believe it.",
+			])
+		3:
+			return PackedStringArray([
+				"The hall is full.",
+				"Isolde went down first and came back last. She will not tell me what she found, and I have stopped asking her.",
+				"There is nothing left below you but the thing that emptied this place. Go. I will not need to bring you back.",
+			])
 	return PackedStringArray([
-		"You are the fifth to walk in here.",
-		"Four went down before you. The dark kept all of them.",
-		"I cannot follow you down. I can only bring you back up.",
+		"I am what is left of the god this shrine was built for. Not much. Enough to open my eyes when somebody walks in.",
+		"Below us are four floors, and a miasma that came up through all of them. It does not kill. It is worse than that.",
+		"It takes a person and leaves the shape of one, walking around, holding whatever they were holding.",
+		"Four went down before you: a guard, a digger, a bellringer, a priest. Every one of them is still down there.",
+		"I cannot follow you. All I can do is catch you when you die, and put you back on your feet in this room.",
+		"So go down. Hit them until they remember who they are, and bring them home to me. That is the whole of it.",
 	])
 
 
@@ -131,40 +183,71 @@ static func _goddess(rescued: Array[int]) -> PackedStringArray:
 ## so plainly, and `Run.gold` has had nothing to buy since §9.0.9. So the
 ## blacksmith says it himself, in fiction. An empty shop the game explains
 ## is a cold forge; an empty shop the game ignores is a missing feature.
-static func _blacksmith(rescued: Array[int]) -> PackedStringArray:
-	# He made the first one's sword, so he notices the first one by name.
-	# Keyed on membership, not on the roster's size: if somebody else is
-	# home and Oren is not, the sword line would be a lie.
-	if 0 in rescued:
-		return PackedStringArray([
-			"He came back up carrying a sword I made.",
-			"I have started cleaning the anvil. That is all, so far.",
-			"Come back when there is more of us than there is of the dark.",
-		])
-	if not rescued.is_empty():
-		return PackedStringArray([
-			"Somebody walked back in here on their own feet. That is new.",
-			"The anvil is still cold. Give me a reason and I will light it.",
-		])
+static func _blacksmith(deep: int) -> PackedStringArray:
+	match deep:
+		0:
+			return PackedStringArray([
+				"He came back up carrying a sword I made.",
+				"Twenty years old, that blade, and the water did not eat it.",
+				"I have started cleaning the anvil. That is all, so far.",
+			])
+		1:
+			return PackedStringArray([
+				"Vashti brought her picks back. One of them.",
+				"The other is somewhere in the basalt and I am welcome to go and fetch it myself, she says.",
+				"The coals are lit. I am not selling yet. I am remembering how.",
+			])
+		2:
+			return PackedStringArray([
+				"Calder's hook came back bent into a shape I did not put in it. He will not say what bent it.",
+				"Give me a little longer. I am closer to being a smith again than I have been in years.",
+			])
+		3:
+			return PackedStringArray([
+				"All four of them, and all four of my pieces, in one room. I have not had a day like this since before the mist.",
+				"Whatever is under us -- I would like to have made the thing that goes down to meet it.",
+			])
 	return PackedStringArray([
-		"My forge went cold the night the last of them went down.",
-		"There is nothing on the rack and I will not pretend otherwise.",
+		"You will be the fifth person I arm. I would rather you were the first I ever armed twice.",
+		"Oren's sword, Vashti's picks, Calder's hook, Isolde's staff. All off this anvil, and all of them still down there.",
+		"So the forge is cold, there is nothing on the rack, and I will not stand here and pretend otherwise.",
 		"Bring one of them home and I will find out what my hands still know.",
 	])
 
 
 ## The same honesty on the other side of the hall. §7.2, [decided]: gold
-## "is only earned in the dungeon and only spent in the Shrine."
-static func _merchant(rescued: Array[int]) -> PackedStringArray:
-	if not rescued.is_empty():
-		return PackedStringArray([
-			"One more face in the hall. I counted the shelves twice today.",
-			"Still nothing on them. But a hall with people in it is worth stocking.",
-		])
+## "is only earned in the dungeon and only spent in the Shrine" -- and the
+## spending half does not exist, so he is the one who has to say it.
+static func _merchant(deep: int) -> PackedStringArray:
+	match deep:
+		0:
+			return PackedStringArray([
+				"The quiet one with the sword. He has not bought anything.",
+				"But he looked at the shelves, which is more than anybody has done in a very long time.",
+				"Keep bringing them up. Shelves follow people.",
+			])
+		1:
+			return PackedStringArray([
+				"Two of them against that wall, arguing about rope. Rope! I could get rope.",
+				"I am thinking about stock again, and that is your doing, not mine.",
+			])
+		2:
+			return PackedStringArray([
+				"The bellringer asked me for a lamp today. Asked. Like a customer.",
+				"I had to tell him no, and it was the best no I have given in years.",
+				"One more.",
+			])
+		3:
+			return PackedStringArray([
+				"All of them, and you.",
+				"I have a list now. It is long, and none of it is in my hands yet, but it is a list, and last week it was not.",
+				"Come back up. There will be something on these shelves.",
+			])
 	return PackedStringArray([
-		"You have been picking gold up down there. I can tell.",
-		"There is nothing here to spend it on. My shelves are bare.",
-		"Hold onto it. It does not weigh anything.",
+		"A customer. I had begun to think the word had gone out of use.",
+		"There is gold down there -- in the chests, on the floor, in the mud. Pick up every piece of it.",
+		"You cannot spend it on the way down. Only here. That is not a rule I made, it is just how far my legs go.",
+		"And my shelves are bare, so for now it is a weight that weighs nothing. Carry it anyway. Habits outlive shops.",
 	])
 
 
@@ -172,30 +255,33 @@ static func _merchant(rescued: Array[int]) -> PackedStringArray:
 ## -- the monster becomes the person again." §9: "The game does not play a
 ## victory fanfare over a person waking up." Neither does the person.
 ##
-## Each of the four remembers their own floor's hazard and nothing else,
-## because that is the last thing that was true for them. **[proposal] --
-## the hazards are §7.4's, the words are not the author's.**
+## Each of the four introduces themselves and remembers their own floor's
+## hazard, because that is the last thing that was true for them. The
+## hazards are §7.4's; **the trades and the words are [proposal].**
 static func _predecessor(index: int) -> PackedStringArray:
 	match index:
 		0:
 			return PackedStringArray([
-				"I was holding a door.",
-				"I do not remember what was on the other side of it.",
+				"Oren. I held the first door.",
+				"I do not remember what was on the other side of it. I remember the water. Up to here. For years.",
 				"You hit me very hard. Thank you.",
 			])
 		1:
 			return PackedStringArray([
-				"The floor was always moving down there.",
-				"I stopped trusting it a long time before I stopped standing on it.",
+				"Vashti. I went down to find him and I got two floors.",
+				"The ground moves down there. I stopped trusting it a long time before I stopped standing on it.",
+				"Do not stand still. That is all the advice I have.",
 			])
 		2:
 			return PackedStringArray([
-				"I kept to the high windows. It felt safer up there.",
-				"You cannot see what is standing under a high window.",
+				"Calder. I rang the bells here, back when there was a here.",
+				"I kept to the high windows because it felt safer up there. You cannot see what is standing under a high window.",
+				"Look down more than you want to.",
 			])
 		3:
 			return PackedStringArray([
-				"It was bright in there. Clean.",
-				"I thought that meant somebody was still looking after it.",
+				"Isolde. I was the first one down.",
+				"It was bright in there. Clean. I thought that meant somebody was still looking after the place.",
+				"Somebody is. That is the problem.",
 			])
 	return PackedStringArray()

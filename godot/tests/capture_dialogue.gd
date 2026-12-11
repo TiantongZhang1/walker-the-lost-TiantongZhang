@@ -36,14 +36,20 @@ func _init() -> void:
 	DirAccess.make_dir_recursive_absolute(
 		ProjectSettings.globalize_path(OUT_DIR))
 
+	# The first visit: nobody is home, and these three are the only place
+	# the game explains itself. Both frames come from the longest line of
+	# each introduction, because a box that clips is a box that clips on
+	# the longest line and nowhere else.
 	if FileAccess.file_exists(ROSTER):
 		DirAccess.remove_absolute(ROSTER)
-	await _shot("dialogue-blacksmith.png", ROSTER, "blacksmith", 0)
+	await _shot("dialogue-intro-goddess.png", ROSTER, "goddess", 1)
+	await _shot("dialogue-intro-blacksmith.png", ROSTER, "blacksmith", 1)
 
+	# And the second visit, after floor one.
 	var first: Array[int] = [0]
 	SaveFile.new(ROSTER).save_rescued(first)
-	await _shot("dialogue-goddess.png", ROSTER, "goddess", 0)
-	await _shot("dialogue-oren.png", ROSTER, "pred0", 2)
+	await _shot("dialogue-after-oren.png", ROSTER, "goddess", 0)
+	await _shot("dialogue-oren.png", ROSTER, "pred0", 1)
 
 	DirAccess.remove_absolute(ROSTER)
 	quit(0)

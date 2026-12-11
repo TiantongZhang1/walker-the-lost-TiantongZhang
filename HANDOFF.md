@@ -154,6 +154,57 @@ never an empty one — an empty `save_path` is the one case `shrine_boot.gd`
 steps in and hands over the player's real save, which is how run 12's
 "after" frame photographed the wrong hall.
 
+### 13a — the author played it and two things were wrong · 2026-12-11
+
+**One was not a bug.** Floor one's man was already standing in the hall
+on launch, and the dialogue was already the after-the-rescue version. The
+save file says why:
+
+```json
+{ "best_guard_clear_s": 14.93, "rescued": [0], "written_at": "2026-12-11T03:54:32" }
+```
+
+The author cleared floor one at 03:54 that morning. `progress.gd:90`
+returns unless the run's state is `CLEARED`, so nothing writes a rescue
+by accident; the hall was reading a true roster. **The first-visit hall
+is only reachable from a save with no roster in it**, which is why
+`capture_dialogue.gd` photographs a deliberately deleted path and never
+an empty one.
+
+**The other was.** The empty-hall script was not an introduction. Three
+strangers opened with their own problems and the game never said what the
+miasma was, who the four were, or why hitting a boss counts as a rescue.
+Rewritten:
+
+| Roster | What the three residents say |
+|---|---|
+| nobody home | **they introduce themselves and the game.** The goddess: what she is, what the miasma does, the four who went down, that she cannot follow and can only catch you, and that purifying them is the rescue. The blacksmith: he armed all four, which is why the rack is empty. The merchant: gold is earned below and spent here, and his shelves are bare |
+| one deep | each of them reacts to **Oren** |
+| two deep | to **Vashti** |
+| three deep | to **Calder** |
+| four deep | to **Isolde**, and the hall is full |
+
+**The script is keyed on the DEEPEST rescue, not on the set and not on
+the size.** §3's flow chart gates every descent on the key from the floor
+above, so the four arrive in floor order and the deepest index in the
+roster *is* the most recent arrival. The roster on disk is a sorted set
+with no arrival order in it, so depth is the only thing that can be
+asked — and it happens to be the right thing. `DialogueLines.newest_home()`
+is that one number, and section B asserts
+`lines_for(goddess, [2]) == lines_for(goddess, [0,1,2])`, so the rule is
+a rule rather than an accident of which rosters got tried.
+
+Section B is rewritten around it: all three residents must have **five
+distinct conversations**, the goddess's first must be her longest and
+must contain "miasma", "four floors" and "catch you when you die", the
+blacksmith's first must name all four by name, and each arrival must put
+that person's name in the goddess's mouth. **93 checks, 0 failures at 30,
+60 and 144.** `test_shrine.gd` 81/0 and `test_menu.gd` 22/0, unedited.
+
+The box grew four pixels and its text area grew eight, because the
+longest line is now 114 characters and the old box had room for two
+rendered lines with nothing to spare.
+
 ### What is left
 
 **The four floors.** The author's instruction was "we are doing four

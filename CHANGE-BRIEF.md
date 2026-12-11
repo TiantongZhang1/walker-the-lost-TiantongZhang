@@ -969,3 +969,80 @@ shows one of four and not one of one. Three of the four reserved places
 now have a voice written and no body to put it in, which is the honest
 state and is asserted rather than hidden: section F checks that a place
 with nobody in it does not talk.
+
+### 9.0.12 — 2026-12-11 · the author played it; one report was a bug and one was a save file
+
+Two things were reported after run 13 shipped. **They are recorded
+separately because only one of them was a defect**, and the other is the
+save layer doing exactly what §3 designed it to do.
+
+#### Not a bug: the hall already had somebody in it
+
+Floor one's man was standing in the hall on launch and the dialogue was
+already the after-the-rescue version. The file:
+
+```json
+{ "best_guard_clear_s": 14.93, "rescued": [0], "written_at": "2026-12-11T03:54:32" }
+```
+
+The author cleared floor one at 03:54 that morning while play-testing run
+12. `progress.gd` returns from `_on_state_changed` unless the run's state
+is `CLEARED`, so no other path writes a rescue — checked rather than
+assumed, because "a rescue got recorded when it should not have" is
+exactly the shape of bug §6 asks this project to look for.
+
+**The first-visit hall is only reachable from a save with no roster**,
+and that is why `capture_dialogue.gd` photographs a deliberately deleted
+path rather than an empty one: §9.0.10 recorded that an empty
+`save_path` is the one case `shrine_boot.gd` steps in and supplies the
+player's real save. The same trap, caught the same way, two runs apart.
+
+#### A bug: the first conversation was not an introduction
+
+The empty-hall script had three strangers opening with their own
+problems. The game never said what the miasma is, who the four are, or
+why hitting a boss counts as a rescue — and §8 is [decided] that the UI
+will not say it either ("no floor number on screen — the light tells
+you"). **With no dialogue and no UI, the premise had nowhere left to
+live.**
+
+So the empty-hall script is now the introduction, and it is the longest
+one each resident has. The goddess carries the premise, which is right:
+§7.5 is [decided] that "the goddess's protection is the in-fiction reason
+the player respawns", so the character who explains dying is the
+character the design already made responsible for it.
+
+#### The one number the script branches on, and why it is legitimate
+
+**The deepest rescue, not the set and not the size.** §3's flow chart
+gates every descent on the key from the floor above, so the four arrive
+in floor order and the deepest index in the roster *is* the most recent
+arrival. The roster on disk is a sorted set with no arrival order in it,
+so depth is the only thing that *can* be asked — and the gate is what
+makes it the right thing to ask.
+
+`DialogueLines.newest_home()` is that number, and section B pins the rule
+rather than the examples: `lines_for(goddess, [2])` must equal
+`lines_for(goddess, [0,1,2])`. A roster that skips a floor is unreachable
+in the real game; asserting it anyway is what stops the rule from being
+an accident of which rosters somebody happened to try.
+
+**§2 is unaffected and still asserted.** Branching on a floor index is
+not reporting a head count: no line says how many people are in the room,
+and section A still asks all seven speakers in all sixteen roster states
+and fails on a digit.
+
+#### What it cost
+
+`test_dialogue.gd` **80 checks → 93**, 0 failures at 30, 60 and 144.
+`test_shrine.gd` 81/0 and `test_menu.gd` 22/0, neither edited. The
+dialogue box grew four pixels and its text area eight, because the
+longest line is now 114 characters and the old box had room for two
+rendered lines with none to spare.
+
+**The four trades are new [proposal] content** on top of run 13's four
+names: a guard, a digger, a bellringer and a priest, read off §7.4's own
+hazards so that each predecessor belongs to the floor that took them —
+still water, moving ground, bad sightlines, and a temple that looks safe
+and is not. Like the names, they are the author's to overwrite and they
+live in one file.
