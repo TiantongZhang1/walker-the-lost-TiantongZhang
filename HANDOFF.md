@@ -5,6 +5,145 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 10 — the roll, and the i-frame window that is one property · 2026-11-29
+
+Run 9 gave the floor an ending. This run gives the player the one verb the
+design document calls the whole defensive game: **"§7.6 — the i-frame
+window is the whole defensive game"**, and **"§7.4 — floor 1 teaches the
+roll."** Before this run the guard could hit you and you had two answers:
+back off, or take it. Nothing in the game said *I got out of the way.*
+
+### The brief said this was dropped, and the brief's reason was false
+
+`CHANGE-BRIEF.md` §5 ledger row 9 dropped the roll, giving as the reason
+*"a new player state invalidates `test_swing_edges.gd`'s 60 checks"*. §8
+then said row 9 "is a design call rather than a time call" and the author
+may move it. The author moved it.
+
+**The stated reason did not survive contact.** With `ROLL` added to the
+state machine, `test_swing_edges.gd` is **67 checks and all 67 pass** --
+it was 60 when the row was written and it had grown by seven in §9.0.2,
+which the ledger never caught up with. `test_player_states.gd` 26/0 and
+`test_player_clips.gd` 82/0 as well. A prediction in a brief is still a
+prediction; this one was checked and it was wrong.
+
+### The five constants, each derived rather than dialled
+
+| Constant | Value | Where it comes from |
+|---|---|---|
+| `ROLL_SECONDS` | 0.300 | 18 physics frames at 60 -- the same count as the swing clip's 18 drawn frames |
+| `IFRAME_FROM` / `IFRAME_TO` | 0.050 / 0.250 | the 0.200 s between them is **exactly twice `Guard.STRIKE_ACTIVE`**, so a roll started on the wrong frame still clears one whole strike |
+| `ROLL_SPEED` | 168.0 | 1.75 x `SPEED`, so one roll covers 50.4 px -- longer than the guard's 40 px reach |
+| `ROLL_COOLDOWN` | 0.250 | roll plus wait is 92 px/s against `SPEED` 96: **rolling everywhere is slower than walking** |
+
+### The i-frames are `collision_layer`, and that is the whole mechanism
+
+The design document, §10:
+
+> *Hitbox / hurtbox layers -- attacker and victim never share a collision
+> layer, so i-frames are one property on one node and not a special case
+> written into every enemy.*
+
+So `invulnerable` is a computed property with no stored copy, and
+`_apply_invulnerability()` writes `collision_layer = 0 if invulnerable
+else _base_layer`, with `_base_layer` **read from the scene in `_ready`**
+rather than written as a literal 2 in two places.
+
+`take_damage` deliberately does **not** also check `invulnerable`. Two
+mechanisms for one rule means a broken one hides behind the other; with
+one, `test_roll.gd` section E's synthetic attacker -- a bare `Area2D` on
+layer 0 mask 2 that has never heard of the roll -- is the proof the
+document's general claim holds, not just the claim about this guard.
+
+### What `test_roll.gd` measured that a green check would have hidden
+
+64 checks, sections A--H, **0 failures at 30, 60 and 144 fps**. Four of
+them only ever went red at one specific frame rate:
+
+- **Budgets written in frames.** "lands within two seconds" was 120
+  frames, which is 0.83 s at 144. The repo's own idiom from
+  `test_step_dust_state.gd` -- accumulate `root.get_process_delta_time()`
+  -- is the fix. Scaling by `Engine.physics_ticks_per_second` does **not**
+  work: it reads 60 at every rate, because `--fixed-fps` is the main loop
+  and the project sets no physics rate.
+- **A tap can be swallowed.** At 144 fps one main-loop iteration can
+  contain zero physics steps, so press-and-release in one iteration lands
+  in the gap and the roll never starts. `_tap()` now steps
+  `Engine.get_physics_frames()`.
+- **At 30 fps one iteration runs TWO physics steps**, so a duration summed
+  per sample was half the real one -- 0.150 s reported for a 0.300 s roll,
+  green at 60 and 144 and red only at 30. Durations are read off
+  `Engine.get_physics_frames()` deltas now, and the test's NOTE
+  distinguishes samples from physics frames.
+
+### One mutation survived, and it is written down rather than papered over
+
+| Mutation | Result |
+|---|---|
+| the layer never changes | 5 failures (C, E, G) |
+| the window is the whole roll | 5 failures (B, E) |
+| `invulnerable` loses its `action != ROLL` guard | **SURVIVED -- 0 failures** |
+| `is_locked()` forgets the roll | 5 failures (A) |
+
+The survivor is honest: the property is **over-determined**. `_end_roll()`
+and `take_damage()` both zero `_roll_left`, and a zeroed clock reads
+0.300 s, which is already past `IFRAME_TO`. Rather than contrive an
+assertion that only that mutation fails, section B now **enumerates every
+other state** -- running, airborne, swinging, in cooldown, dead -- and
+asks each whether it is invulnerable. The survivor and its reason are in
+the test's own comment, where the next person to mutate it will read them.
+
+### Two measured facts the constants do not say
+
+- **An `Area2D` publishes its overlap list at the END of a physics step**,
+  so the frame the layer changes on is ambiguous and the effective window
+  is up to one frame shorter at each end than 0.050--0.250 claims. Section
+  E measures that lag and bounds it at `<= 1` frame rather than hiding it:
+  one frame is 0.0167 s, six times smaller than the 0.050 s margin the
+  window was given.
+- **A rolling player is also invisible to a trap's `DetectArea`**, which
+  masks layer 2 like everything else. Rolling across an un-armed plate does
+  not arm it. This is emergent, arguably good, and nobody decided it.
+
+### Where the roll is drawn, and what still owns what
+
+`player_anim.gd` writes `Rig.rotation = roll_progress() * TAU * facing`
+and `Rig.modulate` (the i-frame tint). Both were checked against
+`player.tres` and `legs.tres`: **no clip in either library keys `Rig`'s
+`rotation` or `modulate`**, so One authority is intact and CLAUDE.md now
+names all three properties `player_anim.gd` writes instead of one.
+`_clip_for_state()` asks `is_swinging()` rather than `is_locked()`, which
+is why `is_locked()` could be widened to cover the roll without the clip
+table noticing.
+
+### Tests to rerun before changing anything
+
+```bash
+./scripts/run-test.sh test_roll.gd 60      # 64 checks; also 30 and 144
+./scripts/run-test.sh test_input_map.gd 60 # 22 checks, six actions now
+./scripts/run-test.sh test_swing_edges.gd 60   # 67, the row-9 claim
+./scripts/run-test.sh test_player_states.gd 60 # 26
+./scripts/run-test.sh test_player_clips.gd 60  # 82
+./scripts/run-test.sh test_floor_exit.gd 60    # 48; also 30 and 144
+python -I tools/check_claude_refs.py       # 64 assertions, 0 problems
+python -I tools/check_sword_reach.py       # 0 mismatches
+```
+
+Full sweep at the end of this run: **1267 assertions over 46 runs, 0
+failures.** Still red and all pre-existing, identical to run 9:
+`test_keyboard.gd` (preloads a walker-ninja file), `capture_particles.gd`
+and `capture_shader.gd` ("4 resources still in use at exit"),
+`gpu_cost_effects.gd` (refuses headless on purpose), `route_driver.gd`
+(not a SceneTree script).
+
+### What the design document still asks for and does not have
+
+The **chest that ejects its contents** (§4, §7.2, both [decided]), and the
+**shrine with the goddess and the four outlines**. The purified man still
+stands where he fell, because there is still nowhere for him to walk to.
+
+---
+
 ## Run 9 — the floor gets an ending: purify, the key, the door · 2026-11-29
 
 The author read the GDD back into the project and asked for the GAME to be

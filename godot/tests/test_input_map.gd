@@ -19,8 +19,16 @@ func _init() -> void:
 	# surprise. Three actions became four. Assignment 9 adds
 	# `toggle_ai_debug` for the behaviour-tree debug view, predicted the same
 	# way in that brief's section 4.2, and four became five.
+	#
+	# A10 adds `roll`, and five become six. CLAUDE.md's *Out of scope* list
+	# names this file's action count as the ONE test expectation an agent may
+	# change, which is exactly this situation arriving for the third time.
+	# The design document has the roll as [decided] -- "Dodge: roll with
+	# invincibility frames" -- and CHANGE-BRIEF.md's ledger row 9 had dropped
+	# it; §8 of that brief said the author may overrule that row, and they
+	# did. Revision 9.0.8.
 	var expected := ["move_left", "move_right", "jump", "attack",
-		"toggle_ai_debug"]
+		"toggle_ai_debug", "roll"]
 	for action in expected:
 		_check("InputMap has '%s'" % action, InputMap.has_action(action))
 
@@ -54,6 +62,24 @@ func _init() -> void:
 	Input.parse_input_event(ev)
 	Input.flush_buffered_events()
 	_check("releasing D clears move_right", not Input.is_action_pressed("move_right"))
+
+	# A10. `roll` carries K and Left Shift. An action that exists carrying no
+	# key is the gap above; an action carrying the WRONG key is the same gap
+	# with a different ending, so both of its bindings are pressed here.
+	for code in [KEY_K, KEY_SHIFT]:
+		var rev := InputEventKey.new()
+		rev.physical_keycode = code
+		rev.pressed = true
+		Input.parse_input_event(rev)
+		Input.flush_buffered_events()
+		_check("physical %s presses roll" % OS.get_keycode_string(code),
+			Input.is_action_pressed("roll"))
+		rev = rev.duplicate()
+		rev.pressed = false
+		Input.parse_input_event(rev)
+		Input.flush_buffered_events()
+		_check("releasing %s clears roll" % OS.get_keycode_string(code),
+			not Input.is_action_pressed("roll"))
 
 	# 2026-11-18. The author asked for jump to be on the spacebar. It already
 	# was -- `jump` carries SPACE, W and UP -- but "it already is" is a claim

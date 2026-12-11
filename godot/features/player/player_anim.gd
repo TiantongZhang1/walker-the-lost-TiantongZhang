@@ -40,6 +40,26 @@ extends Node
 
 var _last_swing := -1
 
+## [b]The roll is drawn, not animated, and that is a deliberate limit.[/b]
+##
+## `CLAUDE.md` says clips are resources in `godot/animations/` and are never
+## built in code, and the poses in `godot/assets/poses/` are the author's.
+## So the roll gets no new clip: it is the idle body, the planted legs, and
+## one revolution of the rig. A tuck-and-roll IS a rotation, so this is a
+## smaller lie than it sounds, and at 32 px in a 640 x 360 room a figure
+## turning over is unmistakable.
+##
+## [b]What this node may write, and why these two are allowed.[/b] The
+## partition in `CLAUDE.md` is per PROPERTY, not per node: `LegAnim` owns
+## `Rig/LegFront` and `Rig/LegBack`, `AnimationPlayer` owns
+## `Rig:position:y`, `Rig/Body:frame`, `Rig/SwordArm`, `Blade:visible` and
+## `Hitbox:monitoring`. No clip in either library keys `Rig:rotation` or
+## `Rig:modulate` -- `test_player_clips.gd` asserts the full track list both
+## ways -- so these join `Rig.scale.x` as properties this node owns
+## outright. Both are reset every frame the roll is not running, so there is
+## no state here to leak.
+const IFRAME_TINT := Color(0.62, 0.86, 0.92, 0.75)
+
 
 ## **On the PHYSICS tick, not `_process`.**
 ##
@@ -58,6 +78,7 @@ func _physics_process(_delta: float) -> void:
 		return
 
 	_rig.scale.x = float(_body.facing)
+	_draw_roll()
 
 	var want := _clip_for_state()
 	var restart := want == "swing" and _body.swing_count != _last_swing
@@ -87,9 +108,36 @@ func _physics_process(_delta: float) -> void:
 ## legs are switched OFF under them or the character grows a second pair. The
 ## three cells the rig drives are the run torso and the two swing torsos,
 ## which revision 7.0.9 cut legless for exactly this reason.
+## One full turn over the roll, and the i-frame window shown on the body.
+##
+## [b]The turn goes the way the player is going.[/b] `Node2D` builds its
+## transform as translate x rotate x scale, so the mirror is applied INSIDE
+## the rotation and does not reverse it: a positive angle is clockwise on
+## screen whichever way `scale.x` points. Multiplying by `facing` is what
+## makes a leftward roll turn leftward.
+##
+## [b]The tint is the window, and it is a proposal.[/b] §7.6 of the design
+## document makes roll timing the whole defensive skill, and a timing window
+## nobody can see is a timing window nobody can learn. Showing it is a
+## teaching decision for floor one, not a rule -- deleting these two lines
+## removes it and changes no behaviour. The author decides.
+func _draw_roll() -> void:
+	if not _body.is_rolling():
+		_rig.rotation = 0.0
+		_rig.modulate = Color.WHITE
+		return
+	_rig.rotation = _body.roll_progress() * TAU * float(_body.facing)
+	_rig.modulate = IFRAME_TINT if _body.invulnerable else Color.WHITE
+
+
 func _leg_clip() -> StringName:
 	if _body.health <= 0:
 		return &"legs_hidden"
+	if _body.is_rolling():
+		# `legs_planted` rather than `legs_hidden`, which is what `idle`
+		# would otherwise give: a figure whose legs vanish for 18 frames
+		# reads as a bug, and a tucked figure needs legs to be tucked.
+		return &"legs_planted"
 	var body := _clip_for_state()
 	if body == &"run":
 		return &"legs_run"
@@ -105,8 +153,14 @@ func _leg_clip() -> StringName:
 func _clip_for_state() -> StringName:
 	if _body.health <= 0:
 		return &"dead"
-	if _body.is_locked():
+	# `is_swinging()`, not `is_locked()`: since A10 the lock also covers the
+	# roll, and a roll is not a swing. This is the line the roll would have
+	# broken silently -- the blade would have appeared, because
+	# `Blade:visible` is keyed by the `swing` clip.
+	if _body.is_swinging():
 		return &"swing"
+	if _body.is_rolling():
+		return &"idle"
 	if not _body.is_on_floor():
 		return &"rising" if _body.velocity.y < 0.0 else &"falling"
 	if absf(_body.velocity.x) > Player.MOVING_EPS:

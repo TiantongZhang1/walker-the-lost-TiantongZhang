@@ -9,12 +9,13 @@ Every fact carries the file it came from. Check them; do not trust them.
 | Fact | Value | Reference |
 |---|---|---|
 | Engine, renderer | Godot **4.7.2.stable.official** `ed1daf0bf`, **Forward+** | the banner every `scripts/run-test.sh` run prints; `godot/project.godot:15` |
-| Main scene, the room | `res://game/menu.tscn` is the front door; the room is `res://game/main.tscn`. 640 × 360, nearest-neighbour | `godot/project.godot:14` `:19` `:69` |
+| Main scene, the room | `res://game/menu.tscn` is the front door; the room is `res://game/main.tscn`. 640 × 360, nearest-neighbour | `godot/project.godot:14` `:19` `:75` |
 | **Physics tick** | **60** — `physics_ticks_per_second` is unset, so the engine default | `godot/project.godot`, no `[physics]` section |
-| Player | 16 px = 1 m; `SPEED = 96.0`, `JUMP_VELOCITY = -260.0`, `GRAVITY`, `health`, `signal died` | `godot/features/player/player.gd:32` `:42` `:43` `:44` `:58` `:35` |
+| Player | 16 px = 1 m; `SPEED = 96.0`, `JUMP_VELOCITY = -260.0`, `GRAVITY`, `health`, `signal died` | `godot/features/player/player.gd:32` `:42` `:43` `:44` `:92` `:35` |
 | Step-dust stride | `stride_px = 24.0` — the cycle's frame rate is derived from it | `godot/game/main.tscn`, node `StepDustDriver` |
 | Trap timings | 0.40 + 0.18 + 0.22 + 0.60 = **1.40 s** | `godot/features/traps/spike_trap.gd:39` `:40` `:41` `:42` |
 | Guard, decision tick | behaviour tree, **every 6th physics frame = 0.100 s**; sight is a **band** — acquire `SIGHT_PX` 72, release `SIGHT_RELEASE_PX` 84 | `godot/features/enemy/guard.gd`; `git show a9:CHANGE-BRIEF.md` §4.4 |
+| **The roll (A10)** | `roll` on K / Shift. 0.300 s committed; i-frames **0.050 → 0.250**, twice `Guard.STRIKE_ACTIVE`. **They are `collision_layer`**: the player leaves layer 2, so every attacker misses without knowing the roll exists | `player.gd`'s `invulnerable`; `test_roll.gd` C, E |
 | **How a floor is won (A10)** | purify → the key is thrown → carry it to the door. **The guard falling clears a floor only when that floor has no `FloorDoor` in it**, which `run.gd` asks the scene, not a flag | `godot/features/exit/`; `test_floor_exit.gd` G |
 
 Scenes are referenced **by node name, never by line**; `tools/check_claude_refs.py` asserts both ways.
@@ -25,10 +26,11 @@ Scenes are referenced **by node name, never by line**; `tools/check_claude_refs.
 track** — 18 frames at 30 fps, `LOOP_NONE`, `Hitbox:monitoring` true from
 **0.200 s to 0.333 s**. Both are in `godot/animations/{player,legs}.tres` on
 `player.tscn`; the sheet is **32 × 32, 4 × 2**, cut by `tools/make_sprites.py`.
-`player.gd` owns the state machine (`IDLE`, `RUN`, `AIRBORNE`, `SWING`, `DEAD`)
-and **a swing cannot be cancelled, restarted or TURNED**; `player_anim.gd`
-reads that state and writes no game state. **Cells, cycle spec and phase table
-are in the `a7` tag's brief.**
+`player.gd` owns the state machine (`IDLE`, `RUN`, `AIRBORNE`, `SWING`, `ROLL`,
+`DEAD`); **neither a swing nor a roll can be cancelled, restarted or TURNED**,
+and `is_locked()` covers both while `is_swinging()` means only the first.
+`player_anim.gd` reads that state and writes no game state. **Cells, cycle
+spec and phase table are in the `a7` tag's brief.**
 
 **Test commands.** Always through the wrapper: it alone fails on
 `SHADER ERROR`, `SCRIPT ERROR` and `Failed loading resource`, which Godot
@@ -46,7 +48,7 @@ solution, FAIL **on an assertion** (not a `SCRIPT ERROR`) on the starter.
 
 **Sweep with `ls godot/tests/*.gd`, never a remembered list** — tag `a9` shipped
 17 failing assertions in a suite nobody reran. Everything at **60**; the two trap
-suites, `test_step_dust_state.gd` and `test_floor_exit.gd` also at **30 and 144**;
+suites and `test_{step_dust_state,floor_exit,roll}.gd` also at **30 and 144**;
 cost scripts as `60 300`; `realtime` for audio; `gpu_cost_effects.gd` is
 **windowed**. `godot` is not on PATH — `scripts/run-test.sh:69` resolves it.
 
@@ -88,7 +90,8 @@ go in `SOURCES.md`.
 (`Rig:position:y`, `Rig/Body:frame`, `Rig/SwordArm`, `Blade:visible`,
 `Hitbox:monitoring`). `test_player_clips.gd` asserts it **both ways** — a
 partition checked one way round is only a subset. `player_anim.gd` plays both
-and writes only `Rig.scale.x`, which no clip keys. All on the physics tick.
+and writes `Rig`'s `scale.x`, `rotation` and `modulate` — **the three
+properties no clip in either library keys**. All on the physics tick.
 **A10: `player.gd` owns `facing` and `Hitbox.position`, and section E of
 `test_swing_edges.gd` asserts they agree** — `Hitbox` is a child of `Player`,
 not `Rig`, so the mirror never reached it: a leftward swing reached 2 px.
@@ -105,7 +108,8 @@ settles it.
 
 Do not touch: existing collision layers and shapes, `SPEED`, `JUMP_VELOCITY`,
 `GRAVITY`, the input bindings, the trap's state machine or its timings, the
-`.glb` files, `godot/shaders/`, every A6 effect scene, `godot/assets/poses/`,
+`.glb` files (probed 2026-11-15: `skins: 0`, no animations),
+`godot/shaders/`, every A6 effect scene, `godot/assets/poses/`,
 and any test's expectations except `test_input_map.gd`'s action count. **Two
 dated exceptions, in `CHANGE-BRIEF.md` §9:** 9.0.1 widened the player's
 `Hitbox` to the drawn blade's length; 9.0.7 moved the win condition, so
@@ -113,7 +117,3 @@ section C of `test_run_loop.gd`, A of `test_save_rules.gd` and C of
 `test_menu.gd` now clear the floor through the door. **Presentation and AI
 read game state and never write it** — A7's exception is the `swing` clip
 writing `Hitbox.monitoring`.
-
-## Unconfirmed
-
-- The three `.glb` files: `skins: 0`, no animations (glTF probe 2026-11-15).

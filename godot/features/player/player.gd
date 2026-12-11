@@ -36,7 +36,7 @@ signal died
 
 ## What the player is committed to. Presentation reads it; nothing outside
 ## this script writes it.
-enum Action { NONE, SWING }
+enum Action { NONE, SWING, ROLL }
 
 const MAX_HEALTH := 5
 const SPEED := 96.0           # 6 m/s
@@ -54,6 +54,40 @@ const SWING_CLIP := "swing"
 ## CHANGE-BRIEF.md §6: recovery begins on frame 10 at 30 fps. A second
 ## attack is ignored before this and buffered after it.
 const RECOVERY_START := 0.3333333
+
+## [b]The roll.[/b] The design document calls it the one defensive verb --
+## there is no block and no parry anywhere in that design -- and says floor
+## one is the floor that teaches it. Four numbers, three of them derived
+## from something that already exists rather than chosen for feel.
+##
+## [b]`ROLL_SECONDS` 0.300[/b] is 18 physics frames at 60, the same count as
+## the `swing` clip's 18 drawn frames. Both verbs commit for the same length
+## of time, which is the only reason a player can learn one from the other.
+##
+## [b]`IFRAME_FROM` to `IFRAME_TO` is 0.200 s[/b], exactly TWICE
+## `Guard.STRIKE_ACTIVE` (0.100). That is the whole derivation: a window
+## narrower than the strike cannot cover one, and a window the same width
+## would demand a perfect frame. Twice it leaves 0.050 s of slack each side
+## -- a real timing test with a real margin. The 0.050 s of startup and
+## 0.050 s of recovery OUTSIDE the window are what make a mistimed roll
+## worse than standing still, which is §7.6's first player skill: [i]roll on
+## the attack, not on the wind-up[/i].
+##
+## [b]`ROLL_SPEED` 168[/b] is 1.75 x `SPEED`, so one roll covers 50.4 px --
+## three player-widths, and 10 px further than a swing reaches. You can
+## leave a fight with it.
+##
+## [b]`ROLL_COOLDOWN` 0.250[/b] is what stops the roll being a faster walk:
+## roll-then-wait covers 50.4 px per 0.550 s = 92 px/s, just under `SPEED`.
+## Chaining rolls across the floor is a choice about safety, never speed.
+##
+## [b]All four are proposals.[/b] The author plays; the verdict goes in
+## `TUNING.md` in their own words.
+const ROLL_SECONDS := 0.300
+const ROLL_SPEED := 168.0
+const IFRAME_FROM := 0.050
+const IFRAME_TO := 0.250
+const ROLL_COOLDOWN := 0.250
 
 var health := MAX_HEALTH
 var action := Action.NONE
@@ -85,7 +119,19 @@ var swing_count := 0
 ## every headless assertion, which is why both were found by playing.
 var facing := 1
 
+## Bumped once per roll that actually starts, so `player_anim.gd` can tell
+## a new roll from a continuing one. Same shape, same reason, as
+## `swing_count`.
+var roll_count := 0
+
 var _buffered_attack := false
+var _roll_left := 0.0
+var _roll_cooldown_left := 0.0
+var _roll_dir := 1
+## What `collision_layer` is when the player is an ordinary target. Read
+## from the scene in `_ready` rather than written here as a literal 2, so
+## the one place layer 2 is declared stays `player.tscn`.
+var _base_layer := 0
 ## `Hitbox.position` as the scene author placed it. The design lives in
 ## `player.tscn`; this script only mirrors it.
 var _hitbox_offset := Vector2.ZERO
@@ -97,17 +143,83 @@ var _hitbox_offset := Vector2.ZERO
 func _ready() -> void:
 	_anim.animation_finished.connect(_on_animation_finished)
 	_hitbox_offset = _hitbox.position
+	_base_layer = collision_layer
 
 
 ## True while the swing owns the player. Read by `_physics_process` every
 ## physics tick, which is the tick the active window is read on.
+## Committed to something: the facing is frozen and no new verb starts.
+##
+## [b]A10: a roll is a commitment too[/b], so this covers both. Callers that
+## mean the SWING specifically -- the clip, the recovery buffer -- ask
+## [method is_swinging], which is why that method now exists. Every caller
+## outside this file was checked when the roll landed; the ones that meant
+## "a swing is in progress" were moved, the ones that meant "do not take
+## input" were left.
 func is_locked() -> bool:
+	return action == Action.SWING or action == Action.ROLL
+
+
+func is_swinging() -> bool:
 	return action == Action.SWING
+
+
+func is_rolling() -> bool:
+	return action == Action.ROLL
+
+
+## 0.0 on the frame the roll starts, 1.0 at its end; -1.0 when not rolling.
+## `player_anim.gd` turns this into one revolution of the rig.
+func roll_progress() -> float:
+	if action != Action.ROLL:
+		return -1.0
+	return clampf(1.0 - _roll_left / ROLL_SECONDS, 0.0, 1.0)
+
+
+## Seconds since this roll began, or -1.0 when not rolling.
+func roll_elapsed() -> float:
+	if action != Action.ROLL:
+		return -1.0
+	return ROLL_SECONDS - _roll_left
+
+
+## [b]The i-frame window, and why it is derived rather than stored.[/b]
+##
+## §10 of the design document: "The roll state owns the i-frame timer, so
+## invulnerability cannot leak into another state." A boolean that one place
+## sets true and another sets false can leak -- through an early return,
+## through a death mid-roll, through a state changed from outside. This
+## cannot. It is computed from the roll's own clock every time it is read,
+## and its first line is the state check: there is no frame on which
+## `action` is not `ROLL` and this is true.
+var invulnerable: bool:
+	get:
+		if action != Action.ROLL:
+			return false
+		var t := ROLL_SECONDS - _roll_left
+		return t >= IFRAME_FROM and t < IFRAME_TO
+
+
+## Grounded only, and that is a design decision rather than a limitation.
+## The document says floor one teaches the roll; a verb that also works in
+## the air is two verbs to teach, and the air already has the jump.
+func can_roll() -> bool:
+	return health > 0 and not is_locked() and is_on_floor() \
+		and _roll_cooldown_left <= 0.0
 
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += GRAVITY * delta
+
+	# **A10: the roll's clock, ticked before anything reads it.** Everything
+	# that asks about the roll this frame -- `invulnerable`, the velocity
+	# branch, `player_anim.gd` -- sees the same number.
+	_roll_cooldown_left = maxf(_roll_cooldown_left - delta, 0.0)
+	if action == Action.ROLL:
+		_roll_left -= delta
+		if _roll_left <= 0.0:
+			_end_roll()
 
 	# **Revision 7.0.6: a swing no longer locks movement.** The author asked
 	# to be able to walk while swinging, so the movement block below now runs
@@ -147,8 +259,22 @@ func _physics_process(delta: float) -> void:
 	# a ground swing, and you may not jump during an air swing, for the same
 	# reason you may not jump twice without a swing -- there is no double
 	# jump in this game. The lock stopped being the reason.
-	if Input.is_action_just_pressed("jump") and is_on_floor():
+	#
+	# **A10 adds the one exception: a ROLL cannot be jumped out of.** The
+	# swing's rule above is unchanged and `test_swing_edges.gd` section D
+	# still asserts it. The roll is different because its whole value is the
+	# i-frame window, and a verb you can leave early is a window you can
+	# leave early -- the player would jump the moment the danger passed and
+	# never learn the recovery they are supposed to be afraid of.
+	if Input.is_action_just_pressed("jump") and is_on_floor() \
+			and not is_rolling():
 		velocity.y = JUMP_VELOCITY
+
+	# Read before the attack branch, so that on a frame where both keys land
+	# the defensive verb wins. Nothing can interrupt a roll, so this only
+	# ever matters on the frame one STARTS.
+	if Input.is_action_just_pressed("roll") and can_roll():
+		_start_roll()
 
 	if is_locked():
 		if Input.is_action_just_pressed("attack") \
@@ -161,11 +287,17 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_action_just_pressed("attack") and health > 0:
 		_start_swing()
 
-	var direction := Input.get_axis("move_left", "move_right")
-	if is_zero_approx(direction):
-		velocity.x = move_toward(velocity.x, 0.0, SPEED)
+	if action == Action.ROLL:
+		# Fixed when the roll began. The axis is not read: a roll is a
+		# committed direction as well as a committed length, which is what
+		# makes rolling INTO something a decision rather than a correction.
+		velocity.x = float(_roll_dir) * ROLL_SPEED
 	else:
-		velocity.x = direction * SPEED
+		var direction := Input.get_axis("move_left", "move_right")
+		if is_zero_approx(direction):
+			velocity.x = move_toward(velocity.x, 0.0, SPEED)
+		else:
+			velocity.x = direction * SPEED
 
 	# **The facing, and the hitbox that follows it.** Read after the
 	# velocity block so it sees this tick's input, which is where
@@ -178,8 +310,32 @@ func _physics_process(delta: float) -> void:
 	if not is_locked() and absf(velocity.x) > MOVING_EPS:
 		facing = int(signf(velocity.x))
 	_face()
+	_apply_invulnerability()
 
 	move_and_slide()
+
+
+## [b]I-frames are one property on one node.[/b]
+##
+## §10 of the design document asks for exactly this: "attacker and victim
+## never share a collision layer, so i-frames are one property on one node
+## and not a special case written into every enemy." This project already
+## has that shape -- `spike_trap.gd`'s `HurtArea` and `guard.gd`'s `Attack`
+## both mask layer 2 and reach the player through its BODY -- so taking the
+## player off layer 2 makes every attack in the game miss, including ones
+## written after this line.
+##
+## [b]`take_damage` deliberately does NOT also check `invulnerable`.[/b] Two
+## nets mean a test passes with either one broken and the broken one is
+## invisible. There is one mechanism: section C of `test_roll.gd` asserts
+## the layer itself, and D and E drive a real trap and a real guard strike
+## through the window. If a damage source is ever added that does not go
+## through collision, this comment is where to come back to.
+##
+## `collision_mask` is untouched, so a rolling player still falls on the
+## floor and is still stopped by a locked door.
+func _apply_invulnerability() -> void:
+	collision_layer = 0 if invulnerable else _base_layer
 
 
 ## Mirrors the hitbox onto the side the player is aimed at. The only writer
@@ -189,6 +345,30 @@ func _face() -> void:
 		return
 	_hitbox.position = Vector2(absf(_hitbox_offset.x) * float(facing),
 		_hitbox_offset.y)
+
+
+## [b]You roll where you are holding, or where you are facing.[/b] §7.6 of
+## the design document wants a player "comfortable rolling toward a boss",
+## so a held direction wins and the facing follows it. Otherwise escaping
+## past something you are facing would need a turn first, and the turn costs
+## the frames the roll was supposed to buy.
+func _start_roll() -> void:
+	var held := Input.get_axis("move_left", "move_right")
+	_roll_dir = int(signf(held)) if not is_zero_approx(held) else facing
+	facing = _roll_dir
+	action = Action.ROLL
+	_roll_left = ROLL_SECONDS
+	roll_count += 1
+
+
+## The only way out of a roll other than death. `_apply_invulnerability` is
+## called here as well as in `_physics_process` so the layer is restored on
+## the same frame the state leaves ROLL, not on the next one.
+func _end_roll() -> void:
+	_roll_left = 0.0
+	action = Action.NONE
+	_roll_cooldown_left = ROLL_COOLDOWN
+	_apply_invulnerability()
 
 
 func _start_swing() -> void:
@@ -223,5 +403,9 @@ func take_damage(amount: int) -> void:
 		# Death aborts the swing. Committed means committed to the swing, not
 		# to finishing it after dying -- CHANGE-BRIEF.md §7's interrupt table.
 		action = Action.NONE
+		# A10: and the roll with it, so the i-frame window cannot outlive
+		# the player who was inside it.
+		_roll_left = 0.0
 		_buffered_attack = false
+		_apply_invulnerability()
 		died.emit()

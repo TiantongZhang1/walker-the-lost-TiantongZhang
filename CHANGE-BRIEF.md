@@ -538,3 +538,78 @@ checked rather than asserted in a comment.
 and its i-frame window, a chest that ejects, the shrine with the goddess
 and the four outlines. The purified man stands where he fell rather than
 walking out, because there is nowhere yet for him to walk to.
+
+### 9.0.8 — 2026-11-29 · the roll, and the ledger row whose reason was false
+
+**§5 ledger row 9 is no longer dropped.** §8 listed *whether row 9 — the
+roll — is dropped for time or for design* as one of four things this brief
+does not settle, and said the author may say otherwise. They did: *finish
+the game against the design document.*
+
+**The row's stated reason was checked and it was wrong.** Row 9 reads *"a
+new player state invalidates `test_swing_edges.gd`'s 60 checks"*. With
+`ROLL` added to the state machine, that suite is **67 checks and all 67
+pass**. It was 60 when the row was written and §9.0.2 added seven more,
+which the ledger never caught up with — the invalidation was a prediction
+nobody had tried, and a new state turned out to cost it nothing.
+`test_player_states.gd` 26/0 and `test_player_clips.gd` 82/0 as well.
+
+**Delivered, with its evidence**, which moves the ledger from *six
+delivered or changed, ten dropped* to **seven and nine**, after §9.0.7
+already delivered rows 10, 11 and 12.
+
+#### The one number this feature is actually about
+
+`IFRAME_FROM` 0.050 to `IFRAME_TO` 0.250 is **0.200 s, exactly twice
+`Guard.STRIKE_ACTIVE`**. A roll started on the worst possible frame still
+clears one whole strike. The other three constants are derived in the same
+way and the derivations are in the code, not here: `ROLL_SECONDS` 0.300 is
+the swing clip's 18 frames; `ROLL_SPEED` 168 covers 50.4 px against the
+guard's 40 px reach; `ROLL_COOLDOWN` 0.250 makes roll-plus-wait 92 px/s
+against `SPEED` 96, so rolling everywhere is slower than walking.
+
+#### Out of scope, third use of the one expectation an agent may change
+
+`CLAUDE.md` permits exactly one: `test_input_map.gd`'s action count. It
+goes **five actions to six** (`roll`, on physical K and Left Shift). That
+is the third use of that permission and it is recorded here for the same
+reason the first two were.
+
+Nothing else on the *Out of scope* list was touched. The roll adds a new
+collision behaviour but no new layer or shape: `_base_layer` is **read
+from the scene in `_ready`**, so the player's layer is still declared in
+exactly one place, `player.tscn`.
+
+#### A mutation survived
+
+Four mutations were run against `test_roll.gd`. Three were caught by five
+checks each. The fourth — removing `invulnerable`'s `action != ROLL`
+guard — **survived with zero failures**, because the property is
+over-determined: `_end_roll()` and `take_damage()` both zero `_roll_left`,
+and a zeroed clock reads 0.300 s, already past `IFRAME_TO`.
+
+It is recorded rather than defeated with a contrived assertion. Section B
+now enumerates every other state — running, airborne, swinging, in
+cooldown, dead — and asks each whether it is invulnerable, which is the
+general property that mutation would have broken if anything could break
+it. The survivor is in the test's own comment.
+
+#### Two measured facts that belong in this brief and not only in a test
+
+1. **An `Area2D` publishes its overlap list at the end of a physics step**,
+   so the effective i-frame window is up to one frame shorter at each end
+   than the constants claim. Measured and bounded at `<= 1` frame: 0.0167 s
+   against the window's 0.050 s margin, six times smaller. §6's style —
+   print the number, decide the threshold after seeing it — applied again.
+2. **A rolling player is invisible to a trap's `DetectArea`.** The i-frames
+   are `collision_layer = 0`, and the trap's detector masks layer 2 like
+   every attacker does, so rolling across an un-armed plate does not arm
+   it. **Nobody decided this.** It follows from the design document's own
+   *"i-frames are one property on one node"* and it is named here rather
+   than left to be found during a demo.
+
+#### What the design document still asks for and does not have
+
+The **chest that ejects its contents** (§4 and §7.2, both [decided]) and
+the **shrine with the goddess and the four outlines**. Ledger rows 13, 14
+and 15. The purified man still stands where he fell.
