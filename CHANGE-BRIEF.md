@@ -1046,3 +1046,105 @@ hazards so that each predecessor belongs to the floor that took them —
 still water, moving ground, bad sightlines, and a temple that looks safe
 and is not. Like the names, they are the author's to overwrite and they
 live in one file.
+
+### 9.0.13 — 2026-12-11 · two doors on the title screen, and the fourth dated exception
+
+**The author's instruction:** *clear `rescued` in the save, I want to see
+what the first launch looks like, and put two options on the title screen
+— new game and continue.*
+
+#### What the save layer did not have
+
+`save_rescued` **merges and never removes**, and that is correct for its
+one caller: §7.5 is [decided] that "purified bosses stay purified; nobody
+has to be rescued twice", so `Progress.record_rescue()` must not be able
+to lose anybody. **That is a rule about dying, not a rule about starting
+over**, and run 13 had no door for the second thing.
+
+`erase_rescued()` is that door — the only one that removes — and it is a
+separate public method rather than a flag on the existing one, because a
+caller who passes the wrong boolean to `save_rescued` silently deletes a
+playthrough. `_write` grew one private `replace` parameter and only
+`erase_rescued` passes it.
+
+**The best clear survives a new game.** §3 makes the best time the one
+value this game persists and it is a *record*, not progress — §2 is
+[decided] that the hall is the progress. Erasing somebody's personal best
+because they wanted to see the opening again would be the menu
+overreaching. The confirmation says so out loud: *"the hall empties. your
+best clear is kept."*
+
+**Rule 1 still holds on the way out.** `_write` refuses a file from a
+newer build, so NEW GAME on one erases nothing and the menu says what
+happened instead of entering a hall that will not match the file.
+
+#### The menu
+
+| | |
+|---|---|
+| CONTINUE | opens the hall with the save as it stands. The old START, renamed |
+| NEW GAME | asks once in place — the button becomes **ERASE THE HALL?** — then erases the roster and opens the hall |
+| QUIT | unchanged |
+
+**Which button starts focused is the save's answer, not a constant.**
+With something to continue it is CONTINUE; with an untouched file it is
+NEW GAME. A title screen that opens with CONTINUE focused and nothing to
+continue teaches the player that the top button is the one to press, and
+that is the wrong thing to have learned the first time they come back to
+a save they care about.
+
+**The confirmation is one boolean and it backs out two ways:** ESC, and
+simply arrowing off the button — `focus_exited` is wired to the same
+disarm, so a player who changes their mind does not have to know that ESC
+was the way to.
+
+#### The menu writes now, so its save path became a variable
+
+Until this run `menu.gd` only ever READ the save, which is why hard-coding
+the real path was harmless and why `test_menu.gd` could open the real
+menu without precautions. One button on that screen can now erase a
+roster. §3 rule 5 — *"tests never touch the player's real `user://`"* —
+stops being a formality at that moment, so `save_path` joined
+`Progress.save_path` and `Shrine.save_path` as an injectable variable.
+It defaults to the real file rather than to empty, because unlike those
+two this scene has nobody above it to hand it a path: it is the front
+door.
+
+#### Out of scope, fourth dated exception after 9.0.1, 9.0.7 and 9.0.10
+
+`test_menu.gd` section A asserted a **two-button** menu: that
+`Rows/Start` has focus, and that `Start` and `Quit` are each other's
+up/down neighbours. The menu has three buttons now, so that section was
+asserting the old menu.
+
+**Nothing was deleted.** The focus assertion is kept and widened into
+two — the ring read downward and the same ring read upward — and a second
+case was added for the empty save, where the focused button is NEW GAME.
+Section D's accessible-name list went from two buttons to three. Section
+E is new and is the destructive button's own section: **45 checks, 0
+failures**, where the file was 22.
+
+The three checks that matter most in it are the ones that would let a
+playthrough disappear quietly:
+
+- *THE FILE IS UNTOUCHED BY THE FIRST PRESS*
+- *THE HALL IS EMPTY* after the second
+- *AND THE BEST CLEAR SURVIVED IT*
+
+plus one that pins the two doors apart: `save_rescued` still merges
+`[1]` then `[2]` into `[1, 2]`, while `erase_rescued` replaces.
+
+#### One thing the suite found about itself
+
+`Input.parse_input_event` did not reach the menu's `_unhandled_input`
+inside a `SceneTree` script; `viewport.push_input` with an
+`InputEventAction` did. Both work in a real game. The note is in the test
+beside the line that needs it, because the next suite to drive `ui_cancel`
+will otherwise spend the same twenty minutes.
+
+#### The author's own save
+
+`rescued` went from `[0]` to `[]` by hand, at the author's instruction,
+with `best_guard_clear_s` left at 14.93. §9.0.12 established the roster
+was legitimate; this is the author choosing to replay the opening, not a
+repair.

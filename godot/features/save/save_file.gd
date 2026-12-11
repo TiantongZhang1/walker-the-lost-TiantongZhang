@@ -189,8 +189,31 @@ func save_rescued(rescued: Array[int]) -> Result:
 	return _write(null, rescued)
 
 
+## Send everybody back down. The one door that REMOVES from the roster,
+## and it exists because the merge above is right for exactly one caller.
+##
+## §7.5 is [decided] that "purified bosses stay purified; nobody has to be
+## rescued twice" -- which is a rule about dying, not a rule about the
+## file. `Progress.record_rescue()` must never be able to lose somebody,
+## so it goes through `save_rescued`, which merges. A new game is the
+## other thing entirely: the player is asking for the hall they saw the
+## first time.
+##
+## [b]The best clear survives.[/b] §3 makes the best time the one value
+## this game persists, and it is a record rather than progress -- the hall
+## is the progress. Erasing a personal best because somebody wanted to see
+## the opening again would be the menu overreaching.
+##
+## Rule 1 still holds on the way out: a file from a newer build is not
+## erased, it is refused, and the caller is told.
+func erase_rescued() -> Result:
+	return _write(null, [] as Array[int], true)
+
+
 ## `best_s` or `rescued` may be null, meaning "keep whatever is on disk".
-func _write(best_s: Variant, rescued: Variant) -> Result:
+## `replace` turns the roster merge into an assignment; only
+## [method erase_rescued] passes it.
+func _write(best_s: Variant, rescued: Variant, replace := false) -> Result:
 	if path == "":
 		return Result.new(Status.NO_PATH, -1.0,
 			"no save path was set, so nothing was written")
@@ -202,7 +225,8 @@ func _write(best_s: Variant, rescued: Variant) -> Result:
 		return Result.new(Status.NEWER, -1.0, existing.message)
 
 	var keep_best: float = existing.best_s if best_s == null else float(best_s)
-	var keep_roster: Array[int] = existing.rescued.duplicate()
+	var keep_roster: Array[int] = ([] as Array[int]) if replace \
+		else existing.rescued.duplicate()
 	if rescued != null:
 		for index: int in (rescued as Array[int]):
 			if index >= 0 and index < PREDECESSOR_COUNT and index not in keep_roster:

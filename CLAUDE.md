@@ -111,9 +111,9 @@ Do not touch: existing collision layers and shapes, `SPEED`, `JUMP_VELOCITY`,
 `.glb` files (probed 2026-11-15: `skins: 0`, no animations),
 `godot/shaders/`, every A6 effect scene, `godot/assets/poses/`,
 and any test's expectations except `test_input_map.gd`'s action count.
-**Three dated exceptions, in `CHANGE-BRIEF.md` §9:** 9.0.1 widened the
-player's `Hitbox`; 9.0.7 moved the win condition to the door, so three
-suites clear the floor in three steps; 9.0.10 sends a cleared floor home,
-so `test_menu.gd` C expects `TO THE SHRINE`, not `TRY AGAIN`. **Presentation and AI
-read game state and never write it** — A7's exception is the `swing` clip
-writing `Hitbox.monitoring`.
+**Four dated exceptions, in `CHANGE-BRIEF.md` §9:** 9.0.1 widened the player's
+`Hitbox`; 9.0.7 moved the win condition to the door, so three suites clear the floor in
+three steps; 9.0.10 sends a cleared floor home, so `test_menu.gd` C expects `TO THE
+SHRINE`; 9.0.13 put CONTINUE / NEW GAME / QUIT on the title screen, so `test_menu.gd` A
+asserts a three-button ring. **Presentation and AI read game state and never write it** —
+A7's exception is the `swing` clip writing `Hitbox.monitoring`.

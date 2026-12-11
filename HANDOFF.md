@@ -205,6 +205,62 @@ The box grew four pixels and its text area grew eight, because the
 longest line is now 114 characters and the old box had room for two
 rendered lines with nothing to spare.
 
+### 13b — two doors on the title screen · 2026-12-11
+
+**CONTINUE / NEW GAME / QUIT.** CONTINUE is the old START renamed. NEW
+GAME asks once in place -- the button becomes **ERASE THE HALL?** -- then
+empties the roster and opens the hall.
+
+**The save layer had no door that removes.** `save_rescued` merges and
+never removes, which is right for its one caller: §7.5 is [decided] that
+"purified bosses stay purified", so `Progress.record_rescue()` must not
+be able to lose somebody. That is a rule about dying, not about starting
+over. `SaveFile.erase_rescued()` is the second door, kept separate rather
+than made a flag on the first, because a caller who passes the wrong
+boolean to `save_rescued` silently deletes a playthrough.
+
+**The best clear survives a new game**, and the confirmation says so:
+*"the hall empties. your best clear is kept."* §3 makes the best time the
+one persisted value and it is a record; §2 is [decided] that the hall is
+the progress. And rule 1 still holds outbound -- NEW GAME on a file from
+a newer build erases nothing and says why.
+
+**Which button starts focused is the save's answer**: CONTINUE when there
+is something to continue, NEW GAME when the file is untouched. A title
+screen that opens with CONTINUE focused and nothing to continue teaches
+the player that the top button is the safe one.
+
+**The menu's `save_path` is a variable now.** Until this run that scene
+only ever read the save. One button on it can erase a roster, so §3 rule
+5 stopped being a formality. It defaults to the real file rather than to
+empty -- unlike `Progress` and `Shrine` it has nobody above it to hand it
+a path.
+
+**Fourth dated exception, `CHANGE-BRIEF.md` §9.0.13.** `test_menu.gd`
+section A asserted a two-button menu. Nothing was deleted: the focus
+assertion became two (the ring down, the ring up) plus a second case for
+the empty save, section D's list went from two buttons to three, and
+section E is new. **45 checks, 0 failures**, from 22.
+
+**One thing the suite found about itself:** `Input.parse_input_event` did
+not reach the menu's `_unhandled_input` inside a `SceneTree` script;
+`viewport.push_input` with an `InputEventAction` did. Both work in a real
+game. The note is in the test beside the line that needs it.
+
+**The author's own save** was edited by hand at their instruction:
+`rescued` `[0]` -> `[]`, `best_guard_clear_s` left at 14.93. A backup of
+the original is not in the repository.
+
+```bash
+./scripts/run-test.sh test_menu.gd 60          # 45 checks, 0 failures
+./scripts/run-test.sh test_save_rules.gd 60    # 24 checks, 0 failures
+godot --path godot --script res://tests/capture_menu.gd --quit-after 900
+```
+
+`capture_menu.gd` writes `out/menu-{continue,new-game}.png`, windowed
+only, from a save path of its own -- more sharply than the other capture
+drivers, since the button being photographed erases a roster.
+
 ### What is left
 
 **The four floors.** The author's instruction was "we are doing four

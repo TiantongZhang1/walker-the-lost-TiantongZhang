@@ -204,7 +204,16 @@ runs it from `godot/project.godot`. The `.bat` finds Godot by a path relative
 to itself, so moving the whole course folder is fine; separating this
 repository from the Godot download is not.
 
-The main scene is `res://game/menu.tscn`. **START opens the Shrine** —
+The main scene is `res://game/menu.tscn`. It offers **CONTINUE**, **NEW
+GAME** and **QUIT**. CONTINUE opens the Shrine with the save as it stands;
+NEW GAME asks once — the button becomes `ERASE THE HALL?` — and then empties
+the hall and opens it. **A new game keeps your best clear time**: the design
+document makes the hall the game's progress and the best time a record, so
+starting over throws away the first and not the second. Whichever button
+makes sense starts focused: CONTINUE when there is something to continue,
+NEW GAME when the save is untouched.
+
+**CONTINUE opens the Shrine** —
 `res://features/shrine/shrine.tscn`, the hall with three people and four
 reserved places — and **E** on the stair descends to `res://game/main.tscn`,
 the three-trap room. Clearing the floor sends you back to the hall with one

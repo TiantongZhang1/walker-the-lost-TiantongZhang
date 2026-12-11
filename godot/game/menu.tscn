@@ -28,9 +28,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -100.0
-offset_top = -62.0
+offset_top = -74.0
 offset_right = 100.0
-offset_bottom = 62.0
+offset_bottom = 74.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 8
@@ -53,16 +53,30 @@ theme_override_font_sizes/font_size = 9
 text = "no clear yet"
 horizontal_alignment = 1
 
-[node name="Start" type="Button" parent="Rows"]
+[node name="Continue" type="Button" parent="Rows"]
 layout_mode = 2
 focus_neighbor_top = NodePath("../Quit")
+focus_neighbor_bottom = NodePath("../NewGame")
+theme_override_font_sizes/font_size = 12
+text = "CONTINUE"
+
+[node name="NewGame" type="Button" parent="Rows"]
+layout_mode = 2
+focus_neighbor_top = NodePath("../Continue")
 focus_neighbor_bottom = NodePath("../Quit")
 theme_override_font_sizes/font_size = 12
-text = "START"
+text = "NEW GAME"
 
 [node name="Quit" type="Button" parent="Rows"]
 layout_mode = 2
-focus_neighbor_top = NodePath("../Start")
-focus_neighbor_bottom = NodePath("../Start")
+focus_neighbor_top = NodePath("../NewGame")
+focus_neighbor_bottom = NodePath("../Continue")
 theme_override_font_sizes/font_size = 12
 text = "QUIT"
+
+[node name="Note" type="Label" parent="Rows"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.878, 0.643, 0.298, 0.75)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+autowrap_mode = 3
