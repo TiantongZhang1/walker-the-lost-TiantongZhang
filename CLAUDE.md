@@ -14,7 +14,8 @@ Every fact carries the file it came from. Check them; do not trust them.
 | Player | 16 px = 1 m; `SPEED = 96.0`, `JUMP_VELOCITY = -260.0`, `GRAVITY`, `health`, `signal died` | `godot/features/player/player.gd:32` `:42` `:43` `:44` `:92` `:35` |
 | Step-dust stride | `stride_px = 24.0` — the cycle's frame rate is derived from it | `godot/game/main.tscn`, node `StepDustDriver` |
 | Trap timings | 0.40 + 0.18 + 0.22 + 0.60 = **1.40 s** | `godot/features/traps/spike_trap.gd:39` `:40` `:41` `:42` |
-| Guard, decision tick | behaviour tree, **every 6th physics frame = 0.100 s**; sight is a **band** — acquire `SIGHT_PX` 72, release `SIGHT_RELEASE_PX` 84 | `godot/features/enemy/guard.gd`; `git show a9:CHANGE-BRIEF.md` §4.4 |
+| Guard, decision tick | behaviour tree, **every 6th physics frame = 0.100 s**; sight is a **band** — acquire `SIGHT_PX` 72, release = acquire + `SIGHT_BAND` 12, **derived from the PLAYER's speed so it transfers to any radius** | `godot/features/enemy/guard.gd`; `git show a9:CHANGE-BRIEF.md` §4.4 |
+| **Four bosses, one tree (A10)** | Speed/sight/reach/cooldown/dwell are per-floor `@export`s defaulting to floor one's constants; the tree, tick and strike window are not. **`strike_px` sizes the `Attack` box** — one number, two consumers. **Assert what the NODE holds, never what the `.tres` says**: `guard_sight_px` shipped for a whole run with no reader | `floor_spec.gd`'s boss group; `test_floors.gd` K |
 | **The roll (A10)** | `roll` on K / Shift. 0.300 s committed; i-frames **0.050 → 0.250**, twice `Guard.STRIKE_ACTIVE`. **They are `collision_layer`**: the player leaves layer 2, so every attacker misses without knowing the roll exists | `player.gd`'s `invulnerable`; `test_roll.gd` C, E |
 | **The chest (A10)** | `interact` on E opens it; three states, and the contents eject into the ROOM as `Loot` nodes. **There is no inventory and that is the design**, not a gap — §7.2 is [decided]. `Run.gold` counts up and has nothing to spend it on until a Shrine exists | `godot/features/chest/`; `test_chest.gd` A, F |
 | **The Shrine (A10)** | `menu` → **hall** → floor → hall. Three people, four reserved places; a cleared floor fills one. **The room is the progress bar — nothing in it prints a count**, §2 [decided]. Fixed camera, no `CanvasLayer` | `godot/features/shrine/`; `test_shrine.gd` C, E, J |
@@ -83,9 +84,8 @@ wrong, say so and stop. `git diff --stat godot/shaders/` must print nothing afte
 session; so must `scripts/run-test.sh`, changed twice ever, each alone in its own commit.
 **Clips are resources** in `godot/animations/`, never built in code.
 
-**`teach/TUTORIAL.md`'s prose and `git show a9:CHANGE-BRIEF.md` §3's objectives are the human's
-own words; an agent reviews and never edits them** — every prediction and `TUNING.md` verdict
-too. Adopted suggestions: `SOURCES.md`.
+**`teach/TUTORIAL.md`'s prose and `git show a9:CHANGE-BRIEF.md` §3's objectives are the human's own
+words; an agent reviews and never edits them** — every prediction and `TUNING.md` verdict too. Adopted suggestions: `SOURCES.md`.
 
 ## One authority
 

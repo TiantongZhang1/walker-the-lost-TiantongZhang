@@ -30,6 +30,12 @@ extends Node2D
 ## decision nothing can assert — and this overlay is the thing the film
 ## points at while it claims what the tree decided.
 ##
+## [b]A10 run 14b: every radius here is read from the INSTANCE.[/b] Four
+## floors give their bosses four acquire radii, and an overlay drawing
+## `Guard.SIGHT_PX` would have drawn floor one's 72 px ring around a
+## bellringer who sees 128. The film points at this overlay while claiming
+## what the tree decided, so a constant here is a false claim there.
+##
 ## [b]A10 adds a third, [method sight_radius].[/b] Sight is a band now —
 ## acquire at `SIGHT_PX`, release at `SIGHT_RELEASE_PX` — so there is no
 ## one circle to draw, and a single 72 px ring would be wrong whenever the
@@ -126,8 +132,8 @@ func _draw_sight() -> void:
 	points.append(Vector2.ZERO)
 	for i in range(13):
 		var a := -PI / 2.0 + PI * float(i) / 12.0
-		points.append(Vector2(cos(a) * Guard.SIGHT_PX * facing,
-			sin(a) * Guard.SIGHT_PX))
+		points.append(Vector2(cos(a) * _guard.sight_px * facing,
+			sin(a) * _guard.sight_px))
 	draw_colored_polygon(points, CONE)
 	var lit: bool = _guard.bt_status.get(&"PlayerInSight", -1) == BTNode.Status.SUCCESS
 	var span := cone_arc_angles(_guard.facing)
@@ -135,8 +141,8 @@ func _draw_sight() -> void:
 	# you have to cross to be noticed, and it does not move. The solid
 	# outline is the live limit, so when the guard has you it visibly sits
 	# 12 px further out and you can see the band you are inside.
-	if not is_equal_approx(r, Guard.SIGHT_PX):
-		draw_arc(Vector2.ZERO, Guard.SIGHT_PX, span.x, span.y, 24, DIM, 1.0)
+	if not is_equal_approx(r, _guard.sight_px):
+		draw_arc(Vector2.ZERO, _guard.sight_px, span.x, span.y, 24, DIM, 1.0)
 	draw_arc(Vector2.ZERO, r, span.x, span.y, 24,
 		WARN if lit else DIM, 1.0)
 

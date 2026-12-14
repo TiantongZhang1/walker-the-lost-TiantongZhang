@@ -104,6 +104,7 @@ func _init() -> void:
 	await _section_names()
 	await _section_can_you_cross_it()
 	await _section_walk_it()
+	await _section_four_enemies()
 	_wipe()
 
 	print("\n%d checks, %d failures" % [_checks, _failures])
@@ -682,3 +683,184 @@ func _press(key: Key, down: bool) -> void:
 	ev.physical_keycode = key
 	ev.pressed = down
 	Input.parse_input_event(ev)
+
+
+## -------------------------------------------------------------- K
+## **Four enemies, not four skins.**
+##
+## Run 14 gave the four bosses four sprites and four health bars and
+## called them four bosses. They walked at the same speed, saw the same
+## distance, struck from the same range and waited the same time — and
+## `guard_sight_px` was in the spec, filled in on all four resources, and
+## read by nothing.
+##
+## So this section asserts what the GUARD ends up with, never what the
+## resource says. A field nobody applies is exactly the bug run 14
+## shipped, and a check that reads the spec would have passed on it.
+func _section_four_enemies() -> void:
+	print("")
+	print("=== K · the four bosses fight differently ===")
+
+	var room := await _open()
+	var build: FloorBuild = room.get_node(^"FloorBuild")
+	var guard := room.get_node(^"Guard") as Guard
+
+	var speeds: Array[float] = []
+	var sights: Array[float] = []
+	var reaches: Array[float] = []
+	var cools: Array[float] = []
+	var dwells: Array[float] = []
+	var boxes: Array[float] = []
+	for i in 4:
+		var spec := _spec(i)
+		build.apply(spec)
+		await process_frame
+		speeds.append(guard.move_speed)
+		sights.append(guard.sight_px)
+		reaches.append(guard.strike_px)
+		cools.append(guard.strike_cooldown)
+		dwells.append(guard.dwell_seconds)
+
+		# What the box actually is, read off the node the way
+		# `guard_debug.strike_rect()` reads it.
+		var shape := guard.get_node(^"Attack/CollisionShape2D") as CollisionShape2D
+		var half: float = (shape.shape as RectangleShape2D).size.x * 0.5
+		boxes.append((guard.get_node(^"Attack") as Node2D).position.x + half)
+
+		_check("floor %d's boss took the spec's numbers" % (i + 1),
+			is_equal_approx(guard.move_speed, spec.guard_speed)
+				and is_equal_approx(guard.sight_px, spec.guard_sight_px)
+				and is_equal_approx(guard.strike_px, spec.guard_strike_px),
+			"speed %.0f sight %.0f reach %.0f"
+				% [guard.move_speed, guard.sight_px, guard.strike_px])
+
+	_check("FOUR DIFFERENT WALKING SPEEDS ARE NOT ALL THE SAME",
+		_spread(speeds) >= 3, str(speeds))
+	_check("and four sight ranges", _spread(sights) >= 3, str(sights))
+	_check("and four cooldowns", _spread(cools) >= 3, str(cools))
+	_check("and four dwell times", _spread(dwells) >= 3, str(dwells))
+	_note("reach is 16/14/16/28 — three values on purpose, CALDER's gimmick is sight")
+
+	# ---- each number inside the bound its derivation claims -------------
+	for i in 4:
+		_check("floor %d's boss is slower than the player" % (i + 1),
+			speeds[i] < 96.0, "%.0f vs 96" % speeds[i])
+	_note("§7.1 has one defensive verb and no block; outrunning must stay possible")
+
+	for i in 4:
+		_check("floor %d's boss does not outrange the player's 40 px blade" % (i + 1),
+			reaches[i] < 40.0, "%.0f" % reaches[i])
+
+	for i in 4:
+		_check("floor %d's cooldown leaves room for one roll" % (i + 1),
+			cools[i] >= 0.400, "%.3f vs ROLL_SECONDS 0.300" % cools[i])
+	_note("below 0.400 the roll stops being an answer and the design has none left")
+
+	# ---- the two derived numbers -----------------------------------------
+	for i in 4:
+		build.apply(_spec(i))
+		await process_frame
+		_check("floor %d's release radius is its own acquire plus the band"
+			% (i + 1),
+			is_equal_approx(guard.sight_limit_px(), guard.sight_px),
+			"cold limit %.0f, acquire %.0f"
+				% [guard.sight_limit_px(), guard.sight_px])
+
+	_check("NO FLOOR CAN NAME ITS OWN RELEASE RADIUS",
+		not ("guard_sight_release_px" in _spec(0)),
+		"one number per floor; the band is derived")
+	_note("§9.0.6's 12 px comes from the PLAYER's speed, so it transfers unchanged")
+
+	for i in 4:
+		_check("floor %d's strike box arrives where its decision says" % (i + 1),
+			absf(boxes[i] - reaches[i] * (17.0 / 16.0)) < 0.6,
+			"box reaches %.1f, strike_px %.0f" % [boxes[i], reaches[i]])
+	_note("floor one's shipped +10/14px box reaches 17 against STRIKE_PX 16")
+
+	# ---- the cooldown is a WAIT, not a stored number ---------------------
+	#
+	# **This is here because a mutation survived without it.** Putting the
+	# cooldown back to the class constant inside `_strike` left every check
+	# above green: each one asked what `guard.strike_cooldown` HOLDS, and
+	# none asked how long the guard actually waits. That is the same shape
+	# as `guard_sight_px` sitting unread in the spec for a whole run.
+	for i in [1, 3]:
+		var waited := await _time_between_strikes(i)
+		var want: float = _spec(i).guard_strike_cooldown
+		_check("FLOOR %d'S BOSS ACTUALLY WAITS %.2f s BETWEEN SWINGS"
+			% [i + 1, want],
+			waited >= want and waited <= want + 0.13,
+			"measured %.3f s" % waited)
+	_note("the decision tick is 0.100 s, so the wait rounds up to the next tick")
+
+	# ---- and floor one is still exactly what it was ----------------------
+	build.apply(_spec(0))
+	await process_frame
+	_check("FLOOR ONE'S BOSS IS UNTOUCHED",
+		is_equal_approx(guard.move_speed, Guard.SPEED)
+			and is_equal_approx(guard.sight_px, Guard.SIGHT_PX)
+			and is_equal_approx(guard.strike_px, Guard.STRIKE_PX)
+			and is_equal_approx(guard.strike_cooldown, Guard.STRIKE_COOLDOWN)
+			and is_equal_approx(guard.dwell_seconds, Guard.DWELL_SECONDS),
+		"speed %.0f sight %.0f reach %.0f cool %.2f dwell %.2f"
+			% [guard.move_speed, guard.sight_px, guard.strike_px,
+				guard.strike_cooldown, guard.dwell_seconds])
+	_check("and its strike box is the one guard.tscn ships",
+		absf(boxes[0] - 17.0) < 0.1, "%.1f" % boxes[0])
+	await _close(room)
+
+
+## How many distinct values are in a list of floats.
+func _spread(values: Array[float]) -> int:
+	var seen: Array[float] = []
+	for v in values:
+		var known := false
+		for s in seen:
+			if is_equal_approx(s, v):
+				known = true
+				break
+		if not known:
+			seen.append(v)
+	return seen.size()
+
+
+## Seconds between one strike window opening and the next. Drives the real
+## loop: the player is pinned inside reach and `Attack.monitoring` is
+## watched, which is what `test_guard_bt.gd` reads too.
+##
+## **It opens its own room, and the first two attempts at this did not.**
+## Measuring inside the room section K had already been using gave 0.800 s
+## for a boss holding 0.450 — the first window seen was a strike begun
+## before the floor was applied, still counting down the previous floor's
+## cooldown — and then no windows at all on floor four, because the player
+## had been beaten to death by floor two a moment earlier and
+## `_player_in_strike_range` answers false for a corpse. A fixture that
+## carries state between measurements measures the state, not the thing.
+func _time_between_strikes(index: int) -> float:
+	var room := await _open()
+	var build: FloorBuild = room.get_node(^"FloorBuild")
+	build.apply(_spec(index))
+	await process_frame
+
+	var guard := room.get_node(^"Guard") as Guard
+	var player := room.get_node(^"Player") as Node2D
+	var attack := guard.get_node(^"Attack") as Area2D
+	var here := guard.global_position
+	var opened: Array[int] = []
+	var was := attack.monitoring
+	# Bounded: 4 s is three times the longest cooldown any spec names.
+	for frame in int(4.0 * 60.0):
+		# Held every frame — the guard pushes, and a fixture that drifts
+		# out of reach measures the walk back instead of the cooldown.
+		player.global_position = Vector2(
+			here.x + float(guard.facing) * (guard.strike_px - 4.0), here.y)
+		await physics_frame
+		if attack.monitoring and not was:
+			opened.append(frame)
+			if opened.size() >= 2:
+				break
+		was = attack.monitoring
+	await _close(room)
+	if opened.size() < 2:
+		return -1.0
+	return float(opened[1] - opened[0]) / 60.0

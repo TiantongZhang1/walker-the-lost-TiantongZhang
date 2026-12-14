@@ -91,7 +91,18 @@ const DWELL_JITTER := 0.20
 ## to break away. It is not a feel number and it was not guessed.
 const SIGHT_PX := 72.0
 const SIGHT_RELEASE_PX := 84.0
+## §9.0.6's 12 px, named so that a per-floor acquire radius cannot lose it.
+## **Derived from the player, not from the guard**: `Player.SPEED` 96 over
+## a 0.100 s decision tick is 9.6 px between decisions, and a band
+## narrower than that can be crossed both ways inside one decision and is
+## not a band. Rounded up to 12. Nothing in that sentence mentions how far
+## the guard can see, which is why it survives being made per-floor.
+const SIGHT_BAND := SIGHT_RELEASE_PX - SIGHT_PX
 const STRIKE_PX := 16.0
+## `guard.tscn`'s own `Attack` geometry, named so `_fit_attack_to_reach`
+## can scale it. +10 with a 14 px box reaches +17 against `STRIKE_PX` 16.
+const ATTACK_X := 10.0
+const ATTACK_W := 14.0
 const STRIKE_ACTIVE := 0.100
 const STRIKE_COOLDOWN := 0.800
 const TRAP_LOOKAHEAD_PX := 40.0
@@ -131,27 +142,51 @@ const HUMAN_TEXTURE: Texture2D = preload("res://assets/sprites/guard_human.png")
 ## decides to strike; it just does not open the window or call take_damage.
 @export var strike_enabled: bool = true
 
-## -------------------------------------------------------------- A10 run 14
+## ------------------------------------------------- A10 runs 14 and 14b
 ##
-## **Four floors, four of these, and every default above is floor one's.**
-## §7.4 is [decided] about the four themes and says the enemies are
-## "reskinned and re-tuned across floors" -- so the behaviour tree, the
-## decision tick, the strike window, the sight band and its 12 px
-## hysteresis are the same on all four, and these five are what a floor
-## may say.
+## **Four floors, four of these, and every default here is floor one's.**
+## The behaviour tree, the decision tick, the strike window and the
+## stagger are the same on all four: §1 of `CHANGE-BRIEF.md` is [decided]
+## that the tree is this assignment's AI element, and four trees would be
+## four things to prove instead of one. What a floor may say is how its
+## boss *uses* that tree.
 ##
-## **The sight band is deliberately not among them.** `CHANGE-BRIEF.md`
-## §9.0.6 derived the 12 px from the decision tick and the player's speed
-## -- "a band narrower than that can be crossed both ways inside one
-## decision and is not a band" -- and `guard_debug.gd` draws both radii
-## from the constants. A per-floor sight range would make that derivation
-## a per-floor derivation and the overlay a lie on three floors out of
-## four. Floors two to four are harder by where they put you, not by how
-## far the boss can see.
+## [b]Run 14 said the sight band could not be among them, and run 14b
+## changed its mind.[/b] The reasoning then was that §9.0.6 derived the
+## 12 px hysteresis from the decision tick, and that `guard_debug.gd` drew
+## both radii from the constants, so a per-floor radius would make the
+## derivation per-floor and the overlay a lie.
+##
+## **Half of that was wrong and the other half was fixable.** The 12 px is
+## derived from the PLAYER's speed and the decision tick -- 96 px/s, 0.100
+## s, 9.6 px between decisions, rounded up -- and the acquire radius
+## appears nowhere in it. The band transfers unchanged to any radius,
+## which is why [constant SIGHT_BAND] exists and why no floor is allowed
+## to name a release distance: there is one number per floor and the
+## second is derived from it, so the two cannot drift apart. The overlay
+## was the fixable half -- it reads the instance now.
+##
+## **The same rule applies to reach.** `strike_px` is the decision
+## threshold AND the `Attack` box is the thing that connects. Two numbers
+## that must agree is this repository's recurring fault, so `_ready` sizes
+## the box from `strike_px` and nothing else may set it.
 @export var max_health: int = MAX_HEALTH
 ## The two ends of the patrol, in room coordinates.
 @export var post_west: float = POST_WEST
 @export var post_east: float = POST_EAST
+## How fast this boss walks. Floor one's 56 is two thirds of the player's
+## 96, which is what makes backing off a real option against OREN.
+@export var move_speed: float = SPEED
+## Where it acquires the player. The release radius is NOT settable --
+## see [constant SIGHT_BAND].
+@export var sight_px: float = SIGHT_PX
+## How close it has to be to swing, and how far the swing reaches. One
+## number: `_ready` sizes the `Attack` box from it.
+@export var strike_px: float = STRIKE_PX
+## Seconds between strikes.
+@export var strike_cooldown: float = STRIKE_COOLDOWN
+## How long it stands at a post before turning around.
+@export var dwell_seconds: float = DWELL_SECONDS
 ## This floor's pair. Null means floor one's, which is what `guard.tscn`
 ## and [constant HUMAN_TEXTURE] already carry.
 @export var monster_texture: Texture2D = null
@@ -204,9 +239,46 @@ func _ready() -> void:
 	_root = _build_tree()
 	_attack.monitoring = false
 	_attack.body_entered.connect(_on_attack_body_entered)
-	_attack_offset = _attack.position
+	# Sets `_attack_offset` as its last act, so there is no second place
+	# that decides where the box lives.
+	fit_attack_to_reach()
 	_face()
 	_find_world()
+
+
+## Size the strike box from `strike_px`, so the distance the tree decides
+## at and the distance the box connects at are one number.
+##
+## Floor one's shipped geometry is the ratio: the `Attack` node sits at
+## x +10 with a 14 px box, so it reaches +17 against a `STRIKE_PX` of 16.
+## Both are kept proportional, which means floor one rebuilds its own
+## scene values exactly and a longer-reaching boss gets a box that
+## actually arrives where its decision says it will.
+##
+## **The shape is duplicated first.** A `SubResource` in a `PackedScene`
+## is shared by every instance of that scene, so resizing it in place
+## would resize it on every guard in the run -- including the one a test
+## built two lines earlier.
+## [b]Public, and it has to be.[/b] A floor re-tunes its boss after
+## `_ready` has already run, so this is called twice on floors two to
+## four. It reads nothing it wrote, so calling it any number of times
+## lands in the same place.
+##
+## [b]It owns `_attack_offset`.[/b] `_face()` mirrors the box every
+## physics frame from that cached offset, so a version of this that moved
+## the box and left the cache alone would have the next frame put it
+## straight back -- ISOLDE's 28 px reach would have lasted one frame and
+## the suite would have shown her striking at 16.
+func fit_attack_to_reach() -> void:
+	var shape := _attack.get_node_or_null(^"CollisionShape2D") as CollisionShape2D
+	if shape == null or shape.shape == null:
+		return
+	var box := (shape.shape as RectangleShape2D).duplicate() as RectangleShape2D
+	var k: float = strike_px / STRIKE_PX
+	box.size = Vector2(ATTACK_W * k, box.size.y)
+	shape.shape = box
+	_attack.position = Vector2(ATTACK_X * k, _attack.position.y)
+	_attack_offset = _attack.position
 
 
 ## The tree, in the shape CHANGE-BRIEF.md §5 draws.
@@ -310,7 +382,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_move_dir = 0.0
 
-	velocity.x = _move_dir * SPEED
+	velocity.x = _move_dir * move_speed
 	_face()
 	_attack.monitoring = strike_enabled and _strike_left > 0.0
 	move_and_slide()
@@ -388,7 +460,7 @@ func _staggered(_ctx) -> bool:
 ## points at that overlay while claiming what the tree decided. It is also
 ## the read-only state the option table asks for, next to `bt_trace`.
 func sight_limit_px() -> float:
-	return SIGHT_RELEASE_PX if _has_player else SIGHT_PX
+	return (sight_px + SIGHT_BAND) if _has_player else sight_px
 
 
 ## Does the guard have the player? [b]A latch, and the hysteresis lives in
@@ -433,7 +505,7 @@ func _player_in_sight(_ctx) -> bool:
 func _player_in_strike_range(_ctx) -> bool:
 	if _player == null or _player.health <= 0:
 		return false
-	return global_position.distance_to(_player.global_position) <= STRIKE_PX
+	return global_position.distance_to(_player.global_position) <= strike_px
 
 
 # ------------------------------------------------------------------- actions
@@ -494,7 +566,7 @@ func _strike(_ctx) -> BTNode.Status:
 		# MoveToPlayer and the guard closes instead of standing still.
 		return BTNode.Status.FAILURE
 	_strike_left = STRIKE_ACTIVE
-	_cooldown_left = STRIKE_COOLDOWN
+	_cooldown_left = strike_cooldown
 	return BTNode.Status.RUNNING
 
 
@@ -502,7 +574,7 @@ func _move_to_player(_ctx) -> BTNode.Status:
 	if _player == null:
 		return BTNode.Status.FAILURE
 	var dx: float = _player.global_position.x - global_position.x
-	if absf(dx) <= STRIKE_PX:
+	if absf(dx) <= strike_px:
 		_move_dir = 0.0
 		return BTNode.Status.SUCCESS
 	facing = signi(int(signf(dx))) if not is_zero_approx(dx) else facing
@@ -518,7 +590,7 @@ func _patrol(_ctx) -> BTNode.Status:
 	var to_target: float = target - global_position.x
 	if absf(to_target) <= POST_EPS:
 		facing = -facing
-		_dwell_left = DWELL_SECONDS + _rng.randf_range(-DWELL_JITTER, DWELL_JITTER)
+		_dwell_left = dwell_seconds + _rng.randf_range(-DWELL_JITTER, DWELL_JITTER)
 		_move_dir = 0.0
 		return BTNode.Status.RUNNING
 	# Walk TOWARD the post, not in the direction we happen to face.

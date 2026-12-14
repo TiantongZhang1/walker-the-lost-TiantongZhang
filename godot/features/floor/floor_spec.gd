@@ -99,11 +99,56 @@ enum Light { ABOVE, BELOW, RAKING, FRONT }
 ## punishes standing still. Floor 3 punishes bad positioning. Floor 4 ...
 ## puts the difficulty entirely into the fight."
 @export var guard_health: int = 3
+## [b]Declared in run 14 and read by nothing until run 14b.[/b] The field
+## shipped, the four resources filled it in, and `floor_build.gd` never
+## looked -- so three floors declared a sight range they did not have.
+## Nothing failed, because nothing asked. It is applied now, and section K
+## asserts the guard's own `sight_px` rather than the spec's, which is the
+## difference between checking that a value was written down and checking
+## that it arrived.
 @export var guard_sight_px: float = 72.0
 ## The two ends of the patrol. `guard.gd` holds floor one's as constants
 ## and these default to them.
 @export var post_west: float = 1340.0
 @export var post_east: float = 1500.0
+## [b]How this floor's boss fights.[/b] Four skins and four health bars is
+## a reskin; the author asked for four enemies. The behaviour tree is the
+## same on all four -- §1 is [decided] that the tree is this assignment's
+## AI element and four trees would be four things to prove -- so what
+## differs is how each one USES it, and each number below is read off the
+## predecessor's own trade rather than dialled for difficulty.
+##
+## | | OREN, guard | VASHTI, digger | CALDER, bellringer | ISOLDE, priest |
+## |---|---|---|---|---|
+## | speed | 56 | **84** | **40** | 56 |
+## | sight | 72 | 64 | **128** | 88 |
+## | reach | 16 | 14 | 16 | **28** |
+## | cooldown | 0.80 | **0.45** | **1.10** | 0.90 |
+## | dwell | 0.60 | **0.25** | **1.20** | 0.70 |
+##
+## [b]VASHTI digs.[/b] She closes at 84 -- 1.5x OREN, and still under the
+## player's 96, so running away stays possible. Her 0.45 s cooldown is
+## bounded by the roll, not by taste: `ROLL_SECONDS` 0.300 plus
+## `ROLL_COOLDOWN` 0.250 is 0.550, and 0.45 means you cannot roll through
+## every single swing but you can roll through the one that matters.
+## Below 0.40 the one defensive verb stops being an answer and §7.1's "no
+## block and no parry" would be a trap rather than a design.
+##
+## [b]CALDER rang the bell; he watched the floor.[/b] 128 px is a fifth of
+## the 640 px the camera shows, so he notices you at about the moment you
+## can see him -- floor three's hazard is "verticality and sightlines" and
+## this is that hazard wearing a face. He pays for it at 40 px/s and a
+## 1.10 s cooldown: being seen early is pressure, not death.
+##
+## [b]ISOLDE was the priest, and floor four "looks safe, and is not".[/b]
+## Everything about her reads ordinary except that she hits you from 28 px
+## -- almost twice OREN's 16 -- so the distance that was safe on three
+## floors is not on hers. 28 is bounded above by the player's own 40 px
+## blade: she must not outrange you, or backing off stops working.
+@export var guard_speed: float = 56.0
+@export var guard_strike_px: float = 16.0
+@export var guard_strike_cooldown: float = 0.8
+@export var guard_dwell_seconds: float = 0.6
 ## The two forms. Null means floor one's own pair, which this project has
 ## had since run 9 and which is not re-pointed by a resource.
 @export var monster_texture: Texture2D = null

@@ -5,6 +5,107 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 14b — four skins were not four enemies · 2026-12-14
+
+*每层的怪要是不一样的.* The author was describing a gap, not asking for a
+feature. Run 14 claimed four bosses and shipped one boss with four
+sprites and four health bars: same speed, same sight, same reach, same
+cooldown, same dwell.
+
+### The field nobody read
+
+`FloorSpec.guard_sight_px` was declared in run 14, filled in on all four
+resources (72 / 64 / 128 / 88), and **read by nothing**. `floor_build.gd`
+never looked. Three floors declared a sight range they did not have, and
+82 checks passed because every one asked what the RESOURCE says.
+
+**A test that reads the spec is testing the spec.** Section K asserts the
+guard's own `move_speed`, `sight_px`, `strike_px`, `strike_cooldown` and
+`dwell_seconds`, never the resource's.
+
+### Run 14's argument against per-floor sight, reversed
+
+It said the 12 px band was derived from the decision tick and the overlay
+drew from constants. **The 12 px is derived from `Player.SPEED` and the
+tick — the acquire radius appears nowhere in it** — so the band transfers
+to any radius. The overlay was just reading a constant where it should
+have read the instance.
+
+`Guard.SIGHT_BAND` is named now and **no floor may name a release
+radius**: one number per floor, the second derived. Section K asserts
+that field's absence, which is the only way to assert a number stayed
+derived.
+
+### The four
+
+| | OREN, guard | VASHTI, digger | CALDER, bellringer | ISOLDE, priest |
+|---|---|---|---|---|
+| speed | 56 | **84** | **40** | 56 |
+| sight | 72 | 64 | **128** | 88 |
+| reach | 16 | 14 | 16 | **28** |
+| cooldown | 0.80 | **0.45** | **1.10** | 0.90 |
+| dwell | 0.60 | **0.25** | **1.20** | 0.70 |
+
+Every number is read off the predecessor's trade, and each is bounded by
+something asserted: nobody outruns the player's 96 (§7.1 has one
+defensive verb), nobody outranges the player's 40 px blade, and no
+cooldown drops below 0.400 (`ROLL_SECONDS` 0.300 + `ROLL_COOLDOWN` 0.250
+= 0.550, so below 0.400 the roll stops being an answer).
+
+The behaviour tree, decision tick, strike window and stagger are
+identical on all four. §1 is [decided] that the tree is the AI element;
+four trees would be four things to prove.
+
+### One number, two consumers
+
+`strike_px` is both the decision threshold and the `Attack` box size.
+`Guard.fit_attack_to_reach()` sizes the box from it and nothing else may.
+Two things it had to be taught, both found by running it:
+
+1. **Duplicate the shape first** — a `SubResource` in a `PackedScene` is
+   shared by every instance of that scene.
+2. **It owns `_attack_offset`** — `_face()` mirrors the box every physics
+   frame from that cache, so moving the box without updating the cache
+   lasts exactly one frame.
+
+### A mutation survived and it was the same bug one layer in
+
+Seven mutations, six caught (3, 4, 2, 3, 5, 1 — the sight-band one by
+`test_guard_bt.gd`, which owns it). The survivor put the class constant
+back in `_strike` in place of `strike_cooldown`. Green everywhere,
+because every check asked what the value HOLDS and none asked how long
+the guard WAITS.
+
+Section K measures it now: own room, player pinned inside reach,
+`Attack.monitoring` watched, floor two 0.45 s and floor four 0.90 s.
+Caught, 2 checks.
+
+**The measurement was wrong twice first**, and both are in the test's
+comment: reusing section K's room gave 0.800 s for a boss holding 0.450
+(the first window was a strike begun before the floor was applied), and
+then no windows at all on floor four (the player had been beaten to death
+by floor two and `_player_in_strike_range` answers false for a corpse).
+Each measurement gets a fresh room.
+
+### What was NOT touched
+
+`test_guard_bt.gd` — **53 checks, 0 failures, unedited.** Every constant
+it reads still holds floor one's value and it builds its guard directly,
+not through a floor. Section K asserts floor one's boss is exactly what
+`guard.tscn` ships, strike box reaching 17 included.
+
+### For the next run
+
+1. **97 → 130 checks in `test_floors.gd`.** Section K is the pattern:
+   assert what the NODE ended up with, never what the resource says.
+2. Four bosses fight differently in a test. **None has been played.**
+   `TUNING.md` is where that verdict goes.
+3. Still unbuilt: floor two's sinking ground (§7.4's "the ground is a
+   timer") and §9's per-floor music.
+4. **Paperwork at zero; due 2026-12-20.**
+
+---
+
 ## Run 14a — floor two was unplayable, and the suite could not tell · 2026-12-14
 
 The author launched run 14 and was stuck on floor two in thirty seconds:

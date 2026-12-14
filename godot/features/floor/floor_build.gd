@@ -225,6 +225,16 @@ func _dress_the_boss(room: Node) -> void:
 		guard.health = spec.guard_health
 		guard.post_west = spec.post_west
 		guard.post_east = spec.post_east
+		# How this one fights. `sight_px` is the only sight number a floor
+		# names -- the release radius is derived inside `guard.gd` from
+		# `SIGHT_BAND`, so two floors cannot disagree about a band that is
+		# not theirs to set. `strike_px` likewise sizes the `Attack` box.
+		guard.move_speed = spec.guard_speed
+		guard.sight_px = spec.guard_sight_px
+		guard.strike_px = spec.guard_strike_px
+		guard.strike_cooldown = spec.guard_strike_cooldown
+		guard.dwell_seconds = spec.guard_dwell_seconds
+		guard.fit_attack_to_reach()
 		if spec.monster_texture != null:
 			guard.monster_texture = spec.monster_texture
 			var art := guard.get_node_or_null(^"Sprite2D") as Sprite2D

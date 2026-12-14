@@ -1461,3 +1461,146 @@ the fourth time in this assignment that a check was written only after a
 human found the fault — §9.0.2's mirrored hitbox, §9.0.10's two
 window-only bugs, §9.0.12's introduction, and now this. **Every one of
 them was found by playing**, and the suite is 97 checks heavier for it.
+
+### 9.0.16 — 2026-12-14 · four skins were not four enemies
+
+**The author's instruction, in full:** *每层的怪要是不一样的* — the monster
+on each floor should be a different one.
+
+**They were describing a gap, not asking for a feature.** §9.0.14 claimed
+four bosses. What shipped was one boss with four sprites and four health
+bars: the same walking speed, the same sight range, the same strike
+distance, the same cooldown and the same patrol dwell on all four floors.
+A player meets OREN four times wearing different colours.
+
+#### A field that shipped with no reader
+
+`FloorSpec.guard_sight_px` was **declared in run 14, filled in on all four
+resources — 72, 64, 128, 88 — and read by nothing.** `floor_build.gd`
+never looked at it. Three floors declared a sight range they did not have
+and 82 checks passed, because every check asked what the *resource* says
+and none asked what the *guard* ended up with.
+
+That is worth stating as a rule rather than as an anecdote: **a test that
+reads the spec is testing the spec.** Section K asserts the guard's own
+`move_speed`, `sight_px`, `strike_px`, `strike_cooldown` and
+`dwell_seconds`, every time, and never the resource's.
+
+#### §9.0.14's reasoning about sight, reversed with the reason
+
+Run 14 wrote, in `guard.gd`, that the sight band could not be per-floor:
+
+> *"§9.0.6 derived the 12 px from the decision tick and the player's speed
+> … and `guard_debug.gd` draws both radii from the constants. A per-floor
+> sight range would make that derivation a per-floor derivation and the
+> overlay a lie on three floors out of four."*
+
+**Half of that was wrong and the other half was fixable.** The 12 px is
+derived from `Player.SPEED` 96 and the 0.100 s decision tick — 9.6 px
+between decisions, rounded up — and **the acquire radius appears nowhere
+in that derivation**. The band transfers unchanged to any radius. The
+overlay was simply reading a constant where it should have read the
+instance, which is a bug in the overlay, not an argument about design.
+
+So `SIGHT_BAND` is now a named constant and **no floor may name a release
+radius**: there is one number per floor and the second is derived from it,
+so two floors cannot disagree about a band that is not theirs to set.
+Section K asserts the absence of that field, which is the only way to
+assert that a number stayed derived.
+
+#### Four people, four ways of fighting
+
+The behaviour tree, the decision tick, the strike window and the stagger
+are identical on all four — §1 is [decided] that the tree is this
+assignment's AI element, and four trees would be four things to prove
+instead of one. What differs is how each one *uses* it, and **every
+number is read off that predecessor's trade rather than dialled for
+difficulty**:
+
+| | OREN, guard | VASHTI, digger | CALDER, bellringer | ISOLDE, priest |
+|---|---|---|---|---|
+| speed | 56 | **84** | **40** | 56 |
+| sight | 72 | 64 | **128** | 88 |
+| reach | 16 | 14 | 16 | **28** |
+| cooldown | 0.80 | **0.45** | **1.10** | 0.90 |
+| dwell | 0.60 | **0.25** | **1.20** | 0.70 |
+
+**VASHTI digs**, so she closes — 84 px/s, 1.5× OREN and still under the
+player's 96, because §7.1 has one defensive verb and no block, and a boss
+you cannot walk away from would make that a trap rather than a design.
+Her 0.45 s cooldown is bounded by the roll, not by taste: `ROLL_SECONDS`
+0.300 plus `ROLL_COOLDOWN` 0.250 is 0.550, so she is fast enough that you
+cannot roll every swing and slow enough that you can roll the one that
+matters. **Below 0.400 the roll stops being an answer**, and section K
+asserts that floor rather than the chosen value.
+
+**CALDER rang the bell; he watched the floor.** 128 px is a fifth of the
+640 px the camera shows, so he notices you at about the moment you can
+see him. §7.4 gives floor three *"verticality and sightlines"* as its
+defining hazard and this is that hazard wearing a face. He pays 40 px/s
+and 1.10 s for it: being seen early is pressure, not death.
+
+**ISOLDE was the priest, and floor four "looks safe, and is not."**
+Everything about her reads ordinary except that she reaches 28 px, almost
+twice OREN's 16 — the distance that was safe on three floors is not on
+hers. 28 is bounded above by the player's own 40 px blade, asserted, so
+she never outranges you.
+
+#### One number, two consumers, and the fault this repository keeps making
+
+`strike_px` is both the distance the tree decides at and the size of the
+`Attack` box that connects. Two numbers that must agree is **the fault
+§9.0.9 already named** — *"three copies of one number is this
+repository's recurring fault"* — so `fit_attack_to_reach()` sizes the box
+from `strike_px` and nothing else may set it. Floor one's shipped
+geometry is the ratio (`Attack` at +10 with a 14 px box reaches +17
+against `STRIKE_PX` 16), so floor one rebuilds its own scene values
+exactly.
+
+Two things that function had to be taught, both found by running it:
+
+1. **The shape is duplicated first.** A `SubResource` in a `PackedScene`
+   is shared by every instance of that scene, so resizing it in place
+   would resize it on every guard in the run.
+2. **It owns `_attack_offset`.** `_face()` mirrors the box every physics
+   frame from that cached offset, so a version that moved the box and
+   left the cache alone would have had the next frame put it straight
+   back. ISOLDE's reach would have lasted exactly one frame.
+
+#### A mutation survived, and it was the same bug again
+
+Seven mutations. Six caught (3, 4, 2, 3, 5 and 1 checks — the sight-band
+one by `test_guard_bt.gd`, which is the suite that owns it). The
+survivor: **`_strike` putting the class constant back in place of
+`strike_cooldown`.** Every check was green, because each asked what
+`guard.strike_cooldown` *holds* and none asked how long the guard
+actually *waits*.
+
+**That is `guard_sight_px` all over again, one layer in.** A number stored
+and not used looks exactly like a number used, to any test that reads the
+number. So section K now measures: it opens a room, pins the player
+inside reach, watches `Attack.monitoring`, and asserts floor two waits
+0.45 s and floor four waits 0.90 s. Mutation caught, 2 checks.
+
+**The measurement was wrong twice before it was right**, and both are in
+the test's own comment: measuring inside the room section K had been
+reusing gave 0.800 s for a boss holding 0.450 — the first window seen was
+a strike begun before the floor was applied, still counting the previous
+floor's cooldown — and then no windows at all on floor four, because the
+player had been beaten to death by floor two a moment earlier and
+`_player_in_strike_range` answers false for a corpse. **A fixture that
+carries state between measurements measures the state.** Each measurement
+gets its own room now.
+
+#### What this did not touch
+
+`test_guard_bt.gd` is **53 checks, 0 failures, unedited**. Every constant
+it reads — `Guard.SIGHT_PX`, `SIGHT_RELEASE_PX`, `STRIKE_PX` — still
+holds floor one's value, and the suite builds its guard directly rather
+than through a floor, so A9's deliverable is untouched by all of this.
+Section K asserts floor one's boss is byte-for-byte the one `guard.tscn`
+ships, including its strike box reaching 17.
+
+**Still not played.** Four bosses now fight differently in a test. Whether
+VASHTI is exciting or merely annoying, and whether CALDER's long sight
+reads as menace or as nuisance, is the author's verdict in `TUNING.md`.
