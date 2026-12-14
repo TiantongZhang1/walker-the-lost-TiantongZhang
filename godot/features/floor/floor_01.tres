@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="FloorSpec" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://features/floor/floor_spec.gd" id="1_spec"]
+
+[resource]
+script = ExtResource("1_spec")
+index = 0
+title = "floor one"
+theme = "Flooded Dungeon"
+wall = Color(0.105882, 0.0862745, 0.125490, 1)
+mortar = Color(0.168627, 0.141176, 0.188235, 1)
+alcove_edge = Color(0.207843, 0.172549, 0.250980, 1)
+alcove_recess = Color(0.141176, 0.117647, 0.172549, 1)
+accent = Color(1, 0.603922, 0.235294, 1)
+accent_core = Color(1, 0.878431, 0.541176, 1)
+lit_lip = Color(0.784314, 0.603922, 0.352941, 1)
+floor_tint = Color(1, 1, 1, 1)
+mote_tint = Color(1, 1, 1, 1)
+light_from = 0
+lip_breaks_at_traps = true
+player_x = 96.0
+guard_x = 1400.0
+chest_x = 1120.0
+door_x = 1860.0
+ledges = Array[Vector3]([Vector3(712, 188, 72), Vector3(1024, 176, 88), Vector3(1216, 188, 72)])
+traps = Array[float]([208.0, 880.0, 1420.0])
+torch_x = Array[float]([64.0, 320.0, 576.0, 832.0, 1088.0, 1344.0, 1600.0, 1856.0])
+alcove_x = Array[float]([160.0, 480.0])
+guard_health = 3
+post_west = 1340.0
+post_east = 1500.0
+key_tint = Color(1, 1, 1, 1)

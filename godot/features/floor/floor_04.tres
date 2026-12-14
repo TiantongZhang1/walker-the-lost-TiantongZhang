@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="FloorSpec" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://features/floor/floor_spec.gd" id="1_spec"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss_04.png" id="2_boss"]
+[ext_resource type="Texture2D" path="res://assets/sprites/boss_human_04.png" id="3_human"]
+
+[resource]
+script = ExtResource("1_spec")
+index = 3
+title = "floor four"
+theme = "Temple"
+wall = Color(0.113725, 0.109804, 0.149020, 1)
+mortar = Color(0.227451, 0.207843, 0.270588, 1)
+alcove_edge = Color(0.850980, 0.811765, 0.705882, 1)
+alcove_recess = Color(0.149020, 0.141176, 0.180392, 1)
+accent = Color(0.850980, 0.811765, 0.705882, 1)
+accent_core = Color(1, 0.913725, 0.678431, 1)
+lit_lip = Color(1, 0.913725, 0.678431, 1)
+floor_tint = Color(0.95, 0.93, 0.86, 1)
+mote_tint = Color(1, 0.96, 0.82, 1)
+light_from = 3
+lip_breaks_at_traps = false
+player_x = 96.0
+guard_x = 1400.0
+chest_x = 1120.0
+door_x = 1860.0
+ledges = Array[Vector3]([Vector3(560, 160, 96), Vector3(1000, 160, 96), Vector3(1440, 160, 96)])
+traps = Array[float]([420.0, 700.0, 1180.0, 1560.0])
+torch_x = Array[float]([])
+alcove_x = Array[float]([])
+guard_health = 6
+post_west = 1280.0
+post_east = 1560.0
+monster_texture = ExtResource("2_boss")
+human_texture = ExtResource("3_human")
+key_tint = Color(1, 0.94, 0.74, 1)

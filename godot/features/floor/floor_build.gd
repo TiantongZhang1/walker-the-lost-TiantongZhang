@@ -1,0 +1,237 @@
+class_name FloorBuild
+extends Node
+
+## Turns `main.tscn` into whichever of the four floors the save says you
+## are on.
+##
+## [b]Why `main.tscn` is not copied four times.[/b] That scene is a room
+## plus `Run`, `Progress`, `Overlay`, the HUD, three particle drivers, the
+## hit stop, the capture rig and the debug keys. Copied, every one of those
+## becomes four places to fix. So the wiring stays in one scene and the
+## floor is an argument: `FloorSpec`, four `.tres` files, and this node.
+##
+## [b]Floor one's spec reproduces the scene as it was built by hand[/b],
+## which is how this change is proved harmless rather than argued harmless.
+## Every suite that loads `main.tscn` still finds `Guard`, `Player`,
+## `Traps/SpikeTrap1`, `Ledges/LedgeA`, `Chest`, `Door`, `DungeonMotes`,
+## `StepDustDriver` and `HitBurstSpawner` under the same names at the same
+## positions, and all of them pass unedited.
+##
+## [b]Which floor, and how it knows.[/b] §3's flow chart gates each
+## descent on the key from the floor above -- "floor 1 needs no key" -- so
+## the four are always met in order, and the number of predecessors already
+## home is the floor you are on. [b]That is the roster the save already
+## holds[/b]; there is no floor field and nothing new to keep in step.
+## `shrine.gd` asks the same question of the same file and gets the same
+## answer, which is why the stair and the room cannot disagree.
+##
+## [b]It ships inert[/b] -- `save_path` empty means "do not ask, I am floor
+## one" -- which is the fifth use of that shape after `Progress.save_path`,
+## `Overlay.pauses_on_end`, `CombatFeedback.hit_stop_frames` and
+## `ShrineBoot`. `CHANGE-BRIEF.md` §9.0.10's lesson applies and was applied:
+## [b]this is one node, not a builder plus a boot[/b], because children get
+## `_ready` before their parent and the two-node version of this was a null
+## crash that no headless suite could see.
+
+## The four, in floor order. Indexed by how many predecessors are home.
+const SPECS: Array[String] = [
+	"res://features/floor/floor_01.tres",
+	"res://features/floor/floor_02.tres",
+	"res://features/floor/floor_03.tres",
+	"res://features/floor/floor_04.tres",
+]
+const TRAP_SCENE: PackedScene = preload("res://features/traps/spike_trap.tscn")
+const FLOOR_TILE: Texture2D = preload("res://assets/sprites/floor_tile.png")
+## The trap sprite stands on the floor surface. One number, from the scene
+## `main.tscn` shipped with.
+const TRAP_Y := 200.0
+## The first three keep the names the scene gave them, because four scripts
+## outside this feature look them up by those names.
+const LEDGE_NAMES: Array[String] = ["LedgeA", "LedgeB", "LedgeC"]
+
+## Which floor this is, after the save has been read. Public for tests.
+var spec: FloorSpec = null
+## Empty means read nothing, which is floor one. `main.gd` fills it in a
+## real run, the way it fills `Progress.save_path`.
+@export var save_path: String = ""
+## The floor to build when nothing is injected and nothing is read. Set in
+## `main.tscn` so that the scene on disk still declares what it is.
+@export var default_spec: FloorSpec = null
+## What the save said, kept for the same reason `Progress` keeps it.
+var last_message := "no save path set, so floor one"
+
+
+func _ready() -> void:
+	spec = _choose()
+	apply(spec)
+
+
+## The floor the roster implies. A save that cannot be read is floor one,
+## which is the truthful answer: a roster we cannot read is not evidence
+## that anybody came home.
+func _choose() -> FloorSpec:
+	var fallback: FloorSpec = default_spec if default_spec != null \
+		else load(SPECS[0])
+	if save_path == "":
+		return fallback
+	var result := SaveFile.new(save_path).load_best()
+	last_message = result.message
+	if result.status != SaveFile.Status.OK:
+		return fallback
+	var depth: int = mini(result.rescued.size(), SPECS.size() - 1)
+	# A clean read carries no message, so do not print " -- floor 2" with
+	# nothing in front of the dash.
+	last_message = "floor %d" % (depth + 1) if result.message == "" \
+		else "%s -- floor %d" % [result.message, depth + 1]
+	return load(SPECS[depth]) as FloorSpec
+
+
+## Public, and the whole of this node's job. A test hands it any spec and
+## reads the room back.
+func apply(to: FloorSpec) -> void:
+	if to == null:
+		return
+	spec = to
+	var room := get_parent()
+	if room == null:
+		return
+	_paint(room)
+	_lay_out(room)
+	_dress_the_boss(room)
+	var run := room.get_node_or_null(^"Run") as Run
+	if run != null:
+		# One number, not two: the floor index IS the predecessor index,
+		# because floor one's boss is `rescued[0]`.
+		run.predecessor_index = to.index
+
+
+## -------------------------------------------------------------- paint
+func _paint(room: Node) -> void:
+	var back := room.get_node_or_null(^"Backdrop")
+	if back != null:
+		back.wall = spec.wall
+		back.mortar = spec.mortar
+		back.alcove_edge = spec.alcove_edge
+		back.alcove_recess = spec.alcove_recess
+		back.accent = spec.accent
+		back.accent_core = spec.accent_core
+		back.lit_lip = spec.lit_lip
+		back.light_from = spec.light_from
+		back.torch_x = spec.torch_x.duplicate()
+		back.alcove_x = spec.alcove_x.duplicate()
+		back.lip_breaks_at_traps = spec.lip_breaks_at_traps
+		# The lip is drawn from the traps' positions, so the redraw has to
+		# happen after they have moved. `_lay_out` asks for it again.
+		(back as CanvasItem).queue_redraw()
+
+	var tile := room.get_node_or_null(^"Floor/Sprite2D") as CanvasItem
+	if tile != null:
+		tile.modulate = spec.floor_tint
+	var motes := room.get_node_or_null(^"DungeonMotes") as CanvasItem
+	if motes != null:
+		motes.modulate = spec.mote_tint
+
+
+## ------------------------------------------------------------- layout
+func _lay_out(room: Node) -> void:
+	_move(room, ^"Player", spec.player_x, -1.0)
+	_move(room, ^"Guard", spec.guard_x, -1.0)
+	_move(room, ^"Chest", spec.chest_x, -1.0)
+	_move(room, ^"Door", spec.door_x, -1.0)
+
+	var ledges := room.get_node_or_null(^"Ledges")
+	if ledges != null:
+		_build_ledges(ledges)
+	var traps := room.get_node_or_null(^"Traps")
+	if traps != null:
+		_build_traps(traps)
+
+	var back := room.get_node_or_null(^"Backdrop") as CanvasItem
+	if back != null:
+		back.queue_redraw()
+
+
+## Move a node's x and leave its y where the scene put it, unless a y is
+## given. Every figure in this room stands on the same floor surface, so
+## the y is the scene's business and the x is the floor's.
+func _move(room: Node, path: NodePath, x: float, y: float) -> void:
+	var node := room.get_node_or_null(path) as Node2D
+	if node == null:
+		return
+	node.position = Vector2(x, node.position.y if y < 0.0 else y)
+
+
+## **Rebuilt, not repositioned.** A floor may have five ledges or two, and
+## three scene-authored bodies cannot become five by moving. The first
+## three keep the scene's names so that anything looking for `LedgeA`
+## still finds one.
+func _build_ledges(ledges: Node) -> void:
+	for child in ledges.get_children():
+		ledges.remove_child(child)
+		child.queue_free()
+	for i in spec.ledges.size():
+		var rect := spec.ledge_rect(i)
+		var body := StaticBody2D.new()
+		body.name = LEDGE_NAMES[i] if i < LEDGE_NAMES.size() else "Ledge%d" % (i + 1)
+		body.position = Vector2(spec.ledges[i].x, spec.ledges[i].y)
+		body.collision_layer = 1
+		body.collision_mask = 0
+
+		var art := Sprite2D.new()
+		art.name = "Sprite2D"
+		art.texture = FLOOR_TILE
+		art.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		art.region_enabled = true
+		art.region_rect = Rect2(0.0, 0.0, rect.size.x, rect.size.y)
+		art.modulate = spec.floor_tint
+		body.add_child(art)
+
+		var hit := CollisionShape2D.new()
+		hit.name = "CollisionShape2D"
+		var box := RectangleShape2D.new()
+		box.size = rect.size
+		hit.shape = box
+		body.add_child(hit)
+		ledges.add_child(body)
+
+
+## Traps are repositioned where they exist and instanced where they do not.
+## `SpikeTrap1`, `2` and `3` are looked up by name by three capture and cost
+## scripts, so the first three are never destroyed -- only moved.
+func _build_traps(traps: Node) -> void:
+	var have := traps.get_child_count()
+	for i in spec.traps.size():
+		var trap: Node2D
+		if i < have:
+			trap = traps.get_child(i) as Node2D
+		else:
+			trap = TRAP_SCENE.instantiate() as Node2D
+			trap.name = "SpikeTrap%d" % (i + 1)
+			traps.add_child(trap)
+		trap.position = Vector2(spec.traps[i], TRAP_Y)
+	# A floor with fewer traps than the scene carries gets the spares put
+	# somewhere no player goes rather than freed, because three scripts
+	# outside this feature expect `SpikeTrap1..3` to exist.
+	for i in range(spec.traps.size(), traps.get_child_count()):
+		var spare := traps.get_child(i) as Node2D
+		spare.position = Vector2(-400.0 - float(i) * 64.0, TRAP_Y)
+
+
+## --------------------------------------------------------------- boss
+func _dress_the_boss(room: Node) -> void:
+	var guard := room.get_node_or_null(^"Guard") as Guard
+	if guard != null:
+		guard.max_health = spec.guard_health
+		guard.health = spec.guard_health
+		guard.post_west = spec.post_west
+		guard.post_east = spec.post_east
+		if spec.monster_texture != null:
+			guard.monster_texture = spec.monster_texture
+			var art := guard.get_node_or_null(^"Sprite2D") as Sprite2D
+			if art != null:
+				art.texture = spec.monster_texture
+		if spec.human_texture != null:
+			guard.human_texture = spec.human_texture
+	var drop := room.get_node_or_null(^"KeyDrop")
+	if drop != null:
+		drop.set("key_tint", spec.key_tint)

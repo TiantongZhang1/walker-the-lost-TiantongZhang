@@ -1148,3 +1148,166 @@ will otherwise spend the same twenty minutes.
 with `best_guard_clear_s` left at 14.93. §9.0.12 established the roster
 was legitimate; this is the author choosing to replay the opening, not a
 repair.
+
+### 9.0.14 — 2026-12-14 · four floors from one scene, and §9.0.11's three-run plan closes in one
+
+**The author's instruction:** *ok, that is fine — now do the other three
+floors.*
+
+§9.0.11 wrote that work as three runs (14: the floor becomes data; 15:
+floors two to four; 16: the descent gate, four human sprites, the roster
+reaching four). **All three are in this one revision.** The plan was
+written to be stoppable at each boundary, which it did not need to be;
+it is recorded here that the estimate was three times the work rather
+than quietly letting the row go.
+
+#### The decision this revision is actually about
+
+**One scene and four resources, not four scenes.**
+
+`main.tscn` is not a room. It is a room *plus* `Run`, `Progress`,
+`Overlay`, the HUD, three particle drivers, the hit stop, the capture rig
+and the debug keys. Copied four times, every one of those becomes four
+places to fix and three places to forget. So the wiring stays in one
+scene and **the floor became an argument**: `FloorSpec`, four `.tres`
+files, and one node that reads the save and applies one of them.
+
+**Floor one's spec reproduces the hand-built scene exactly**, and that is
+how this change is *proved* harmless rather than argued harmless. Section
+B of `test_floors.gd` types out the shipped scene's own numbers — player
+(96, 150), guard (1400, 150), chest (1120, 192), door (1860, 178), traps
+at 208 / 880 / 1420, three ledges, guard health 3, posts 1340 and 1500 —
+and asserts the built room matches them. `test_run_loop.gd`,
+`test_save_rules.gd`, `test_guard_bt.gd`, `test_floor_exit.gd`,
+`test_chest.gd`, `test_shrine.gd`, `test_dialogue.gd` and `test_menu.gd`
+all still pass **unedited**, which was §9.0.11's own definition of done
+for run 14.
+
+**No dated exception was needed.** This is the first out-of-scope-adjacent
+change in five runs that cost none, and the reason is the reproduction
+above: a spec that reproduces the scene changes no expectation because it
+changes nothing.
+
+#### Which floor you are on is not a new save field
+
+§3's flow chart gates every descent on the key from the floor above —
+*"floor 1 needs no key"* — so the four are always met in order, and **the
+number of predecessors already home is the floor you are on.** That is
+the roster the save already holds. `shrine.gd` and `floor_build.gd` ask
+the same file the same question and therefore cannot disagree, which is
+the whole reason not to add `current_floor` beside it.
+
+A save that cannot be read is floor one, and that is the truthful answer
+rather than a lenient one: a roster we cannot read is not evidence that
+anybody came home.
+
+#### It ships inert, for the fifth time
+
+`FloorBuild.save_path` empty means *do not ask, I am floor one*; `main.gd`
+fills it, the way it fills `Progress.save_path`. That is the fifth use of
+this shape after `Progress.save_path`, `Overlay.pauses_on_end`,
+`CombatFeedback.hit_stop_frames` and `ShrineBoot`.
+
+**§9.0.10's lesson was applied rather than relearned.** That revision
+recorded a builder-plus-boot pair that crashed on launch because children
+get `_ready` before their parent. This is **one node**, not two, and it was
+launched in a window before being called done.
+
+#### §5 ledger row 16
+
+> 16 · The flooded-dungeon tileset and its cold light — **dropped** — *"a
+> tileset is not a system and the room already reads."*
+
+**Delivered.** Floor one *is* the flooded dungeon with cold light from
+above, and there are now four palettes and four light directions, three of
+them new draw paths in `room_backdrop.gd`: a lava floor lit from below in
+sixteen bands over basalt seams, raking shafts drawn *behind* the arches
+for the ruined church, and an even gold wash with drawn pillars for the
+temple. The ledger moves to **twelve delivered or changed, four dropped**.
+
+Rows 7, 10, 11, 12 and 16 were delivered for *floor one* in §9.0.7 and
+§9.0.10. They are now delivered for all four, which is not a new row and
+is recorded as a scope note rather than counted twice.
+
+#### What four floors differ in, and what they do not
+
+| | 1 Flooded | 2 Lava | 3 Ruined church | 4 Temple |
+|---|---|---|---|---|
+| light | from above | from below | raking | front wash |
+| ledges | 3 | 5 | **7, up to y 104** | 3 wide |
+| traps | 3 | 5 | 4 | 4 |
+| boss health | 3 | 4 | 4 | **6** |
+| alcoves / torches | 2 / 8 | 2 / none | 2 / none | **none** |
+| the lit lip breaks at traps | yes | yes | yes | **no** |
+
+**What they do not differ in is the kind of hazard, and that is the
+honest gap in this revision.** §7.4 gives floor two *"the ground is a
+timer"* — sinking platforms — and that mechanic is **not built**. Floor
+two is a harder arrangement of the hazards floor one already has, with
+its own light and its own palette. §9's music does not gain a voice per
+floor either. Both are named here rather than left to be discovered in a
+demo, which is the same discipline §9.0.10 applied to the Shrine's
+unbuilt shop.
+
+**And nobody has played floors two, three or four.** The four were
+photographed, and `test_floors.gd` asserts that each took its own light
+direction — *which is not the same as asserting that a player can tell
+them apart*. That verdict is the author's, in `TUNING.md`, in their own
+words, as every tuning verdict in this project has been.
+
+#### Three mutations survived, and the third was the useful one
+
+Nine mutations against `test_floors.gd`. Six were caught at once (4, 1, 4,
+1, 1 and 1 checks). The three survivors each named a real hole:
+
+| Survivor | Why it lived | What was added |
+|---|---|---|
+| spare traps **freed** instead of parked | section H only looks up `SpikeTrap1..3`, and those are never the spares | three checks: the spare survives the trip back from floor three, three stand in the room, one is parked off the west edge |
+| the door **never moved** | all four floors put the door at the same x, so nothing could tell reading `door_x` from ignoring it | a spec duplicated with the door at 960, and the door asserted to follow it |
+| the lit lip **ignoring** `lip_breaks_at_traps` | the flag was pinned; its one consumer lives inside `_draw`, and a dummy renderer draws nothing | `lip_gaps()` |
+
+**`lip_gaps()` is the fourth geometry decision lifted out of a `_draw` in
+this project**, after `pip_rect`, `row_rect` and `sight_radius`. It is
+the same move A9 made for the sight ring, made again for the same reason,
+and §9.0.11's rule about bounded walks has a companion now: *a property a
+test can read is not the same as a property the drawing actually uses.*
+
+**It found a bug on its first run.** A floor with fewer traps than the
+scene carries parks the spares off the west edge; `lip_gaps()` reported
+those as breaks in the torchlight. `_draw` had been clamping them away and
+so never noticed. The frame was always correct; the statement was not, and
+the statement is what the next change will be built on.
+
+After the three additions: **82 checks, 0 failures, and all nine mutations
+caught.**
+
+#### The four predecessors have four faces
+
+`tools/make_boss_sprites.py` writes `boss_02/03/04.png` and
+`boss_human_02/03/04.png`. **The geometry is copied from
+`make_guard_sprite.py` rather than imported from it**, so that a change to
+floor one's boss cannot silently repaint three others; the script asserts
+the duplication is faithful — each monster's ink bounds and feet row match
+`guard.png` exactly, every foot is on row 27, each human is narrower than
+its monster, and **the four human forms are four different pictures**.
+Floor one's two sprites are not touched.
+
+`Shrine.FACES` held one texture and three nulls through §9.0.10 and
+§9.0.11, which is why the hall showed *one of four* and not *one of one*.
+**It holds four textures now**, so the hall can fill.
+
+#### The names and trades are still [proposal]
+
+OREN, VASHTI, CALDER and ISOLDE — a guard, a digger, a bellringer and a
+priest — were invented in §9.0.11 and §9.0.12 because the design document
+names nobody. Giving them bodies does not promote them. They are still
+the author's to overwrite, and they still live in one array in one file.
+
+#### What is left
+
+Nothing on the design document's four-floor list except floor two's
+sinking ground and §9's per-floor music, both named above. **The paperwork
+§4 and §7 describe is at zero and due 2026-12-20: six days.** The export
+preset and its three commands, `GDD.md` into the repository with `:369`'s
+renderer row corrected, `LICENSE`, `PERFORMANCE.md`, A3's three
+unreferenced `.glb` files, and the two A10 films.

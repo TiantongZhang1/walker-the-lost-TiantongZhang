@@ -5,6 +5,139 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 14 — four floors from one scene · 2026-12-14
+
+The author played run 13b and said: *that is fine — now do the other
+three floors.* `CHANGE-BRIEF.md` §9.0.11 had written that as three runs.
+**It is one.** §9.0.14 records that the estimate was three times the
+work, rather than letting the row quietly go.
+
+### The one decision
+
+**One scene, four resources.** `main.tscn` is a room *plus* `Run`,
+`Progress`, `Overlay`, the HUD, three particle drivers, the hit stop, the
+capture rig and the debug keys. Four copies of that scene is four places
+to fix every one of them and three places to forget. So the floor became
+an argument:
+
+| New file | What it is |
+|---|---|
+| `godot/features/floor/floor_spec.gd` | `FloorSpec extends Resource` — palette, light direction, layout, boss tuning, key tint |
+| `godot/features/floor/floor_01..04.tres` | the four floors |
+| `godot/features/floor/floor_build.gd` | reads the save, picks one, applies it to the room |
+| `godot/tests/test_floors.gd` | **82 checks** |
+| `godot/tests/capture_floors.gd` | windowed; writes `out/floor-01..04.png` |
+| `tools/make_boss_sprites.py` | six sprites: three monsters, three humans |
+
+**Floor one's spec reproduces the hand-built scene exactly.** That is the
+proof the change is harmless, and it is why **no test expectation moved
+and no dated exception was needed** — the first run in five that cost
+none.
+
+### Which floor, and how it knows
+
+`rescued.size()`. §3 gates every descent on the key from the floor above,
+so the four are met in order and the number of people already home *is*
+the floor you are on. No new save field; `shrine.gd` and `floor_build.gd`
+ask the same file the same question.
+
+`FloorBuild.save_path` empty = floor one. `main.gd` fills it — the fifth
+"ships inert, one node switches it on" after `Progress.save_path`,
+`Overlay.pauses_on_end`, `CombatFeedback.hit_stop_frames` and
+`ShrineBoot`. It is **one node, not a builder plus a boot**: §9.0.10's
+crash was exactly that pair, and children get `_ready` before parents.
+
+### What the four floors are
+
+| | 1 Flooded | 2 Lava | 3 Ruined church | 4 Temple |
+|---|---|---|---|---|
+| light | above | below | raking | front wash |
+| ledges | 3 | 5 | **7, to y 104** | 3 wide |
+| traps | 3 | 5 | 4 | 4 |
+| boss health | 3 | 4 | 4 | **6** |
+| torches | 8 | none | none | none |
+| lip breaks at traps | yes | yes | yes | **no** |
+
+Three new draw paths in `room_backdrop.gd`: `_draw_from_below` (16 bands,
+basalt seams every 192 px), `_draw_raking` (4 slanted shafts, **behind**
+the arches), `_draw_front_wash` (even wash, pillars every 160 px). Floor
+one's constants are untouched, which is why A5/A6's eight measured
+contrast predictions still hold.
+
+### Mutation testing — nine, three survived the first pass
+
+Six caught at once: `_choose` always floor one (4), ledges capped at three
+(1), the boss never dressed (4), `run.predecessor_index` never written (1),
+the palette never painted (1), and `lip_gaps` not filtering parked spares
+(1).
+
+Three survived, each naming a real hole:
+
+1. **spare traps freed instead of parked** — section H only looks up
+   `SpikeTrap1..3` and those are never the spares. Three checks added.
+2. **the door never moved** — all four floors put the door at x 1860, so
+   nothing could tell `door_x` being read from being ignored. A duplicated
+   spec with the door at 960 was added.
+3. **the lit lip ignoring `lip_breaks_at_traps`** — the flag was pinned;
+   its only consumer is inside `_draw`, and a dummy renderer draws nothing.
+
+The third produced `RoomBackdrop.lip_gaps()`, the **fourth geometry
+decision lifted out of a `_draw`** in this project after `pip_rect`,
+`row_rect` and `sight_radius`. **It found a bug on its first run:** parked
+spare traps were being reported as breaks in the torchlight. `_draw`
+clamped them away, so the frame was always right and the statement was
+not. Fixed at the source — a trap outside the room breaks no light.
+
+74 checks → **82, 0 failures, all nine caught**.
+
+### What was run
+
+| | |
+|---|---|
+| full sweep, `ls godot/tests/*.gd`, 60 fps | **1252 assertions, 28 suites, 0 failures** |
+| 30 and 144 | the two trap suites + `step_dust_state`, `floor_exit`, `roll`, `chest`, `shrine`, `dialogue`, **`floors`** — **904 assertions, 0 failures** |
+| `python -I tools/make_boss_sprites.py` | six PNGs; all three monsters ink 3..12, humans 4..11, every foot on row 27, four different human pictures |
+| `tools/check_claude_refs.py` | see below |
+| `tools/check_sword_reach.py` | 0 mismatches |
+| `git diff --stat godot/shaders/ scripts/run-test.sh` | empty |
+| windowed launch | clean, Forward+ |
+| `capture_floors.gd`, windowed | `out/floor-01..04.png`, all four looked at |
+
+`test_floors.gd` is **not rate-sensitive** — identical counts at 30, 60 and
+144 — but it instantiates `main.tscn` and lets bodies settle under gravity,
+so it joins the rate list rather than being assumed safe.
+
+### What is NOT built, stated plainly
+
+- **Floor two's sinking ground.** §7.4 gives floor two *"the ground is a
+  timer"*. Floor two is a harder arrangement of floor one's hazards with
+  its own light and palette. The mechanic does not exist.
+- **Per-floor music.** §9's voice-per-rescue does not exist either.
+- **Nobody has played floors two, three or four.** The four were
+  photographed and each took its own light direction, which is not the
+  same as a player being able to tell them apart. The verdict is the
+  author's, in `TUNING.md`.
+
+### What the next run should know
+
+1. **Rerun every suite in the table above.** `test_floors.gd` is the new
+   one; the other 27 were all passing unedited when this run ended.
+2. `Shrine.FACES` holds **four** textures now. A fifth floor would need a
+   fifth face, a fifth spec, and `SPECS` grown — `_choose` clamps with
+   `mini(rescued.size(), SPECS.size() - 1)`, so it will not run off the
+   end, it will just stop deepening.
+3. `test_guard_bt.gd` prints one `Can't change this state while flushing
+   queries` error. **It is pre-existing** — proved this run by running the
+   suite with the `FloorBuild` line removed from `main.tscn` and with it
+   present; the error count was 1 both times.
+4. **The paperwork is at zero and the assignment is due 2026-12-20.**
+   `CHANGE-BRIEF.md` §4 and §7: the export preset and its three commands,
+   `GDD.md` into the repository with `:369`'s renderer row corrected,
+   `LICENSE`, `PERFORMANCE.md`, A3's three unreferenced `.glb` files, and
+   the two A10 films. **Six days.**
+
+---
+
 ## Run 13 — the Shrine talks back · 2026-12-11
 
 The author asked for two things in one sentence: *the people in the

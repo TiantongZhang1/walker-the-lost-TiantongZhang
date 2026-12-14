@@ -67,14 +67,24 @@ var last_message := "no save path set"
 ## walk up to is the thing a test counts.
 var _talkers: Array[Talker] = []
 
-## Texture per predecessor index. One of the four exists; the other three
-## are null, which is not a gap -- it is three bosses that are not built,
-## and a null here keeps the outline showing, which is correct.
+## Texture per predecessor index, in floor order.
+##
+## [b]A10 run 14 filled the three nulls.[/b] Until it did, this array held
+## one texture and three `null`s, and a null kept the outline showing --
+## which was the honest readout of a game with one floor in it. The hall
+## could show one of four and never four of four, and `CHANGE-BRIEF.md`
+## §9.0.10 said so in those words rather than hiding it.
+##
+## The four are the same figure in four palettes, drawn by
+## `tools/make_boss_sprites.py`, which asserts that all four have their
+## feet on row 27 and that no two of them are the same picture. Both of
+## those matter here and nowhere else: this is the one room that stands
+## all four of them side by side under one camera that never moves.
 const FACES: Array[Texture2D] = [
 	preload("res://assets/sprites/guard_human.png"),
-	null,
-	null,
-	null,
+	preload("res://assets/sprites/boss_human_02.png"),
+	preload("res://assets/sprites/boss_human_03.png"),
+	preload("res://assets/sprites/boss_human_04.png"),
 ]
 const OUTLINE_TEXTURE: Texture2D = preload("res://assets/sprites/outline.png")
 

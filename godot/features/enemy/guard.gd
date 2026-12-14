@@ -131,6 +131,32 @@ const HUMAN_TEXTURE: Texture2D = preload("res://assets/sprites/guard_human.png")
 ## decides to strike; it just does not open the window or call take_damage.
 @export var strike_enabled: bool = true
 
+## -------------------------------------------------------------- A10 run 14
+##
+## **Four floors, four of these, and every default above is floor one's.**
+## §7.4 is [decided] about the four themes and says the enemies are
+## "reskinned and re-tuned across floors" -- so the behaviour tree, the
+## decision tick, the strike window, the sight band and its 12 px
+## hysteresis are the same on all four, and these five are what a floor
+## may say.
+##
+## **The sight band is deliberately not among them.** `CHANGE-BRIEF.md`
+## §9.0.6 derived the 12 px from the decision tick and the player's speed
+## -- "a band narrower than that can be crossed both ways inside one
+## decision and is not a band" -- and `guard_debug.gd` draws both radii
+## from the constants. A per-floor sight range would make that derivation
+## a per-floor derivation and the overlay a lie on three floors out of
+## four. Floors two to four are harder by where they put you, not by how
+## far the boss can see.
+@export var max_health: int = MAX_HEALTH
+## The two ends of the patrol, in room coordinates.
+@export var post_west: float = POST_WEST
+@export var post_east: float = POST_EAST
+## This floor's pair. Null means floor one's, which is what `guard.tscn`
+## and [constant HUMAN_TEXTURE] already carry.
+@export var monster_texture: Texture2D = null
+@export var human_texture: Texture2D = null
+
 var health := MAX_HEALTH
 ## Read-only outside this file, like `bt_status` and `decisions`. Named
 ## `is_purified` and not `purified` only because the signal has that name.
@@ -169,6 +195,11 @@ var _attack_offset := Vector2.ZERO
 
 func _ready() -> void:
 	_rng.seed = rng_seed
+	# Before anything reads it. A floor that asks for a tougher boss is
+	# asking for one that starts tougher, not one that heals into it.
+	health = max_health
+	if monster_texture != null:
+		_sprite.texture = monster_texture
 	facing = signi(start_facing) if start_facing != 0 else 1
 	_root = _build_tree()
 	_attack.monitoring = false
@@ -483,7 +514,7 @@ func _patrol(_ctx) -> BTNode.Status:
 	if _dwell_left > 0.0:
 		_move_dir = 0.0
 		return BTNode.Status.RUNNING
-	var target: float = POST_EAST if facing > 0 else POST_WEST
+	var target: float = post_east if facing > 0 else post_west
 	var to_target: float = target - global_position.x
 	if absf(to_target) <= POST_EPS:
 		facing = -facing
@@ -541,7 +572,7 @@ func _purify() -> void:
 	if is_purified:
 		return
 	is_purified = true
-	_sprite.texture = HUMAN_TEXTURE
+	_sprite.texture = human_texture if human_texture != null else HUMAN_TEXTURE
 	_hurtbox.monitoring = false
 	if _player != null:
 		var dx: float = _player.global_position.x - global_position.x

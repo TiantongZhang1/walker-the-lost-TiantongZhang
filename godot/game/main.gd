@@ -39,6 +39,19 @@ func _ready() -> void:
 	var feedback := get_node_or_null(^"CombatFeedback")
 	if feedback != null:
 		feedback.set("hit_stop_frames", 4)
+
+	# Fifth of the same shape, A10 run 14: the room is one scene and four
+	# `FloorSpec` resources, and which one it is comes from the roster the
+	# save already holds -- §3's descent gate means the four predecessors
+	# are met in floor order, so the number already home IS the floor.
+	# Empty means "do not ask, I am floor one", which is what every
+	# headless suite wants and gets.
+	var build := get_node_or_null(^"FloorBuild") as FloorBuild
+	if build != null:
+		build.save_path = "user://the_lost_save.json"
+		build.apply(build._choose())
+		print("[floor] ", build.last_message, "  ", build.spec.title,
+			" -- ", build.spec.theme)
 	var method: String = ProjectSettings.get_setting(
 		"rendering/renderer/rendering_method", "<unset>")
 	print("--- renderer check ---")

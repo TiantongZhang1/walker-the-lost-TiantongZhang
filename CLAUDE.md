@@ -19,6 +19,7 @@ Every fact carries the file it came from. Check them; do not trust them.
 | **The chest (A10)** | `interact` on E opens it; three states, and the contents eject into the ROOM as `Loot` nodes. **There is no inventory and that is the design**, not a gap — §7.2 is [decided]. `Run.gold` counts up and has nothing to spend it on until a Shrine exists | `godot/features/chest/`; `test_chest.gd` A, F |
 | **The Shrine (A10)** | `menu` → **hall** → floor → hall. Three people, four reserved places; a cleared floor fills one. **The room is the progress bar — nothing in it prints a count**, §2 [decided]. Fixed camera, no `CanvasLayer` | `godot/features/shrine/`; `test_shrine.gd` C, E, J |
 | **Dialogue (A10)** | `interact` talks; **an open box swallows that key** and `ui_cancel` closes it rather than quitting. A line may react to WHO is home, **never to how many** — §2 [decided]; no line anywhere holds a digit | `godot/features/dialogue/`; `test_dialogue.gd` A, E |
+| **The four floors (A10)** | One scene, four `FloorSpec` resources. **Which floor you are on is `rescued.size()`** — §3 gates each descent on the key above, so no save field holds it. `FloorBuild` ships inert; `main.gd` switches it on. **Floor one's spec reproduces the hand-built scene exactly**, which is why no expectation moved | `godot/features/floor/`; `test_floors.gd` B, E |
 | **How a floor is won (A10)** | purify → the key is thrown → carry it to the door. **The guard falling clears a floor only when that floor has no `FloorDoor` in it**, which `run.gd` asks the scene, not a flag | `godot/features/exit/`; `test_floor_exit.gd` G |
 
 Scenes are referenced **by node name, never by line**; `tools/check_claude_refs.py` asserts both ways.
@@ -50,14 +51,16 @@ solution, FAIL **on an assertion** (not a `SCRIPT ERROR`) on the starter.
 
 **Sweep with `ls godot/tests/*.gd`, never a remembered list** — tag `a9` shipped
 17 failing assertions in a suite nobody reran. Everything at **60**; the two trap suites
-and `test_{step_dust_state,floor_exit,roll,chest,shrine,dialogue}.gd` also at **30 and
-144**; cost scripts as `60 300`; `realtime` for audio; `gpu_cost_effects.gd` is **windowed**.
+and `test_{step_dust_state,floor_exit,roll,chest,shrine,dialogue,floors}.gd` also at
+**30 and 144**; cost scripts as `60 300`; `realtime` for audio; `gpu_cost_effects.gd` is **windowed**.
 `godot` is not on PATH — `scripts/run-test.sh:69` resolves it.
 
 ### Headless facts
 
-- A dummy renderer **draws nothing** but **advances clips and reads their
-  structure** — whether the motion *reads* is not observable here.
+- A dummy renderer **draws nothing** but **advances clips and reads their structure** —
+  whether the motion *reads* is not observable here. **So lift geometry out of `_draw`**:
+  `pip_rect`, `row_rect`, `sight_radius`, `lip_gaps` — a flag a test can read is not the
+  flag the drawing uses, and that gap let one mutation live.
 - **Key times are 32-bit floats; compare with a tolerance**, never `==`.
 - **Branch on track type.** `value_track_get_update_mode` is for value
   tracks; on a transform track it errors and answers `UPDATE_CONTINUOUS`.
@@ -84,25 +87,22 @@ prediction and `TUNING.md` verdict too. Adopted suggestions: `SOURCES.md`.
 
 ## One authority
 
-**Exactly one node writes to each animated node**, and with TWO
-`AnimationPlayer`s that is a PARTITION: `LegAnim` owns `Rig/LegFront` and
-`Rig/LegBack`, `AnimationPlayer` owns everything else it touches
-(`Rig:position:y`, `Rig/Body:frame`, `Rig/SwordArm`, `Blade:visible`,
-`Hitbox:monitoring`). `test_player_clips.gd` asserts it **both ways** — a
-partition checked one way round is only a subset. `player_anim.gd` plays both
-and writes `Rig`'s `scale.x`, `rotation` and `modulate` — **the three
-properties no clip in either library keys**. All on the physics tick.
-**A10: `player.gd` owns `facing` and `Hitbox.position`, and section E of
-`test_swing_edges.gd` asserts they agree** — `Hitbox` is a child of `Player`,
-not `Rig`, so the mirror never reached it: a leftward swing reached 2 px.
+**Exactly one node writes to each animated node**, and with TWO `AnimationPlayer`s that is
+a PARTITION: `LegAnim` owns `Rig/LegFront` and `Rig/LegBack`, `AnimationPlayer` owns
+everything else it touches (`Rig:position:y`, `Rig/Body:frame`, `Rig/SwordArm`,
+`Blade:visible`, `Hitbox:monitoring`). `test_player_clips.gd` asserts it **both ways** — a
+partition checked one way round is only a subset. `player_anim.gd` plays both and writes
+`Rig`'s `scale.x`, `rotation` and `modulate` — **the three properties no clip in either
+library keys**. All on the physics tick. **A10: `player.gd` owns `facing` and
+`Hitbox.position`, and section E of `test_swing_edges.gd` asserts they agree** — `Hitbox` is
+a child of `Player`, not `Rig`, so the mirror never reached it: a leftward swing hit 2 px.
 
 ## Godot 4 names
 
-Godot 3's boolean `loop`, `playback_speed` and `AnimatedSprite` load
-**without complaint** at the default: use `loop_mode`, `speed_scale`,
-`AnimatedSprite2D`. `ParticlesMaterial`/`Particles2D` fail loudly; their
-*property* names do not. **If unsure something exists, probe it**; `ClassDB`
-settles it.
+Godot 3's boolean `loop`, `playback_speed` and `AnimatedSprite` load **without complaint**
+at the default: use `loop_mode`, `speed_scale`, `AnimatedSprite2D`.
+`ParticlesMaterial`/`Particles2D` fail loudly; their *property* names do not. **If unsure
+something exists, probe it**; `ClassDB` settles it.
 
 ## Out of scope
 

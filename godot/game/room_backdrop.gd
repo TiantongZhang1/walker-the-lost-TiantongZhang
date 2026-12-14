@@ -63,6 +63,41 @@ const TORCH_X: Array[float] = [64.0, 320.0, 576.0, 832.0, 1088.0,
 const TORCH_Y := 140.0
 const TORCH_POOL_R := 60.0
 
+## -------------------------------------------------------------- A10 run 14
+##
+## **Every constant above is now also a default.** The four floors are one
+## scene and four `FloorSpec` resources, so the wall this node draws has to
+## be able to be another floor's wall -- and floor one's has eight A5 and A6
+## pixel predictions stated against it, so the way to add three more is to
+## leave floor one's numbers exactly where they are and let a resource write
+## over them.
+##
+## `floor_build.gd` assigns these before the first `_draw`. Nothing assigns
+## them in a test that does not ask to, so a bare `main.tscn` is still floor
+## one to the pixel.
+##
+## **The light direction is the rule that holds the four floors together**
+## -- §8, [proposal]: "01 cold from above -> 02 orange from below -> 03
+## coloured and raking -> 04 gold from the front ... so the player always
+## knows how deep they are without reading the UI". The UI half is
+## [decided]: there is no floor number on screen. This file is therefore
+## the only thing in the game that says how deep the player is, which is
+## why it gets four draw paths and not a tint.
+
+var wall := WALL
+var mortar := MORTAR
+var alcove_edge := ALCOVE_EDGE
+var alcove_recess := ALCOVE_RECESS
+var accent := TORCH_FLAME
+var accent_core := TORCH_CORE
+var lit_lip := LIT_LIP
+var light_from: FloorSpec.Light = FloorSpec.Light.ABOVE
+var torch_x: Array[float] = TORCH_X.duplicate()
+var alcove_x: Array[float] = ALCOVE_X.duplicate()
+## Floor four's own line: the lip does NOT break where a trap stands,
+## because that floor's defining hazard is that it looks safe.
+var lip_breaks_at_traps := true
+
 ## Clear of both the torches and the traps. The first placement put these at
 ## 112 and 528, inside the outer torches' 60 px pools, and the rendered frame
 ## showed each arch washed out by the light it was supposed to sit beside.
@@ -73,24 +108,34 @@ const ALCOVE_APEX_Y := 104.0
 
 func _draw() -> void:
 	# The wall, generously oversized so a camera nudge cannot reveal an edge.
-	draw_rect(Rect2(-64.0, -64.0, ROOM_W + 128.0, GROUND_Y + 64.0), WALL)
+	draw_rect(Rect2(-64.0, -64.0, ROOM_W + 128.0, GROUND_Y + 64.0), wall)
 
 	# Staggered mortar courses, so the wall reads as masonry rather than as
 	# graph paper. Every other course offsets its vertical joints by half a
 	# block.
 	var course := 0
 	for y in range(40, int(GROUND_Y) + 1, 32):
-		draw_line(Vector2(0.0, y), Vector2(ROOM_W, y), MORTAR, 1.0)
+		draw_line(Vector2(0.0, y), Vector2(ROOM_W, y), mortar, 1.0)
 		var off: int = 0 if course % 2 == 0 else 32
 		for x in range(off, int(ROOM_W) + 1, 64):
 			draw_line(Vector2(x, y), Vector2(x, minf(float(y) + 32.0, GROUND_Y)),
-				MORTAR, 1.0)
+				mortar, 1.0)
 		course += 1
 
-	for cx in ALCOVE_X:
+	# Floor three's raking light goes BEHIND the arches: a shaft is coming
+	# through a hole in the wall, so the wall's own cuts are in front of it.
+	if light_from == FloorSpec.Light.RAKING:
+		_draw_raking()
+	elif light_from == FloorSpec.Light.FRONT:
+		_draw_front_wash()
+
+	for cx in alcove_x:
 		_draw_alcove(cx)
-	for cx in TORCH_X:
+	for cx in torch_x:
 		_draw_torch(cx, TORCH_Y)
+
+	if light_from == FloorSpec.Light.BELOW:
+		_draw_from_below()
 
 	_draw_lit_lip()
 
@@ -108,25 +153,51 @@ func _draw() -> void:
 ##
 ## The gaps are read from the Traps node at draw time rather than typed
 ## here, so moving a trap in the scene moves its gap with it.
-func _draw_lit_lip() -> void:
-	const GAP_HALF := 14.0
+##
+## Floor four has no gaps at all: `lip_breaks_at_traps` is false there, and
+## a lip that does not break is how §7.4's "looks safe, and is not" is
+## built rather than written down.
+
+
+## Where the lip breaks. **The fourth geometry decision lifted out of a
+## `_draw` in this project**, after `pip_rect`, `row_rect` and
+## `sight_radius`. A dummy renderer draws nothing, so a gap computed only
+## inside `_draw` is a gap no suite can see -- and *the lip ignoring
+## `lip_breaks_at_traps`* was a mutation that survived until this function
+## existed.
+func lip_gaps() -> Array[float]:
 	var gaps: Array[float] = []
+	if not lip_breaks_at_traps:
+		return gaps
 	var traps := get_node_or_null(^"../Traps")
 	if traps != null:
 		for t in traps.get_children():
 			if t is Node2D:
-				gaps.append((t as Node2D).position.x)
+				var at := (t as Node2D).position.x
+				# A floor with fewer traps than the scene carries parks the
+				# spares off the west edge rather than freeing them
+				# (`FloorBuild._build_traps`). A trap that is not in the
+				# room breaks no light. `_draw` clamped these away and so
+				# never noticed them; this function is read directly and
+				# would have reported three gaps on a floor that has two.
+				if at >= 0.0 and at <= ROOM_W:
+					gaps.append(at)
 	gaps.sort()
+	return gaps
 
+
+func _draw_lit_lip() -> void:
+	const GAP_HALF := 14.0
+	var gaps := lip_gaps()
 	var x := 0.0
 	for cx in gaps:
 		var from := maxf(x, 0.0)
 		var to := clampf(cx - GAP_HALF, 0.0, ROOM_W)
 		if to > from:
-			draw_rect(Rect2(from, GROUND_Y - 4.0, to - from, 4.0), LIT_LIP)
+			draw_rect(Rect2(from, GROUND_Y - 4.0, to - from, 4.0), lit_lip)
 		x = maxf(x, cx + GAP_HALF)
 	if x < ROOM_W:
-		draw_rect(Rect2(x, GROUND_Y - 4.0, ROOM_W - x, 4.0), LIT_LIP)
+		draw_rect(Rect2(x, GROUND_Y - 4.0, ROOM_W - x, 4.0), lit_lip)
 
 
 ## A blind arch cut into the wall. Drawn twice: once two pixels larger in a
@@ -145,19 +216,86 @@ func _draw_alcove(cx: float) -> void:
 			var a: float = PI - PI * float(i) / float(steps)
 			pts.append(Vector2(cx + cos(a) * half, springing - sin(a) * half))
 		pts.append(Vector2(cx + half, GROUND_Y))
-		draw_colored_polygon(pts, ALCOVE_EDGE if pass_i == 0 else ALCOVE_RECESS)
+		draw_colored_polygon(pts, alcove_edge if pass_i == 0 else alcove_recess)
 
 
 ## A wall torch: a pool of nested translucent discs, then the bracket and the
 ## flame. Static on purpose — see the note at the top of this file.
 func _draw_torch(cx: float, cy: float) -> void:
+	var pool := Color(accent.r, accent.g, accent.b, 0.018)
 	for i in range(16):
-		draw_circle(Vector2(cx, cy), TORCH_POOL_R - float(i) * 3.6,
-			Color(1.0, 0.60, 0.24, 0.018))
+		draw_circle(Vector2(cx, cy), TORCH_POOL_R - float(i) * 3.6, pool)
 	draw_rect(Rect2(cx - 1.0, cy, 2.0, 10.0), TORCH_BRACKET)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(cx - 3.0, cy + 1.0), Vector2(cx, cy - 7.0), Vector2(cx + 3.0, cy + 1.0)]),
-		TORCH_FLAME)
+		accent)
 	draw_colored_polygon(PackedVector2Array([
 		Vector2(cx - 1.5, cy), Vector2(cx, cy - 4.0), Vector2(cx + 1.5, cy)]),
-		TORCH_CORE)
+		accent_core)
+
+
+## ------------------------------------------------------------- floor two
+## Orange, from below. §7.4: "Black basalt lit orange from beneath." There
+## is no torch on this floor and no bracket to hang one on -- the light is
+## under the player's feet, which is also where the hazard is.
+##
+## Sixteen bands rather than a gradient, for the reason the torch has
+## sixteen discs: walker-ninja's rendered frames showed four as banding.
+func _draw_from_below() -> void:
+	for i in range(16):
+		var h := 8.0 + float(i) * 7.0
+		draw_rect(Rect2(0.0, GROUND_Y - h, ROOM_W, h),
+			Color(accent.r, accent.g, accent.b, 0.014))
+	# Seams in the basalt, where the heat gets out. Every 192 px, which is
+	# a tenth of the room and falls on no trap and no ledge by arithmetic
+	# rather than by luck: the traps are at 208, 880 and 1420.
+	for x in range(96, int(ROOM_W), 192):
+		var fx := float(x)
+		draw_rect(Rect2(fx - 1.0, GROUND_Y - 34.0, 2.0, 34.0),
+			Color(accent.r, accent.g, accent.b, 0.30))
+		draw_rect(Rect2(fx - 0.5, GROUND_Y - 14.0, 1.0, 14.0), accent_core)
+
+
+## ----------------------------------------------------------- floor three
+## Coloured, raking in. §7.4: "Half-collapsed naves, broken stained glass."
+## Four shafts falling the same way, which is what makes a sightline on
+## this floor either a gift or a lie: the light tells you where you can be
+## seen from.
+func _draw_raking() -> void:
+	const SHAFT_TOP_W := 26.0
+	const SHAFT_FOOT := 150.0
+	for x in range(40, int(ROOM_W), 300):
+		var top := float(x)
+		var foot := top + SHAFT_FOOT
+		for i in range(10):
+			var t := float(i) / 10.0
+			var w := SHAFT_TOP_W * (1.0 - t * 0.35)
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(top - w * 0.5, -64.0),
+				Vector2(top + w * 0.5, -64.0),
+				Vector2(foot + w * 0.5, GROUND_Y),
+				Vector2(foot - w * 0.5, GROUND_Y)]),
+				Color(accent.r, accent.g, accent.b, 0.022))
+		draw_rect(Rect2(foot - 10.0, GROUND_Y - 3.0, 20.0, 3.0), accent_core)
+
+
+## ------------------------------------------------------------ floor four
+## Gold, from the front. §7.4: "Clean pillars and gold light... Looks safe,
+## and is not." There is no source in the frame -- the whole wall is simply
+## lit, evenly, which after three floors of reading a room by its shadows
+## is the most disorienting thing this game can do to a player.
+##
+## The pillars are the only geometry on any floor that is decoration and
+## nothing else. They are drawn here rather than placed in the scene for
+## exactly that reason: nothing stands on them and nothing collides.
+func _draw_front_wash() -> void:
+	draw_rect(Rect2(-64.0, -64.0, ROOM_W + 128.0, GROUND_Y + 64.0),
+		Color(accent.r, accent.g, accent.b, 0.05))
+	for x in range(80, int(ROOM_W), 160):
+		var fx := float(x)
+		draw_rect(Rect2(fx - 13.0, 24.0, 26.0, GROUND_Y - 24.0),
+			Color(accent.r, accent.g, accent.b, 0.08))
+		draw_rect(Rect2(fx - 13.0, 24.0, 3.0, GROUND_Y - 24.0),
+			Color(accent_core.r, accent_core.g, accent_core.b, 0.16))
+		draw_rect(Rect2(fx - 16.0, 20.0, 32.0, 5.0),
+			Color(accent_core.r, accent_core.g, accent_core.b, 0.12))

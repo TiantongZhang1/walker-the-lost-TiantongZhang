@@ -38,6 +38,12 @@ const EJECT_SIDE := 34.0
 ## `main.tscn`, because unlike pausing the tree this is a thing the GAME
 ## wants and only hand-built test worlds want to opt out of.
 @export var enabled: bool = true
+## §4: "Floor key -- one per boss, visually distinct." One sprite tinted
+## four ways rather than four sprites, because the shape is the same lock
+## on four floors and only the metal it was cut from changes. White is
+## floor one's teal key, untouched -- A10 run 9 drew it against floor
+## one's own palette and that is still the floor it is on.
+@export var key_tint: Color = Color.WHITE
 
 const KEY_SCENE: PackedScene = preload("res://features/exit/floor_key.tscn")
 
@@ -83,6 +89,7 @@ func drop() -> void:
 	# rest_y before add_child, because add_child runs `_ready`; the global
 	# position after it, because a node with no parent has no global frame.
 	spawned.rest_y = rest_y
+	spawned.modulate = key_tint
 	spawned.velocity = Vector2(EJECT_SIDE * away, EJECT_UP)
 	spawned.taken.connect(_on_taken)
 	(_guard as Node).get_parent().add_child(spawned)

@@ -85,8 +85,13 @@ func _process(delta: float) -> void:
 ## How many pips there are. Derived, never typed: if `Guard.MAX_HEALTH`
 ## ever changes, a display that disagreed with it would be worse than no
 ## display at all.
-static func pip_count() -> int:
-	return Guard.MAX_HEALTH
+## **A10 run 14: the default is the class, the argument is the floor.**
+## Each floor's boss now carries its own `max_health`, and a row derived
+## from the constant would draw three pips over a four-health boss --
+## which is this function's own failure mode, one level up. `_draw` passes
+## the guard it is standing on; every other caller gets floor one.
+static func pip_count(max_health := Guard.MAX_HEALTH) -> int:
+	return max_health
 
 
 ## Where pip [param i] is, in this node's own space.
@@ -96,26 +101,29 @@ static func pip_count() -> int:
 ## were drawn on the wrong side of a west-facing guard, and nothing could
 ## assert either because nothing could reach them. A headless run cannot
 ## see this node draw. It can read this.
-static func pip_rect(i: int) -> Rect2:
-	var count := pip_count()
+static func pip_rect(i: int, max_health := Guard.MAX_HEALTH) -> Rect2:
+	var count := pip_count(max_health)
 	var row_w := float(count) * PIP_W + float(count - 1) * PIP_GAP
 	return Rect2(-row_w * 0.5 + float(i) * (PIP_W + PIP_GAP), PIP_Y,
 		PIP_W, PIP_H)
 
 
 ## The frame behind the whole row.
-static func row_rect() -> Rect2:
-	return pip_rect(0).merge(pip_rect(pip_count() - 1)).grow(FRAME_PAD)
+static func row_rect(max_health := Guard.MAX_HEALTH) -> Rect2:
+	return pip_rect(0, max_health) \
+		.merge(pip_rect(pip_count(max_health) - 1, max_health)) \
+		.grow(FRAME_PAD)
 
 
 func _draw() -> void:
 	if _guard == null or _guard.health <= 0:
 		# A dead guard has no health to show. The end card says the rest.
 		return
-	draw_rect(row_rect(), FRAME, true)
+	var cap := _guard.max_health
+	draw_rect(row_rect(cap), FRAME, true)
 	var lit := _flash_left > 0.0
-	for i in range(pip_count()):
+	for i in range(pip_count(cap)):
 		var colour := EMPTY
 		if i < _guard.health:
 			colour = FLASH if lit else FULL
-		draw_rect(pip_rect(i), colour, true)
+		draw_rect(pip_rect(i, cap), colour, true)

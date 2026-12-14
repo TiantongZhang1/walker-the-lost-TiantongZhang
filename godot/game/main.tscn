@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://game/main.gd" id="0_main"]
 [ext_resource type="Script" path="res://game/room_backdrop.gd" id="0_backdrop"]
@@ -21,6 +21,8 @@
 [ext_resource type="PackedScene" path="res://features/exit/floor_door.tscn" id="11_door"]
 [ext_resource type="Script" path="res://features/exit/key_drop.gd" id="11_keydrop"]
 [ext_resource type="PackedScene" path="res://features/chest/chest.tscn" id="12_chest"]
+[ext_resource type="Script" path="res://features/floor/floor_build.gd" id="13_floor"]
+[ext_resource type="Resource" path="res://features/floor/floor_01.tres" id="14_spec1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(1920, 160)
@@ -182,3 +184,7 @@ script = ExtResource("7_progress")
 
 [node name="CombatFeedback" type="Node" parent="."]
 script = ExtResource("9_feedback")
+
+[node name="FloorBuild" type="Node" parent="."]
+script = ExtResource("13_floor")
+default_spec = ExtResource("14_spec1")

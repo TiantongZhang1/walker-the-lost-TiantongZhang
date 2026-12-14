@@ -1,0 +1,521 @@
+extends SceneTree
+## Assignment 10 — four floors out of one scene and four resources.
+##
+##   ./scripts/run-test.sh test_floors.gd 60
+##
+## **What the design document asks for, and what each section checks.**
+##
+## | § | Sentence | Section |
+## |---|---|---|
+## | §7.4 [decided] | the four floors and their themes are the author's | A |
+## | §8 [proposal] | "01 cold from above -> 02 orange from below -> 03 coloured and raking -> 04 gold from the front" | A, G |
+## | — | floor one must come out of a resource exactly as it came out of the scene | **B** |
+## | §7.1 | "The player is playing to walk back into a room that has changed" | C |
+## | §7.4 | enemies are "reskinned and re-tuned across floors" | D |
+## | §3 [decided] | "descend — requires the key from the floor above; floor 1 needs no key" | E |
+## | §2 [decided] | the roster is the progress bar, and now also the floor number | E, F |
+##
+## **Section B is the one that matters.** Everything else here is new
+## behaviour; B is the proof that the old behaviour did not move. It
+## compares the built room against numbers typed out from the `main.tscn`
+## that shipped at run 13, not against the spec -- a test that reads its
+## expectation off the thing under test asserts nothing.
+
+const MAIN := "res://game/main.tscn"
+const SPECS: Array[String] = [
+	"res://features/floor/floor_01.tres",
+	"res://features/floor/floor_02.tres",
+	"res://features/floor/floor_03.tres",
+	"res://features/floor/floor_04.tres",
+]
+const TEST_SAVE := "user://test_floors_save.json"
+
+## `main.tscn` as it stood at run 13, typed out. If a line here has to
+## change, floor one changed, and that is the thing this suite exists to
+## notice.
+const SHIPPED_PLAYER := Vector2(96, 150)
+const SHIPPED_GUARD := Vector2(1400, 150)
+const SHIPPED_CHEST := Vector2(1120, 192)
+const SHIPPED_DOOR := Vector2(1860, 178)
+const SHIPPED_TRAPS: Array[Vector2] = [
+	Vector2(208, 200), Vector2(880, 200), Vector2(1420, 200)]
+## x, y, width; the height was always 24.
+const SHIPPED_LEDGES: Array[Vector3] = [
+	Vector3(712, 188, 72), Vector3(1024, 176, 88), Vector3(1216, 188, 72)]
+const SHIPPED_GUARD_HEALTH := 3
+const SHIPPED_POSTS := Vector2(1340, 1500)
+
+var _checks := 0
+var _failures := 0
+
+
+func _check(label: String, ok: bool, detail := "") -> void:
+	_checks += 1
+	if not ok:
+		_failures += 1
+	print("PASS  " if ok else "FAIL  ", label,
+		"" if detail == "" else "   [" + detail + "]")
+
+
+func _note(label: String) -> void:
+	print("NOTE  ", label)
+
+
+func _wipe() -> void:
+	if FileAccess.file_exists(TEST_SAVE):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+
+
+func _open() -> Node:
+	var room: Node = load(MAIN).instantiate()
+	root.add_child(room)
+	await process_frame
+	await process_frame
+	return room
+
+
+func _close(room: Node) -> void:
+	room.queue_free()
+	await process_frame
+
+
+func _spec(i: int) -> FloorSpec:
+	return load(SPECS[i]) as FloorSpec
+
+
+func _init() -> void:
+	await process_frame
+	_wipe()
+	print("=== A · four floors, four themes, four light directions ===")
+	await _section_specs()
+	print("\n=== B · floor one comes out of the resource unchanged ===")
+	await _section_floor_one_unmoved()
+	print("\n=== C · another spec is another room ===")
+	await _section_another_room()
+	print("\n=== D · four bosses, reskinned and re-tuned ===")
+	await _section_bosses()
+	print("\n=== E · the roster is the floor number ===")
+	await _section_which_floor()
+	print("\n=== F · the hall can now fill all four places ===")
+	await _section_the_hall()
+	print("\n=== G · the light says how deep you are ===")
+	await _section_light()
+	print("\n=== H · the names three other scripts look up still exist ===")
+	await _section_names()
+	_wipe()
+
+	print("\n%d checks, %d failures" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+## -------------------------------------------------------------- A
+func _section_specs() -> void:
+	var titles := PackedStringArray()
+	var themes := PackedStringArray()
+	for i in 4:
+		var spec := _spec(i)
+		_check("floor %d's resource loads" % (i + 1), spec != null)
+		if spec == null:
+			continue
+		_check("and its index is its place in the order", spec.index == i,
+			"%d" % spec.index)
+		titles.append(spec.title)
+		themes.append(spec.theme)
+	_check("the four themes are §7.4's, in §7.4's order",
+		themes == PackedStringArray(["Flooded Dungeon", "Lava",
+			"Ruined Churches", "Temple"]), str(themes))
+	_check("and four different titles", titles.size() == 4
+		and PackedStringArray(Array(titles).duplicate()).size() == 4, str(titles))
+
+	# §8's rule, which is the only thing in the game that says how deep the
+	# player is: there is no floor number on screen and §8 is [decided]
+	# about that.
+	var lights: Array[int] = []
+	for i in 4:
+		lights.append(_spec(i).light_from)
+	_check("the light goes above, below, raking, front -- once each",
+		lights == [FloorSpec.Light.ABOVE, FloorSpec.Light.BELOW,
+			FloorSpec.Light.RAKING, FloorSpec.Light.FRONT], str(lights))
+	_note("§8: 'the player always knows how deep they are without reading the UI'")
+
+	# Each floor gets exactly one strong colour, and no two floors get the
+	# same one -- §8, "dark and low-saturation, with each floor allowed
+	# exactly one strong colour".
+	var accents := {}
+	var walls := {}
+	for i in 4:
+		accents[_spec(i).accent] = true
+		walls[_spec(i).wall] = true
+	_check("four different accent colours", accents.size() == 4,
+		"%d" % accents.size())
+	_check("and four different walls", walls.size() == 4, "%d" % walls.size())
+
+
+## -------------------------------------------------------------- B
+## The one section that is about what did NOT change.
+func _section_floor_one_unmoved() -> void:
+	var room := await _open()
+	var build: FloorBuild = room.get_node(^"FloorBuild")
+
+	_check("a bare main.tscn builds itself as floor one",
+		build.spec != null and build.spec.index == 0,
+		"" if build.spec == null else build.spec.title)
+	_check("because nothing handed it a save path",
+		build.save_path == "", build.save_path)
+
+	# **x exactly, y loosely, and the reason is gravity.** The player and
+	# the guard are the only two things in this room that fall, and by the
+	# second frame they have. The floor decides where along the room they
+	# start; the scene decides how high, and physics takes it from there.
+	_check("the player starts where the scene put them",
+		_placed(room, ^"Player", SHIPPED_PLAYER),
+		str((room.get_node(^"Player") as Node2D).position))
+	_check("the guard starts where the scene put it",
+		_placed(room, ^"Guard", SHIPPED_GUARD),
+		str((room.get_node(^"Guard") as Node2D).position))
+	_check("the chest stands where the scene put it",
+		(room.get_node(^"Chest") as Node2D).position == SHIPPED_CHEST,
+		str((room.get_node(^"Chest") as Node2D).position))
+	_check("the door stands where the scene put it",
+		(room.get_node(^"Door") as Node2D).position == SHIPPED_DOOR,
+		str((room.get_node(^"Door") as Node2D).position))
+
+	var traps := room.get_node(^"Traps")
+	_check("three traps, as shipped", traps.get_child_count() == 3,
+		"%d" % traps.get_child_count())
+	for i in mini(3, traps.get_child_count()):
+		_check("SpikeTrap%d has not moved" % (i + 1),
+			(traps.get_child(i) as Node2D).position == SHIPPED_TRAPS[i],
+			str((traps.get_child(i) as Node2D).position))
+
+	var ledges := room.get_node(^"Ledges")
+	_check("three ledges, as shipped", ledges.get_child_count() == 3,
+		"%d" % ledges.get_child_count())
+	for i in mini(3, ledges.get_child_count()):
+		var body := ledges.get_child(i) as StaticBody2D
+		var want := SHIPPED_LEDGES[i]
+		var shape := (body.get_node(^"CollisionShape2D")
+			as CollisionShape2D).shape as RectangleShape2D
+		_check("%s is where it was, and the size it was" % body.name,
+			body.position == Vector2(want.x, want.y)
+				and is_equal_approx(shape.size.x, want.z)
+				and is_equal_approx(shape.size.y, 24.0),
+			"%s %s" % [str(body.position), str(shape.size)])
+
+	var guard: Guard = room.get_node(^"Guard")
+	_check("the boss still has three health", guard.max_health == SHIPPED_GUARD_HEALTH
+		and guard.health == SHIPPED_GUARD_HEALTH,
+		"%d / %d" % [guard.health, guard.max_health])
+	_check("and patrols the posts it always patrolled",
+		is_equal_approx(guard.post_west, SHIPPED_POSTS.x)
+			and is_equal_approx(guard.post_east, SHIPPED_POSTS.y),
+		"%.0f .. %.0f" % [guard.post_west, guard.post_east])
+	_check("and the floor tile is not tinted",
+		(room.get_node(^"Floor/Sprite2D") as CanvasItem).modulate == Color.WHITE)
+	_note("CHANGE-BRIEF §6 fixed that tile before the trap sprite was drawn; "
+		+ "eight A5 predictions are stated against it")
+
+	var back := room.get_node(^"Backdrop")
+	_check("the wall is the colour room_backdrop.gd has always drawn",
+		back.wall.is_equal_approx(Color("1b1620")), str(back.wall))
+	_check("and the torches are all eight of them",
+		back.torch_x.size() == 8, "%d" % back.torch_x.size())
+	await _close(room)
+
+
+## -------------------------------------------------------------- C
+func _section_another_room() -> void:
+	var room := await _open()
+	var build: FloorBuild = room.get_node(^"FloorBuild")
+	var before_ledges := room.get_node(^"Ledges").get_child_count()
+
+	build.apply(_spec(2))
+	await process_frame
+	var ledges := room.get_node(^"Ledges")
+	_check("floor three has more ledges than floor one",
+		ledges.get_child_count() > before_ledges,
+		"%d -> %d" % [before_ledges, ledges.get_child_count()])
+	_check("and they go higher", _highest(ledges) < 150.0,
+		"top ledge at y %.0f" % _highest(ledges))
+	_note("§7.4: floor three's hazard is 'verticality and sightlines'")
+
+	var back := room.get_node(^"Backdrop")
+	_check("the wall repainted",
+		not back.wall.is_equal_approx(Color("1b1620")), str(back.wall))
+	_check("the floor tile is tinted now",
+		(room.get_node(^"Floor/Sprite2D") as CanvasItem).modulate != Color.WHITE)
+	_check("and there are no wall torches on floor three",
+		back.torch_x.is_empty(), "%d" % back.torch_x.size())
+
+	# And back again, which is what happens when the player dies on floor
+	# three and the scene is rebuilt for a retry.
+	build.apply(_spec(0))
+	await process_frame
+	_check("applying floor one again restores the three ledges",
+		room.get_node(^"Ledges").get_child_count() == 3,
+		"%d" % room.get_node(^"Ledges").get_child_count())
+	_check("and the wall",
+		(room.get_node(^"Backdrop")).wall.is_equal_approx(Color("1b1620")),
+		str((room.get_node(^"Backdrop")).wall))
+
+	# Floor three carries four traps and floor one carries three, so going
+	# back leaves a spare. **It is parked, never freed** --
+	# `capture_particles.gd`, `cost_effects.gd` and `gpu_cost_effects.gd`
+	# all look `SpikeTrap1..3` up by name, and a builder that destroyed the
+	# extras would pass every other check in this file and break all three
+	# the first time a player died on a deeper floor.
+	var traps := room.get_node(^"Traps")
+	_check("the spare trap survives the trip back from floor three",
+		traps.get_child_count() == 4, "%d children" % traps.get_child_count())
+	var parked := 0
+	var in_room := 0
+	for i in traps.get_child_count():
+		var at := (traps.get_child(i) as Node2D).position.x
+		if at < 0.0:
+			parked += 1
+		else:
+			in_room += 1
+	_check("floor one's three stand in the room", in_room == 3, "%d" % in_room)
+	_check("and the fourth is parked off the west edge", parked == 1,
+		"%d" % parked)
+
+	# Every one of the four floors puts the door at the room's east end, so
+	# nothing above can tell `door_x` being read from being ignored. This
+	# moves it on purpose.
+	var moved: FloorSpec = _spec(0).duplicate()
+	moved.door_x = 960.0
+	build.apply(moved)
+	await process_frame
+	_check("THE DOOR GOES WHERE THE SPEC PUTS IT",
+		_placed(room, ^"Door", Vector2(960, SHIPPED_DOOR.y)),
+		str((room.get_node(^"Door") as Node2D).position))
+	build.apply(_spec(0))
+	await process_frame
+	_check("and back to the east wall when floor one is reapplied",
+		_placed(room, ^"Door", SHIPPED_DOOR))
+	await _close(room)
+
+
+## Exactly on x, within a few pixels on y -- a falling body is not a
+## misplaced one. **A colour is compared approximately for the same kind
+## of reason:** `Color("1b1620")` and the eight-digit decimal a `.tres`
+## stores are the same colour and not the same float.
+func _placed(room: Node, path: NodePath, want: Vector2) -> bool:
+	var node := room.get_node(path) as Node2D
+	return is_equal_approx(node.position.x, want.x) \
+		and absf(node.position.y - want.y) < 4.0
+
+
+func _highest(ledges: Node) -> float:
+	var top := 1000.0
+	for child in ledges.get_children():
+		top = minf(top, (child as Node2D).position.y)
+	return top
+
+
+## -------------------------------------------------------------- D
+func _section_bosses() -> void:
+	var healths: Array[int] = []
+	var monsters := {}
+	var humans := {}
+	for i in 4:
+		var spec := _spec(i)
+		healths.append(spec.guard_health)
+		if spec.monster_texture != null:
+			monsters[spec.monster_texture.resource_path] = true
+		if spec.human_texture != null:
+			humans[spec.human_texture.resource_path] = true
+	_check("the boss never gets easier going down",
+		healths[0] <= healths[1] and healths[1] <= healths[2]
+			and healths[2] <= healths[3], str(healths))
+	_check("and floor four's is the hardest", healths[3] > healths[0],
+		str(healths))
+	_note("§7.4: 'Floor 4 ... puts the difficulty entirely into the fight'")
+	_check("floors two to four each name their own monster texture",
+		monsters.size() == 3, "%d" % monsters.size())
+	_check("and their own human texture", humans.size() == 3,
+		"%d" % humans.size())
+	_check("floor one names neither, so it keeps guard.tscn's own",
+		_spec(0).monster_texture == null and _spec(0).human_texture == null)
+
+	var room := await _open()
+	var build: FloorBuild = room.get_node(^"FloorBuild")
+	var guard: Guard = room.get_node(^"Guard")
+	build.apply(_spec(3))
+	await process_frame
+	_check("floor four's boss is built with floor four's health",
+		guard.health == _spec(3).guard_health
+			and guard.max_health == _spec(3).guard_health,
+		"%d / %d" % [guard.health, guard.max_health])
+	# The pips are derived, never typed. A row that still drew three over a
+	# six-health boss is the exact failure `health_pips.gd` was written to
+	# avoid, one level up.
+	_check("and its health row has one pip per point",
+		HealthPips.pip_count(guard.max_health) == _spec(3).guard_health,
+		"%d" % HealthPips.pip_count(guard.max_health))
+	_check("the row is wider than floor one's",
+		HealthPips.row_rect(guard.max_health).size.x
+			> HealthPips.row_rect(3).size.x,
+		"%.1f against %.1f" % [HealthPips.row_rect(guard.max_health).size.x,
+			HealthPips.row_rect(3).size.x])
+	_check("and it wears floor four's face",
+		(guard.get_node(^"Sprite2D") as Sprite2D).texture
+			== _spec(3).monster_texture)
+	await _close(room)
+
+
+## -------------------------------------------------------------- E
+## §3's flow chart: "[descend -- requires the key from the floor above;
+## floor 1 needs no key]". The four are therefore always met in order, so
+## the number of predecessors already home IS the floor you are on, and
+## the save already holds it.
+func _section_which_floor() -> void:
+	var cases: Array = [
+		[[] as Array[int], 0, "nobody home"],
+		[[0] as Array[int], 1, "floor one cleared"],
+		[[0, 1] as Array[int], 2, "two cleared"],
+		[[0, 1, 2] as Array[int], 3, "three cleared"],
+		[[0, 1, 2, 3] as Array[int], 3, "all four cleared"],
+	]
+	for case in cases:
+		_wipe()
+		var roster: Array[int] = case[0]
+		if not roster.is_empty():
+			SaveFile.new(TEST_SAVE).save_rescued(roster)
+		var build := FloorBuild.new()
+		build.save_path = TEST_SAVE
+		var chose: FloorSpec = build._choose()
+		_check("%s -> floor %d" % [case[2], int(case[1]) + 1],
+			chose != null and chose.index == int(case[1]),
+			"" if chose == null else chose.title)
+		build.free()
+	_note("the last one is clamped: there is no floor five to fall off")
+
+	# An unreadable file is floor one, which is the same answer the hall
+	# gives to the same question. `shrine.gd` and this node must not be
+	# able to disagree, because the stair and the room are the same trip.
+	_wipe()
+	var handle := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	handle.store_string("{ not json")
+	handle.close()
+	var broken := FloorBuild.new()
+	broken.save_path = TEST_SAVE
+	var fallback: FloorSpec = broken._choose()
+	_check("a save that cannot be read is floor one",
+		fallback != null and fallback.index == 0)
+	broken.free()
+
+	var nothing := FloorBuild.new()
+	var bare: FloorSpec = nothing._choose()
+	_check("and an empty path never looks", bare != null and bare.index == 0)
+	nothing.free()
+	_wipe()
+
+	# The floor tells the run which predecessor it holds, and the run is
+	# what `Progress.record_rescue` reads.
+	var room := await _open()
+	var build2: FloorBuild = room.get_node(^"FloorBuild")
+	var run: Run = room.get_node(^"Run")
+	_check("floor one's run holds predecessor zero", run.predecessor_index == 0,
+		"%d" % run.predecessor_index)
+	build2.apply(_spec(2))
+	await process_frame
+	_check("floor three's run holds predecessor two", run.predecessor_index == 2,
+		"%d" % run.predecessor_index)
+	await _close(room)
+
+
+## -------------------------------------------------------------- F
+func _section_the_hall() -> void:
+	var faces := Shrine.FACES
+	_check("the hall has four faces now", faces.size() == 4, "%d" % faces.size())
+	var filled := 0
+	var distinct := {}
+	for face in faces:
+		if face != null:
+			filled += 1
+			distinct[face.resource_path] = true
+	_check("ALL FOUR OF THEM EXIST", filled == 4, "%d of 4" % filled)
+	_check("and no two are the same picture", distinct.size() == 4,
+		"%d distinct" % distinct.size())
+	_note("run 12 shipped one texture and three nulls and said so; "
+		+ "this is the line that stops being true")
+
+	# Each floor's human form is the face its own place will wear.
+	for i in range(1, 4):
+		_check("floor %d's human form is the hall's face %d" % [i + 1, i],
+			_spec(i).human_texture != null
+				and faces[i].resource_path == _spec(i).human_texture.resource_path,
+			faces[i].resource_path)
+
+
+## -------------------------------------------------------------- G
+func _section_light() -> void:
+	_check("only floor one hangs torches on the wall",
+		not _spec(0).torch_x.is_empty() and _spec(1).torch_x.is_empty()
+			and _spec(2).torch_x.is_empty() and _spec(3).torch_x.is_empty())
+	_check("ONLY FLOOR FOUR HIDES ITS TRAPS IN THE LIT LIP",
+		_spec(0).lip_breaks_at_traps and _spec(1).lip_breaks_at_traps
+			and _spec(2).lip_breaks_at_traps
+			and not _spec(3).lip_breaks_at_traps)
+	_note("§7.4: floor four's defining hazard is 'looks safe, and is not'")
+
+	var room := await _open()
+	var build: FloorBuild = room.get_node(^"FloorBuild")
+	var back := room.get_node(^"Backdrop")
+	for i in 4:
+		build.apply(_spec(i))
+		await process_frame
+		_check("floor %d's backdrop took its light direction" % (i + 1),
+			back.light_from == _spec(i).light_from,
+			"%d" % back.light_from)
+	_check("and floor four's lip does not break",
+		not back.lip_breaks_at_traps)
+
+	# The flag is one thing; the lip actually using it is another, and a
+	# dummy renderer cannot see `_draw`. `lip_gaps()` is the geometry
+	# lifted out so that it can be.
+	build.apply(_spec(0))
+	await process_frame
+	var gaps: Array[float] = back.lip_gaps()
+	var want_one: Array[float] = []
+	for at in SHIPPED_TRAPS:
+		want_one.append(at.x)
+	want_one.sort()
+	_check("floor one's torchlight breaks at each of its three traps",
+		gaps == want_one, "%s vs %s" % [str(gaps), str(want_one)])
+
+	build.apply(_spec(3))
+	await process_frame
+	_check("FLOOR FOUR'S LIGHT DOES NOT BREAK AT ALL",
+		(back.lip_gaps() as Array).is_empty(), str(back.lip_gaps()))
+	_note("the trap you cannot see coming is the floor's whole argument")
+
+	build.apply(_spec(1))
+	await process_frame
+	_check("and floor two breaks at all five of its traps",
+		(back.lip_gaps() as Array).size() == _spec(1).traps.size(),
+		"%d" % (back.lip_gaps() as Array).size())
+	await _close(room)
+
+
+## -------------------------------------------------------------- H
+## Four capture and cost scripts outside this feature look these up by
+## name. A builder that renamed them would pass every check above and
+## break all four.
+func _section_names() -> void:
+	var room := await _open()
+	var build: FloorBuild = room.get_node(^"FloorBuild")
+	for i in 4:
+		build.apply(_spec(i))
+		await process_frame
+		var missing := PackedStringArray()
+		for path in ["Traps/SpikeTrap1", "Traps/SpikeTrap2",
+				"Traps/SpikeTrap3", "Ledges/LedgeA", "Guard", "Player",
+				"Chest", "Door", "DungeonMotes", "StepDustDriver",
+				"HitBurstSpawner", "Run", "KeyDrop"]:
+			if room.get_node_or_null(NodePath(path)) == null:
+				missing.append(path)
+		_check("floor %d keeps every name the rest of the repo uses" % (i + 1),
+			missing.is_empty(), str(missing))
+	await _close(room)

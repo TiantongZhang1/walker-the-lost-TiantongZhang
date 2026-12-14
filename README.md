@@ -467,9 +467,10 @@ work under my review, and `SOURCES.md` §7 lists it file by file.
 
 ```
 godot/            the Godot project
-  game/           main.tscn, the three-trap room
+  game/           menu.tscn (the front door), main.tscn (the floor), the backdrop
   scenes/         asset_showcase.tscn, hint_experiment.tscn
-  features/       player, traps, the material driver
+  features/       player, traps, enemy, chest, exit, shrine, dialogue, save,
+                  floor/  -- four FloorSpec resources; one scene becomes any of them
   shaders/        the four .gdshader files      (hand-written; see Ownership)
   assets/         sprites, textures, models
   tests/          headless check scripts
@@ -494,7 +495,7 @@ youtube/          the explainer film and its documents
 | `SOURCES.md` | Where every file came from — mine, Claude's, or Godot's |
 | `FRICTIONAL.md` | Dated log of the design thinking, written the same day |
 | `TOOLCHAIN.md` | What was carried over from walker-ninja and what state it is in — **two of those scripts rewrite the other repository; read it before running anything in `scripts/`** |
-| `CLAUDE.md` | The agent brief. Drafted by the session that built the repository; the author's review is a separate commit, and `tools/check_claude_refs.py` asserts all **61** claims in it by content, in both directions |
+| `CLAUDE.md` | The agent brief. Drafted by the session that built the repository; the author's review is a separate commit, and `tools/check_claude_refs.py` asserts all **64** claims in it by content, in both directions |
 | `CONCEPT.md` | The game in one page, with dated revisions appended |
 | `ASSET-LOG.md` | Per-asset log. Empty by fact, not by neglect: every asset here is code-written or the author's own, so there is no prompt or licence to log |
 | `PROMPTS.md` | The build prompts used, archived |
