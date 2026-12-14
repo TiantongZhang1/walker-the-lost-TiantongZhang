@@ -28,9 +28,11 @@ const SPECS: Array[String] = [
 	"res://features/floor/floor_04.tres",
 ]
 const OUT_DIR := "res://../out"
-## Mid-room, where a floor has ledges, a trap and its own light all in one
-## frame. The same x on all four.
-const VANTAGE := 760.0
+## Where the camera stands on each floor. **One number per floor, not one
+## for all four**: a shot framed on floor one's ledge field shows floor
+## three's climb as two slabs leaving the left edge, which is a picture of
+## the wrong thing. Each is the middle of that floor's own ledges.
+const VANTAGE: Array[float] = [860.0, 540.0, 480.0, 860.0]
 
 
 func _init() -> void:
@@ -60,7 +62,7 @@ func _shot(index: int) -> void:
 	# aimed. Held for a few frames because the follow is smoothed.
 	var player: Node2D = room.get_node(^"Player")
 	for _i in 24:
-		player.global_position = Vector2(VANTAGE, 150.0)
+		player.global_position = Vector2(VANTAGE[index], 150.0)
 		await process_frame
 
 	await RenderingServer.frame_post_draw

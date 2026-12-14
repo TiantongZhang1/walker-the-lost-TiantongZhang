@@ -1311,3 +1311,153 @@ sinking ground and §9's per-floor music, both named above. **The paperwork
 preset and its three commands, `GDD.md` into the repository with `:369`'s
 renderer row corrected, `LICENSE`, `PERFORMANCE.md`, A3's three
 unreferenced `.glb` files, and the two A10 films.
+
+### 9.0.15 — 2026-12-14 · the author was stuck in thirty seconds, and 82 checks had nothing to say
+
+**What happened.** §9.0.14 shipped and the author launched floor two.
+*"第二层直接卡住了，第一个高台人物跳不过去."* Stuck immediately; cannot
+get past the first ledge.
+
+**They were right, and it was worse than reported.** Measured against the
+jump:
+
+| | | |
+|---|---|---|
+| floor two | **three ledges are walls** — x 380, 860, 1380 | 44 px up, and the jump reaches 39 |
+| floor three | **one wall** — x 300, the first one — and the whole climb above it unreachable | |
+| floor four | **all three platforms unreachable**, 52 px up with nothing to climb from | |
+
+A *wall* here is precise: **too high to jump onto and too low to walk
+under.** Floor two's first ledge had its surface 44 px above the floor
+and its underside 20 px above it; the player is 28 px tall and tops out
+at 39. There is no way past it in either direction.
+
+#### The failure is not the numbers, it is which question was asked
+
+`test_floors.gd` had **82 checks and every one of them passed.** They
+assert palette, light direction, ledge count, ledge height, trap
+positions, boss health, posts, textures, names and the save mapping. Not
+one of them asks **whether a player can cross the room.**
+
+> §9.0.14, written the same day, about the capture rig:
+> *"`test_floors.gd` asserts that each floor took its own light direction,
+> which is not the same as asserting that a player can tell them apart."*
+
+The gap was named for the *light* and missed for the *ground*. The same
+sentence applies and nobody applied it: a suite that asks what a room IS
+will pass on a room nobody can walk through. **Floor one has never had
+this problem because the author played it** — and that is the whole
+difference between floor one and floors two to four, not any property the
+suite could see.
+
+#### Four numbers that were never measured until now
+
+`godot/tests/audit_jump_reach.gd` drives the real player in a built room
+and prints, asserting nothing, in the style of `audit_sight_boundary.gd`
+and `audit_swing_reach.gd`:
+
+| | measured |
+|---|---|
+| highest ledge the player lands on | **39 px** (40 fails) |
+| widest level gap cleared | **58 px** (60 fails) |
+| widest gap while rising 28 px | **44 px** (46 fails) |
+| widest gap while falling 40 px | **70 px** (72 fails) |
+
+**The arithmetic alone would have set the budget wrong.** The apex is
+`JUMP_VELOCITY²/2·GRAVITY` = 37.56 px; the measured answer is 39, because
+the body is a 10 × 28 box whose feet catch a lip. 1.44 px is small and it
+is in the direction that matters: a rule built on 37.56 would have
+condemned a ledge the game can reach.
+
+**The audit's own first version was wrong and said so.** It pressed jump
+24 frames into the run-up, which put the whole arc back down on the ledge
+it started from, and reported a level gap of **10 px** for a jump that
+covers 58. The fix — walk to within six pixels of the lip, then jump — is
+in the file beside the note. A measurement that disagrees with the
+arithmetic by a factor of five is a broken instrument, not a discovery.
+
+#### `MAX_STEP_UP` was 32 for ten minutes, and floor one failed
+
+The first budget was 32 px: the measured 39 with a margin, in the spirit
+of §9.0.6's *"a boundary with no margin flickers"*. Section I went red on
+**floor one** — `main.tscn`'s middle ledge has sat 36 px up since run 5
+and the author has played it every run since.
+
+**A rule that condemns the one room this project has evidence about is a
+wrong rule.** 32 was a guess wearing a measurement's clothes. The budget
+is **36**, because that is the highest step anybody has actually played,
+with 3 px against the audit's 39. The 32–36 band is reported by
+`tight_ledges()` and failed by nothing, and section I prints floor one's
+single occupant of it. §9.0.6's rule — *the threshold is a decision made
+after seeing the number* — applied to a number this project already had
+and had never looked at.
+
+#### The rule, in the resource rather than the test
+
+`FloorSpec.unreachable_ledges()` and `FloorSpec.blocking_ledges()`. The
+reachability walk is a bounded fixed point (`ledges.size()` passes is a
+bound, not a guess), per §9.0.11's rule about unbounded walks.
+
+Reachable and blocking are **two questions, not one**. A ledge you can
+climb onto from the ledge beside it is reachable and can still be a wall
+to anyone walking the floor; floors two and three each had one of those
+in the corrected layout's first draft, and both were moved rather than
+argued away.
+
+#### Section I is a model. Section J walks it.
+
+Section I checks the rule. **The rule is written by the same mind that
+placed the broken ledges**, so section J instantiates `main.tscn`, applies
+each spec, parks the traps off-screen, stands the player west of the
+ledge field, holds right, jumps whenever x stops advancing, and asserts
+they come out the east side. Bounded at 720 frames.
+
+**Both were watched failing on the shipped layout before being believed.**
+Floor two's original ledges put back:
+
+```
+FAIL  FLOOR 2: EVERY LEDGE CAN BE STOOD ON   [stranded: [0, 1, 2, 3, 4]]
+FAIL  floor 2: no ledge walls the room off   [walls: [0, 2, 4]]
+FAIL  FLOOR 2: THE PLAYER GETS PAST ITS LEDGES   [from x 300 to x 343, wanted past 1448]
+```
+
+The third line is the author's thirty seconds, in a test: the player
+walked from x 300 to x 343 and stopped. The ledge's west face is at 348.
+
+**82 checks → 97, 0 failures.**
+
+#### And section J itself was wrong at 144, on four floors that are fine
+
+The walk was bounded in `process_frame`s. **`--fixed-fps 144` changes the
+render rate and leaves `physics_ticks_per_second` at 60** —
+`measure_clocks.gd` has printed a playhead moving 0.0167 s per frame at
+every rate since A6 — so at 144 the loop ran 2.4 times per physics step,
+saw the player motionless on most of them, decided it was stuck, and
+hammered jump. **All four floors went red and not one was broken.**
+
+The rule that came out of it is one line and it is now in `CLAUDE.md`:
+*a suite that MOVES something must tick on the clock that moves it.*
+Every bound in that function is seconds converted at the running tick
+rate, and the loop awaits `physics_frame`.
+
+It is worth recording which habit caught this. The floors are not on any
+rate-sensitive list by nature — they are static geometry — and the only
+reason the 144 run happened is that §9.0.14 had added `test_floors.gd` to
+the 30/144 sweep on the general principle that a suite instantiating
+`main.tscn` should be run at all three. **A precaution taken for no
+specific reason caught a bug a specific reason would have missed.**
+
+#### What this costs §9.0.14's claims
+
+Nothing in it is retracted, and one sentence in it is now evidence
+against the rest. §9.0.14 said *"nobody has played floors two, three or
+four"* and listed it under what is not built. **It was the most important
+line in the revision and it was filed as a caveat.** A floor nobody has
+played is not a floor with an unknown feel; it is a floor with an unknown
+*existence*, and this project had the tooling to ask and did not.
+
+The rule added here is the thing §9.0.14 should have shipped with. It is
+the fourth time in this assignment that a check was written only after a
+human found the fault — §9.0.2's mirrored hitbox, §9.0.10's two
+window-only bugs, §9.0.12's introduction, and now this. **Every one of
+them was found by playing**, and the suite is 97 checks heavier for it.

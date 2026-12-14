@@ -19,25 +19,24 @@ Every fact carries the file it came from. Check them; do not trust them.
 | **The chest (A10)** | `interact` on E opens it; three states, and the contents eject into the ROOM as `Loot` nodes. **There is no inventory and that is the design**, not a gap — §7.2 is [decided]. `Run.gold` counts up and has nothing to spend it on until a Shrine exists | `godot/features/chest/`; `test_chest.gd` A, F |
 | **The Shrine (A10)** | `menu` → **hall** → floor → hall. Three people, four reserved places; a cleared floor fills one. **The room is the progress bar — nothing in it prints a count**, §2 [decided]. Fixed camera, no `CanvasLayer` | `godot/features/shrine/`; `test_shrine.gd` C, E, J |
 | **Dialogue (A10)** | `interact` talks; **an open box swallows that key** and `ui_cancel` closes it rather than quitting. A line may react to WHO is home, **never to how many** — §2 [decided]; no line anywhere holds a digit | `godot/features/dialogue/`; `test_dialogue.gd` A, E |
-| **The four floors (A10)** | One scene, four `FloorSpec` resources. **Which floor you are on is `rescued.size()`** — §3 gates each descent on the key above, so no save field holds it. `FloorBuild` ships inert; `main.gd` switches it on. **Floor one's spec reproduces the hand-built scene exactly**, which is why no expectation moved | `godot/features/floor/`; `test_floors.gd` B, E |
+| **The four floors (A10)** | One scene, four `FloorSpec` resources; the floor you are on is `rescued.size()`, so no save field holds it. `FloorBuild` ships inert. **Floor one's spec reproduces the hand-built scene exactly** | `godot/features/floor/`; `test_floors.gd` B, E |
+| **A floor must be crossable** | Measured, not derived: step up **39 px**, level gap **58**, rising gap **44** (`audit_jump_reach.gd`). Budgets 36 / 48 / 40. **A ledge too high to climb AND too low to pass under is a wall** — run 14 shipped three and 82 passing checks said nothing. **Section J walks the player across each floor for real** | `floor_spec.gd`'s `unreachable_ledges`, `blocking_ledges`; `test_floors.gd` I, J |
 | **How a floor is won (A10)** | purify → the key is thrown → carry it to the door. **The guard falling clears a floor only when that floor has no `FloorDoor` in it**, which `run.gd` asks the scene, not a flag | `godot/features/exit/`; `test_floor_exit.gd` G |
 
 Scenes are referenced **by node name, never by line**; `tools/check_claude_refs.py` asserts both ways.
 
 ### The player's two clips (A7)
 
-`run` is a **2D cutout rig** on `LegAnim`; `swing` is a **`Sprite2D` frame
-track** — 18 frames at 30 fps, `LOOP_NONE`, `Hitbox:monitoring` true from
-**0.200 s to 0.333 s**. Both are in `godot/animations/{player,legs}.tres` on
-`player.tscn`; the sheet is **32 × 32, 4 × 2**, cut by `tools/make_sprites.py`.
-`player.gd` owns the states (`IDLE`, `RUN`, `AIRBORNE`, `SWING`, `ROLL`,
-`DEAD`); **neither a swing nor a roll can be cancelled, restarted or TURNED**;
-`is_locked()` covers both, `is_swinging()` only the first; `player_anim.gd`
-reads them and writes none. **Cells and phase table: the `a7` tag's brief.**
+`run` is a **2D cutout rig** on `LegAnim`; `swing` is a **`Sprite2D` frame track** — 18 frames at
+30 fps, `LOOP_NONE`, `Hitbox:monitoring` true from **0.200 s to 0.333 s**. Both live in
+`godot/animations/{player,legs}.tres` on `player.tscn`; the sheet is **32 × 32, 4 × 2**, cut by `tools/make_sprites.py`.
+`player.gd` owns the states (`IDLE`, `RUN`, `AIRBORNE`, `SWING`, `ROLL`, `DEAD`); **neither a
+swing nor a roll can be cancelled, restarted or TURNED**; `is_locked()` covers both,
+`is_swinging()` only the first; `player_anim.gd` reads them and writes none. **Cells and phase
+table: the `a7` tag's brief.**
 
-**Test commands.** Always through the wrapper: it alone fails on
-`SHADER ERROR`, `SCRIPT ERROR` and `Failed loading resource`, which Godot
-prints while exiting 0.
+**Test commands.** Always through the wrapper: it alone fails on `SHADER ERROR`,
+`SCRIPT ERROR` and `Failed loading resource`, which Godot prints while exiting 0.
 
 ```bash
 godot --headless --path godot --import          # once per project after cloning
@@ -46,14 +45,14 @@ GODOT_PROJECT=teach/solution ./scripts/run-test.sh <check>.gd 60   # all PASS
 GODOT_PROJECT=teach/starter  ./scripts/run-test.sh <check>.gd 60   # all FAIL
 ```
 
-**Every exercise check runs against both and must disagree**: PASS on the
-solution, FAIL **on an assertion** (not a `SCRIPT ERROR`) on the starter.
+**Every exercise check runs against both and must disagree**: PASS on the solution, FAIL **on
+an assertion** (not a `SCRIPT ERROR`) on the starter.
 
-**Sweep with `ls godot/tests/*.gd`, never a remembered list** — tag `a9` shipped
-17 failing assertions in a suite nobody reran. Everything at **60**; the two trap suites
-and `test_{step_dust_state,floor_exit,roll,chest,shrine,dialogue,floors}.gd` also at
-**30 and 144**; cost scripts as `60 300`; `realtime` for audio; `gpu_cost_effects.gd` is **windowed**.
-`godot` is not on PATH — `scripts/run-test.sh:69` resolves it.
+**Sweep with `ls godot/tests/*.gd`, never a remembered list** — tag `a9` shipped 17 failing
+assertions in a suite nobody reran. Everything at **60**; the two trap suites and
+`test_{step_dust_state,floor_exit,roll,chest,shrine,dialogue,floors}.gd` also at **30 and 144**;
+cost scripts as `60 300`; `realtime` for audio; `gpu_cost_effects.gd` and the `audit_*` scripts
+are run by hand. `godot` is not on PATH — `scripts/run-test.sh:69` resolves it.
 
 ### Headless facts
 
@@ -62,13 +61,16 @@ and `test_{step_dust_state,floor_exit,roll,chest,shrine,dialogue,floors}.gd` als
   `pip_rect`, `row_rect`, `sight_radius`, `lip_gaps` — a flag a test can read is not the
   flag the drawing uses, and that gap let one mutation live.
 - **Key times are 32-bit floats; compare with a tolerance**, never `==`.
-- **Branch on track type.** `value_track_get_update_mode` is for value
-  tracks; on a transform track it errors and answers `UPDATE_CONTINUOUS`.
-- **Frame strips come from a windowed Movie Maker run the author starts**,
-  and the verdict is theirs. Never add `--rendering-driver`.
+- **Branch on track type.** `value_track_get_update_mode` is for value tracks; on a transform
+  track it errors and answers `UPDATE_CONTINUOUS`.
+- **Frame strips come from a windowed Movie Maker run the author starts**, and the verdict is
+  theirs. Never add `--rendering-driver`.
 - **An AI test drives the real loop** — never call a decision function directly. Input through
   `Input.parse_input_event`, a seeded `RandomNumberGenerator` **instance** per agent, `--fixed-fps`,
   decisions counted in physics frames. **Bound every `while` that walks a state machine** — the mutation that breaks the exit hangs the suite instead of failing it.
+- **`--fixed-fps` is the RENDER rate; `physics_ticks_per_second` stays 60.** A suite that MOVES
+  something must `await physics_frame` and bound itself in seconds, or it goes red at 144 on a
+  room that is fine.
 
 ## Current change — @CHANGE-BRIEF.md
 
@@ -76,14 +78,14 @@ Every run ends by writing `HANDOFF.md`; the next reads it and reruns its tests.
 
 ## Ownership
 
-**`godot/shaders/` is hand-written by the human and never edited by an agent**; if one
-looks wrong, say so and stop. `git diff --stat godot/shaders/` must print nothing after any
-agent session; so must `scripts/run-test.sh`, changed twice ever, each time alone in its own commit.
+**`godot/shaders/` is hand-written by the human and never edited by an agent**; if one looks
+wrong, say so and stop. `git diff --stat godot/shaders/` must print nothing after any agent
+session; so must `scripts/run-test.sh`, changed twice ever, each alone in its own commit.
 **Clips are resources** in `godot/animations/`, never built in code.
 
-**`teach/TUTORIAL.md`'s prose and `git show a9:CHANGE-BRIEF.md` §3's objectives
-are the human's own words; an agent reviews and never edits them** — every
-prediction and `TUNING.md` verdict too. Adopted suggestions: `SOURCES.md`.
+**`teach/TUTORIAL.md`'s prose and `git show a9:CHANGE-BRIEF.md` §3's objectives are the human's
+own words; an agent reviews and never edits them** — every prediction and `TUNING.md` verdict
+too. Adopted suggestions: `SOURCES.md`.
 
 ## One authority
 
@@ -99,18 +101,16 @@ a child of `Player`, not `Rig`, so the mirror never reached it: a leftward swing
 
 ## Godot 4 names
 
-Godot 3's boolean `loop`, `playback_speed` and `AnimatedSprite` load **without complaint**
-at the default: use `loop_mode`, `speed_scale`, `AnimatedSprite2D`.
-`ParticlesMaterial`/`Particles2D` fail loudly; their *property* names do not. **If unsure
-something exists, probe it**; `ClassDB` settles it.
+Godot 3's boolean `loop`, `playback_speed` and `AnimatedSprite` load **without complaint** at the
+default: use `loop_mode`, `speed_scale`, `AnimatedSprite2D`. `ParticlesMaterial`/`Particles2D`
+fail loudly; their *property* names do not. **If unsure it exists, probe it**; `ClassDB` settles it.
 
 ## Out of scope
 
-Do not touch: existing collision layers and shapes, `SPEED`, `JUMP_VELOCITY`,
-`GRAVITY`, the input bindings, the trap's state machine or its timings, the
-`.glb` files (probed 2026-11-15: `skins: 0`, no animations),
-`godot/shaders/`, every A6 effect scene, `godot/assets/poses/`,
-and any test's expectations except `test_input_map.gd`'s action count.
+Do not touch: existing collision layers and shapes, `SPEED`, `JUMP_VELOCITY`, `GRAVITY`, the
+input bindings, the trap's state machine or its timings, the `.glb` files (probed 2026-11-15:
+`skins: 0`, no animations), `godot/shaders/`, every A6 effect scene, `godot/assets/poses/`, and
+any test's expectations except `test_input_map.gd`'s action count.
 **Four dated exceptions, in `CHANGE-BRIEF.md` §9:** 9.0.1 widened the player's
 `Hitbox`; 9.0.7 moved the win condition to the door, so three suites clear the floor in
 three steps; 9.0.10 sends a cleared floor home, so `test_menu.gd` C expects `TO THE

@@ -102,6 +102,8 @@ func _init() -> void:
 	await _section_light()
 	print("\n=== H · the names three other scripts look up still exist ===")
 	await _section_names()
+	await _section_can_you_cross_it()
+	await _section_walk_it()
 	_wipe()
 
 	print("\n%d checks, %d failures" % [_checks, _failures])
@@ -519,3 +521,164 @@ func _section_names() -> void:
 		_check("floor %d keeps every name the rest of the repo uses" % (i + 1),
 			missing.is_empty(), str(missing))
 	await _close(room)
+
+
+## -------------------------------------------------------------- I
+## **The section that was missing when floor two shipped unplayable.**
+##
+## Every check above this one asks what the room IS. This one asks whether
+## a player can get through it, which is the question the author answered
+## in thirty seconds by playing it and that 82 passing checks could not.
+##
+## The budgets live in `FloorSpec` and come from
+## `godot/tests/audit_jump_reach.gd`, which drives the real player and
+## prints numbers without asserting any -- the same shape as
+## `audit_sight_boundary.gd`. **This section is where the decision made
+## after seeing those numbers is pinned.**
+func _section_can_you_cross_it() -> void:
+	print("")
+	print("=== I · can a player actually cross each floor ===")
+	_note("measured: step up 39 px, level gap 58, rising gap 44")
+	_note("budgets: 36 / 48 / 40 -- 36 is floor one's own played ledge")
+
+	for i in 4:
+		var spec := _spec(i)
+		var stranded := spec.unreachable_ledges()
+		_check("FLOOR %d: EVERY LEDGE CAN BE STOOD ON" % (i + 1),
+			stranded.is_empty(), "stranded: %s" % str(stranded))
+		var walls := spec.blocking_ledges()
+		_check("floor %d: no ledge walls the room off" % (i + 1),
+			walls.is_empty(), "walls: %s" % str(walls))
+		var tight := spec.tight_ledges()
+		if not tight.is_empty():
+			_note("floor %d has %d ledge(s) in the 32..36 band: %s"
+				% [i + 1, tight.size(), str(tight)])
+
+	# **The check must be able to fail.** A rule that passes on every input
+	# is a rule that is not being applied, and this one would have passed
+	# vacuously if `unreachable_ledges` simply returned an empty array.
+	# These are the two shapes of the bug that shipped, built on purpose.
+	var wall: FloorSpec = _spec(0).duplicate()
+	wall.ledges = [Vector3(400, 168, 64)] as Array[Vector3]
+	_note("floor one's middle ledge is the 36 px one, played since run 5")
+
+	_check("and the rule catches a ledge 44 px up with 20 px beneath it",
+		wall.blocking_ledges().size() == 1
+			and wall.unreachable_ledges().size() == 1,
+		"blocking %s, unreachable %s"
+			% [str(wall.blocking_ledges()), str(wall.unreachable_ledges())])
+	_note("this is floor two as run 14 shipped it, and the author was stuck on it")
+
+	var island: FloorSpec = _spec(0).duplicate()
+	# High enough to walk under, so it walls nothing off -- and with
+	# nothing to climb from, so it can never be stood on.
+	island.ledges = [Vector3(400, 120, 64)] as Array[Vector3]
+	_check("and catches a platform with nothing to reach it from",
+		island.blocking_ledges().is_empty()
+			and island.unreachable_ledges().size() == 1,
+		"blocking %s, unreachable %s"
+			% [str(island.blocking_ledges()), str(island.unreachable_ledges())])
+	_note("floor four's three platforms were exactly this before this run")
+
+	var chain: FloorSpec = _spec(0).duplicate()
+	chain.ledges = [Vector3(400, 188, 64), Vector3(490, 180, 64)] as Array[Vector3]
+	_check("and passes a step the one beside it can be climbed from",
+		chain.unreachable_ledges().is_empty(),
+		str(chain.unreachable_ledges()))
+
+
+## **And then actually walk it.** Everything above is a model of the jump,
+## and the model is the same mind that placed the broken ledges. This
+## drives the real player, in the real room, across the real ledge field,
+## and asserts they come out the other side.
+##
+## The traps are parked off-screen first. The question here is whether the
+## LEDGES let a player through; whether the traps kill them is
+## `test_floor_exit.gd`'s business and a matter of play, not geometry.
+func _section_walk_it() -> void:
+	print("")
+	print("=== J · the player walks each ledge field, in the real room ===")
+	for i in 4:
+		var room := await _open()
+		var build: FloorBuild = room.get_node(^"FloorBuild")
+		build.apply(_spec(i))
+		await process_frame
+		for trap in room.get_node(^"Traps").get_children():
+			(trap as Node2D).position = Vector2(-2000.0, 200.0)
+
+		var spec := _spec(i)
+		var west := 1e9
+		var east := -1e9
+		for n in spec.ledges.size():
+			var r := spec.ledge_rect(n)
+			west = minf(west, r.position.x)
+			east = maxf(east, r.end.x)
+
+		var player := room.get_node(^"Player") as Node2D
+		player.position = Vector2(west - 48.0, 150.0)
+		for f in 30:
+			await physics_frame
+
+		var start := player.position.x
+		var reached := await _walk_to(player, east + 32.0)
+		_check("FLOOR %d: THE PLAYER GETS PAST ITS LEDGES" % (i + 1),
+			reached,
+			"from x %.0f to x %.0f, wanted past %.0f"
+				% [start, player.position.x, east + 32.0])
+		await _close(room)
+
+
+## Hold right. Jump whenever the x stops advancing, which is what a player
+## does at a lip.
+##
+## **This walks on `physics_frame`, and that is the whole lesson.** The
+## first version counted 720 `process_frame`s. `--fixed-fps 144` changes
+## the RENDER rate and leaves `physics_ticks_per_second` at 60 —
+## `measure_clocks.gd` shows the playhead moving 0.0167 s per frame at
+## every rate — so at 144 the loop ran 2.4 times per physics step, saw the
+## player standing still on most of them, and hammered jump at a room that
+## is fine. All four floors went red at 144 and none of them was broken.
+##
+## A suite that MOVES something must tick on the clock that moves it.
+## Running at 30, 60 and 144 since A6 is what turned this into a red
+## check instead of a flaky one somebody retries.
+func _walk_to(player: Node2D, goal_x: float) -> bool:
+	var tick := float(Engine.physics_ticks_per_second)
+	# 660 px of ledge field at SPEED 96 is 6.9 s of walking; jumps and
+	# landings roughly double it. 16 s is generous and still bounded --
+	# CLAUDE.md: the mutation that breaks the exit must fail, not hang.
+	var budget := int(16.0 * tick)
+	# "Stuck" is a fraction of the distance a walking player covers in one
+	# frame, so it means the same thing at every rate.
+	var crawl := (96.0 / tick) * 0.4
+	var patience := maxi(int(0.1 * tick), 3)
+
+	_press(KEY_D, true)
+	var stuck := 0
+	var last := player.position.x
+	var ok := false
+	for frame in budget:
+		if player.position.x >= goal_x:
+			ok = true
+			break
+		if player.position.x - last < crawl:
+			stuck += 1
+		else:
+			stuck = 0
+		last = player.position.x
+		if stuck >= patience:
+			_press(KEY_SPACE, true)
+			_press(KEY_SPACE, false)
+			stuck = 0
+		await physics_frame
+	_press(KEY_D, false)
+	for f in 4:
+		await physics_frame
+	return ok
+
+
+func _press(key: Key, down: bool) -> void:
+	var ev := InputEventKey.new()
+	ev.physical_keycode = key
+	ev.pressed = down
+	Input.parse_input_event(ev)

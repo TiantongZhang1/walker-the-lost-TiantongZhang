@@ -5,6 +5,110 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 14a — floor two was unplayable, and the suite could not tell · 2026-12-14
+
+The author launched run 14 and was stuck on floor two in thirty seconds:
+the first ledge could not be jumped onto. **They were right and it was
+worse than reported** — floor two had three such ledges, floor three one,
+and floor four's three platforms were unreachable from anywhere.
+
+A **wall** here is precise: *too high to jump onto and too low to walk
+under*. Floor two's first was 44 px up (the jump reaches 39) with 20 px
+of clearance beneath (the player is 28 px tall). No way past, either way.
+
+### The real failure
+
+`test_floors.gd` had **82 checks and all 82 passed.** They assert what the
+room IS — palette, light, counts, positions, health, textures, names.
+**None asked whether a player can cross it.** §9.0.14 had written the
+exact warning one paragraph over, about the light, and nobody applied it
+to the ground. Floor one was fine only because the author plays it.
+
+### Four numbers nobody had measured
+
+`godot/tests/audit_jump_reach.gd` — drives the real player, prints,
+asserts nothing (the `audit_sight_boundary.gd` shape):
+
+| | measured |
+|---|---|
+| highest ledge landed on | **39 px** (40 fails) |
+| level gap cleared | **58 px** (60 fails) |
+| gap while rising 28 px | **44 px** (46 fails) |
+| gap while falling 40 px | **70 px** (72 fails) |
+
+The apex arithmetic says 37.56. The body is a box whose feet catch a lip,
+so the real answer is higher — and a budget built on the arithmetic would
+have condemned a ledge the game can reach.
+
+**The audit's first version was broken and is documented as such**: it
+jumped 24 frames into the run-up, landed back on the ledge it left, and
+reported a 10 px level gap for a 58 px jump. It jumps at the lip now.
+
+### `MAX_STEP_UP` is 36, and the first answer was wrong
+
+32 px was the first budget. **Section I went red on floor one** — the
+middle ledge of `main.tscn` has been 36 px up since run 5 and the author
+has played it every run since. A rule that condemns the one room with
+evidence behind it is the wrong rule. 36 it is, with 3 px against the
+measured 39; the 32–36 band is reported by `FloorSpec.tight_ledges()` and
+failed by nothing.
+
+### What was added
+
+| | |
+|---|---|
+| `FloorSpec.unreachable_ledges()` | bounded fixed point over the ledges; nothing may be unstandable |
+| `FloorSpec.blocking_ledges()` | not climbable from the floor AND not passable under = a wall |
+| `FloorSpec.tight_ledges()` | the 32–36 band. A report, not a verdict |
+| `test_floors.gd` section I | the rule, on all four floors, plus three deliberately broken specs so the rule cannot pass vacuously |
+| `test_floors.gd` section J | **the player actually walks each ledge field** in `main.tscn`, traps parked, bounded at 720 frames |
+| `audit_jump_reach.gd` | the four measurements |
+
+Floors two, three and four's ledges were re-laid to the budgets.
+**`floor_01.tres` was not touched** — section B still reproduces the
+hand-built scene exactly.
+
+### Watched failing first
+
+Floor two's shipped ledges put back:
+
+```
+FAIL  FLOOR 2: EVERY LEDGE CAN BE STOOD ON   [stranded: [0, 1, 2, 3, 4]]
+FAIL  floor 2: no ledge walls the room off   [walls: [0, 2, 4]]
+FAIL  FLOOR 2: THE PLAYER GETS PAST ITS LEDGES   [from x 300 to x 343, wanted past 1448]
+```
+
+That third line is the author's thirty seconds. The ledge's west face is
+at x 348.
+
+**82 → 97 checks, 0 failures.**
+
+### Section J was itself wrong at 144, on four floors that are fine
+
+It was bounded in `process_frame`s. **`--fixed-fps 144` changes the render
+rate; `physics_ticks_per_second` stays 60** — `measure_clocks.gd` has said
+so since A6. At 144 the loop ran 2.4 times per physics step, saw the
+player motionless on most of them, called it stuck and hammered jump. All
+four floors red, none broken.
+
+**A suite that MOVES something must tick on the clock that moves it.**
+`_walk_to` awaits `physics_frame` and every bound in it is seconds
+converted at the running rate. 30, 60 and 144 all green.
+
+### For the next run
+
+1. **Section J is the pattern to copy.** Any floor, hazard or room this
+   project adds from here gets a check that a player can cross it, not
+   only that it exists. This is the fourth fault in A10 found by a human
+   playing rather than by the suite (§9.0.2, §9.0.10, §9.0.12, this).
+2. `audit_jump_reach.gd` is slow (~3 min) and is **not** part of the
+   sweep; run it when a jump constant or a ledge height changes.
+3. Floors two to four have now been *traversed* by a test. They still
+   have not been **played**. The feel is the author's verdict.
+4. **Paperwork still at zero; due 2026-12-20.**
+
+---
+
 ## Run 14 — four floors from one scene · 2026-12-14
 
 The author played run 13b and said: *that is fine — now do the other

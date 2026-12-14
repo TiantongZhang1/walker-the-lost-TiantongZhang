@@ -123,3 +123,129 @@ func ledge_rect(i: int) -> Rect2:
 
 
 const LEDGE_H := 24.0
+
+## ------------------------------------------------------- is it playable
+##
+## [b]Run 14 shipped a floor two whose first ledge was a wall.[/b] Too high
+## to jump onto (44 px, and the jump tops out at 39) and too low to walk
+## under (its underside at y 180, and the player's head is at y 172). The
+## author was stuck in thirty seconds. None of the suite's 82 checks could
+## have caught it: every one asked what the room IS, and none asked
+## whether a player can cross it.
+##
+## [b]Every number below was measured, not derived[/b], by
+## `godot/tests/audit_jump_reach.gd` driving the real player:
+##
+## | | measured cliff | budget here | why the margin |
+## |---|---|---|---|
+## | step up | 39 px | **36** | 3 px. See the paragraph below -- this one was decided twice |
+## | gap, rising | 44 px | **40** | the arc is already spending height |
+## | gap, level | 58 px | **48** | 10 px for a player who jumps a frame late |
+##
+## The arithmetic says the apex is 37.56 px -- `JUMP_VELOCITY` squared over
+## twice `GRAVITY` -- and the measured 39 is higher because the body is a
+## box whose feet catch a lip. **That 1.44 px is exactly why this is
+## measured**: a design budget set from the arithmetic would have been set
+## from the wrong number.
+##
+## [b]`MAX_STEP_UP` was 32 for about ten minutes, and floor one failed.[/b]
+## `main.tscn`'s middle ledge has sat 36 px up since run 5 and the author
+## has played it every run since. A rule that condemns the one room this
+## project has evidence about is a wrong rule, and 32 was a guess wearing a
+## measurement's clothes. **The budget is 36 because that is the highest
+## step anybody has actually played**, with 3 px left against the 39 the
+## audit measured. Anything in the 32..36 band is reported by
+## `tight_ledges()` and failed by nothing -- §9.0.6's rule, that the
+## threshold is a decision made after seeing the number, applied to a
+## number this project already had and had not looked at.
+
+const FLOOR_SURFACE_Y := 200.0
+## The player's body is 10 x 28 centred on the origin, so standing on the
+## floor their head is here. A ledge whose underside is below this cannot
+## be walked under.
+const HEAD_Y := FLOOR_SURFACE_Y - 28.0
+## Six pixels of daylight, so "passable" does not mean "scrapes through".
+const CLEAR_Y := HEAD_Y - 6.0
+const MAX_STEP_UP := 36.0
+## Playable, but with less margin than the room the author has played.
+## Reported, never failed.
+const COMFORTABLE_STEP_UP := 32.0
+const MAX_RISING_GAP := 40.0
+const MAX_LEVEL_GAP := 48.0
+
+
+## The ledges that nothing can ever stand on: not reachable from the floor,
+## and not reachable from any ledge that is. Empty is the only passing
+## answer.
+func unreachable_ledges() -> PackedInt32Array:
+	var reached: Array[bool] = []
+	for i in ledges.size():
+		reached.append(FLOOR_SURFACE_Y - _top(i) <= MAX_STEP_UP)
+	# A fixed point: at most one new ledge becomes reachable per pass, so
+	# `ledges.size()` passes is a bound, not a guess. **Bounded on purpose**
+	# -- CLAUDE.md: never walk a graph with an unbounded `while`.
+	for _pass in ledges.size():
+		for i in ledges.size():
+			if not reached[i]:
+				continue
+			for j in ledges.size():
+				if reached[j]:
+					continue
+				var rise := _top(i) - _top(j)
+				if rise > MAX_STEP_UP:
+					continue
+				var budget := MAX_RISING_GAP if rise > 0.0 else MAX_LEVEL_GAP
+				if _gap(i, j) <= budget:
+					reached[j] = true
+	var out := PackedInt32Array()
+	for i in ledges.size():
+		if not reached[i]:
+			out.append(i)
+	return out
+
+
+## The ledges that wall the room off: too high to climb from the floor and
+## too low to pass beneath. **This is the shape of the bug the author
+## found**, and it is a separate question from reachability -- a ledge you
+## can climb onto from the ledge beside it is reachable and still a wall to
+## anyone walking the floor.
+func blocking_ledges() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i in ledges.size():
+		var climbable := FLOOR_SURFACE_Y - _top(i) <= MAX_STEP_UP
+		var passable := _bottom(i) <= CLEAR_Y
+		if not climbable and not passable:
+			out.append(i)
+	return out
+
+
+func _top(i: int) -> float:
+	return ledges[i].y - LEDGE_H * 0.5
+
+
+func _bottom(i: int) -> float:
+	return ledges[i].y + LEDGE_H * 0.5
+
+
+## The clear air between two ledges' facing edges; 0 if they overlap.
+func _gap(i: int, j: int) -> float:
+	var a := ledge_rect(i)
+	var b := ledge_rect(j)
+	if b.position.x > a.end.x:
+		return b.position.x - a.end.x
+	if a.position.x > b.end.x:
+		return a.position.x - b.end.x
+	return 0.0
+
+
+## The ledges a player can reach but will feel reach for: above the step
+## floor one has proven and below the one the audit measured. **A report,
+## not a verdict** -- `test_floors.gd` section I prints these and asserts
+## nothing about them.
+func tight_ledges() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for i in ledges.size():
+		var up := FLOOR_SURFACE_Y - _top(i)
+		if up > COMFORTABLE_STEP_UP and up <= MAX_STEP_UP:
+			out.append(i)
+	return out
