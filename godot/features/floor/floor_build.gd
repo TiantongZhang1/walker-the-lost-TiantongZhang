@@ -128,6 +128,7 @@ func _paint(room: Node) -> void:
 		# A10 run 15: where the arch stands and the weeds begin. Zero is
 		# "this floor is one room", which is still floors two to four.
 		back.boss_room_from = spec.boss_room_from
+		back.arena_style = spec.arena_style
 		# The lip is drawn from the traps' positions, so the redraw has to
 		# happen after they have moved. `_lay_out` asks for it again.
 		(back as CanvasItem).queue_redraw()
@@ -282,6 +283,7 @@ func _dress_a_minion(one: Guard, i: int) -> void:
 		var art := one.get_node_or_null(^"Sprite2D") as Sprite2D
 		if art != null:
 			art.texture = spec.minion_texture
+		one.fit_sprite_to_texture()
 
 
 ## --------------------------------------------------------------- boss
@@ -304,11 +306,27 @@ func _dress_the_boss(room: Node) -> void:
 		guard.fit_attack_to_reach()
 		guard.bulk = spec.boss_bulk
 		guard.fit_hurtbox_to_bulk()
+		# The ranged half. **Every field, every time, including the ones
+		# that are zero** -- a boss dressed for floor two and then
+		# re-dressed for floor one keeps whatever the builder does not
+		# overwrite, and a floor-one boss that kept floor two's
+		# `volley_px` would fire a wave it has no scene for. The
+		# builder's job is to leave the node holding THIS floor's
+		# numbers, not to leave it holding the ones that differ.
+		guard.volley_scene = spec.boss_volley_scene
+		guard.volley_px = spec.boss_volley_px
+		guard.volley_speed = spec.boss_volley_speed
+		guard.volley_life_s = spec.boss_volley_life_s
+		guard.volley_damage = spec.boss_volley_damage
+		guard.volley_cooldown = spec.boss_volley_cooldown
+		guard.volley_muzzle = spec.boss_volley_muzzle
 		if spec.monster_texture != null:
 			guard.monster_texture = spec.monster_texture
 			var art := guard.get_node_or_null(^"Sprite2D") as Sprite2D
 			if art != null:
 				art.texture = spec.monster_texture
+			# The picture may be any size; the feet go on the floor.
+			guard.fit_sprite_to_texture()
 		if spec.human_texture != null:
 			guard.human_texture = spec.human_texture
 	var drop := room.get_node_or_null(^"KeyDrop")

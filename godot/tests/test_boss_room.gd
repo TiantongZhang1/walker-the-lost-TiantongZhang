@@ -26,7 +26,7 @@ extends SceneTree
 ## **The test contract is kept.** This file reads `guard.health`,
 ## `guard.is_boss`, `guard.is_purified`, `guard.bulk`, the `Run`'s public
 ## state, the shapes on `Hurtbox` and `CollisionShape2D`, and the
-## backdrop's `arch_rect`, `weed_tufts` and `vine_drops` — all of which are
+## backdrop's `arch_rect`, `arena_tufts` and `arena_drops` — all of which are
 ## geometry lifted out of `_draw` precisely so a dummy renderer cannot hide
 ## them. No decision function is called. `take_damage` is called where
 ## killing something is the subject, which is sections C, D and E.
@@ -117,7 +117,7 @@ func _box(node: Node, path: NodePath) -> Vector2:
 func _init() -> void:
 	await process_frame
 
-	print("=== A · floor one is two places, and the other three are not ===")
+	print("=== A · a floor with an arch is two places ===")
 	_section_spec()
 	print("\n=== B · the room is built that way ===")
 	await _section_built()
@@ -131,6 +131,10 @@ func _init() -> void:
 	await _section_bulk()
 	print("\n=== G · the arena looks like somewhere nobody has swept ===")
 	_section_overgrowth()
+	print("\n=== G2 · and each arena is dressed as its own floor ===")
+	await _section_arena_style()
+	print("\n=== F2 · a boss may be drawn any size and still stands on the floor ===")
+	await _section_sprite_aim()
 	print("\n=== H · a room where the small one really does come first ===")
 	await _section_small_one_first()
 	print("\n=== I · a floor that asks for more than the scene carries ===")
@@ -140,39 +144,58 @@ func _init() -> void:
 	quit(1 if _failures > 0 else 0)
 
 
-## **The change is contained to floor one on purpose**, because the author
-## said *我们先拿第一层做*. Asserting that floors two to four are still one
-## room is how "contained" stops being a claim and becomes a check.
+## **Which floors have an arena is data, and this section reads it.**
+##
+## Run 15 wrote this as a list -- floor one has an arena, floors two to
+## four do not -- because the author had said *我们先拿第一层做*. Run 16
+## gave floor two one, and a list is the wrong shape for something that
+## grows a floor at a time. The rule underneath it never moved: **a floor
+## with an arch has small monsters in front of it and its boss behind it,
+## and a floor without one has nothing small in it at all.** That is true
+## of all four today and stays true when floors three and four get theirs.
 func _section_spec() -> void:
+	var with_arena: Array[int] = []
+	for i in 4:
+		var spec := _spec(i)
+		if not spec.has_boss_room():
+			_check("floor %d is one room, so nothing small is in it" % (i + 1),
+				spec.minions.is_empty(), str(spec.minions.size()))
+			continue
+		with_arena.append(i)
+		_check("floor %d has an arena" % (i + 1), spec.boss_room_from > 0.0,
+			str(spec.boss_room_from))
+		_check("and small monsters in front of it", spec.minions.size() >= 3,
+			str(spec.minions.size()))
+		_check("every one of them stands west of the arch",
+			spec.minions_in_the_arena().is_empty(),
+			str(spec.minions_in_the_arena()))
+		_check("and the boss stands east of it",
+			spec.guard_x > spec.boss_room_from,
+			"boss %.0f, arch %.0f" % [spec.guard_x, spec.boss_room_from])
+		# The whole patrol, not just the post: a boss that walks back out
+		# through the arch is a boss you fight in the corridor.
+		_check("and never walks back out through it",
+			spec.post_west > spec.boss_room_from,
+			"west post %.0f, arch %.0f" % [spec.post_west, spec.boss_room_from])
+		_check("the door is in the arena, so the floor ends where the fight does",
+			spec.door_x > spec.boss_room_from, "%.0f" % spec.door_x)
+		_check("and the chest is NOT, so it is a choice made before the fight",
+			spec.chest_x < spec.boss_room_from, "%.0f" % spec.chest_x)
+
+	# **Arenas are built from the top down**, so a floor that has one is
+	# never deeper than a floor that does not. That is the invariant the
+	# old list was really asserting, and unlike the list it does not have
+	# to be edited the next time one is added.
+	var contiguous := true
+	for n in with_arena.size():
+		contiguous = contiguous and with_arena[n] == n
+	_check("EVERY FLOOR WITH AN ARENA IS SHALLOWER THAN EVERY FLOOR WITHOUT",
+		contiguous, str(with_arena))
+	_check("and two of them have one so far", with_arena.size() >= 2,
+		str(with_arena.size()))
+	_note("one number to raise when floor three gets its own; a lost arena fails here")
+
 	var one := _spec(0)
-	_check("floor one has an arena", one.has_boss_room(),
-		str(one.boss_room_from))
-	_check("and small monsters in front of it", one.minions.size() >= 3,
-		str(one.minions.size()))
-	_check("every one of them stands west of the arch",
-		one.minions_in_the_arena().is_empty(),
-		str(one.minions_in_the_arena()))
-	_check("and the boss stands east of it",
-		one.guard_x > one.boss_room_from,
-		"boss %.0f, arch %.0f" % [one.guard_x, one.boss_room_from])
-	# The whole patrol, not just the post: a boss that walks back out
-	# through the arch is a boss you fight in the corridor.
-	_check("and never walks back out through it",
-		one.post_west > one.boss_room_from,
-		"west post %.0f, arch %.0f" % [one.post_west, one.boss_room_from])
-	_check("the door is in the arena, so the floor ends where the fight does",
-		one.door_x > one.boss_room_from,
-		"%.0f" % one.door_x)
-	_check("and the chest is NOT, so it is a choice made before the fight",
-		one.chest_x < one.boss_room_from, "%.0f" % one.chest_x)
-
-	for i in range(1, 4):
-		var other := _spec(i)
-		_check("floor %d is still one room" % (i + 1),
-			not other.has_boss_room(), str(other.boss_room_from))
-		_check("with nothing small in it" , other.minions.is_empty(),
-			str(other.minions.size()))
-
 	# One number each, and the second is derived. §9.0.16's rule about the
 	# sight band, applied to a patrol.
 	var posts := one.minion_posts(0)
@@ -185,55 +208,79 @@ func _section_spec() -> void:
 		one.minion_posts(99) == Vector2.ZERO)
 
 
+## **Both arenas, from the same scene, one after the other.**
+##
+## Run 15 checked floor one here. Opening floor two as well is not twice
+## the coverage of the same thing: the builder instances a fourth minion
+## that `main.tscn` does not ship, re-dresses every one of them for a
+## different floor, and then has to put the shipped three back when floor
+## one is applied again. None of that is exercised by a floor whose crowd
+## is exactly the crowd the scene carries.
 func _section_built() -> void:
-	var room := await _open(0)
-	var crowd := _minions(room)
-	var spec := _spec(0)
-	_check("the approach has as many monsters as the spec names",
-		crowd.size() == spec.minions.size(),
-		"%d of %d" % [crowd.size(), spec.minions.size()])
+	for fi in [0, 1]:
+		var room := await _open(fi)
+		var crowd := _minions(room)
+		var spec := _spec(fi)
+		_check("floor %d's approach has as many monsters as the spec names"
+			% (fi + 1),
+			crowd.size() == spec.minions.size(),
+			"%d of %d" % [crowd.size(), spec.minions.size()])
 
-	var bosses := 0
-	var west_of_arch := 0
-	for one in crowd:
-		var g := one as Guard
-		if g.is_boss:
-			bosses += 1
-		if g.global_position.x < spec.boss_room_from:
-			west_of_arch += 1
-		_check("%s walks at %.0f px/s, not the boss's %.0f"
-			% [g.name, g.move_speed, spec.guard_speed],
-			is_equal_approx(g.move_speed, spec.minion_speed),
-			str(g.move_speed))
-		_check("%s dies to one hit" % g.name,
-			g.max_health == spec.minion_health and g.health == spec.minion_health,
-			"%d / %d" % [g.health, g.max_health])
-	# **The one that would end the floor in four seconds.**
-	_check("not one of them thinks it is the boss", bosses == 0, str(bosses))
-	_check("and all of them are in the approach", west_of_arch == crowd.size(),
-		"%d of %d" % [west_of_arch, crowd.size()])
+		var bosses := 0
+		var west_of_arch := 0
+		for one in crowd:
+			var g := one as Guard
+			if g.is_boss:
+				bosses += 1
+			if g.global_position.x < spec.boss_room_from:
+				west_of_arch += 1
+			_check("%s walks at %.0f px/s, not the boss's %.0f"
+				% [g.name, g.move_speed, spec.guard_speed],
+				is_equal_approx(g.move_speed, spec.minion_speed),
+				str(g.move_speed))
+			_check("%s dies to one hit" % g.name,
+				g.max_health == spec.minion_health
+					and g.health == spec.minion_health,
+				"%d / %d" % [g.health, g.max_health])
+		# **The one that would end the floor in four seconds.**
+		_check("not one of them thinks it is the boss", bosses == 0, str(bosses))
+		_check("and all of them are in the approach",
+			west_of_arch == crowd.size(),
+			"%d of %d" % [west_of_arch, crowd.size()])
 
-	var boss: Guard = room.get_node(^"Guard")
-	_check("there is exactly one boss, and it is the Guard", boss.is_boss)
-	_check("standing in the arena",
-		boss.global_position.x > spec.boss_room_from,
-		"%.0f" % boss.global_position.x)
-	_check("wearing the slime", boss.monster_texture == spec.monster_texture)
-	_check("and the minions wear the small one",
-		crowd.is_empty() or (crowd[0] as Guard).monster_texture
-			== spec.minion_texture)
+		var boss: Guard = room.get_node(^"Guard")
+		_check("there is exactly one boss, and it is the Guard", boss.is_boss)
+		_check("standing in the arena",
+			boss.global_position.x > spec.boss_room_from,
+			"%.0f" % boss.global_position.x)
+		_check("wearing this floor's own monster",
+			boss.monster_texture == spec.monster_texture)
+		_check("and the small ones wear this floor's own small monster",
+			crowd.is_empty() or (crowd[0] as Guard).monster_texture
+				== spec.minion_texture)
+		_check("the boss is bigger than the things in front of it",
+			spec.boss_bulk > spec.minion_bulk,
+			"%.2f against %.2f" % [spec.boss_bulk, spec.minion_bulk])
+		await _close(room)
+
 	# §6: a boss is a predecessor the miasma made into something else, so
-	# what it turns back into is still OREN, which is `guard.gd`'s own.
-	_check("the slime turns back into floor one's own man",
-		spec.human_texture == null)
-	await _close(room)
+	# what floor one's turns back into is still OREN, which is `guard.gd`'s
+	# own. Floor two names VASHTI's face because it has one to name.
+	_check("floor one's boss turns back into guard.gd's own man",
+		_spec(0).human_texture == null)
+	_check("and floor two's into a face of its own",
+		_spec(1).human_texture != null,
+		str(_spec(1).human_texture))
 
-	# Floors two to four must come out of the same scene with nobody in
+	# Floors with no arena must come out of the same scene with nobody in
 	# the approach -- the spares are freed, not left patrolling off-screen.
-	var two := await _open(1)
-	_check("floor two builds no minions at all", _minions(two).is_empty(),
-		str(_minions(two).size()))
-	await _close(two)
+	# Floor three is the one that proves it now that floor two has a crowd
+	# of its own, and the trip is made FROM a floor that has one so the
+	# freeing is what is being watched.
+	var three := await _open(2)
+	_check("a one-room floor builds no minions at all",
+		_minions(three).is_empty(), str(_minions(three).size()))
+	await _close(three)
 
 
 ## Twelve lines pointed at a minion.
@@ -429,9 +476,9 @@ func _section_overgrowth() -> void:
 	var none: Rect2 = back.arch_rect()
 	_check("a floor that is one room has no arch",
 		none.size == Vector2.ZERO, str(none))
-	var no_grass: Array = back.weed_tufts()
+	var no_grass: Array = back.arena_tufts()
 	_check("and no weeds", no_grass.is_empty(), str(no_grass.size()))
-	var no_vines: Array = back.vine_drops()
+	var no_vines: Array = back.arena_drops()
 	_check("and no vines", no_vines.is_empty(), str(no_vines.size()))
 
 	var spec := _spec(0)
@@ -446,7 +493,7 @@ func _section_overgrowth() -> void:
 		is_equal_approx(arch.get_center().x, spec.boss_room_from),
 		str(arch.get_center().x))
 
-	var tufts: Array = back.weed_tufts()
+	var tufts: Array = back.arena_tufts()
 	_check("the arena is grown over", tufts.size() >= 10, str(tufts.size()))
 	var stray := 0
 	var off_map := 0
@@ -470,7 +517,7 @@ func _section_overgrowth() -> void:
 	_check("and there is only an arena's worth of it", tufts.size() <= room_full,
 		"%d tufts, an arena holds about %d" % [tufts.size(), room_full])
 
-	var vines: Array = back.vine_drops()
+	var vines: Array = back.arena_drops()
 	_check("vines hang in it too", vines.size() >= 4, str(vines.size()))
 	var vine_stray := 0
 	for v in vines:
@@ -483,12 +530,12 @@ func _section_overgrowth() -> void:
 	# never coincide exactly whatever seed either uses -- running both off
 	# ONE seed passed it (mutation Q11). The offset seed is a drawing
 	# nicety with no consequence a headless suite can see, and it is
-	# recorded as such in `CHANGE-BRIEF.md` §9.0.19 rather than defended
+	# recorded as such in `CHANGE-BRIEF.md` §9.0.18 rather than defended
 	# with an assertion that would only look like one.
 	#
 	# What IS worth pinning is the half of it that matters, and the vines
 	# needed it as much as the grass did:
-	var vines_again: Array = back.vine_drops()
+	var vines_again: Array = back.arena_drops()
 	var vines_same: bool = vines_again.size() == vines.size()
 	if vines_same:
 		for i in vines.size():
@@ -500,7 +547,7 @@ func _section_overgrowth() -> void:
 	# **The same room twice.** A boss arena that rearranges its weeds
 	# between two attempts at the same fight is the backdrop admitting it
 	# is decoration.
-	var again: Array = back.weed_tufts()
+	var again: Array = back.arena_tufts()
 	var same: bool = again.size() == tufts.size()
 	if same:
 		for i in tufts.size():
@@ -509,6 +556,100 @@ func _section_overgrowth() -> void:
 				break
 	_check("built twice, it is the same room both times", same)
 	back.free()
+
+
+## **One shape, two materials.**
+##
+## `arena_style` picks what the arch, the hanging things and the standing
+## things are MADE of; it may not move any of them. A second draw path
+## that also moved the geometry would be two arenas to keep in step, and
+## the first thing to drift would be the arch -- which is the one piece of
+## it the player walks through.
+##
+## It is checked through `FloorBuild` and not only on a bare backdrop,
+## because §9.0.16's lesson is that a field a resource names and nothing
+## applies looks exactly like a field that works.
+func _section_arena_style() -> void:
+	var styles := {}
+	for i in 4:
+		var spec := _spec(i)
+		if spec.has_boss_room():
+			styles[spec.arena_style] = true
+	_check("THE TWO ARENAS ARE NOT DRESSED THE SAME WAY", styles.size() == 2,
+		str(styles.keys()))
+	_note("§8 is [decided] that the UI says nothing, so the room has to")
+
+	# **And the drawing has to actually read it.** A style a resource
+	# names, a builder copies and a test reads back is still a style the
+	# `_draw` can ignore -- that is `lip_breaks_at_traps` before
+	# `lip_gaps()` existed, and it survived a mutation then. So the
+	# palette is a function, and the two styles must disagree about every
+	# colour in it: a machine arena that shared one colour with a grown
+	# one would be a half-applied style, which is worse than neither.
+	var bare := load("res://game/room_backdrop.gd").new() as Node2D
+	bare.arena_style = 0
+	var weeds: PackedColorArray = bare.arena_palette()
+	bare.arena_style = 1
+	var metal: PackedColorArray = bare.arena_palette()
+	var shared := 0
+	for i in mini(weeds.size(), metal.size()):
+		if weeds[i].is_equal_approx(metal[i]):
+			shared += 1
+	_check("and they do not share a single colour",
+		weeds.size() == 4 and metal.size() == 4 and shared == 0,
+		"%d of %d colours in common" % [shared, weeds.size()])
+	bare.free()
+
+	var shapes := {}
+	for i in [0, 1]:
+		var spec := _spec(i)
+		var room := await _open(i)
+		var back := room.get_node(^"Backdrop")
+		_check("floor %d's backdrop took the floor's own style" % (i + 1),
+			back.arena_style == spec.arena_style,
+			"%d, spec says %d" % [back.arena_style, spec.arena_style])
+		_check("and the floor's own arch line",
+			is_equal_approx(back.boss_room_from, spec.boss_room_from),
+			"%.0f" % back.boss_room_from)
+
+		var arch: Rect2 = back.arch_rect()
+		var tufts: Array = back.arena_tufts()
+		var drops: Array = back.arena_drops()
+		_check("it has an arch, things on the floor and things overhead",
+			arch.size.x > 0.0 and tufts.size() >= 10 and drops.size() >= 4,
+			"arch %.0f wide, %d tufts, %d drops"
+				% [arch.size.x, tufts.size(), drops.size()])
+		var stray := 0
+		for t in tufts:
+			if (t as Vector2).x <= spec.boss_room_from:
+				stray += 1
+		for d in drops:
+			if (d as Vector2).x < spec.boss_room_from or (d as Vector2).x > ROOM_W:
+				stray += 1
+		_check("and none of it is in the approach", stray == 0, str(stray))
+
+		# The geometry is the same FUNCTION of the arch line on both
+		# floors. Offsetting by `boss_room_from` is what makes the two
+		# comparable -- floor two's arch is 20 px further east.
+		var rel: Array[float] = []
+		for t in tufts:
+			rel.append((t as Vector2).x - spec.boss_room_from)
+		shapes[i] = rel
+		await _close(room)
+
+	# **The style must not have moved anything.** Same stride, same seed,
+	# same offsets from the arch -- so the only thing that differs between
+	# the two arenas is what the strokes are drawn in.
+	var a: Array = shapes[0]
+	var b: Array = shapes[1]
+	var aligned: bool = a.size() == b.size()
+	if aligned:
+		for i in a.size():
+			if not is_equal_approx(float(a[i]), float(b[i])):
+				aligned = false
+				break
+	_check("A STYLE CHANGES THE MATERIAL AND NEVER THE GEOMETRY", aligned,
+		"%d offsets against %d" % [a.size(), b.size()])
 
 
 ## **The three mutations that survived the first pass, in one fixture.**
@@ -642,3 +783,85 @@ func _section_more_than_shipped() -> void:
 		_box(boss, ^"CollisionShape2D").is_equal_approx(SHIPPED_BODY),
 		str(_box(boss, ^"CollisionShape2D")))
 	await _close(room)
+
+
+## **The author asked for a very large robot and got a wide one.**
+##
+## `guard.tscn` centres `Sprite2D` and sets no offset, so a 28-row
+## texture lands with its bottom row on the bottom of the 10 x 28 body
+## box by arithmetic. Every monster in this game was therefore 28 rows
+## tall -- exactly the player's height -- and floor two's boss was first
+## drawn 34 x 28, two pixels wider than floor one's slime, because height
+## looked like it was spoken for. It was not spoken for; it was never
+## aimed.
+##
+## `fit_sprite_to_texture()` aims it, and this section is the contract
+## that makes a bigger picture safe: **the feet stay on the floor, the
+## body box does not move, and the health row does not end up inside the
+## machine.** Asked of all four floors, because the floor that must not
+## change is the one nobody is editing.
+func _section_sprite_aim() -> void:
+	var room: Node = load(MAIN).instantiate()
+	root.add_child(room)
+	await _advance(2)
+	var build: FloorBuild = room.get_node(^"FloorBuild")
+	var boss: Guard = room.get_node(^"Guard")
+	var art: Sprite2D = boss.get_node(^"Sprite2D")
+	var body: CollisionShape2D = boss.get_node(^"CollisionShape2D")
+	var pips: Node2D = boss.get_node(^"HealthPips")
+
+	var tallest := 0.0
+	for i in 4:
+		build.apply(_spec(i))
+		await _advance(2)
+		var tex := art.texture
+		var tall := float(tex.get_height()) if tex != null else 28.0
+		tallest = maxf(tallest, tall)
+		# The drawn bottom edge, in the guard's own coordinates.
+		var drawn_floor: float = art.position.y + art.offset.y + tall * 0.5
+		var box := (body.shape as RectangleShape2D).size
+		_check("floor %d: THE BOSS'S FEET ARE ON THE BODY BOX'S FLOOR" % (i + 1),
+			is_equal_approx(drawn_floor, body.position.y + box.y * 0.5),
+			"drawn %.1f, box bottom %.1f (%d rows of picture)"
+				% [drawn_floor, body.position.y + box.y * 0.5, int(tall)])
+		# §9.0.18's rule, from the other side. `bulk` may widen the
+		# hurtbox and a texture may be any size; the thing that WALKS is
+		# the box every jump number was measured against.
+		_check("and the body box is still 10 x 28",
+			is_equal_approx(box.x, 10.0) and is_equal_approx(box.y, 28.0),
+			"%.0f x %.0f" % [box.x, box.y])
+		# `health_pips.gd`'s geometry is static and `PIP_Y` is -20, which
+		# clears a 28-row sprite and sits inside a 44-row one. The NODE
+		# moves instead, so `pip_rect()` is untouched and
+		# `test_health_pips.gd` is unedited.
+		var row := HealthPips.row_rect(boss.max_health)
+		_check("and the health row clears the top of the picture",
+			pips.position.y + row.position.y
+				<= art.position.y + art.offset.y - tall * 0.5,
+			"row at %.1f, picture top %.1f"
+				% [pips.position.y + row.position.y,
+					art.position.y + art.offset.y - tall * 0.5])
+
+	_check("AND AT LEAST ONE BOSS IS TALLER THAN THE PLAYER IT FIGHTS",
+		tallest > 28.0, "the tallest is %d rows" % int(tallest))
+	_note("the player is a 10 x 28 box drawn 32 rows tall; 28 is parity, not size")
+
+	# **Purification brings the aim back.** The monster may be 44 rows and
+	# the person underneath is 28, so a `_purify()` that swapped the
+	# texture and left the offset would stand the rescued predecessor
+	# eight pixels into the ground.
+	build.apply(_spec(1))
+	await _advance(2)
+	var before: float = art.offset.y
+	boss.take_damage(99)
+	await _advance(4)
+	var after: float = art.offset.y
+	var tex2 := art.texture
+	var tall2 := float(tex2.get_height()) if tex2 != null else 28.0
+	_check("the man who stands up is aimed again, not left at the robot's offset",
+		boss.is_purified
+			and is_equal_approx(art.position.y + after + tall2 * 0.5, 14.0),
+		"offset %.1f -> %.1f, %d rows" % [before, after, int(tall2)])
+
+	room.queue_free()
+	await process_frame

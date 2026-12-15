@@ -770,7 +770,7 @@ func _section_four_enemies() -> void:
 	_check("and four sight ranges", _spread(sights) >= 3, str(sights))
 	_check("and four cooldowns", _spread(cools) >= 3, str(cools))
 	_check("and four dwell times", _spread(dwells) >= 3, str(dwells))
-	_note("reach is 16/14/16/28 — three values on purpose, CALDER's gimmick is sight")
+	_note("reach is 16/26/16/28 — three values on purpose, CALDER's gimmick is sight")
 
 	# ---- each number inside the bound its derivation claims -------------
 	for i in 4:

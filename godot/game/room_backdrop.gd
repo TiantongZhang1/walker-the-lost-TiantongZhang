@@ -101,6 +101,10 @@ var lip_breaks_at_traps := true
 ## room", which floors two to four still are -- the absence is data, the
 ## same way an empty `torch_x` is.
 var boss_room_from := 0.0
+## A10 run 16: what the arena is dressed as. See `FloorSpec.arena_style`
+## -- the arena's SHAPE is the same on every floor and its material is
+## not, which is the division `light_from` already makes for the room.
+var arena_style := STYLE_WEEDS
 
 ## Clear of both the torches and the traps. The first placement put these at
 ## 112 and 528, inside the outer torches' 60 px pools, and the rendered frame
@@ -135,10 +139,26 @@ const VINE_STRIDE := 74.0
 const VINE_MIN := 18.0
 const VINE_MAX := 58.0
 
+## The two ways an arena can be overgrown. **An enum and not a bool**,
+## because the third floor to get an arena will want a third answer and a
+## bool would have to be rewritten to give it one.
+const STYLE_WEEDS := 0
+const STYLE_MACHINERY := 1
+
 const MOSS := Color("2f5c37")
 const MOSS_DEEP := Color("1d3a24")
 const GRASS_TIP := Color("6f9c52")
 const ARCH_STONE := Color("3b3243")
+
+## Floor two: the same room, stopped. Soot where the moss is, a steel
+## gantry where the stone arch is, dead cable where the vines are and
+## snapped conduit where the grass is. The spark colour is floor two's own
+## `accent` (1, 0.478, 0.118) so the one live thing in the arena is lit by
+## the same fire the rest of the floor is.
+const SOOT := Color("3c2a21")
+const SOOT_DEEP := Color("231711")
+const SPARK := Color("ff7a1e")
+const GANTRY := Color("3f444e")
 
 
 func _draw() -> void:
@@ -176,7 +196,7 @@ func _draw() -> void:
 
 	# Last, so the weeds sit on top of the lip and the arch in front of
 	# the wall. Nothing happens on a floor that is one room.
-	_draw_overgrowth()
+	_draw_arena_dressing()
 
 
 ## The torchlit lip of the floor, warm against the cold stone, in the four
@@ -210,6 +230,23 @@ func _draw() -> void:
 ## after `pip_rect`, `row_rect`, `sight_radius` and `lip_gaps`. The rule
 ## §9.0.14 wrote down applies unchanged: a dummy renderer draws nothing, so
 ## a shape computed only inside `_draw` is a shape no suite can see.
+## What the arena is painted in: deep, mid, tip, stone.
+##
+## [b]The sixth decision lifted out of a `_draw` in this project[/b],
+## after `pip_rect`, `row_rect`, `sight_radius`, `lip_gaps` and
+## `arch_rect` -- and the first one that is a COLOUR rather than a shape.
+## The reason is the same and §9.0.14 wrote it down: a dummy renderer
+## draws nothing, so a decision made only inside `_draw` is a decision no
+## suite can see. `arena_style` would otherwise be a field a resource
+## names, a builder copies, a test reads back -- and a `_draw` that
+## quietly ignores, which is precisely the shape of
+## `lip_breaks_at_traps` before `lip_gaps()` existed.
+func arena_palette() -> PackedColorArray:
+	if arena_style == STYLE_MACHINERY:
+		return PackedColorArray([SOOT_DEEP, SOOT, SPARK, GANTRY])
+	return PackedColorArray([MOSS_DEEP, MOSS, GRASS_TIP, ARCH_STONE])
+
+
 func arch_rect() -> Rect2:
 	if boss_room_from <= 0.0:
 		return Rect2()
@@ -217,13 +254,19 @@ func arch_rect() -> Rect2:
 		ARCH_HALF * 2.0, GROUND_Y - ARCH_APEX_Y)
 
 
-## Where a tuft of grass pushes up through the floor lip. One `Vector2` per
-## tuft: the x it stands at, and how tall it is.
+## Where something pushes up through the floor lip -- grass on floor one,
+## snapped conduit on floor two. One `Vector2` per tuft: the x it stands
+## at, and how tall it is.
 ##
 ## **East of the arch only.** The approach is a dungeon somebody still
 ## walks; the arena is one nobody has been into for a long time, and the
 ## line between them is a line a player can see without being told.
-func weed_tufts() -> Array[Vector2]:
+##
+## [b]It was `weed_tufts()` for one run.[/b] The name was right while
+## floor one was the only arena and wrong the moment floor two got one,
+## because the thing this function knows is WHERE the clutter is and not
+## what the clutter is made of. `arena_style` is what knows that.
+func arena_tufts() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	if boss_room_from <= 0.0:
 		return out
@@ -238,9 +281,10 @@ func weed_tufts() -> Array[Vector2]:
 	return out
 
 
-## Where a vine hangs down from the ceiling. The x it is anchored at, and
-## how far it reaches.
-func vine_drops() -> Array[Vector2]:
+## Where something hangs down from the ceiling -- a vine on floor one, a
+## dead cable on floor two. The x it is anchored at, and how far it
+## reaches. Renamed from `vine_drops()` for [method arena_tufts]'s reason.
+func arena_drops() -> Array[Vector2]:
 	var out: Array[Vector2] = []
 	if boss_room_from <= 0.0:
 		return out
@@ -396,12 +440,26 @@ func _draw_front_wash() -> void:
 
 ## The arena: an arch to walk through, and a room nobody has swept.
 ##
-## Drawn last, so the grass sits on top of the lit lip and the arch in
+## Drawn last, so the clutter sits on top of the lit lip and the arch in
 ## front of the masonry. Costs nothing on a floor whose `boss_room_from`
-## is zero, which is the three floors this run did not touch.
-func _draw_overgrowth() -> void:
+## is zero, which is the two floors that still have no arena.
+##
+## [b]One shape, two materials.[/b] The bands, the arch, the hanging
+## things and the standing things are the same four statements on every
+## floor; `arena_style` picks what they are made of and what the small
+## strokes at the end of each are. A second copy of this function with
+## different colours in it would be two places to fix the day the arch
+## moves.
+func _draw_arena_dressing() -> void:
 	if boss_room_from <= 0.0:
 		return
+
+	var machine := arena_style == STYLE_MACHINERY
+	var paint := arena_palette()
+	var deep := paint[0]
+	var mid := paint[1]
+	var tip := paint[2]
+	var stone := paint[3]
 
 	# Moss creeping up the far wall, heaviest at the floor. Six bands
 	# rather than a gradient, because everything else in this room is
@@ -409,7 +467,7 @@ func _draw_overgrowth() -> void:
 	for i in 6:
 		var t := float(i) / 6.0
 		var h := 10.0 + t * 26.0
-		var tint := MOSS_DEEP.lerp(MOSS, 1.0 - t)
+		var tint := deep.lerp(mid, 1.0 - t)
 		tint.a = 0.30 - t * 0.04
 		draw_rect(Rect2(boss_room_from, GROUND_Y - h,
 			ROOM_W - boss_room_from, h), tint)
@@ -418,29 +476,53 @@ func _draw_overgrowth() -> void:
 	# opening reads as a hole rather than as a doorframe stuck on.
 	var arch := arch_rect()
 	draw_rect(Rect2(arch.position.x - 7.0, arch.position.y,
-		7.0, arch.size.y), ARCH_STONE)
-	draw_rect(Rect2(arch.end.x, arch.position.y, 7.0, arch.size.y),
-		ARCH_STONE)
+		7.0, arch.size.y), stone)
+	draw_rect(Rect2(arch.end.x, arch.position.y, 7.0, arch.size.y), stone)
 	draw_rect(Rect2(arch.position.x - 7.0, arch.position.y - 7.0,
-		arch.size.x + 14.0, 7.0), ARCH_STONE)
-	# Moss on the lintel, which is the detail that says the arch is old
-	# rather than that the arch is new and the room behind it is not.
-	draw_rect(Rect2(arch.position.x - 7.0, arch.position.y - 7.0,
-		arch.size.x + 14.0, 3.0), MOSS)
+		arch.size.x + 14.0, 7.0), stone)
+	# The detail that says the arch is OLD rather than that the arch is
+	# new and the room behind it is not: moss on the lintel of a stone
+	# one, and a chewed warning stripe on the lintel of a steel one.
+	if machine:
+		var stripe_x := arch.position.x - 7.0
+		var stripe_w := arch.size.x + 14.0
+		var band := 5.0
+		var i := 0
+		while stripe_x < arch.end.x + 7.0:
+			var w := minf(band, arch.end.x + 7.0 - stripe_x)
+			draw_rect(Rect2(stripe_x, arch.position.y - 7.0, w, 3.0),
+				tip if i % 2 == 0 else deep)
+			stripe_x += band
+			i += 1
+	else:
+		draw_rect(Rect2(arch.position.x - 7.0, arch.position.y - 7.0,
+			arch.size.x + 14.0, 3.0), mid)
 
-	for drop in vine_drops():
-		draw_line(Vector2(drop.x, 0.0), Vector2(drop.x, drop.y),
-			MOSS_DEEP, 2.0)
+	# Hanging from the dark: a vine, or a cable with the connector still
+	# on the end of it.
+	for drop in arena_drops():
+		draw_line(Vector2(drop.x, 0.0), Vector2(drop.x, drop.y), deep, 2.0)
 		draw_line(Vector2(drop.x, drop.y - 6.0), Vector2(drop.x, drop.y),
-			MOSS, 2.0)
+			mid, 2.0)
+		if machine:
+			draw_rect(Rect2(drop.x - 2.0, drop.y - 1.0, 4.0, 4.0), stone)
+			draw_rect(Rect2(drop.x - 1.0, drop.y, 2.0, 2.0), tip)
 
-	# Grass through the lip. Three blades a tuft, the outer two leaning
-	# away, which is the cheapest thing that stops a tuft reading as a
-	# tally mark.
-	for tuft in weed_tufts():
+	# Up through the lip. On floor one, three grass blades a tuft with the
+	# outer two leaning away -- the cheapest thing that stops a tuft
+	# reading as a tally mark. On floor two, one snapped conduit with the
+	# current still arcing off the break.
+	for tuft in arena_tufts():
 		var base := Vector2(tuft.x, GROUND_Y)
-		draw_line(base, base + Vector2(0.0, -tuft.y), MOSS, 1.0)
-		draw_line(base, base + Vector2(-2.0, -tuft.y * 0.7), MOSS_DEEP, 1.0)
-		draw_line(base, base + Vector2(2.0, -tuft.y * 0.7), MOSS_DEEP, 1.0)
-		draw_line(base + Vector2(0.0, -tuft.y + 1.0),
-			base + Vector2(0.0, -tuft.y), GRASS_TIP, 1.0)
+		if machine:
+			draw_line(base, base + Vector2(0.0, -tuft.y), stone, 2.0)
+			draw_line(base + Vector2(-2.0, -tuft.y),
+				base + Vector2(2.0, -tuft.y), deep, 1.0)
+			draw_line(base + Vector2(0.0, -tuft.y - 1.0),
+				base + Vector2(0.0, -tuft.y), tip, 1.0)
+		else:
+			draw_line(base, base + Vector2(0.0, -tuft.y), mid, 1.0)
+			draw_line(base, base + Vector2(-2.0, -tuft.y * 0.7), deep, 1.0)
+			draw_line(base, base + Vector2(2.0, -tuft.y * 0.7), deep, 1.0)
+			draw_line(base + Vector2(0.0, -tuft.y + 1.0),
+				base + Vector2(0.0, -tuft.y), tip, 1.0)

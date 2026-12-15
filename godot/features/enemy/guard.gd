@@ -112,6 +112,10 @@ const STRIKE_PX := 16.0
 ## can scale it. +10 with a 14 px box reaches +17 against `STRIKE_PX` 16.
 const ATTACK_X := 10.0
 const ATTACK_W := 14.0
+## What `guard.tscn`'s body box is tall. [method fit_sprite_to_texture]
+## aims a picture of any height against it; nothing else may change it.
+const BODY_H := 28.0
+
 ## What `guard.tscn`'s `Hurtbox` is wide, which [member bulk] scales. The
 ## height is not scaled: `health_pips.gd` places its row over the head and
 ## the body box is 28 tall, so growing a monster upward would move two
@@ -224,7 +228,53 @@ const HUMAN_TEXTURE: Texture2D = preload("res://assets/sprites/guard_human.png")
 @export var monster_texture: Texture2D = null
 @export var human_texture: Texture2D = null
 
+
+## ------------------------------------------------------- A10 run 16
+##
+## [b]The ranged half, and it is OFF unless a floor asks for it.[/b]
+## `volley_px` is 0 on every floor that does not name one, and
+## [method has_volley] reads that, so `PlayerInVolleyRange` answers
+## FAILURE on floors one, three and four and the branch costs them one
+## comparison per decision tick. **The tree is still one tree** -- §1 of
+## `CHANGE-BRIEF.md` is [decided] that the behaviour tree is this
+## assignment's AI element, and a tree whose SHAPE changed per floor
+## would be four trees wearing one name. What differs is which branch a
+## floor can reach, which is the same sentence §9.0.16 made about the
+## numbers.
+##
+## [b]Melee outranks the volley, and that is the whole balance.[/b] The
+## `engage` Selector asks `in range` first, so a boss that can reach you
+## swings instead of shooting; it only shoots at a distance it cannot
+## close, and when the volley is on cooldown `FireVolley` FAILS and the
+## Selector falls through to `MoveToPlayer`. A boss that stood still and
+## fired would be a turret, and this game has one defensive verb.
+@export_group("The ranged half")
+## What it fires. Null means it does not.
+@export var volley_scene: PackedScene = null
+## How far away it will fire. **0 means no ranged attack at all**, which
+## is every floor but two. Bounded above by [member sight_px]: a boss
+## that shot further than it could see would fire at nothing.
+@export var volley_px: float = 0.0
+@export var volley_speed: float = 150.0
+@export var volley_life_s: float = 1.4
+@export var volley_damage: int = 1
+## Seconds between shots.
+@export var volley_cooldown: float = 1.6
+## Where the shot leaves, relative to this body's own origin. The x is
+## mirrored by `facing` the way `Attack.position` is; the y is not, and
+## at 0 it is the middle of a 28 px body -- chest height, which is what
+## makes a jump an answer.
+@export var volley_muzzle: Vector2 = Vector2(16.0, 0.0)
+
 var health := MAX_HEALTH
+## How many shots this boss has actually put in the room.
+##
+## [b]It counts projectiles, not decisions.[/b] With `strike_enabled`
+## false -- the cost script and the R6 snapshot test both set it -- the
+## tree still decides to fire and this does not move, because nothing
+## was fired. Which of the two happened is in `bt_status["FireVolley"]`,
+## where a reader can tell them apart.
+var volleys_fired := 0
 ## Read-only outside this file, like `bt_status` and `decisions`. Named
 ## `is_purified` and not `purified` only because the signal has that name.
 var is_purified := false
@@ -246,6 +296,7 @@ var _stagger_left := 0.0
 var _has_player := false
 var _strike_left := 0.0
 var _cooldown_left := 0.0
+var _volley_left := 0.0
 var _move_dir := 0.0
 var _traps: Array[Node] = []
 var _player: Node2D = null
@@ -267,6 +318,7 @@ func _ready() -> void:
 	health = max_health
 	if monster_texture != null:
 		_sprite.texture = monster_texture
+	fit_sprite_to_texture()
 	facing = signi(start_facing) if start_facing != 0 else 1
 	_root = _build_tree()
 	_attack.monitoring = false
@@ -335,6 +387,41 @@ func fit_attack_to_reach() -> void:
 ##
 ## Public and idempotent, for [method fit_attack_to_reach]'s reason: a
 ## floor re-dresses its boss after `_ready` has already run.
+## Put the drawn figure's feet on the body box's floor, whatever size the
+## picture is.
+##
+## [b]`guard.tscn` centres `Sprite2D` and sets no offset[/b], so a texture
+## 28 rows tall lands with its bottom row exactly on the bottom of the
+## 10 x 28 body box -- by arithmetic, not by decision. That arithmetic is
+## why every monster in this game has been 28 rows tall and therefore
+## exactly as tall as the player, and why floor two's "very large robot"
+## was first drawn two pixels wider than floor one's slime: height was
+## not free, it was simply never aimed.
+##
+## It is aimed here. The bottom row stays on the floor for any height, and
+## the `HealthPips` row rises with the picture so a taller boss does not
+## wear its own health bar. [b]The body box does not move[/b] -- §9.0.18's
+## rule, which `bulk` obeys from the other side: a boss may be drawn
+## larger and may be harder to miss, and still walks the floor every
+## number in `audit_jump_reach.gd` was measured against.
+func fit_sprite_to_texture() -> void:
+	if _sprite == null:
+		return
+	var tex := _sprite.texture
+	var tall: float = float(tex.get_height()) if tex != null else BODY_H
+	var lift: float = (BODY_H - tall) * 0.5
+	_sprite.offset = Vector2(_sprite.offset.x, lift)
+	# **The row moves by the whole growth, not by half of it.** `offset`
+	# is half the difference because a centred sprite grows in both
+	# directions; its TOP edge moves by the whole of it, and the health
+	# row is placed against the top edge. Half left the row one pixel
+	# inside a 44-row robot, which is the kind of wrong that looks right
+	# until somebody renders it.
+	var pips := get_node_or_null(^"HealthPips") as Node2D
+	if pips != null:
+		pips.position = Vector2(pips.position.x, minf(BODY_H - tall, 0.0))
+
+
 func fit_hurtbox_to_bulk() -> void:
 	var shape := _hurtbox.get_node_or_null(^"CollisionShape2D") as CollisionShape2D
 	if shape == null or shape.shape == null:
@@ -370,6 +457,16 @@ func _build_tree() -> BTNode:
 				BTSequence.new(&"in range", [
 					BTCondition.new(&"PlayerInStrikeRange", _player_in_strike_range),
 					BTAction.new(&"Strike", _strike),
+				]),
+				# **Below melee and above closing.** A boss that can
+				# reach you swings; one that cannot, and has something
+				# to shoot with, shoots; one whose shot is on cooldown
+				# walks. Floors with no volley fail the condition and
+				# fall straight through to `MoveToPlayer`, which is
+				# exactly the tree they had before this branch existed.
+				BTSequence.new(&"volley", [
+					BTCondition.new(&"PlayerInVolleyRange", _player_in_volley_range),
+					BTAction.new(&"FireVolley", _fire_volley),
 				]),
 				BTAction.new(&"MoveToPlayer", _move_to_player),
 			]),
@@ -437,6 +534,7 @@ func _physics_process(delta: float) -> void:
 	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
 	_dwell_left = maxf(_dwell_left - delta, 0.0)
 	_stagger_left = maxf(_stagger_left - delta, 0.0)
+	_volley_left = maxf(_volley_left - delta, 0.0)
 
 	if health > 0:
 		_frames_since_decision += 1
@@ -571,6 +669,41 @@ func _player_in_strike_range(_ctx) -> bool:
 	return global_position.distance_to(_player.global_position) <= strike_px
 
 
+## Does this boss have a ranged attack at all?
+##
+## [b]Public, and the floor builder is not the one who decides.[/b] A
+## floor sets `volley_scene` and `volley_px`; this is the one place that
+## says what the pair of them MEANS, so a test and the tree cannot
+## disagree about whether a boss is armed.
+func has_volley() -> bool:
+	return volley_scene != null and volley_px > 0.0
+
+
+func _player_in_volley_range(_ctx) -> bool:
+	if not has_volley():
+		return false
+	if _player == null or _player.health <= 0:
+		return false
+	# It fires straight ahead, so a player behind is not a target even
+	# though `_player_in_sight` has already said the same thing. The
+	# condition is true on its own terms, because a condition that leans
+	# on its neighbour breaks the moment the tree is reordered.
+	if (_player.global_position.x - global_position.x) * float(facing) <= 0.0:
+		return false
+	# **The band the BLADE cannot reach, and nothing nearer.**
+	#
+	# The Selector above already asks `in range` first, so a boss standing
+	# over you swings. That is not enough on its own: `_strike` FAILS
+	# while its cooldown runs, and without the lower bound here the next
+	# branch down would fire a wave point-blank into a player who is
+	# already inside the blade -- spawned at the muzzle, 20 px away, with
+	# none of the travel time that makes a wave something you can answer.
+	# Each verb owns a distance, and this is the half of that sentence the
+	# tree's own order does not say.
+	var away := global_position.distance_to(_player.global_position)
+	return away > strike_px and away <= volley_px
+
+
 # ------------------------------------------------------------------- actions
 
 ## Stand still -- unless standing still is the problem.
@@ -631,6 +764,51 @@ func _strike(_ctx) -> BTNode.Status:
 	_strike_left = STRIKE_ACTIVE
 	_cooldown_left = strike_cooldown
 	return BTNode.Status.RUNNING
+
+
+## Fire, or FAIL so the Selector below closes the distance instead.
+##
+## The same shape as [method _strike], and for the same reason: a boss
+## that returned RUNNING on cooldown would stand in the open doing
+## nothing for `volley_cooldown` seconds.
+func _fire_volley(_ctx) -> BTNode.Status:
+	_move_dir = 0.0
+	if _volley_left > 0.0:
+		return BTNode.Status.FAILURE
+	_volley_left = volley_cooldown
+	# `strike_enabled` is the cost script's and R6's switch, and it means
+	# "decide, but do not touch anything outside yourself". It covers both
+	# attacks, because a ranged attack is the one that reaches furthest
+	# outside and would be the odd exemption.
+	if strike_enabled:
+		_spawn_volley()
+	return BTNode.Status.RUNNING
+
+
+## Put a wave in the ROOM, not under the guard.
+##
+## [b]Parented to `get_parent()`.[/b] A projectile that is a child of the
+## thing that fired it inherits that thing's transform, so a boss that
+## turns would drag its own shot around behind it. `player.gd::_fire_bolt`
+## learned this first and the comment is there too.
+##
+## [b]Configured before `add_child`.[/b] `_ready` runs on the frame a node
+## enters the tree and `emp_wave.gd` reads `life_s` and `direction` in it,
+## so a version that set them afterwards would fire one wave with the
+## defaults every time.
+func _spawn_volley() -> void:
+	var host := get_parent()
+	if volley_scene == null or host == null:
+		return
+	var wave := volley_scene.instantiate()
+	wave.set("speed", volley_speed)
+	wave.set("life_s", volley_life_s)
+	wave.set("damage", volley_damage)
+	wave.set("direction", facing)
+	host.add_child(wave)
+	(wave as Node2D).global_position = global_position + Vector2(
+		absf(volley_muzzle.x) * signf(float(facing)), volley_muzzle.y)
+	volleys_fired += 1
 
 
 func _move_to_player(_ctx) -> BTNode.Status:
@@ -711,6 +889,8 @@ func _purify() -> void:
 		return
 	is_purified = true
 	_sprite.texture = human_texture if human_texture != null else HUMAN_TEXTURE
+	# The person is 28 rows again, so the aim has to come back with them.
+	fit_sprite_to_texture()
 	_hurtbox.monitoring = false
 	if _player != null:
 		var dx: float = _player.global_position.x - global_position.x

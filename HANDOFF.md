@@ -5,6 +5,114 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 16 — floor two, and a boss with two verbs · 2026-12-15
+
+*第二层也这么干，boss 是个很大的机器人，会近战挥刀也会发射电磁波，小怪是小
+号的机器爬虫.*
+
+**Floor two is now an approach and an arena too** — four crawlers, five
+traps, six ledges, the chest, then an arch at x 1220 and an arena of soot
+and cables where a robot patrols 1360 .. 1540. Same 1920 px room, no
+collision shape or camera limit moved, floors three and four untouched.
+
+| | |
+|---|---|
+| the second verb | a `volley` branch in the **one** tree, between `in range` and `MoveToPlayer`. `PlayerInVolleyRange` fails on floors 1, 3, 4, so their tree is the tree they had |
+| the two bands | melee owns `away <= strike_px`, the volley owns `strike_px < away <= volley_px`. **Disjoint**, which is why the branch order is readability and not correctness |
+| the three bounds | `volley_px` 160 ≤ sight 180; speed 150 > `Player.SPEED` 96; cooldown 1.60 > (160−26)/96 = **1.40**, so walking at it is always an answer |
+| the roll's margin | **0.040 s.** 24 px of overlap at 150 px/s is 0.160 s against 0.200 s of i-frames |
+| `arena_style` | an **enum**. It changes the material and never the geometry — the tuft offsets are identical on both floors, asserted |
+| `arena_palette()` | the **sixth** decision lifted out of a `_draw`, and the first that is a colour |
+| the boss's size | `robot_boss.png` is **44 × 44**, and `fit_sprite_to_texture()` is what makes a picture of any height safe |
+
+**Files.** `tools/make_robot_sprites.py` (new: `robot_boss.png` 44 × 44,
+`robot_crawler.png` 20 × 28, `emp_wave.png` 14 × 10, hashes
+`guard.png` / `slime_boss.png` / `slime_minion.png` before and after);
+`emp_wave.gd` + `.tscn` (new, layer 64, **mask 3 — World and Player**);
+`guard.gd` (the `volley` export group, `has_volley()`,
+`_player_in_volley_range`, `_fire_volley`, `_spawn_volley`,
+`fit_sprite_to_texture()`, `BODY_H`); `floor_spec.gd` (`arena_style` and
+seven `boss_volley_*`); `floor_build.gd` (all seven written **every
+time**, the style passed to the backdrop, the sprites aimed);
+`room_backdrop.gd` (`arena_palette()`, and `weed_tufts`/`vine_drops`
+renamed `arena_tufts`/`arena_drops`); `floor_02.tres`; `floor_01.tres`
+(**a repair** — `lip_breaks_at_traps` held run 15's traps array; Godot
+coerced it to `true`, which is the value it should have had, so nothing
+was ever wrong in play); `test_volley.gd` (new, 42); `test_boss_room.gd`
+(86 → 134); `capture_boss_room.gd` (four frames, two floors).
+
+### Rerun these
+
+```bash
+./scripts/run-test.sh test_volley.gd 60         # 42 checks — also 30 and 144
+./scripts/run-test.sh test_boss_room.gd 60      # 134 checks — also 30 and 144
+./scripts/run-test.sh test_floors.gd 60         # 131 checks — also 30 and 144
+./scripts/run-test.sh test_guard_bt.gd 60       # 53, and the file must stay unedited
+./scripts/run-test.sh test_health_pips.gd 60    # 14, unedited — the pip row MOVED as a node
+./scripts/run-test.sh test_floor_exit.gd 60     # 48
+```
+
+`test_guard_bt.gd`'s `CLEAR_X = 560.0` warning from run 15 still stands
+and floor **one**'s layout still keeps x 500 .. 640 empty.
+
+**`test_health_pips.gd` is the new one to watch.** `pip_rect()` and
+`row_rect()` are **static** and `PIP_Y` is a constant; a 44-row boss
+clears them by moving the `HealthPips` NODE, not the geometry. Anything
+that reaches for `PIP_Y` to make a taller boss fit is editing an
+expectation.
+
+### Look at it, do not only run it
+
+```bash
+godot --path godot --script res://tests/capture_boss_room.gd --quit-after 2400
+```
+
+Four frames now: `out/boss-room-{approach,arena}.png` and the same two
+with `-02`. **The rig disarms the room it photographs** — every guard
+gets `strike_enabled = false` and `sight_px = 0`, the boss's posts are
+collapsed onto its spawn, and the fixture's health is put back every
+frame. Without that, floor two's first arena frame was the LOST card over
+a dead player: five traps, four crawlers and a boss that walked over and
+stood on the camera.
+
+### The sixth dated exception
+
+`test_boss_room.gd` section A said *floor one has an arena and floors two
+to four do not*, by name. It is a **rule** now — every floor that names
+`boss_room_from` has an arch, weeds and minions; every floor that does
+not has none of them; and **every floor with an arena is shallower than
+every floor without**. The last clause did not exist before and could
+not have: with one arena there was nothing to order. §9.0.19.
+
+### What is NOT built, and what nobody has played
+
+- **Floor two's sinking ground** (§7.4) — named in §9.0.14, §9.0.17 and
+  again here, and still not built. Floor two is a harder arrangement of
+  the hazards floor one has, plus a new verb.
+- **Floors three and four** are still one room each.
+- **CALDER no longer has the longest sight in the game.** §9.0.16 gave
+  him 128 px as his whole character; floor two's boss now sees 180,
+  because its volley reaches 160 and a boss cannot shoot further than it
+  sees. All five of floor two's §9.0.16 numbers changed — the table and
+  the reasoning are in §9.0.19. Re-earning CALDER's sightline belongs to
+  floor three's own run.
+- §9's per-floor music is still one loop.
+- `boss_02.png` is now referenced by nothing; floor two's human form is
+  still `boss_human_02.png`, so VASHTI comes home with her own face.
+- **Nobody has played any of it.** Whether an enemy that shoots belongs
+  in a game whose one defensive verb is a 0.300 s roll is the author's
+  verdict in `TUNING.md`, and §9.0.17 already raised the same question
+  from the player's side when the staff arrived.
+
+**Where the suite stands:** 3194 assertions across 29 suites, 0 failures
+— 1550 at 60 and 1644 more at 30 and 144. Sixteen mutations, fifteen
+caught, one equivalent (swapping the melee and volley branches cannot
+change anything, because the two bands are disjoint). `test_keyboard.gd`
+prints no count and always has: it preloads `res://game/session.gd`, a
+`walker-ninja` file that has never been in this repository.
+
+---
+
 ## Run 15 — the approach and the arena · 2026-12-15
 
 *每层一段普通的有若干小怪的地图之后进入boss房打boss，打完boss之后boss变回

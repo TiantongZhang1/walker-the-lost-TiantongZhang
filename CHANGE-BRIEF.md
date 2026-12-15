@@ -1948,3 +1948,309 @@ failures at 30, 60 and 144**; `test_floors.gd` is 131; `test_guard_bt.gd` is
 
 **The paperwork §4 and §7 describe is at zero and due 2026-12-20: five
 days.**
+
+### 9.0.19 — 2026-12-15 · floor two gets the same shape, and its boss has a second verb
+
+**The author's instruction, in full:** *没问题，先这样，第二层也这么干，boss
+是个很大的机器人，会近战挥刀也会发射电磁波，小怪是小号的机器爬虫* — floor one
+is fine, leave it; now do the same to floor two. Its boss is a very large robot
+that both swings a blade in melee **and** fires electromagnetic waves, and its
+small monsters are little mechanical crawlers.
+
+§9.0.18 ended by naming *applying this structure to the other three floors* as
+the next thing. This is the second of the four, and it is not a copy: floor one
+needed an arena, and floor two needed an arena **plus the first enemy in this
+game that can do two different things.**
+
+#### A one-line corruption in floor one that the engine politely hid
+
+`floor_01.tres` line 22 read
+
+```
+lip_breaks_at_traps = Array[float]([180.0, 980.0, 1740.0])
+```
+
+— the traps array written into a **bool** field, by run 15, in this working
+tree. Godot coerces a non-empty `Array` to `true`, which is the value that field
+already had, so **nothing was wrong with the game and nothing was wrong with any
+test.** `probe_lip.gd` (written, run, deleted) printed `floor 1 true, 2 true,
+3 true, 4 false`, which is exactly the table in §9.0.14.
+
+It is recorded because the failure mode is the interesting part: a `.tres` is
+typed data that the loader will convert rather than reject, and §9.0.14's
+`lip_gaps()` — the thing that exists *because* that flag's only consumer was
+inside a `_draw` — asks the property, not the file. The repair is one line and
+no test changed.
+
+#### One tree, and the branch is in it on every floor
+
+The `engage` Selector gained a third child between `in range` and
+`MoveToPlayer`:
+
+```
+in range      PlayerInStrikeRange -> Strike
+volley        PlayerInVolleyRange -> FireVolley
+              MoveToPlayer
+```
+
+**The shape of the tree does not vary by floor.** §1 is [decided] that the tree
+is this assignment's AI element and §9.0.16 kept four bosses on one tree for the
+same reason; a branch that is added for floor two would be a second tree to
+prove. `PlayerInVolleyRange` answers FAILURE on floors one, three and four —
+`has_volley()` reads **both** `volley_scene` and `volley_px`, so a floor that
+names neither falls through to exactly the tree it had before this run.
+`test_guard_bt.gd` is **53 checks, 0 failures, unedited**, which is the evidence
+for that sentence rather than the claim of it.
+
+#### Three bounds, each with a sentence, and none of them a taste
+
+| | | |
+|---|---|---|
+| `volley_px` 160 ≤ `sight_px` 180 | it cannot shoot further than it can see | or the number is `guard_sight_px` in run 14 again: filled in, unreachable |
+| `volley_speed` 150 > `Player.SPEED` 96 | retreating is not the answer | a wave you can outwalk is scenery |
+| `volley_cooldown` 1.60 > (160 − 26) / 96 = **1.40** | **walking at it is always an answer** | the band between the blade and the edge of the volley can be crossed before the next wave arrives |
+
+The roll is the other answer and it **fits by 0.040 s**: a 10 px body and a
+14 px wave pass through each other in 0.160 s at 150 px/s, against 0.200 s of
+i-frames. That is a quarter of the exposure and it is asserted as the bound it
+is, with the slack printed, rather than rounded up into a claim about ease. The
+jump is the answer with room in it — the wave spans y −5..+5 at the muzzle and
+the measured apex puts the player's feet 25 px above it (§9.0.15's 39 px).
+
+#### A real bug, found by a check, and the code moved rather than the check
+
+*"Standing inside the blade, it never shoots"* failed on its first run with
+**2 shots in 2 seconds, from a muzzle 20 px from the player's face.**
+
+The Selector asks `in range` first, which is not enough on its own: `_strike`
+answers FAILURE while its own cooldown runs — deliberately, since §9.0.16, so
+that a boss on cooldown walks instead of standing — and the volley branch below
+it then fired point-blank, with none of the travel time that makes a wave
+something a player can answer.
+
+`_player_in_volley_range` carries a **lower bound** now: `away > strike_px`.
+Each verb owns a distance, and the condition is true on its own terms rather
+than leaning on its neighbour's position in the tree.
+
+**That turned one of the twelve mutations into an equivalent one, and it is
+recorded rather than quietly dropped.** Melee owns `away <= strike_px`, the
+volley owns `strike_px < away <= volley_px`: the two bands do not overlap, so
+no distance satisfies both and **swapping the two branches changes nothing.**
+It was run and it survived with 42 green checks. The honest response is not an
+assertion about child order — the disjointness is the guarantee, and the tree's
+order is how a person reads it. §9.0.8, §9.0.10 and §9.0.18 each recorded a
+survivor rather than contriving a check; this is the fourth, and the first that
+is a *property of the design* rather than a hole in a test.
+
+#### Two checks that passed without proving their own sentences
+
+Both were written this run, both were green, and both were replaced.
+
+1. **"The i-frames cost the wave its hits."** The fixture rolled on a loop and
+   ended on `3 of 5` — *exactly what the standing fixture got.* A roll is 0.300 s
+   with 0.200 s of i-frames and a 0.250 s cooldown, so rolling as fast as the
+   player can is invulnerable about a third of the time, and a loose bound
+   passes on a fixture that is simply rolling badly. Replaced with a
+   deterministic **A/B**: the same wave hand-placed already overlapping the same
+   fixture, once rolling and once not. One difference, stated.
+2. **"A ledge stops it."** It asserted that the node was gone. *Gone* is three
+   different events — hit, stopped, spent — and a wave that merely ran out of
+   life passes it. Asking for `ended == "stopped"` then failed, because
+   `_on_body_entered` writes `ended` and `queue_free()`s in the same physics
+   step and the next line a test runs is already looking at a freed object. The
+   answer is captured in a **`tree_exiting`** callback, the way
+   `test_boss_room.gd` section C reads `fell`.
+
+#### The mutation that lived, and why it was the same lesson again
+
+Twelve mutations. **Ten caught on the first pass** (1, 1, 2, 1, 2, 3, 3, 1, 1
+and 1 checks across the two suites), one equivalent, and one survivor:
+
+> **the muzzle not mirrored** — `volley_muzzle.x` added raw instead of
+> `absf(x) * signf(facing)`, so a west-facing boss fires the wave out of its
+> own back.
+
+Every check passed, **including the one written to catch exactly this**, which
+compared the wave's position against the boss's facing. The wave moves 2.5 px
+per physics frame; the section looked it up 1.2 s after the shot, by which time
+it had flown 150 px back past the boss and its position said nothing about
+where it was born.
+
+That is **§9.0.17's survivor in a new place.** There the sentence was *a counter
+read at the first event looks exactly like a counter read at the last, to a test
+that does not wait*; here it is the same sentence pointing the other way — *a
+position read late looks exactly like a position read at the event, to a test
+that does not watch.* Section C now catches the wave on the frame it appears and
+asserts the offset it was **born** at. Mutation caught: `born at +20 px, boss
+facing -1`.
+
+#### A style changes the material. It never changes the geometry.
+
+`arena_style` is an **enum**, not a bool, so a third arena can have a third
+answer. Floor one is `Weeds`; floor two is `Machinery` — conduit stubs along the
+lip instead of grass blades, hanging cables with connectors instead of vines,
+and a hazard stripe across the arch's lintel instead of moss.
+
+`arena_tufts()` and `arena_drops()` (renamed from `weed_tufts()` and
+`vine_drops()`, which were floor one's words for a general thing) return the
+**same offsets** on both floors. `test_boss_room.gd` section G2 asserts it
+directly: the tuft positions relative to `boss_room_from` are identical. An
+arena is one room that two floors furnish differently, and a style that moved
+the ground would be a second room pretending to be a style.
+
+**`arena_palette()` is the sixth decision lifted out of a `_draw` in this
+project**, after `pip_rect`, `row_rect`, `sight_radius`, `lip_gaps` and
+`arch_rect` — and the first that is a COLOUR rather than a shape. Without it
+`arena_style` is a field a resource names, a builder copies and a test reads
+back, and a `_draw` that quietly ignores: which is `lip_breaks_at_traps` before
+`lip_gaps()` existed, the exact shape this revision opened by repairing. The
+mutation that makes the palette ignore the style now fails a check.
+
+#### "A very large robot", and the dimension nobody had noticed was missing
+
+The first draft was **34 × 28**: two pixels wider than floor one's slime and
+exactly as tall as the player. The script asserted it was bigger than the slime,
+the suite was green, and the windowed frame showed a machine the size of the
+thing fighting it. *很大* was not delivered and no check could say so.
+
+**Height was not spoken for. It was never aimed.** `guard.tscn` centres
+`Sprite2D` and sets no offset, so a 28-row texture lands with its bottom row on
+the bottom of the 10 × 28 body box *by arithmetic*. Every monster in this game
+has been 28 rows tall for that reason and for no other — the number was a
+consequence of a default, and it had been read as a constraint for four runs.
+
+`fit_sprite_to_texture()` is the aim: `Sprite2D.offset.y` keeps the bottom row
+on the body box's floor for a texture of any height. `robot_boss.png` is
+**44 × 44** now, with a blade arm at the shoulder and a cannon whose bore ends
+at +20 — which is `boss_volley_muzzle.x`, so the wave is drawn leaving from the
+hole it leaves.
+
+**The body box does not move**, which is §9.0.18's rule from the other side: a
+boss may be drawn larger and may be harder to miss and still walks the floor
+every number in `audit_jump_reach.gd` was measured against. Section F2 asserts
+the feet, the box and the health row on **all four floors**, and asserts that
+purification re-aims — the monster is 44 rows and the person underneath is 28,
+so a `_purify()` that swapped the texture and left the offset would stand the
+rescued predecessor eight pixels into the ground.
+
+**The health row moves by the whole growth, not by half of it**, and getting
+that wrong is instructive. `offset` is half the height difference because a
+centred sprite grows both ways; its *top edge* moves by the whole of it, and
+`health_pips.gd` places its row against the top edge. Half put the row one pixel
+inside the robot — a check caught it, and it is exactly the kind of wrong that
+looks right in the source and only shows up rendered. **`health_pips.gd` itself
+is untouched**: `pip_rect()` and `row_rect()` are static and `PIP_Y` is a
+constant, so the `HealthPips` NODE moves and `test_health_pips.gd` is 14 checks,
+unedited.
+
+#### The crawlers, and what `is_boss` still decides
+
+Four of them on the approach, `minion_bulk` 0.9 — *smaller* than floor one's
+slimes at 1.0, because §9.0.18's `bulk` scales the `Hurtbox` and nothing else,
+so a smaller crawler is a smaller target and not a smaller walker. One health,
+52 px/s, 13 px of reach. `is_boss` still decides exactly two things and neither
+of them changed.
+
+**The boss is 2.5 bulk against floor one's 2.0**, 4 health, and reaches 26 px —
+which moves §9.0.16's table's third row from 16/14/16/28 to **16/26/16/28**.
+That row's `_note` in `test_floors.gd` section K was stale and is corrected; no
+expectation in that suite moved, because every bound in K is derived from the
+spec rather than typed (`speed < 96`, `reach < 40`, `cooldown >= 0.400`, the box
+reaching `reach × 17/16`). **131 checks, 0 failures, unedited.**
+
+#### VASHTI stopped being a digger, and that is a design change, not a tweak
+
+§9.0.16 gave each boss five numbers read off that predecessor's trade. **All
+five of floor two's changed this run**, and the first draft of this revision
+claimed one of them had not. It had.
+
+| | §9.0.16, the digger | now, the machine |
+|---|---|---|
+| speed | **84** — "she digs, so she closes" | **48** |
+| sight | 64 | **180** |
+| reach | 14 | **26** |
+| strike cooldown | **0.45** | **1.00** |
+| dwell | 0.25 | 0.80 |
+
+**The reason is the second verb and it is not a difficulty dial.** §9.0.19's
+own first bound — *it cannot shoot further than it can see* — makes a long
+sight a requirement rather than a preference for an enemy whose defining move is
+ranged: a boss with 64 px of sight and 160 px of volley carries a number it can
+never reach, which is `guard_sight_px` in run 14 all over again. And once it
+shoots, closing at 84 px/s as well would leave the player answering two things
+at once with one defensive verb; the slow heavy walk is what gives the volley
+room to be the pressure.
+
+§9.0.16's derivation of 0.45 is what this costs, and it is quoted so the loss is
+on the record rather than implied: *"`ROLL_SECONDS` 0.300 plus `ROLL_COOLDOWN`
+0.250 is 0.550, so she is fast enough that you cannot roll every swing."* At
+1.00 s **you can roll every swing**, and what stops the fight being free is the
+wave rather than the blade's rhythm. That is a different fight, deliberately.
+
+**One cost is outside floor two and is named rather than absorbed.** §9.0.16
+gave CALDER 128 px of sight as his whole character — *"he rang the bell; he
+watched the floor"*, §7.4's "verticality and sightlines" wearing a face. Floor
+two now sees 180. **CALDER no longer has the longest sight in the game**, and
+nothing in this run re-earned it for him. Floor three is the next floor to get
+an approach and an arena, and re-balancing him belongs to that change or to the
+author; it does not belong in a silent edit here.
+
+
+#### The sixth dated exception, and it is a generalisation rather than a retreat
+
+`test_boss_room.gd` section A asserted, in run 15, that **floor one has an arena
+and floors two to four do not** — by name, floor by floor. Floor two has one
+now, so that section was describing last week's game.
+
+It was not relaxed. It was turned into a **rule over all four floors**, which is
+strictly stronger than what it replaced:
+
+- every floor that names `boss_room_from` has an arch, weeds and minions;
+- every floor that does not has none of the three, and builds no minions at all;
+- **every floor with an arena is shallower than every floor without** — the set
+  of arena floors must be `{0, 1, ..., n−1}`, so the structure fills from the
+  top and a floor four arena beside a bare floor three is a failure.
+
+The last one did not exist before and could not have: with one arena there was
+nothing to order. Sixth after 9.0.1, 9.0.7, 9.0.10, 9.0.13 and 9.0.18.
+**86 checks → 134, 0 failures at 30, 60 and 144.**
+
+#### Loose ends, named rather than left
+
+- **`boss_02.png` is now referenced by nothing.** Floor two's monster texture is
+  `robot_boss.png`; its *human* texture is still `boss_human_02.png`, so VASHTI
+  comes home with the face `make_boss_sprites.py` drew her. The unused monster
+  sprite is left on disk rather than deleted, because floors three and four are
+  the same change waiting to happen and will answer the same question.
+- **Floor two's sinking ground (§7.4) is still not built.** §9.0.14 named it,
+  §9.0.17 named it, and this run did not build it either. Floor two is now an
+  approach with four crawlers, five traps and six ledges, then an arena with a
+  robot in it — which is a harder *arrangement*, plus a new verb, and not the
+  hazard the document asks for.
+- **§9's per-floor music** is still one loop.
+
+#### Still not played
+
+The robot has been shot at in a test. **Whether an enemy that shoots belongs in
+a game whose one defensive verb is a 0.300 s roll** is the author's verdict in
+`TUNING.md`, in their own words — and §9.0.17 already raised the larger version
+of that question from the player's side, when the staff arrived. This is it from
+the other side, and nobody has measured what the two together feel like.
+
+#### What this did not touch, measured rather than asserted
+
+`godot/shaders/` and `scripts/run-test.sh` both print nothing under
+`git diff --stat`, and so do `test_guard_bt.gd` (53) and `test_health_pips.gd`
+(14). No collision layer or shape changed: the wave is on layer 7 EnemyAttack
+masking World and Player, the pair `guard.tscn`'s `Attack` has carried since A9,
+and the body box is 10 × 28 on all four floors, asserted. `check_claude_refs.py`
+64 assertions, 0 problems, `CLAUDE.md` at 119 lines; `check_sword_reach.py`
+0 mismatches.
+
+**Full sweep 3194 assertions across 29 suites, 0 failures** — 1550 at 60, and
+1644 more at 30 and 144 for the twelve suites that move something.
+`test_keyboard.gd` still prints no count: it preloads `res://game/session.gd`,
+a `walker-ninja` file that has never existed in this repository, and it has
+failed that way since before this assignment.
+
+**The paperwork §4 and §7 describe is at zero and due 2026-12-20: five days.**

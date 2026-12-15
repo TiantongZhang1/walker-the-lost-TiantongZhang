@@ -101,6 +101,17 @@ enum Light { ABOVE, BELOW, RAKING, FRONT }
 ## floors two to four still are. The absence is data, not a branch
 ## somebody forgot, which is the same shape `torch_x` already uses.
 @export var boss_room_from: float = 0.0
+## What the arena is overgrown WITH.
+##
+## [b]The arena's shape is the same on every floor and its material is
+## not.[/b] There is an arch, there are things hanging from the dark and
+## there are things growing out of the floor -- `room_backdrop.gd` has one
+## set of geometry functions for all three and this picks what they are
+## drawn as. That is the same division `light_from` already makes: four
+## floors, one room, four ways of lighting it.
+##
+## A floor with `boss_room_from` 0 never reads this.
+@export_enum("Weeds", "Machinery") var arena_style: int = 0
 ## Where the wall torches go, when the light comes from above. Empty on
 ## every other floor, which is how `room_backdrop.gd` knows not to draw
 ## any: the absence is data, not a branch somebody forgot.
@@ -177,6 +188,34 @@ enum Light { ABOVE, BELOW, RAKING, FRONT }
 ## visually distinct." One sprite, tinted, rather than four sprites: the
 ## shape is the same lock on four floors.
 @export var key_tint: Color = Color.WHITE
+
+## [b]The ranged half, floor two only.[/b] `volley_px` 0 -- the default --
+## is a boss with no ranged attack, which is three floors out of four.
+## See `guard.gd`'s own exports for what each one means; these exist so a
+## floor names them and `floor_build.gd` applies them, which is the one
+## lesson §9.0.16 paid for twice.
+##
+## [b]Three bounds this floor had to satisfy, and each is a sentence
+## rather than a taste:[/b]
+##
+## 1. `boss_volley_px` <= `guard_sight_px`. A boss that shoots further
+##    than it sees fires at nothing, because `PlayerInSight` gates the
+##    whole `fight` branch above `volley`.
+## 2. `boss_volley_speed` > `Player.SPEED` 96. A wave you can outwalk is
+##    not a threat, and the answer this floor wants is the jump or the
+##    roll, not the retreat.
+## 3. `boss_volley_cooldown` > the time it takes the player to cross the
+##    band the volley covers. At 96 px/s the 134 px between floor two's
+##    reach and its volley range is 1.4 s, so 1.6 s means **walking at it
+##    is always an answer to being shot at**. A shorter cooldown would
+##    make the boss's own range a wall.
+@export var boss_volley_scene: PackedScene = null
+@export var boss_volley_px: float = 0.0
+@export var boss_volley_speed: float = 150.0
+@export var boss_volley_life_s: float = 1.4
+@export var boss_volley_damage: int = 1
+@export var boss_volley_cooldown: float = 1.6
+@export var boss_volley_muzzle: Vector2 = Vector2(16.0, 0.0)
 
 
 @export_group("The minions")
