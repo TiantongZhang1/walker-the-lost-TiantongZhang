@@ -1604,3 +1604,177 @@ ships, including its strike box reaching 17.
 **Still not played.** Four bosses now fight differently in a test. Whether
 VASHTI is exciting or merely annoying, and whether CALDER's long sight
 reads as menace or as nuisance, is the author's verdict in `TUNING.md`.
+
+### 9.0.17 — 2026-12-15 · the blacksmith has something to hand over
+
+**The author's instruction, in full:** *1. 把跳跃键改到空格上去 2. 让玩家
+可以在铁匠处更换武器，可更换武器为现在的这把剑以及一个法杖可以发射水平向前
+飞行的魔法弹* — put jump on the space bar, and let the player change
+weapons at the blacksmith, between the sword they have and a staff that
+fires a magic bolt flying horizontally forward.
+
+#### Half one was already true, and the file that proves it says when it was last asked
+
+`jump` has carried physical keycode **32** since Assignment 8. It also
+carries **87** (W) and **4194320** (↑), and `test_input_map.gd:122`
+records that this exact question was asked and answered on **2026-11-18**.
+Nothing was changed and nothing needed to be.
+
+**Whether W and ↑ should go is the author's call and not an agent's**,
+because *the input bindings* are on `CLAUDE.md`'s *Out of scope* list and
+the one expectation an agent may edit is the action **count**, which
+removing a key does not change. The question was put to the author and is
+unanswered; the three keys stand.
+
+#### What a weapon is allowed to change
+
+**A weapon changes what a swing DOES. It never changes the swing.**
+
+`swing` is A7's clip — 18 frames at 30 fps, `LOOP_NONE`,
+`Hitbox:monitoring` open from 0.200 s to 0.333 s — and this revision does
+not touch it, the animation libraries, or `player_anim.gd`. A staff uses
+the same clip, the same active window, the same recovery buffer and the
+same commitment (`is_locked()` still refuses to cancel or turn it). What
+the weapon decides is what happens on the frame that window opens.
+
+That is the only reason `test_player_clips.gd` (82), `test_swing_clip.gd`
+(79), `test_swing_edges.gd` (67), `test_player_states.gd` (26) and
+`test_roll.gd` (64) are all green and all **unedited**. A weapon that had
+needed its own clip would have invalidated the first three, which is the
+shape of the reason §5 row 9 gave for dropping the roll — and §9.0.8
+established that reason had never been checked.
+
+#### One property on one node, for the third time
+
+A BOLT weapon sets `Hitbox.collision_mask = 0`. That is §10's own
+sentence — *"attacker and victim never share a collision layer, so
+i-frames are one property on one node and not a special case written into
+every enemy"* — applied from the attacking side, and it is the third use
+of the shape after the roll's `collision_layer` and the trap's detector.
+
+**It kills BOTH of this repository's damage paths with one assignment.**
+The guard listens to the player's `Hitbox.body_entered`
+(`guard.gd::_connect_player_hitbox`), and an `Area2D` that masks nothing
+never enters anything. So a staff cannot cut, without a single
+`if weapon ==` written into any enemy — including enemies written after
+this line.
+
+`monitoring` is deliberately **not** touched, because the clip owns it and
+the rising edge it produces is how the bolt knows when to go.
+
+#### The trade is a trade, and section B asserts it rather than describing it
+
+| | the sword | the staff |
+|---|---|---|
+| reach | **40 px**, measured (§9.0.5) | **216 px** — 180 px/s for 1.2 s |
+| when it lands | the frame the window opens | after it flies there |
+| what stops it | nothing between you and the box | a wall, a platform, the first body it meets |
+| what it masks | layer 3, Enemy | layers 1 and 3, **World and Enemy** |
+
+**Neither is the upgrade**, and the row that makes that true is the last
+one: the bolt masks the world, so a floor with ledges in it is a floor
+where the staff misses. Section B asserts the flight time is longer than
+`ROLL_SECONDS`, which is the same statement from the target's side — a
+bolt can be rolled, a blade at 40 px cannot be outrun.
+
+#### No dated exception, and it was designed out rather than argued away
+
+The first version put the hand-over line **first**, which made
+`test_dialogue.gd` section D go red: it asserts the box opens on
+`DialogueLines.lines_for("blacksmith", ...)[0]`. That would have been the
+**fifth** dated exception after 9.0.1, 9.0.7, 9.0.10 and 9.0.13.
+
+**The line moved instead of the assertion**, and the result is better
+fiction: every script this man has opens with the forge, and a smith who
+says *"take this"* before hello is a vending machine. **The swap is not
+delayed by it** — the player is holding the new weapon, blade sprite and
+all, on the frame the box opens, so the line confirms a change that has
+already happened. `test_weapon.gd` section H asserts both halves of that
+sentence.
+
+#### The save field is additive, at version 1, for the third time
+
+`weapon` joins `best_guard_clear_s` and `rescued`. §9.0.10's argument is
+unchanged and is not re-made here, with one addition this field needed:
+**the key is absent, not `null`, until somebody chooses.** A file this
+build writes before the blacksmith is ever visited is byte-identical to
+one a build without weapons would have written, which is what makes
+"additive" true rather than merely intended. Section G asserts it by
+reading the file's own text.
+
+`save_weapon` is the third door onto the one private `_write()`, and a new
+game does **not** take the weapon away: §9.0.13 decided that `NEW GAME`
+empties the hall and keeps the record, because the hall is progress and
+the record is not. The weapon is neither — it is the player having been
+shown that the blacksmith does something.
+
+**An id this build does not have is CORRUPT**, for `_read_rescued`'s own
+reason: *"something wrote a predecessor this game does not have."*
+Silently falling back to the sword would be this build quietly rewriting
+a file another build wrote, which is exactly what rule 1 exists to stop.
+The list of valid ids comes from `WeaponRack` — one list, three
+consumers — rather than a second copy kept in step by hand.
+
+#### A mutation survived, and the reason is one this brief keeps writing down
+
+Ten mutations. **Nine were caught** (2, 2, 1, 4, 3, 1, 5, 3 and 1 checks).
+The survivor: dropping `not _hitbox_was_open` from the rising-edge watch,
+so the staff fires on **every** frame the window is open.
+
+It passed all 91 checks. Both checks that could have seen it —
+*"the swing fires exactly one bolt"* and *"exactly one is in the room"* —
+run on the frame the first bolt appeared, where **one-per-swing and
+eight-per-swing look identical**.
+
+That is §9.0.16's lesson at one more remove. There it was *a number stored
+and not used looks exactly like a number used, to a test that reads the
+number*; here it is **a counter read at the first event looks exactly like
+a counter read at the last, to a test that does not wait.** The fix waits
+for the window to close and asserts the counter again: the mutation now
+prints **8**, and the two checks that print it are the mutation's own
+epitaph. **93 checks, 0 failures, all ten caught.**
+
+#### Half of one of §9.0.10's five dropped items
+
+§9.0.10 listed *"the services the Shrine would sell"* among what the hall
+does not have. **The blacksmith now has one. The merchant still does
+not**, and gold still has nothing to spend it on, because the swap is
+free. That is deliberate and it is the smaller claim: §7.3 is the
+author's own option C, *"a small service plus dialogue, with the weight
+on the dialogue"*, and a swap that cost gold would make the first weapon
+choice a thing the player had to earn before they knew what either weapon
+felt like.
+
+#### What this did not touch, measured rather than asserted
+
+`godot/shaders/` and `scripts/run-test.sh` both print nothing under
+`git diff --stat`. No collision layer or shape changed: the bolt is on
+layer 6 PlayerAttack masking 1 and 3, the pair `player.tscn`'s `Hitbox`
+and `guard.tscn`'s `Attack` have carried since A9. The `swing` clip and
+both animation libraries are untouched. `test_input_map.gd` is **31
+checks and seven actions**, unchanged.
+
+Two exit warnings appear on a windowed `main.tscn` run — *4 ObjectDB
+instances leaked*, *2 resources still in use*. They were **measured on
+`HEAD` with every file of this revision reverted and the counts were
+identical**, which is the method §9.0.14 used for the flushing-queries
+error and is recorded for the same reason: a warning that appears beside
+a change is not evidence about the change.
+
+**Full sweep 2615 assertions across 29 suites, 0 failures**, at 60 and at
+30 and 144 for the ten suites that move something. `check_claude_refs.py`
+64 assertions, 0 problems, `CLAUDE.md` at 119 lines; `check_sword_reach.py`
+0 mismatches.
+
+#### Still not played, and one thing nobody has looked at
+
+The staff has been fired in a test. **Whether a projectile belongs in this
+game at all is the author's verdict**, in `TUNING.md`, in their own words
+— and it is a bigger question than the usual tuning one, because a ranged
+option changes what every boss in §9.0.16's table is for. VASHTI closes at
+84 px/s to beat a 40 px blade; against 216 px of reach she is doing
+something else entirely, and nobody has measured what.
+
+Floor two's sinking ground (§7.4) and §9's per-floor music are still not
+built. **The paperwork §4 and §7 describe is at zero and due 2026-12-20:
+five days.**

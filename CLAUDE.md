@@ -11,13 +11,14 @@ Every fact carries the file it came from. Check them; do not trust them.
 | Engine, renderer | Godot **4.7.2.stable.official** `ed1daf0bf`, **Forward+** | the banner every `scripts/run-test.sh` run prints; `godot/project.godot:15` |
 | Main scene, the room | `res://game/menu.tscn` is the front door; the room is `res://game/main.tscn`. 640 × 360, nearest-neighbour | `godot/project.godot:14` `:19` `:80` |
 | **Physics tick** | **60** — `physics_ticks_per_second` is unset, so the engine default | `godot/project.godot`, no `[physics]` section |
-| Player | 16 px = 1 m; `SPEED = 96.0`, `JUMP_VELOCITY = -260.0`, `GRAVITY`, `health`, `signal died` | `godot/features/player/player.gd:32` `:42` `:43` `:44` `:92` `:35` |
+| Player | 16 px = 1 m; `SPEED = 96.0`, `JUMP_VELOCITY = -260.0`, `GRAVITY`, `health`, `signal died` | `godot/features/player/player.gd:32` `:42` `:43` `:44` `:99` `:35` |
 | Step-dust stride | `stride_px = 24.0` — the cycle's frame rate is derived from it | `godot/game/main.tscn`, node `StepDustDriver` |
 | Trap timings | 0.40 + 0.18 + 0.22 + 0.60 = **1.40 s** | `godot/features/traps/spike_trap.gd:39` `:40` `:41` `:42` |
 | Guard, decision tick | behaviour tree, **every 6th physics frame = 0.100 s**; sight is a **band** — acquire `SIGHT_PX` 72, release = acquire + `SIGHT_BAND` 12, **derived from the PLAYER's speed so it transfers to any radius** | `godot/features/enemy/guard.gd`; `git show a9:CHANGE-BRIEF.md` §4.4 |
 | **Four bosses, one tree (A10)** | Speed/sight/reach/cooldown/dwell are per-floor `@export`s defaulting to floor one's constants; the tree, tick and strike window are not. **`strike_px` sizes the `Attack` box** — one number, two consumers. **Assert what the NODE holds, never what the `.tres` says**: `guard_sight_px` shipped for a whole run with no reader | `floor_spec.gd`'s boss group; `test_floors.gd` K |
 | **The roll (A10)** | `roll` on K / Shift. 0.300 s committed; i-frames **0.050 → 0.250**, twice `Guard.STRIKE_ACTIVE`. **They are `collision_layer`**: the player leaves layer 2, so every attacker misses without knowing the roll exists | `player.gd`'s `invulnerable`; `test_roll.gd` C, E |
 | **The chest (A10)** | `interact` on E opens it; three states, and the contents eject into the ROOM as `Loot` nodes. **There is no inventory and that is the design**, not a gap — §7.2 is [decided]. `Run.gold` counts up and has nothing to spend it on until a Shrine exists | `godot/features/chest/`; `test_chest.gd` A, F |
+| **The weapon (A10)** | talking to the blacksmith swaps `sword.tres` <-> `staff.tres` and writes it to the save; `WeaponRack` is the one list. **A weapon changes what a swing DOES, never the swing** -- A7's clip is untouched, and a BOLT weapon zeroes `Hitbox.collision_mask`, which kills BOTH damage paths at once | `godot/features/weapon/`; `test_weapon.gd` C, D |
 | **The Shrine (A10)** | `menu` → **hall** → floor → hall. Three people, four reserved places; a cleared floor fills one. **The room is the progress bar — nothing in it prints a count**, §2 [decided]. Fixed camera, no `CanvasLayer` | `godot/features/shrine/`; `test_shrine.gd` C, E, J |
 | **Dialogue (A10)** | `interact` talks; **an open box swallows that key** and `ui_cancel` closes it rather than quitting. A line may react to WHO is home, **never to how many** — §2 [decided]; no line anywhere holds a digit | `godot/features/dialogue/`; `test_dialogue.gd` A, E |
 | **The four floors (A10)** | One scene, four `FloorSpec` resources; the floor you are on is `rescued.size()`, so no save field holds it. `FloorBuild` ships inert. **Floor one's spec reproduces the hand-built scene exactly** | `godot/features/floor/`; `test_floors.gd` B, E |
@@ -51,7 +52,7 @@ an assertion** (not a `SCRIPT ERROR`) on the starter.
 
 **Sweep with `ls godot/tests/*.gd`, never a remembered list** — tag `a9` shipped 17 failing
 assertions in a suite nobody reran. Everything at **60**; the two trap suites and
-`test_{step_dust_state,floor_exit,roll,chest,shrine,dialogue,floors}.gd` also at **30 and 144**;
+`test_{step_dust_state,floor_exit,roll,chest,shrine,dialogue,floors,weapon}.gd` also at **30 and 144**;
 cost scripts as `60 300`; `realtime` for audio; `gpu_cost_effects.gd` and the `audit_*` scripts
 are run by hand. `godot` is not on PATH — `scripts/run-test.sh:69` resolves it.
 
@@ -110,10 +111,9 @@ fail loudly; their *property* names do not. **If unsure it exists, probe it**; `
 Do not touch: existing collision layers and shapes, `SPEED`, `JUMP_VELOCITY`, `GRAVITY`, the
 input bindings, the trap's state machine or its timings, the `.glb` files (probed 2026-11-15:
 `skins: 0`, no animations), `godot/shaders/`, every A6 effect scene, `godot/assets/poses/`, and
-any test's expectations except `test_input_map.gd`'s action count.
-**Four dated exceptions, in `CHANGE-BRIEF.md` §9:** 9.0.1 widened the player's
-`Hitbox`; 9.0.7 moved the win condition to the door, so three suites clear the floor in
-three steps; 9.0.10 sends a cleared floor home, so `test_menu.gd` C expects `TO THE
-SHRINE`; 9.0.13 put CONTINUE / NEW GAME / QUIT on the title screen, so `test_menu.gd` A
-asserts a three-button ring. **Presentation and AI read game state and never write it** —
-A7's exception is the `swing` clip writing `Hitbox.monitoring`.
+any test's expectations except `test_input_map.gd`'s action count. **Four dated exceptions, in
+`CHANGE-BRIEF.md` §9:** 9.0.1 widened the player's `Hitbox`; 9.0.7 moved the win condition to
+the door, so three suites clear the floor in three steps; 9.0.10 sends a cleared floor home, so
+`test_menu.gd` C expects `TO THE SHRINE`; 9.0.13 put CONTINUE / NEW GAME / QUIT on the title
+screen, so `test_menu.gd` A asserts a three-button ring. **Presentation and AI read game state
+and never write it** — A7's exception is the `swing` clip writing `Hitbox.monitoring`.

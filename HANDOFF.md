@@ -5,6 +5,87 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 14c — the blacksmith has something to hand over · 2026-12-15
+
+*1. 把跳跃键改到空格上去 2. 让玩家可以在铁匠处更换武器，可更换武器为现在的
+这把剑以及一个法杖可以发射水平向前飞行的魔法弹.*
+
+**Half one was already true.** `jump` has carried physical keycode 32
+since A8, and `test_input_map.gd:122` records that the same question was
+asked on 2026-11-18. W (87) and ↑ (4194320) are still on it. **Whether
+they should go is unanswered** — the input bindings are on `CLAUDE.md`'s
+*Out of scope* list and removing a key does not change the action count,
+which is the one expectation an agent may edit. The question was put to
+the author; nothing was changed.
+
+**Half two is the whole run.** Two weapons, swapped by talking to the
+blacksmith, saved, and carried onto the floor.
+
+| | |
+|---|---|
+| the rule | **a weapon changes what a swing DOES, never the swing** — A7's clip, window, recovery and commitment are untouched |
+| the sword | 40 px, lands the frame the window opens |
+| the staff | a bolt at 180 px/s for 1.2 s — 216 px of reach that has to FLY there, and that a wall stops |
+| how a staff is stopped from cutting | `Hitbox.collision_mask = 0` — **one property on one node**, which kills both damage paths at once |
+| the one list | `WeaponRack` — the save validates against it, the blacksmith cycles it, the player is handed what comes out |
+
+### What to rerun before changing anything
+
+```
+./scripts/run-test.sh test_weapon.gd 60        93 checks, 0 failures
+./scripts/run-test.sh test_weapon.gd 30        93 / 0
+./scripts/run-test.sh test_weapon.gd 144       93 / 0
+./scripts/run-test.sh test_dialogue.gd 60      93 / 0   UNEDITED
+./scripts/run-test.sh test_shrine.gd 60        81 / 0   UNEDITED
+./scripts/run-test.sh test_save_rules.gd 60    24 / 0   UNEDITED
+./scripts/run-test.sh test_swing_edges.gd 60   67 / 0   UNEDITED
+./scripts/run-test.sh test_player_clips.gd 60  82 / 0   UNEDITED
+./scripts/run-test.sh test_roll.gd 60          64 / 0   UNEDITED
+./scripts/run-test.sh test_guard_bt.gd 60      53 / 0   UNEDITED
+python tools/check_claude_refs.py              64 assertions, 0 problems
+python tools/check_sword_reach.py              0 mismatches
+git diff --stat godot/shaders/ scripts/run-test.sh    must print nothing
+```
+
+**Full sweep: 2615 assertions, 29 suites, 0 failures.** `CLAUDE.md` is at
+119 lines; `tools/check_claude_refs.py` had two line references drift when
+`player.gd` grew and both were corrected (`var health` 92 → 99,
+`died.emit()` 426 → 536).
+
+### Three things a reader should not have to rediscover
+
+1. **The hand-over line goes LAST on purpose.** Putting it first made
+   `test_dialogue.gd` section D red, which would have been the fifth dated
+   exception. The line moved, not the assertion — and the swap itself is
+   not delayed, because the player is holding the new weapon on the frame
+   the box opens.
+2. **A mutation survived the first pass and it is the useful one.**
+   Dropping the rising-edge guard makes the staff fire on every frame the
+   window is open — eight bolts per swing — and all 91 checks passed,
+   because the two that could have seen it ran on the frame the first bolt
+   appeared. The fix waits for the window to close. **A counter read at
+   the first event looks exactly like a counter read at the last, to a
+   test that does not wait.**
+3. **Two exit warnings on a windowed `main.tscn` run are pre-existing.**
+   4 ObjectDB leaks and 2 resources in use; measured on `HEAD` with every
+   file of this revision reverted, identical counts.
+
+### What is not done
+
+1. **Nobody has played the staff.** It has been fired in a test. Whether a
+   ranged option belongs in this game is a bigger verdict than usual: §9.0.16
+   tuned four bosses against a 40 px blade, and VASHTI's 84 px/s closing
+   speed is an answer to a question the staff stops asking.
+2. **The merchant still sells nothing** and the swap is free, so gold still
+   has nothing to spend it on.
+3. **Floor two's sinking ground** (§7.4) and §9's per-floor music.
+4. **The paperwork at §4 and §7 is still at zero. Due 2026-12-20: five
+   days.** Export preset and its three commands, `GDD.md` into the repo
+   with `:369` corrected, `LICENSE`, `PERFORMANCE.md`, A3's three
+   unreferenced `.glb` files, two A10 films.
+
+---
+
 ## Run 14b — four skins were not four enemies · 2026-12-14
 
 *每层的怪要是不一样的.* The author was describing a gap, not asking for a

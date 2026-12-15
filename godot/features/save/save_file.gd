@@ -53,14 +53,19 @@ class Result:
 	## Which predecessors are home, sorted and deduplicated. Empty is the
 	## honest answer for every status that is not OK.
 	var rescued: Array[int] = []
+	## The weapon id on disk, or `""` for "nobody has chosen yet". Empty is
+	## not an error and is not a default: `player.gd` owns what a player
+	## with no choice recorded carries, and this layer does not guess.
+	var weapon_id := ""
 	var message := ""
 
 	func _init(p_status: SaveFile.Status, p_best := -1.0, p_message := "",
-			p_rescued: Array[int] = []) -> void:
+			p_rescued: Array[int] = [], p_weapon := "") -> void:
 		status = p_status
 		best_s = p_best
 		message = p_message
 		rescued = p_rescued
+		weapon_id = p_weapon
 
 	func ok() -> bool:
 		return status == SaveFile.Status.OK
@@ -125,10 +130,18 @@ func load_best() -> Result:
 	if roster.message != "":
 		return Result.new(Status.CORRUPT, -1.0, roster.message)
 
+	# **The same additive argument as `rescued`, and the version did not
+	# move for this one either.** A file written before weapons existed has
+	# no key, which reads as "nobody has chosen" and is true; a build
+	# written before weapons existed reads the key and ignores it.
+	var blade := _read_weapon(parsed)
+	if blade.message != "":
+		return Result.new(Status.CORRUPT, -1.0, blade.message)
+
 	var best: Variant = parsed.get("best_guard_clear_s")
 	if best == null:
 		return Result.new(Status.OK, -1.0, "no best recorded yet",
-			roster.list)
+			roster.list, blade.id)
 	if typeof(best) != TYPE_FLOAT and typeof(best) != TYPE_INT:
 		return Result.new(Status.CORRUPT, -1.0,
 			"best_guard_clear_s is not a number")
@@ -136,7 +149,7 @@ func load_best() -> Result:
 		return Result.new(Status.CORRUPT, -1.0,
 			"best_guard_clear_s is %s" % str(best))
 
-	return Result.new(Status.OK, float(best), "", roster.list)
+	return Result.new(Status.OK, float(best), "", roster.list, blade.id)
 
 
 ## RULE 2 again: the roster is checked completely before anything is handed
@@ -147,6 +160,28 @@ func load_best() -> Result:
 ## itself: "Purified bosses stay purified; nobody has to be rescued twice."
 ## An index that does not name one of the four IS an error, because
 ## something wrote a predecessor this game does not have.
+## RULE 2 for the weapon. Returns `{id, message}`; a non-empty message
+## means CORRUPT.
+##
+## [b]An id naming no weapon is an error, for `_read_rescued`'s own
+## reason:[/b] "something wrote a predecessor this game does not have."
+## Silently falling back to the sword would turn a file somebody else's
+## build wrote into a file this one quietly rewrites, and rule 1 exists
+## precisely so that does not happen. The list comes from `WeaponRack` --
+## one list, not a second copy kept in step by hand.
+static func _read_weapon(parsed: Dictionary) -> Dictionary:
+	var raw: Variant = parsed.get("weapon")
+	if raw == null:
+		return {"id": "", "message": ""}
+	if typeof(raw) != TYPE_STRING:
+		return {"id": "", "message": "weapon is not a string"}
+	var id := String(raw)
+	if id not in WeaponRack.ids():
+		return {"id": "",
+			"message": "weapon is %s, which this build does not have" % id}
+	return {"id": id, "message": ""}
+
+
 func _read_rescued(parsed: Dictionary) -> Dictionary:
 	var raw: Variant = parsed.get("rescued")
 	if raw == null:
@@ -210,10 +245,23 @@ func erase_rescued() -> Result:
 	return _write(null, [] as Array[int], true)
 
 
+## The third door onto the one private writer. Preserves the best time and
+## the roster, for `save_best` and `save_rescued`'s shared reason.
+##
+## [b]A new game does NOT take the weapon away.[/b] `erase_rescued` empties
+## the hall and keeps the best clear, because the hall is progress and the
+## record is not; the weapon is neither. It is the player having been shown
+## that the blacksmith does something, and making them find that out again
+## is the menu overreaching in the same way §9.0.13 refused.
+func save_weapon(weapon_id: String) -> Result:
+	return _write(null, null, false, weapon_id)
+
+
 ## `best_s` or `rescued` may be null, meaning "keep whatever is on disk".
 ## `replace` turns the roster merge into an assignment; only
 ## [method erase_rescued] passes it.
-func _write(best_s: Variant, rescued: Variant, replace := false) -> Result:
+func _write(best_s: Variant, rescued: Variant, replace := false,
+		weapon_id: Variant = null) -> Result:
 	if path == "":
 		return Result.new(Status.NO_PATH, -1.0,
 			"no save path was set, so nothing was written")
@@ -224,6 +272,8 @@ func _write(best_s: Variant, rescued: Variant, replace := false) -> Result:
 	if existing.status == Status.NEWER:
 		return Result.new(Status.NEWER, -1.0, existing.message)
 
+	var keep_weapon: String = existing.weapon_id if weapon_id == null \
+		else String(weapon_id)
 	var keep_best: float = existing.best_s if best_s == null else float(best_s)
 	var keep_roster: Array[int] = ([] as Array[int]) if replace \
 		else existing.rescued.duplicate()
@@ -245,6 +295,12 @@ func _write(best_s: Variant, rescued: Variant, replace := false) -> Result:
 		"rescued": keep_roster,
 		"written_at": Time.get_datetime_string_from_system(true),
 	}
+	# **The key is ABSENT, not null, until somebody chooses.** A file this
+	# build writes before the blacksmith is ever visited is then the same
+	# file a build without weapons would have written, which is what makes
+	# "additive at version 1" true rather than merely intended.
+	if keep_weapon != "":
+		payload["weapon"] = keep_weapon
 
 	# RULE 4: temporary file first.
 	var tmp := path + TMP_SUFFIX

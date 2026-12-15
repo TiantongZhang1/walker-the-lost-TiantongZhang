@@ -230,6 +230,15 @@ the only place the game explains itself: §8 of the design document is
 
 After that, **each predecessor you bring home changes what all three of them
 say, once.** What changes is keyed on **who** came back — never on how many.
+
+**The blacksmith hands something over.** Talking to him swaps you between
+the sword you came in with and a staff that fires a magic bolt straight
+forward, and the choice is written into the save and carried down the
+stair. **Neither is the upgrade.** The sword reaches 40 px and lands on
+the frame the swing's window opens; the bolt reaches about five times
+that and has to fly there, so a ledge or a wall stops it and a boss can
+roll it. The swing itself is the same either way — same clip, same
+window, same commitment.
 §2 is explicit that the room itself is the game's only progress readout, so
 no line of dialogue anywhere contains a digit, and `test_dialogue.gd` asks
 all seven speakers what they say in all sixteen possible states of the
@@ -471,6 +480,7 @@ godot/            the Godot project
   scenes/         asset_showcase.tscn, hint_experiment.tscn
   features/       player, traps, enemy, chest, exit, shrine, dialogue, save,
                   floor/  -- four FloorSpec resources; one scene becomes any of them
+                  weapon/ -- the sword and the staff, and the bolt the staff fires
   shaders/        the four .gdshader files      (hand-written; see Ownership)
   assets/         sprites, textures, models
   tests/          headless check scripts

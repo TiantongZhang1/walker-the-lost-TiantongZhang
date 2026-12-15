@@ -89,6 +89,13 @@ const IFRAME_FROM := 0.050
 const IFRAME_TO := 0.250
 const ROLL_COOLDOWN := 0.250
 
+## [b]What the player swings when nobody said otherwise.[/b] A resource,
+## not a literal, so the one place the sword's numbers live is
+## `features/weapon/sword.tres` -- and so a test that builds a bare player
+## gets the weapon this project has had since A7 without knowing weapons
+## exist.
+const DEFAULT_WEAPON := preload("res://features/weapon/sword.tres")
+
 var health := MAX_HEALTH
 var action := Action.NONE
 ## Increments on every swing that actually starts. `player_anim.gd` watches
@@ -136,14 +143,43 @@ var _base_layer := 0
 ## `player.tscn`; this script only mirrors it.
 var _hitbox_offset := Vector2.ZERO
 
+## [b]A10: a weapon changes what a swing DOES, never the swing.[/b] The
+## `swing` clip is A7's and this revision does not touch it -- 18 frames at
+## 30 fps, the same active window, the same recovery, the same commitment.
+## What the weapon decides is what happens on the frame that window opens:
+## a BLADE lets `Hitbox` connect, a BOLT sends something flying instead.
+##
+## [b]Null means the sword.[/b] `_ready` equips [constant DEFAULT_WEAPON]
+## when nobody handed one over, so every suite written before this
+## revision -- all of which build a player and swing it -- keeps the
+## weapon it was written against without saying so.
+var weapon: Weapon = null
+
+## Bolts this player has actually sent out. Read-only state for tests, the
+## same shape as `swing_count` and `roll_count`, and the only way to ask
+## "did the staff fire?" without reaching into the room.
+var bolts_fired := 0
+
+## `Hitbox.collision_mask` as the scene author placed it, so the one place
+## layer 4 is declared stays `player.tscn` -- `_base_layer`'s own rule.
+var _base_hitbox_mask := 0
+
+## [b]Last frame's `Hitbox.monitoring`, so the rising edge can be seen.[/b]
+## The `swing` clip owns that property -- A7's one exception to
+## "presentation never writes game state" -- and this only watches it.
+var _hitbox_was_open := false
+
 @onready var _anim: AnimationPlayer = $AnimationPlayer
 @onready var _hitbox: Area2D = $Hitbox
+@onready var _blade: Sprite2D = $Rig/SwordArm/Blade
 
 
 func _ready() -> void:
 	_anim.animation_finished.connect(_on_animation_finished)
 	_hitbox_offset = _hitbox.position
 	_base_layer = collision_layer
+	_base_hitbox_mask = _hitbox.collision_mask
+	equip(weapon if weapon != null else DEFAULT_WEAPON)
 
 
 ## True while the swing owns the player. Read by `_physics_process` every
@@ -209,6 +245,21 @@ func can_roll() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	# **The frame the window opens is the frame the bolt leaves.** The clip
+	# writes `Hitbox.monitoring` on the `AnimationPlayer`'s own physics
+	# update, and tree order puts that AFTER this node's, so what is read
+	# here is last frame's value. That is not a frame of lag against the
+	# sword -- it is the same frame the sword first connects on, because an
+	# `Area2D` publishes its overlaps at the end of a physics step
+	# (§9.0.8's measured fact). Neither weapon is the faster one by
+	# accident, and `test_weapon.gd` section D measures it rather than
+	# trusting this paragraph.
+	var window_open: bool = _hitbox != null and _hitbox.monitoring
+	if window_open and not _hitbox_was_open and health > 0 \
+			and weapon != null and not weapon.uses_hitbox():
+		_fire_bolt()
+	_hitbox_was_open = window_open
+
 	if not is_on_floor():
 		velocity.y += GRAVITY * delta
 
@@ -313,6 +364,65 @@ func _physics_process(delta: float) -> void:
 	_apply_invulnerability()
 
 	move_and_slide()
+
+
+## Put a weapon in the player's hands. Safe before `_ready` -- the node
+## references are `@onready`, so the real work is repeated there.
+##
+## [b]Nothing else may write `weapon`.[/b] Equipping has three consequences
+## and they must not come apart: what the hitbox masks, what the blade
+## looks like, and what a swing spawns.
+func equip(w: Weapon) -> void:
+	weapon = w
+	_apply_weapon()
+
+
+## [b]A bolt weapon zeroes the hitbox's mask, and that is the roll's own
+## shape -- one property on one node.[/b]
+##
+## It kills BOTH damage paths this repository has at once. The guard
+## listens to this area's `body_entered` (`guard.gd::_connect_player_hitbox`)
+## and an area that masks nothing never enters anything; and `Hitbox` is
+## what the guard's own hurt check reads. So a staff cannot cut, without
+## a single `if weapon ==` written into any enemy.
+##
+## `monitoring` is left alone deliberately. The clip owns it, the clip is
+## A7's, and the rising edge it produces is how the bolt knows when to go.
+func _apply_weapon() -> void:
+	if weapon == null:
+		return
+	if _hitbox != null:
+		_hitbox.collision_mask = _base_hitbox_mask if weapon.uses_hitbox() else 0
+	if _blade != null and weapon.texture != null:
+		_blade.texture = weapon.texture
+
+
+## [b]The bolt is added to the ROOM, not to the player.[/b] A child of the
+## player would be carried along by them, which is the one thing a
+## projectile must not do -- and it is the same reason `chest.gd` ejects
+## its loot into the room rather than parenting it.
+func _fire_bolt() -> void:
+	if weapon == null or weapon.bolt_scene == null:
+		return
+	var room := get_parent()
+	if room == null:
+		return
+	var bolt := weapon.bolt_scene.instantiate()
+	# Set BEFORE `add_child`, because `add_child` runs `_ready`, and
+	# `MagicBolt._ready` reads `direction` to decide which way it points.
+	# A bolt configured afterwards flies right and faces left.
+	if bolt is MagicBolt:
+		var shot := bolt as MagicBolt
+		shot.direction = facing
+		shot.speed = weapon.bolt_speed
+		shot.life_s = weapon.bolt_life_s
+		shot.damage = weapon.bolt_damage
+	room.add_child(bolt)
+	# After `add_child`: a node outside the tree has no global space.
+	if bolt is Node2D:
+		(bolt as Node2D).global_position = global_position \
+			+ Vector2(weapon.muzzle.x * float(facing), weapon.muzzle.y)
+	bolts_fired += 1
 
 
 ## [b]I-frames are one property on one node.[/b]

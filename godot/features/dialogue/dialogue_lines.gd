@@ -181,6 +181,38 @@ static func _goddess(deep: int) -> PackedStringArray:
 ## §7.1 says the Shrine's residents each have "a small service plus
 ## dialogue". The services are not built -- `CHANGE-BRIEF.md` §9.0.10 says
 ## so plainly, and `Run.gold` has had nothing to buy since §9.0.9. So the
+## [b]A10 run 14c: what he says when he hands something over.[/b] Kept in
+## this file and not in `shrine.gd` for the reason every other line is:
+## §2's rule -- a line may react to WHO is home and never to how many --
+## is enforced by scanning this file, and a line written anywhere else is
+## a line nothing scans. `test_weapon.gd` section F scans these too.
+##
+## [b]The staff is his own and that contradicts nothing.[/b] His
+## empty-hall script says "Isolde's staff ... still down there" and "there
+## is nothing on the rack". The rack is stock. This is not stock, and the
+## lines say so out loud rather than leaving a reader to reconcile them.
+const WEAPON_LINES := {
+	"sword": [
+		"The sword back, then. Here.",
+		"Short reach. It has never once failed to land.",
+	],
+	"staff": [
+		"Then take this. It never went on the rack -- I made it for myself, the winter my hands first went bad.",
+		"It throws a light as far as you can see. It will not parry anything.",
+	],
+}
+
+
+## What the blacksmith says as he hands over [param weapon_id]. Empty for
+## an id this build does not have, so an unknown weapon costs a line
+## rather than a crash.
+static func weapon_lines(weapon_id: String) -> PackedStringArray:
+	var said: Variant = WEAPON_LINES.get(weapon_id)
+	if said == null:
+		return PackedStringArray()
+	return PackedStringArray(said as Array)
+
+
 ## blacksmith says it himself, in fiction. An empty shop the game explains
 ## is a cold forge; an empty shop the game ignores is a missing feature.
 static func _blacksmith(deep: int) -> PackedStringArray:

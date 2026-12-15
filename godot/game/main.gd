@@ -52,6 +52,19 @@ func _ready() -> void:
 		build.apply(build._choose())
 		print("[floor] ", build.last_message, "  ", build.spec.title,
 			" -- ", build.spec.theme)
+	# Sixth of the same shape, A10 run 14c: the weapon is chosen in the
+	# hall and carried onto the floor, so the floor reads the same file the
+	# hall wrote. A headless suite gets no path, so it gets `player.gd`'s
+	# own default -- the sword -- which is what every suite written before
+	# weapons existed was written against.
+	var player := get_node_or_null(^"Player") as Player
+	if player != null:
+		var saved := SaveFile.new("user://the_lost_save.json").load_best()
+		var held := WeaponRack.by_id(saved.weapon_id)
+		if held != null:
+			player.equip(held)
+			print("[weapon] ", held.display_name)
+
 	var method: String = ProjectSettings.get_setting(
 		"rendering/renderer/rendering_method", "<unset>")
 	print("--- renderer check ---")

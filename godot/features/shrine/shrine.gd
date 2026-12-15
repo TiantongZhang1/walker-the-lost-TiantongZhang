@@ -60,12 +60,20 @@ var last_message := "no save path set"
 @onready var _stair: Area2D = $Stair
 @onready var _prompt: Label = $Stair/Prompt
 @onready var _box: DialogueBox = $DialogueBox
+@onready var _player: Player = $Player
 
 ## Every `Talker` in the hall, in scene order -- left to right, residents
 ## then reserved places. Collected once by walking the tree rather than
 ## listed here, for `place_count()`'s reason: the thing the player can
 ## walk up to is the thing a test counts.
 var _talkers: Array[Talker] = []
+
+## Which weapon the player is carrying. Read from the save, changed by the
+## blacksmith, and never `""` -- a file with no choice recorded means the
+## player is holding [method WeaponRack.first], which is what they walked
+## in with. The save keeps the key absent in that case; this does not keep
+## the ambiguity.
+var weapon_id := ""
 
 ## Texture per predecessor index, in floor order.
 ##
@@ -87,6 +95,11 @@ const FACES: Array[Texture2D] = [
 	preload("res://assets/sprites/boss_human_04.png"),
 ]
 const OUTLINE_TEXTURE: Texture2D = preload("res://assets/sprites/outline.png")
+
+## Who runs the anvil. The id is `shrine.tscn`'s, and it is written here
+## once rather than compared inline, so the day a second smith appears
+## there is one line to look at.
+const BLACKSMITH_ID := "blacksmith"
 
 
 func _ready() -> void:
@@ -119,6 +132,18 @@ func _read_roster() -> void:
 	# came home. Rule 3 -- warn and stay playable.
 	rescued = result.rescued.duplicate() if result.status == SaveFile.Status.OK \
 		else ([] as Array[int])
+	# **An unreadable save does not disarm you**, which is the one place
+	# this differs from the roster above. An empty hall is the truthful
+	# readout of "we cannot prove anybody came home"; an empty hand is not
+	# the truthful readout of anything, so a failed read falls back to the
+	# weapon every player starts with rather than to nothing.
+	var saved: String = result.weapon_id if result.status == SaveFile.Status.OK \
+		else ""
+	var held := WeaponRack.by_id(saved)
+	if held == null:
+		held = WeaponRack.first()
+	weapon_id = held.id if held != null else ""
+	_equip_player()
 	if result.status not in [SaveFile.Status.OK, SaveFile.Status.MISSING,
 			SaveFile.Status.NO_PATH]:
 		push_warning("[shrine] %s" % result.message)
@@ -249,8 +274,60 @@ func talker_in_reach() -> Talker:
 ## `dialogue_lines.gd`, so that file stays a script with no idea where the
 ## save lives and a test can ask it what anybody says in any state.
 func talk_to(talker: Talker) -> void:
-	_box.open(DialogueLines.display_name(talker.speaker_id),
-		DialogueLines.lines_for(talker.speaker_id, rescued))
+	var lines := DialogueLines.lines_for(talker.speaker_id, rescued)
+	# **Talking to the blacksmith IS the swap.** §7.3 is the author's own
+	# option C -- "a small service plus dialogue, with the weight on the
+	# dialogue" -- and this is the whole service: one man, one anvil, and
+	# whatever is not in your hands. Putting it behind a second key press
+	# is not possible anyway, because an open box swallows `interact`
+	# (§9.0.11's rule one), and a second NPC for the same anvil would be a
+	# menu with a face.
+	#
+	# [b]The hand-over goes LAST, and that is not a workaround.[/b] Every
+	# script this man has opens with the forge; a smith who says "take
+	# this" before hello is a vending machine. It also costs no test
+	# expectation -- `test_dialogue.gd` section D asserts the box opens on
+	# `lines_for(...)[0]`, which is still true, and `CLAUDE.md` forbids
+	# moving an expectation without a dated exception. **The swap itself
+	# is not delayed by it**: the player is holding the new weapon on the
+	# frame the box opens, blade sprite and all, so the line confirms a
+	# change that already happened rather than announcing one to come.
+	if talker.speaker_id == BLACKSMITH_ID:
+		lines.append_array(_hand_over_next_weapon())
+	_box.open(DialogueLines.display_name(talker.speaker_id), lines)
+
+
+## Swap to the next weapon round the rack, equip it, write it down, and
+## answer with what the blacksmith says about it.
+##
+## [b]The order matters and it is the save layer's own rule 2 inverted.[/b]
+## The player is equipped BEFORE the write, because the write can fail --
+## a newer file, an unwritable disk -- and rule 3 says warn and stay
+## playable. A player who was shown a weapon and then not given it because
+## of a disk is the worse failure.
+func _hand_over_next_weapon() -> PackedStringArray:
+	var next := WeaponRack.next_after(weapon_id)
+	if next == null:
+		return PackedStringArray()
+	weapon_id = next.id
+	_equip_player()
+	var result := SaveFile.new(save_path).save_weapon(weapon_id)
+	last_message = result.message
+	if not result.ok() and result.status != SaveFile.Status.NO_PATH:
+		push_warning("[shrine] %s" % result.message)
+	return DialogueLines.weapon_lines(weapon_id)
+
+
+## Put [member weapon_id] in the hall player's hands. The hall is where a
+## weapon is chosen, so the hall is where it is first held -- a player who
+## swapped and saw nothing change until the next floor would reasonably
+## conclude it had not worked.
+func _equip_player() -> void:
+	if _player == null:
+		return
+	var held := WeaponRack.by_id(weapon_id)
+	if held != null:
+		_player.equip(held)
 
 
 ## The box itself, for tests and for nothing else in the game -- `shrine.gd`
