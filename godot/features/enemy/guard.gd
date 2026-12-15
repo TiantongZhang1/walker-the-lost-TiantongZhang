@@ -46,6 +46,15 @@ signal died
 ## of that refusal.
 signal purified
 
+## A10 run 15: the same event for something that was never a person.
+##
+## [b]A minion falling is not a rescue and must not look like one.[/b]
+## `died` is the mechanical fact and everything written before this run
+## subscribes to it; `purified` is a predecessor coming back. A monster
+## that was only ever a monster emits this third one, so a listener has to
+## say which of the two endings it means.
+signal fell
+
 const SPEED := 56.0
 const GRAVITY := 900.0
 
@@ -103,6 +112,11 @@ const STRIKE_PX := 16.0
 ## can scale it. +10 with a 14 px box reaches +17 against `STRIKE_PX` 16.
 const ATTACK_X := 10.0
 const ATTACK_W := 14.0
+## What `guard.tscn`'s `Hurtbox` is wide, which [member bulk] scales. The
+## height is not scaled: `health_pips.gd` places its row over the head and
+## the body box is 28 tall, so growing a monster upward would move two
+## things that have nothing to do with how big it looks.
+const HURT_W := 10.0
 const STRIKE_ACTIVE := 0.100
 const STRIKE_COOLDOWN := 0.800
 const TRAP_LOOKAHEAD_PX := 40.0
@@ -170,6 +184,18 @@ const HUMAN_TEXTURE: Texture2D = preload("res://assets/sprites/guard_human.png")
 ## threshold AND the `Attack` box is the thing that connects. Two numbers
 ## that must agree is this repository's recurring fault, so `_ready` sizes
 ## the box from `strike_px` and nothing else may set it.
+## [b]Is this the one the floor is named after?[/b] A10 run 15 put small
+## monsters in the approach, and they are this same class with this same
+## tree -- §1 is [decided] that the behaviour tree is this assignment's AI
+## element, and five trees would be five things to prove instead of one.
+##
+## What the flag decides is what happens at zero health, and what else in
+## the room is allowed to care. A boss is purified, drops the key and ends
+## the floor; a minion falls and is gone. **`run.gd` and `key_drop.gd` look
+## for the boss and not for the first `Guard` they find**, which is why the
+## default is `true`: every hand-built test world in this repository builds
+## a bare guard and has every right to keep meaning the boss.
+@export var is_boss: bool = true
 @export var max_health: int = MAX_HEALTH
 ## The two ends of the patrol, in room coordinates.
 @export var post_west: float = POST_WEST
@@ -189,6 +215,12 @@ const HUMAN_TEXTURE: Texture2D = preload("res://assets/sprites/guard_human.png")
 @export var dwell_seconds: float = DWELL_SECONDS
 ## This floor's pair. Null means floor one's, which is what `guard.tscn`
 ## and [constant HUMAN_TEXTURE] already carry.
+## How much room this one's surface takes up, against floor one's guard.
+## 1.0 is the shape `guard.tscn` ships; floor one's slime is 2.0.
+##
+## [b]It widens the HURTBOX and never the body box.[/b] See
+## [method fit_hurtbox_to_bulk].
+@export var bulk: float = 1.0
 @export var monster_texture: Texture2D = null
 @export var human_texture: Texture2D = null
 
@@ -242,6 +274,7 @@ func _ready() -> void:
 	# Sets `_attack_offset` as its last act, so there is no second place
 	# that decides where the box lives.
 	fit_attack_to_reach()
+	fit_hurtbox_to_bulk()
 	_face()
 	_find_world()
 
@@ -279,6 +312,36 @@ func fit_attack_to_reach() -> void:
 	shape.shape = box
 	_attack.position = Vector2(ATTACK_X * k, _attack.position.y)
 	_attack_offset = _attack.position
+
+
+## Widen what the player can cut, to match a monster drawn wider.
+##
+## [b]The body box is deliberately left alone.[/b] A slime twice as wide
+## still pushes through the world exactly as a guard does -- same floor,
+## same walls, same ledges, same 10 px of standing room -- because every
+## number `audit_jump_reach.gd` measured and every ledge
+## `FloorSpec.blocking_ledges()` judges was measured against that box.
+## Growing it would quietly re-ask whether four floors are still
+## crossable. What grows is the SURFACE: hitting the edge of the blob
+## counts, which is the only thing "it is bigger" has to mean to a player.
+##
+## [b]The shape is duplicated first, and here that matters twice over.[/b]
+## §9.0.16 learned it for `Attack`, where a shared `SubResource` would
+## have resized every guard in the run. `guard.tscn` goes one worse:
+## `CollisionShape2D` and `Hurtbox/CollisionShape2D` point at the SAME
+## `RectangleShape2D_body`, so resizing it in place would widen the
+## physics body as well -- the exact thing the paragraph above says must
+## not happen, arrived at by accident.
+##
+## Public and idempotent, for [method fit_attack_to_reach]'s reason: a
+## floor re-dresses its boss after `_ready` has already run.
+func fit_hurtbox_to_bulk() -> void:
+	var shape := _hurtbox.get_node_or_null(^"CollisionShape2D") as CollisionShape2D
+	if shape == null or shape.shape == null:
+		return
+	var box := (shape.shape as RectangleShape2D).duplicate() as RectangleShape2D
+	box.size = Vector2(HURT_W * bulk, box.size.y)
+	shape.shape = box
 
 
 ## The tree, in the shape CHANGE-BRIEF.md §5 draws.
@@ -619,7 +682,10 @@ func take_damage(amount: int) -> void:
 		velocity.x = 0.0
 		_attack.monitoring = false
 		died.emit()
-		_purify()
+		if is_boss:
+			_purify()
+		else:
+			_fall()
 
 
 ## What the last hit actually did, as opposed to what it subtracted.
@@ -652,6 +718,26 @@ func _purify() -> void:
 			facing = int(signf(dx))
 	_face()
 	purified.emit()
+
+
+## What happens to something that was never a person.
+##
+## [b]No fade and no death clip, and that is a decision.[/b] The hit stop
+## freezes the tree for four physics frames on a landed blow
+## (`combat_feedback.gd`) and `HitBurstSpawner` throws a burst at the same
+## moment, so the frame a minion vanishes on is already the loudest frame
+## in the exchange. A quarter-second fade on top of that is a second
+## animation playing over the first. If it reads badly in play, this is
+## the one function to change.
+##
+## `queue_free` is deferred, which is why it is safe to call from inside a
+## damage signal: the body is still in the tree for the rest of this
+## physics step and the engine does not complain about state changing
+## while queries are flushing.
+func _fall() -> void:
+	_hurtbox.monitoring = false
+	fell.emit()
+	queue_free()
 
 
 ## R5, first source. The trap's HurtArea masks layer 2 only, so it cannot

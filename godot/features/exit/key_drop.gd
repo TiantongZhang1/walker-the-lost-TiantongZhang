@@ -67,7 +67,9 @@ func _find() -> void:
 	var stack: Array[Node] = [root]
 	while not stack.is_empty():
 		var node: Node = stack.pop_back()
-		if node is Guard and _guard == null:
+		# The boss carries the key. A minion carries nothing, and
+		# `is_boss` defaults to true so a bare guard still does.
+		if node is Guard and (node as Guard).is_boss and _guard == null:
 			_guard = node
 		elif node is Run and _run == null:
 			_run = node

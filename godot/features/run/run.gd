@@ -92,7 +92,12 @@ func _find_actors() -> void:
 	for node in _descendants(root):
 		if node is Player and _player == null:
 			_player = node
-		elif node is Guard and _guard == null:
+		# **The BOSS, not the first `Guard` in tree order.** A10 run 15
+		# put minions in the approach and they are the same class; a
+		# floor that ended when the first small one fell would end
+		# about four seconds in. `is_boss` defaults to true, so every
+		# hand-built world in this repository still means what it meant.
+		elif node is Guard and (node as Guard).is_boss and _guard == null:
 			_guard = node
 		elif node is FloorDoor and _door == null:
 			_door = node

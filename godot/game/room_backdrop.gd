@@ -97,6 +97,10 @@ var alcove_x: Array[float] = ALCOVE_X.duplicate()
 ## Floor four's own line: the lip does NOT break where a trap stands,
 ## because that floor's defining hazard is that it looks safe.
 var lip_breaks_at_traps := true
+## A10 run 15: where the boss room starts. Zero is "this floor is one
+## room", which floors two to four still are -- the absence is data, the
+## same way an empty `torch_x` is.
+var boss_room_from := 0.0
 
 ## Clear of both the torches and the traps. The first placement put these at
 ## 112 and 528, inside the outer torches' 60 px pools, and the rendered frame
@@ -104,6 +108,37 @@ var lip_breaks_at_traps := true
 const ALCOVE_X: Array[float] = [160.0, 480.0]
 const ALCOVE_HALF := 28.0
 const ALCOVE_APEX_Y := 104.0
+
+
+# ------------------------------------------------------- the boss room
+#
+# **§8 is [decided] that the UI says nothing -- "the light tells you".**
+# So the arena cannot announce itself with a label or a floor number, and
+# the only thing left is for it to LOOK like somewhere else. An arch you
+# walk through, and then a room the dungeon has stopped maintaining:
+# grass through the floor lip, moss up the wall, vines down from the dark.
+#
+# All of it is drawn from a seeded generator so the room is the same room
+# every time it is built -- a boss arena that rearranges its weeds between
+# two attempts at the same fight would be the backdrop admitting it is
+# decoration.
+const OVERGROWTH_SEED := 20261215
+## Where the arch's inner edge is, against `boss_room_from`.
+const ARCH_HALF := 18.0
+const ARCH_APEX_Y := 92.0
+## Grass along the lip, one tuft roughly every this many pixels.
+const TUFT_STRIDE := 26.0
+const TUFT_H_MIN := 5.0
+const TUFT_H_MAX := 13.0
+## Vines from the ceiling, in the dark above the torch line.
+const VINE_STRIDE := 74.0
+const VINE_MIN := 18.0
+const VINE_MAX := 58.0
+
+const MOSS := Color("2f5c37")
+const MOSS_DEEP := Color("1d3a24")
+const GRASS_TIP := Color("6f9c52")
+const ARCH_STONE := Color("3b3243")
 
 
 func _draw() -> void:
@@ -139,6 +174,10 @@ func _draw() -> void:
 
 	_draw_lit_lip()
 
+	# Last, so the weeds sit on top of the lip and the arch in front of
+	# the wall. Nothing happens on a floor that is one room.
+	_draw_overgrowth()
+
 
 ## The torchlit lip of the floor, warm against the cold stone, in the four
 ## pixels ABOVE y = 200 so the floor tile itself is untouched.
@@ -165,6 +204,60 @@ func _draw() -> void:
 ## inside `_draw` is a gap no suite can see -- and *the lip ignoring
 ## `lip_breaks_at_traps`* was a mutation that survived until this function
 ## existed.
+## The arch itself: the block of wall the opening is cut out of.
+##
+## **The fifth geometry decision lifted out of a `_draw` in this project**,
+## after `pip_rect`, `row_rect`, `sight_radius` and `lip_gaps`. The rule
+## §9.0.14 wrote down applies unchanged: a dummy renderer draws nothing, so
+## a shape computed only inside `_draw` is a shape no suite can see.
+func arch_rect() -> Rect2:
+	if boss_room_from <= 0.0:
+		return Rect2()
+	return Rect2(boss_room_from - ARCH_HALF, ARCH_APEX_Y,
+		ARCH_HALF * 2.0, GROUND_Y - ARCH_APEX_Y)
+
+
+## Where a tuft of grass pushes up through the floor lip. One `Vector2` per
+## tuft: the x it stands at, and how tall it is.
+##
+## **East of the arch only.** The approach is a dungeon somebody still
+## walks; the arena is one nobody has been into for a long time, and the
+## line between them is a line a player can see without being told.
+func weed_tufts() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if boss_room_from <= 0.0:
+		return out
+	var rng := RandomNumberGenerator.new()
+	rng.seed = OVERGROWTH_SEED + 7919
+	var x := boss_room_from + ARCH_HALF
+	while x < ROOM_W:
+		var jitter := rng.randf_range(-6.0, 6.0)
+		var at := clampf(x + jitter, boss_room_from, ROOM_W)
+		out.append(Vector2(at, rng.randf_range(TUFT_H_MIN, TUFT_H_MAX)))
+		x += TUFT_STRIDE
+	return out
+
+
+## Where a vine hangs down from the ceiling. The x it is anchored at, and
+## how far it reaches.
+func vine_drops() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if boss_room_from <= 0.0:
+		return out
+	var rng := RandomNumberGenerator.new()
+	# A second stream, offset, so the vines do not line up with the tufts
+	# -- one generator read twice would correlate them and the room would
+	# read as a repeating tile.
+	rng.seed = OVERGROWTH_SEED
+	var x := boss_room_from + ARCH_HALF + VINE_STRIDE * 0.5
+	while x < ROOM_W:
+		var at := clampf(x + rng.randf_range(-10.0, 10.0),
+			boss_room_from, ROOM_W)
+		out.append(Vector2(at, rng.randf_range(VINE_MIN, VINE_MAX)))
+		x += VINE_STRIDE
+	return out
+
+
 func lip_gaps() -> Array[float]:
 	var gaps: Array[float] = []
 	if not lip_breaks_at_traps:
@@ -299,3 +392,55 @@ func _draw_front_wash() -> void:
 			Color(accent_core.r, accent_core.g, accent_core.b, 0.16))
 		draw_rect(Rect2(fx - 16.0, 20.0, 32.0, 5.0),
 			Color(accent_core.r, accent_core.g, accent_core.b, 0.12))
+
+
+## The arena: an arch to walk through, and a room nobody has swept.
+##
+## Drawn last, so the grass sits on top of the lit lip and the arch in
+## front of the masonry. Costs nothing on a floor whose `boss_room_from`
+## is zero, which is the three floors this run did not touch.
+func _draw_overgrowth() -> void:
+	if boss_room_from <= 0.0:
+		return
+
+	# Moss creeping up the far wall, heaviest at the floor. Six bands
+	# rather than a gradient, because everything else in this room is
+	# drawn in bands and a smooth one would be the only soft edge.
+	for i in 6:
+		var t := float(i) / 6.0
+		var h := 10.0 + t * 26.0
+		var tint := MOSS_DEEP.lerp(MOSS, 1.0 - t)
+		tint.a = 0.30 - t * 0.04
+		draw_rect(Rect2(boss_room_from, GROUND_Y - h,
+			ROOM_W - boss_room_from, h), tint)
+
+	# The arch: two jambs and a lintel, cut out of the wall colour so the
+	# opening reads as a hole rather than as a doorframe stuck on.
+	var arch := arch_rect()
+	draw_rect(Rect2(arch.position.x - 7.0, arch.position.y,
+		7.0, arch.size.y), ARCH_STONE)
+	draw_rect(Rect2(arch.end.x, arch.position.y, 7.0, arch.size.y),
+		ARCH_STONE)
+	draw_rect(Rect2(arch.position.x - 7.0, arch.position.y - 7.0,
+		arch.size.x + 14.0, 7.0), ARCH_STONE)
+	# Moss on the lintel, which is the detail that says the arch is old
+	# rather than that the arch is new and the room behind it is not.
+	draw_rect(Rect2(arch.position.x - 7.0, arch.position.y - 7.0,
+		arch.size.x + 14.0, 3.0), MOSS)
+
+	for drop in vine_drops():
+		draw_line(Vector2(drop.x, 0.0), Vector2(drop.x, drop.y),
+			MOSS_DEEP, 2.0)
+		draw_line(Vector2(drop.x, drop.y - 6.0), Vector2(drop.x, drop.y),
+			MOSS, 2.0)
+
+	# Grass through the lip. Three blades a tuft, the outer two leaning
+	# away, which is the cheapest thing that stops a tuft reading as a
+	# tally mark.
+	for tuft in weed_tufts():
+		var base := Vector2(tuft.x, GROUND_Y)
+		draw_line(base, base + Vector2(0.0, -tuft.y), MOSS, 1.0)
+		draw_line(base, base + Vector2(-2.0, -tuft.y * 0.7), MOSS_DEEP, 1.0)
+		draw_line(base, base + Vector2(2.0, -tuft.y * 0.7), MOSS_DEEP, 1.0)
+		draw_line(base + Vector2(0.0, -tuft.y + 1.0),
+			base + Vector2(0.0, -tuft.y), GRASS_TIP, 1.0)

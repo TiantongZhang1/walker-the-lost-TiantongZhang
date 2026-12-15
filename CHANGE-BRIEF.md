@@ -1778,3 +1778,173 @@ something else entirely, and nobody has measured what.
 Floor two's sinking ground (§7.4) and §9's per-floor music are still not
 built. **The paperwork §4 and §7 describe is at zero and due 2026-12-20:
 five days.**
+
+### 9.0.18 — 2026-12-15 · a floor was one room, and the rescue was the first thing you met
+
+**The author's instruction, in full:** *法杖我试过了，没问题，但现在咱们每层
+其实做的都是普通地图部分，打完了一个小怪之后小怪直接变成npc，但其实因该是每
+层一段普通的有若干小怪的地图之后进入boss房打boss，打完boss之后boss变回npc，
+我们先拿第一层做，最后的boss是一个大号史莱姆，boss房间里要有杂草丛生的感觉*
+— the staff is fine; but every floor we have built is only the ordinary-map
+part, and when you beat the one small monster it turns straight into an NPC.
+It should be a stretch of ordinary map with several small monsters, and then
+a boss room where you fight the boss, and *that* is the one who turns back
+into a person. Do floor one first. The boss is a giant slime, and the boss
+room should feel overgrown with weeds.
+
+#### What was actually wrong, and it was not a missing feature
+
+A floor had **one** enemy in it, and that enemy was the predecessor. So the
+first thing the player met on a floor was the person they had come to
+rescue, and every fight in this game was the climactic one. §3's flow chart
+says *boss purified → drops the KEY → player returns*; it does not say the
+boss is the only thing down there, and nothing between run 7 and run 17 ever
+put anything else in the room.
+
+**The sprite was the tell and nobody read it.** §9.0.16 gave four bosses
+four ways of fighting and called it four enemies. It was four *bosses* —
+there was never a non-boss to be different from.
+
+#### `is_boss` decides exactly two things, and that is the whole feature
+
+| | a minion | the boss |
+|---|---|---|
+| at zero health | `fell` — the hurtbox closes and it leaves the room | `_purify()` — the sprite becomes the person, he turns to face you, the music stops |
+| who `run.gd` and `key_drop.gd` watch | nobody | this one |
+
+Everything else is identical, on purpose: **one `Guard`, one behaviour tree,
+one decision tick.** §1 is [decided] that the tree is this assignment's AI
+element, and a separate `Minion` class would have been a second thing to
+prove in order to deliver a smaller monster. A minion is a `Guard` with
+`is_boss = false`, one health, a shorter reach and a slower strike.
+
+`fell` is a **separate signal** from `purified` rather than a flag on it.
+`run.gd` and `key_drop.gd` both listen for a purification, and a boolean
+would have meant two listeners each asking "but was it the real one?" — the
+shape §9.0.16 named as this repository's recurring fault, arrived at from
+the signal side.
+
+#### `bulk` widens the hurtbox and never the body
+
+A giant slime has to be *hit* like a giant slime and **move exactly like
+every guard this project has measured**. `bulk` scales the `Hurtbox` only.
+The `CollisionShape2D` that `move_and_slide` uses stays 10 × 28 — the box
+every number in §9.0.15's jump audit was taken against, and the box floor
+one's ledge spacing was laid out for. A boss whose body box doubled would
+have been a boss who could not fit where the room says he stands.
+
+**`guard.tscn` points the body and the hurtbox at the same `SubResource`.**
+So resizing the hurtbox in place resizes the body with it, which is
+§9.0.16's duplicate-the-shape lesson **one worse**: there it was one shape
+shared by every instance of a scene, here it is one shape shared by two
+nodes of the same instance. `fit_hurtbox_to_bulk()` duplicates first, and
+mutation Q6 — resize in place — fails **four** checks, one of which is the
+body box reading 20 × 28.
+
+#### The fifth dated exception, and the rule it encodes did not change
+
+**`test_floors.gd` section B types out `main.tscn`'s own numbers** and
+asserts the built room reproduces them. §9.0.14 wrote that section as the
+proof that making the floor data changed nothing. Floor one's scene moved
+this run — the guard to x 1400 with an arena behind it, the traps and ledges
+re-laid around an approach, three minions added — so those constants now
+describe a room that no longer exists.
+
+The exception is **the constants, not the rule.** `SHIPPED_GUARD`,
+`SHIPPED_POSTS`, `SHIPPED_TRAPS` and `SHIPPED_LEDGES` hold the new scene's
+values and section B still asserts the same sentence it always did: *floor
+one's spec reproduces the hand-built scene exactly*. Nothing was deleted and
+no assertion was weakened; one row of the texture section was widened,
+because floor one now names a monster texture where before it named none.
+Fifth after 9.0.1, 9.0.7, 9.0.10 and 9.0.13.
+
+#### A9's suite set the layout, not the other way round
+
+The first arena draft put a trap at x 560. **`test_guard_bt.gd` went from
+53 passing checks to four failures**, and it had not been edited: its
+fixture constant is `CLEAR_X = 560.0`, it instantiates `main.tscn`, and
+`FloorBuild._ready()` applies floor one to it. A trap's `DetectArea` is 66
+px wide, so the fixture's "clear" ground had a trap under it and the guard
+was patrolling an armed plate.
+
+**The floor moved.** Traps went to 180 / 980 / 1740, ledges to 440 / 880 /
+1620, minions to 300 / 720 / 1100, and the band x 500 .. 640 is empty.
+`git diff --stat godot/tests/test_guard_bt.gd` prints nothing and the suite
+is back to **53 checks, 0 failures**. A9's deliverable is not something this
+run gets to renegotiate, and a test suite that constrains a level layout is
+the suite doing its job.
+
+#### No room was widened
+
+The arena is carved out of the 1920 px the room has always been: approach
+0 .. 1180, the arch at 1200, the fight 1260 .. 1920. **No collision shape,
+no camera limit and no wall moved.** `boss_room_from` is one float on the
+spec, and the three floors that leave it at 0 get no arch, no weeds and no
+vines — asserted, because mutation Q12 (a one-room floor still gets an arch)
+is exactly the shape of change that would make the other three floors wrong
+without anybody opening them.
+
+#### Twelve mutations, six survivors, and what each survivor proved
+
+Six were caught on the first pass (Q1 a guard defaults to being a minion, 8
+checks; Q3 everything that dies turns into a person, 5; Q6 the hurtbox
+resized in place, 4; Q9 the arena rearranges itself between attempts, 1;
+Q10 floor two keeps floor one's minions, 1; Q12 a one-room floor still gets
+an arch, 1). The six that lived are the useful half:
+
+| Survivor | Why it lived | What it cost |
+|---|---|---|
+| **Q2** the builder never demotes a minion | `main.tscn` hand-builds every override, so the builder's own assignment is never exercised on the shipped floor | section I applies a `duplicate(true)` spec asking for **five** minions and `boss_bulk = 3.0` |
+| **Q7** the boss is never bulked | the same reason | the same section — both now fail it |
+| **Q8** weeds grow over the whole floor | the tuft walk clamps into the room, so western tufts landed on exactly `boss_room_from` and the check used `<` | `<=`, plus a ceiling on how many tufts an arena's worth can be (47 strays, 74 tufts) |
+| **Q4** `run.gd` takes the first `Guard` it finds | **the fixture was built in the wrong order.** Both finders walk a `pop_back` stack, so the LAST child is reached first, and section H had added the minion first — which made "the first Guard found" the boss by accident | boss added first, minion second |
+| **Q5** `key_drop.gd` takes the first `Guard` | the same stack, the same fixture | the same swap |
+| **Q11** the vines share the grass's seed | **the check was not testing what it claimed** | the claim was deleted |
+
+**Q4 and Q5 are the instructive pair.** A fixture that happens to put the
+right node where the code looks is a fixture that cannot see the bug, and
+the order of two `add_child` calls was the entire difference between a check
+that catches a wrong-guard bug and one that photographs it passing.
+
+**Q11 is recorded as knowingly unkilled.** There was a check asserting the
+vines "do not line up with the grass". The two walks have different strides
+and different starts, so their x values almost never coincide *whatever*
+seed either uses — running both off one seed passed it. The offset seed is a
+drawing nicety with no consequence a headless suite can see, and the honest
+response was to delete an assertion that was not testing its own sentence
+rather than to contrive one that would. In its place: *the vines are the
+same vines on the second build*, which is a claim the test can actually
+make. §9.0.8 and §9.0.10 each recorded a survivor rather than defeating it;
+this is the third, and the first where the fault was in the check's wording.
+
+#### What floor one has that the other three do not
+
+Minions, an arena, an arch and weeds. **Floors two, three and four are
+untouched** — `minions: []` and `boss_room_from: 0` — because the author
+said *先拿第一层做*, and because §9.0.15 is the record of what shipping
+three unplayed floors costs. Applying this structure to the other three is
+named here as the next thing rather than half-done.
+
+#### It was looked at, which §9.0.10 made a rule
+
+`capture_boss_room.gd` writes two frames of floor one -- the approach at
+x 700 and the arena at x 1520 -- and they were looked at before this was
+called done. **The first pair was wrong and the suite could not have said
+so.** `capture_floors.gd` holds the camera 24 frames because its four
+vantages are all within a screen of the spawn; the arena is 1324 px away,
+the smoothed follow had covered 924 of them at frame 24, and the "arena"
+frame was a picture of the approach with the arch at the edge of it. 120
+frames fixed it. A capture rig aimed by moving the player inherits the
+camera's smoothing, and that is now in the script's own comment.
+
+#### Still not played
+
+The slime has been killed in a test. **Whether a giant slime reads as a
+boss, whether three minions on the approach is too many or too few, and
+whether the arena feels like a different room** are the author's verdict in
+`TUNING.md`, in their own words. `test_boss_room.gd` is **86 checks, 0
+failures at 30, 60 and 144**; `test_floors.gd` is 131; `test_guard_bt.gd` is
+53 and unedited.
+
+**The paperwork §4 and §7 describe is at zero and due 2026-12-20: five
+days.**

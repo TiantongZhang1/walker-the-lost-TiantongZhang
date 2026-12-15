@@ -30,18 +30,25 @@ const SPECS: Array[String] = [
 ]
 const TEST_SAVE := "user://test_floors_save.json"
 
-## `main.tscn` as it stood at run 13, typed out. If a line here has to
-## change, floor one changed, and that is the thing this suite exists to
-## notice.
+## `main.tscn` as it stands, typed out. If a line here has to change,
+## floor one changed, and that is the thing this suite exists to notice.
+##
+## **A10 run 15 changed them, deliberately, and it is the fifth dated
+## exception** -- `CHANGE-BRIEF.md` §9.0.18. Floor one was one room with
+## one monster in it; it is now an approach with three small ones and an
+## arena east of an arch. What this section ASSERTS is unchanged -- that
+## floor one's spec reproduces the hand-built scene exactly -- and the
+## proof that the rule still bites is that every one of these lines was
+## watched going red before it was retyped.
 const SHIPPED_PLAYER := Vector2(96, 150)
 const SHIPPED_GUARD := Vector2(1400, 150)
 const SHIPPED_CHEST := Vector2(1120, 192)
 const SHIPPED_DOOR := Vector2(1860, 178)
 const SHIPPED_TRAPS: Array[Vector2] = [
-	Vector2(208, 200), Vector2(880, 200), Vector2(1420, 200)]
+	Vector2(180, 200), Vector2(980, 200), Vector2(1740, 200)]
 ## x, y, width; the height was always 24.
 const SHIPPED_LEDGES: Array[Vector3] = [
-	Vector3(712, 188, 72), Vector3(1024, 176, 88), Vector3(1216, 188, 72)]
+	Vector3(440, 188, 72), Vector3(880, 176, 88), Vector3(1620, 188, 72)]
 const SHIPPED_GUARD_HEALTH := 3
 const SHIPPED_POSTS := Vector2(1340, 1500)
 
@@ -334,12 +341,17 @@ func _section_bosses() -> void:
 	_check("and floor four's is the hardest", healths[3] > healths[0],
 		str(healths))
 	_note("§7.4: 'Floor 4 ... puts the difficulty entirely into the fight'")
-	_check("floors two to four each name their own monster texture",
-		monsters.size() == 3, "%d" % monsters.size())
-	_check("and their own human texture", humans.size() == 3,
-		"%d" % humans.size())
-	_check("floor one names neither, so it keeps guard.tscn's own",
-		_spec(0).monster_texture == null and _spec(0).human_texture == null)
+	# A10 run 15: floor one names a monster now -- the slime -- so all
+	# four do. It still names no HUMAN, because the man it turns back
+	# into is `guard.gd`'s own `HUMAN_TEXTURE`, which is OREN.
+	_check("all four floors name their own monster texture",
+		monsters.size() == 4, "%d" % monsters.size())
+	_check("and floors two to four their own human texture",
+		humans.size() == 3, "%d" % humans.size())
+	_check("floor one names no human, so it keeps guard.tscn's own",
+		_spec(0).human_texture == null)
+	_check("and the four monsters are four different pictures",
+		monsters.size() == 4, ", ".join(PackedStringArray(monsters.keys())))
 
 	var room := await _open()
 	var build: FloorBuild = room.get_node(^"FloorBuild")
@@ -606,6 +618,25 @@ func _section_walk_it() -> void:
 		await process_frame
 		for trap in room.get_node(^"Traps").get_children():
 			(trap as Node2D).position = Vector2(-2000.0, 200.0)
+		# A10 run 15: and the minions, for the traps' own reason. This
+		# section asks ONE question -- can the player get past the
+		# LEDGES -- and a fixture that walks into a monster is answering
+		# a different one. They are freed rather than parked, because a
+		# parked monster still patrols and would walk back.
+		# The boss goes with them, for the same reason and with the same
+		# force: floor one's third ledge now stands in the arena, so this
+		# walk crosses the arch, and a fixture that walks into a boss is
+		# answering a question this section is not asking.
+		var boss := room.get_node_or_null(^"Guard")
+		if boss != null:
+			room.remove_child(boss)
+			boss.queue_free()
+		var crowd := room.get_node_or_null(^"Minions")
+		if crowd != null:
+			for one in crowd.get_children():
+				crowd.remove_child(one)
+				one.queue_free()
+		await process_frame
 
 		var spec := _spec(i)
 		var west := 1e9

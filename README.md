@@ -216,8 +216,20 @@ NEW GAME when the save is untouched.
 **CONTINUE opens the Shrine** —
 `res://features/shrine/shrine.tscn`, the hall with three people and four
 reserved places — and **E** on the stair descends to `res://game/main.tscn`,
-the three-trap room. Clearing the floor sends you back to the hall with one
-more person standing in it, which is the whole of what the game is about.
+the floor itself. Clearing it sends you back to the hall with one more
+person standing in it, which is the whole of what the game is about.
+
+**A floor is an approach and then an arena.** You come in at the west end
+to spikes, ledges and three small slimes that are only in the way; a chest
+sits at the far end of it. Then there is a mossy arch, and past the arch a
+room nobody has swept in a long time — grass through the floor, vines down
+from the dark, and the thing the floor is actually about standing in it.
+**Only the boss is a person.** Floor one's is a giant slime, and what it
+turns back into is Oren, the guard who went down first. The small ones
+turn back into nothing, because they were never anybody.
+
+Floors two to four are still one room with their boss in it; the approach
+and the arena are floor one's so far.
 
 **Everybody in the hall talks.** Stand next to the goddess, the blacksmith,
 the merchant or anybody you have brought home and press **E**.

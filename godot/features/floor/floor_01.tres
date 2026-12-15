@@ -1,6 +1,8 @@
-[gd_resource type="Resource" script_class="FloorSpec" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="FloorSpec" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://features/floor/floor_spec.gd" id="1_spec"]
+[ext_resource type="Texture2D" path="res://assets/sprites/slime_boss.png" id="2_boss"]
+[ext_resource type="Texture2D" path="res://assets/sprites/slime_minion.png" id="3_minion"]
 
 [resource]
 script = ExtResource("1_spec")
@@ -17,15 +19,18 @@ lit_lip = Color(0.784314, 0.603922, 0.352941, 1)
 floor_tint = Color(1, 1, 1, 1)
 mote_tint = Color(1, 1, 1, 1)
 light_from = 0
-lip_breaks_at_traps = true
+lip_breaks_at_traps = Array[float]([180.0, 980.0, 1740.0])
 player_x = 96.0
 guard_x = 1400.0
 chest_x = 1120.0
 door_x = 1860.0
-ledges = Array[Vector3]([Vector3(712, 188, 72), Vector3(1024, 176, 88), Vector3(1216, 188, 72)])
-traps = Array[float]([208.0, 880.0, 1420.0])
+ledges = Array[Vector3]([Vector3(440, 188, 72), Vector3(880, 176, 88), Vector3(1620, 188, 72)])
+traps = Array[float]([180.0, 980.0, 1740.0])
+minions = Array[float]([300.0, 720.0, 1100.0])
+boss_room_from = 1200.0
 torch_x = Array[float]([64.0, 320.0, 576.0, 832.0, 1088.0, 1344.0, 1600.0, 1856.0])
 alcove_x = Array[float]([160.0, 480.0])
+boss_bulk = 2.0
 guard_health = 3
 post_west = 1340.0
 post_east = 1500.0
@@ -34,4 +39,6 @@ guard_sight_px = 72.0
 guard_strike_px = 16.0
 guard_strike_cooldown = 0.8
 guard_dwell_seconds = 0.6
+monster_texture = ExtResource("2_boss")
 key_tint = Color(1, 1, 1, 1)
+minion_texture = ExtResource("3_minion")

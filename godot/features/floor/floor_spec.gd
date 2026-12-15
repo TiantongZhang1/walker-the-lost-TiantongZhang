@@ -86,6 +86,21 @@ enum Light { ABOVE, BELOW, RAKING, FRONT }
 ]
 ## One trap per entry: the x. They stand on the floor surface, always.
 @export var traps: Array[float] = [208.0, 880.0, 1420.0]
+## One small monster per entry: the x it patrols around. A10 run 15.
+##
+## [b]One number each, and the posts are derived from it[/b]
+## ([constant MINION_PATROL_HALF]), for the reason §9.0.16 gave about the
+## sight band: a second number a floor could set is a second number two
+## floors could disagree about. A minion is a thing in the way, not a
+## character with a beat.
+@export var minions: Array[float] = []
+## Where the boss room begins. The approach is west of it, the arena east,
+## and `room_backdrop.gd` draws the arch and the overgrowth from here.
+##
+## [b]Zero means this floor has no separate arena[/b] -- one room, the way
+## floors two to four still are. The absence is data, not a branch
+## somebody forgot, which is the same shape `torch_x` already uses.
+@export var boss_room_from: float = 0.0
 ## Where the wall torches go, when the light comes from above. Empty on
 ## every other floor, which is how `room_backdrop.gd` knows not to draw
 ## any: the absence is data, not a branch somebody forgot.
@@ -95,6 +110,11 @@ enum Light { ABOVE, BELOW, RAKING, FRONT }
 @export var alcove_x: Array[float] = [160.0, 480.0]
 
 @export_group("The boss")
+## How wide the monster's surface is against floor one's guard. See
+## `guard.gd`'s `fit_hurtbox_to_bulk` -- it is the hurtbox and never the
+## body box, so a bigger boss does not re-ask whether the floor is
+## crossable.
+@export var boss_bulk: float = 1.0
 ## §7.4's challenge curve, [proposal]: "Floor 1 teaches the roll. Floor 2
 ## punishes standing still. Floor 3 punishes bad positioning. Floor 4 ...
 ## puts the difficulty entirely into the fight."
@@ -159,6 +179,25 @@ enum Light { ABOVE, BELOW, RAKING, FRONT }
 @export var key_tint: Color = Color.WHITE
 
 
+@export_group("The minions")
+## [b]They are the boss's class and the boss's tree.[/b] §1 is [decided]
+## that the behaviour tree is this assignment's AI element; five trees
+## would be five things to prove instead of one, and §9.0.16 already
+## established that what makes two monsters different is how they USE it.
+##
+## What makes a minion a minion is `is_boss = false`, which is one flag in
+## `guard.gd` and decides exactly two things: nothing is purified and
+## nothing is dropped.
+@export var minion_health: int = 1
+@export var minion_speed: float = 44.0
+@export var minion_sight_px: float = 56.0
+@export var minion_strike_px: float = 13.0
+@export var minion_strike_cooldown: float = 1.1
+@export var minion_dwell_seconds: float = 0.9
+@export var minion_bulk: float = 0.8
+@export var minion_texture: Texture2D = null
+
+
 ## The ledges as rectangles, so that a test and the builder agree about
 ## what `Vector3(x, y, w)` meant. Geometry out of the place that uses it,
 ## which is the same rule `health_pips.gd` and `guard_debug.gd` follow.
@@ -168,6 +207,10 @@ func ledge_rect(i: int) -> Rect2:
 
 
 const LEDGE_H := 24.0
+## How far either side of its x a minion walks. 48 px is half the
+## player's per-second speed, so a minion crosses its beat in about a
+## second and a player who stops moving sees it turn.
+const MINION_PATROL_HALF := 48.0
 
 ## ------------------------------------------------------- is it playable
 ##
@@ -292,5 +335,32 @@ func tight_ledges() -> PackedInt32Array:
 	for i in ledges.size():
 		var up := FLOOR_SURFACE_Y - _top(i)
 		if up > COMFORTABLE_STEP_UP and up <= MAX_STEP_UP:
+			out.append(i)
+	return out
+
+
+## The two ends of minion [param i]'s beat, derived rather than named.
+func minion_posts(i: int) -> Vector2:
+	if i < 0 or i >= minions.size():
+		return Vector2.ZERO
+	return Vector2(minions[i] - MINION_PATROL_HALF,
+		minions[i] + MINION_PATROL_HALF)
+
+
+## True when this floor is divided into an approach and an arena.
+func has_boss_room() -> bool:
+	return boss_room_from > 0.0
+
+
+## Every minion stands west of the arch and the boss stands east of it.
+## Returns the indices that do not, which is a report `test_boss_room.gd`
+## turns into a verdict -- the same split §9.0.15 drew between
+## `tight_ledges()` and `blocking_ledges()`.
+func minions_in_the_arena() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	if not has_boss_room():
+		return out
+	for i in minions.size():
+		if minions[i] + MINION_PATROL_HALF >= boss_room_from:
 			out.append(i)
 	return out

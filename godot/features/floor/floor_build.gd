@@ -41,10 +41,15 @@ const SPECS: Array[String] = [
 	"res://features/floor/floor_04.tres",
 ]
 const TRAP_SCENE: PackedScene = preload("res://features/traps/spike_trap.tscn")
+const GUARD_SCENE: PackedScene = preload("res://features/enemy/guard.tscn")
 const FLOOR_TILE: Texture2D = preload("res://assets/sprites/floor_tile.png")
 ## The trap sprite stands on the floor surface. One number, from the scene
 ## `main.tscn` shipped with.
 const TRAP_Y := 200.0
+## Where a monster is dropped in from. The same y `main.tscn` gives its
+## boss: they fall the last 36 px onto the floor on the first frame, which
+## is what every figure in this room does.
+const MINION_Y := 150.0
 ## The first three keep the names the scene gave them, because four scripts
 ## outside this feature look them up by those names.
 const LEDGE_NAMES: Array[String] = ["LedgeA", "LedgeB", "LedgeC"]
@@ -120,6 +125,9 @@ func _paint(room: Node) -> void:
 		back.torch_x = spec.torch_x.duplicate()
 		back.alcove_x = spec.alcove_x.duplicate()
 		back.lip_breaks_at_traps = spec.lip_breaks_at_traps
+		# A10 run 15: where the arch stands and the weeds begin. Zero is
+		# "this floor is one room", which is still floors two to four.
+		back.boss_room_from = spec.boss_room_from
 		# The lip is drawn from the traps' positions, so the redraw has to
 		# happen after they have moved. `_lay_out` asks for it again.
 		(back as CanvasItem).queue_redraw()
@@ -145,6 +153,9 @@ func _lay_out(room: Node) -> void:
 	var traps := room.get_node_or_null(^"Traps")
 	if traps != null:
 		_build_traps(traps)
+	var minions := room.get_node_or_null(^"Minions")
+	if minions != null:
+		_build_minions(minions)
 
 	var back := room.get_node_or_null(^"Backdrop") as CanvasItem
 	if back != null:
@@ -217,6 +228,62 @@ func _build_traps(traps: Node) -> void:
 		spare.position = Vector2(-400.0 - float(i) * 64.0, TRAP_Y)
 
 
+## **Rebuilt like the ledges, not parked like the traps.** Three capture
+## and cost scripts look up `SpikeTrap1..3` by name, which is why a spare
+## trap is moved off the west edge rather than freed; nothing outside this
+## feature knows a minion's name. And a parked minion is not inert the way
+## a parked trap is -- it would go on patrolling somewhere nobody can see
+## it, which is a live enemy in the physics budget and in every
+## `is Guard` walk in the project.
+func _build_minions(host: Node) -> void:
+	var have := host.get_child_count()
+	for i in spec.minions.size():
+		var one: Guard
+		if i < have:
+			one = host.get_child(i) as Guard
+		else:
+			one = GUARD_SCENE.instantiate() as Guard
+			one.name = "Minion%d" % (i + 1)
+			host.add_child(one)
+		_dress_a_minion(one, i)
+	for i in range(host.get_child_count() - 1, spec.minions.size() - 1, -1):
+		var spare := host.get_child(i)
+		host.remove_child(spare)
+		spare.queue_free()
+
+
+## One number in the spec becomes a whole small monster.
+##
+## [b]`is_boss` is written here and not left to the scene[/b], because a
+## minion instanced on floor two has never seen `main.tscn` and would
+## otherwise arrive carrying `guard.tscn`'s default, which is `true`. A
+## monster that thinks it is the boss drops a key and ends the floor.
+func _dress_a_minion(one: Guard, i: int) -> void:
+	one.position = Vector2(spec.minions[i], MINION_Y)
+	one.is_boss = false
+	one.max_health = spec.minion_health
+	one.health = spec.minion_health
+	var posts := spec.minion_posts(i)
+	one.post_west = posts.x
+	one.post_east = posts.y
+	one.move_speed = spec.minion_speed
+	one.sight_px = spec.minion_sight_px
+	one.strike_px = spec.minion_strike_px
+	one.strike_cooldown = spec.minion_strike_cooldown
+	one.dwell_seconds = spec.minion_dwell_seconds
+	one.bulk = spec.minion_bulk
+	# A seed each, or three monsters standing in a row jitter their dwell
+	# identically and read as one animation played three times.
+	one.rng_seed = 20261215 + i * 101
+	one.fit_attack_to_reach()
+	one.fit_hurtbox_to_bulk()
+	if spec.minion_texture != null:
+		one.monster_texture = spec.minion_texture
+		var art := one.get_node_or_null(^"Sprite2D") as Sprite2D
+		if art != null:
+			art.texture = spec.minion_texture
+
+
 ## --------------------------------------------------------------- boss
 func _dress_the_boss(room: Node) -> void:
 	var guard := room.get_node_or_null(^"Guard") as Guard
@@ -235,6 +302,8 @@ func _dress_the_boss(room: Node) -> void:
 		guard.strike_cooldown = spec.guard_strike_cooldown
 		guard.dwell_seconds = spec.guard_dwell_seconds
 		guard.fit_attack_to_reach()
+		guard.bulk = spec.boss_bulk
+		guard.fit_hurtbox_to_bulk()
 		if spec.monster_texture != null:
 			guard.monster_texture = spec.monster_texture
 			var art := guard.get_node_or_null(^"Sprite2D") as Sprite2D

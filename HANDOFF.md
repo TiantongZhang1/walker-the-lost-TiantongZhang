@@ -5,6 +5,97 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 15 — the approach and the arena · 2026-12-15
+
+*每层一段普通的有若干小怪的地图之后进入boss房打boss，打完boss之后boss变回
+npc，我们先拿第一层做，最后的boss是一个大号史莱姆，boss房间里要有杂草丛生
+的感觉.*
+
+**Floor one is now two places.** The approach — x 0 .. 1180, three
+minions, three traps, three ledges, the chest — and the arena behind an
+overgrown arch at x 1200, where a giant slime patrols between posts 1340
+and 1500. **No room was widened**; the arena is carved out of the 1920 px
+the room has always had, and no collision shape or camera limit moved.
+
+| | |
+|---|---|
+| what a minion is | a `Guard` with `is_boss = false` — one tree, one tick, one class |
+| what `is_boss` decides | **exactly two things**: `fell` vs `_purify()` at zero health, and whether `run.gd` / `key_drop.gd` watch you |
+| what `bulk` scales | the **`Hurtbox` only**. The body box stays 10 × 28, which is what §9.0.15's jump audit was measured against |
+| the trap it hides | `guard.tscn` points the body AND the hurtbox at **one `SubResource`** — duplicate before resizing or the body doubles too |
+| the arch | **visual only**. The boss's patrol posts confine it; nothing collides |
+| floors 2–4 | untouched — `minions: []`, `boss_room_from: 0` |
+
+**Files.** `tools/make_slime_sprites.py` (new, writes `slime_boss.png`
+32 × 28 and `slime_minion.png` 16 × 28, asserts `guard.png`'s SHA-256 is
+unchanged); `guard.gd` (`signal fell`, `is_boss`, `bulk`,
+`fit_hurtbox_to_bulk()`); `run.gd` and `key_drop.gd` (both now ask
+`is_boss`); `floor_spec.gd` (`minions`, `boss_room_from`, `boss_bulk`, the
+minion export group, `minion_posts()`, `has_boss_room()`,
+`minions_in_the_arena()`); `floor_build.gd` (`_build_minions()`,
+`_dress_a_minion()`); `floor_01.tres`; `main.tscn` (a `Minions` node with
+three instances); `room_backdrop.gd` (`arch_rect()`, `weed_tufts()`,
+`vine_drops()` — the **fifth** geometry extraction out of a `_draw`).
+
+### Rerun these
+
+```bash
+./scripts/run-test.sh test_boss_room.gd 60      # 86 checks — also 30 and 144
+./scripts/run-test.sh test_floors.gd 60         # 131 checks — also 30 and 144
+./scripts/run-test.sh test_guard_bt.gd 60       # 53 checks, and the file must stay unedited
+./scripts/run-test.sh test_floor_exit.gd 60     # 48 checks — the key still comes from the boss
+./scripts/run-test.sh test_run_loop.gd 60
+```
+
+**`test_guard_bt.gd` is the one to watch.** It instantiates `main.tscn`,
+`FloorBuild._ready()` applies floor one to it, and its fixture constant is
+`CLEAR_X = 560.0`. The first arena draft put a trap at 560 and that suite
+went 53 → four failures without being touched. **The layout moved, not the
+suite** — the band x 500 .. 640 is deliberately empty and anything added
+to floor one must keep it that way. `git diff --stat
+godot/tests/test_guard_bt.gd` must print nothing.
+
+### Look at it, do not only run it
+
+```bash
+godot --path godot --script res://tests/capture_boss_room.gd --quit-after 1200
+```
+
+`out/boss-room-approach.png` and `out/boss-room-arena.png`. **It holds the
+camera 120 frames, not `capture_floors.gd`'s 24** -- the arena is 1324 px
+from the spawn and the smoothed follow had covered 924 of them at 24, so
+the first arena frame was a picture of the approach with the arch at the
+edge of it. The vantage is 1520 rather than the boss's own 1400 for the
+same kind of reason: the camera is aimed by standing the player somewhere,
+and standing them on the boss hides the boss.
+
+### The fifth dated exception
+
+`test_floors.gd`'s `SHIPPED_*` constants hold floor one's new scene
+values. The rule they encode — *floor one's spec reproduces the hand-built
+scene exactly* — is unchanged and still asserted; only the numbers moved.
+`CHANGE-BRIEF.md` §9.0.18 has the reasoning.
+
+### Mutations
+
+Twelve. **Eleven caught**, Q11 (the vines sharing the grass's seed)
+knowingly unkilled — the check that claimed to catch it was not testing
+its own sentence, and it was deleted rather than contrived. Q4 and Q5
+survived the first pass because section H's fixture added the minion
+before the boss, and **both finders walk a `pop_back` stack, so the LAST
+child is reached first**. If you add a Guard to a hand-built test world,
+the order of your `add_child` calls is load-bearing.
+
+### Not played
+
+Whether a giant slime reads as a boss, whether three minions is the right
+number, and whether the arena feels like a different room are the author's
+verdict in `TUNING.md`. **Floors two, three and four still have no arena**,
+and floor two's sinking ground (§7.4) and §9's per-floor music are still
+not built.
+
+---
+
 ## Run 14c — the blacksmith has something to hand over · 2026-12-15
 
 *1. 把跳跃键改到空格上去 2. 让玩家可以在铁匠处更换武器，可更换武器为现在的
