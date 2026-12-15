@@ -2254,3 +2254,88 @@ a `walker-ninja` file that has never existed in this repository, and it has
 failed that way since before this assignment.
 
 **The paperwork §4 and §7 describe is at zero and due 2026-12-20: five days.**
+
+### 9.0.20 — 2026-12-15 · the author played floor two, and found two things 138 checks had no opinion about
+
+**The author's instruction, in full:** *第二层俩小问题，第一个是有一个台阶把
+地刺挡住了，第二个是boss房里不应该出现台阶* — two small problems with floor
+two: one, a step is covering the spikes; two, there should be no steps inside
+the boss room.
+
+**Both were true and `test_floors.gd` was 131 checks green.** That is the fifth
+time in this assignment that a fault was found by playing and not by the suite
+— §9.0.2's mirrored hitbox, §9.0.10's two window-only bugs, §9.0.12's missing
+introduction, §9.0.15's uncrossable floors, and now this. §9.0.15 wrote the
+sentence this one is another instance of: *a suite that asks what a room IS
+will pass on a room nobody can walk through.* Here it passed on a room with a
+hazard nobody can reach.
+
+#### The first is a rule this file already had, asked on behalf of the trap
+
+The ledge was `(430, 180, 64)` — x 398 .. 462, underside **8 px** above the
+floor — and the trap was at 420. `blocking_ledges()` has asked since §9.0.15
+whether a ledge's underside clears `CLEAR_Y`, which is the player's head plus
+six pixels of daylight. **A ledge that does not clear it has sealed the floor
+beneath it**, and the player was the only thing that question had ever been
+asked on behalf of.
+
+`buried_traps()` asks it on behalf of the trap, and it is derived from
+`CLEAR_Y` rather than from a new number. That is why **the three floors nobody
+is editing pass it unchanged**, including the two cases that look like the bug
+and are not:
+
+| | | |
+|---|---|---|
+| floor 2, ledge at y 180 over trap 420 | underside 192, **8 px** of air | sealed — the bug |
+| floor 2, shelf at y 148 over trap 680 | underside 160, **40 px** | a tunnel. The spikes are visible and can be stood on |
+| floor 3, shelf at y 104 over trap 560 | underside 116, **84 px** | the same, and it has shipped that way since run 14 |
+
+So the rule is not *no trap near a ledge*. It is *no trap in a space the player
+cannot enter*, and the test asserts both halves: a synthetic floor with the
+author's own geometry fails it, and floor two's own shelf passes it.
+
+**`TRAP_HALF_W` is 8 because `spike_trap.tscn`'s `HurtArea` is 16 wide** — not
+the 66 px `DetectArea`, for `spike_trap.gd`'s own stated reason that *"being
+seen is not the same as being hit"*. One number with two consumers is §9.0.16's
+recurring fault, so section I loads the scene and asserts the two agree instead
+of a comment claiming they do.
+
+**The fix moved the trap, not the ledge.** 420 → 480, into the 36 px gap
+between the second and third steps, where the spikes are something you drop
+onto between jumps. One minion moved with it: 560 sat inside the third ledge's
+own rectangle and would have spawned in the stone.
+
+#### The second is a design rule, and it is reported rather than enforced
+
+The ledge at `(1300, 176, 80)` stood between the arch at 1220 and the boss's
+west post at 1360 — in the arena, which §9.0.18 made a room of its own. It is
+gone, and floor two's arena is flat from the arch to the door.
+
+**`ledges_in_the_arena()` prints and fails nothing, and that is deliberate.**
+The author's second sentence is a rule, not a bug report, and **floor one has
+one too** — at x 1620, between the boss's east post and the door, shipped in
+§9.0.18 and played since. Removing it is a one-line change to a floor the
+author has approved, plus a seventh dated exception for `test_floors.gd`'s
+`SHIPPED_LEDGES`; that is their call and not an agent's. Until they make it, a
+hard assertion here would be a rule with an exception written into it.
+§9.0.15's `tight_ledges()` is the precedent and the same sentence applies:
+**print the number, decide the threshold after somebody has looked at it.**
+Section I prints `floor 1 has 1 ledge(s) INSIDE ITS ARENA: [2]` on every run,
+so it cannot be forgotten.
+
+#### What it cost
+
+`test_floors.gd` **131 → 138 checks, 0 failures at 30, 60 and 144**, and the
+new rule was watched failing on the author's actual floor before it was
+believed: `FAIL floor 2: NO LEDGE IS STANDING ON A TRAP [buried: [1]]`. Nothing
+else moved — `test_boss_room.gd` 134, `test_volley.gd` 42, `test_guard_bt.gd`
+53 and unedited.
+
+**The four frames were taken again and looked at**, which is how the arena was
+confirmed empty rather than asserted empty.
+
+**Full sweep 3215 assertions across 29 suites, 0 failures** — 1557 at 60 and
+1658 more at 30 and 144. `check_claude_refs.py` 64 assertions, 0 problems,
+`CLAUDE.md` at 119 lines. `godot/shaders/`, `scripts/run-test.sh`,
+`test_guard_bt.gd` and `test_health_pips.gd` all print nothing under
+`git diff --stat`.

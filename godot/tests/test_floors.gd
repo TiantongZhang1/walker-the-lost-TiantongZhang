@@ -566,6 +566,19 @@ func _section_can_you_cross_it() -> void:
 		if not tight.is_empty():
 			_note("floor %d has %d ledge(s) in the 32..36 band: %s"
 				% [i + 1, tight.size(), str(tight)])
+		# **The author found this one by playing floor two.** A ledge whose
+		# underside does not clear the player's head has sealed the floor
+		# beneath it, and a trap in there is a hazard nothing can reach and
+		# nobody can see. It is the same measurement `blocking_ledges()`
+		# makes, asked on behalf of the trap instead of the player.
+		var buried := spec.buried_traps()
+		_check("floor %d: NO LEDGE IS STANDING ON A TRAP" % (i + 1),
+			buried.is_empty(), "buried: %s" % str(buried))
+		var indoors := spec.ledges_in_the_arena()
+		if not indoors.is_empty():
+			_note("floor %d has %d ledge(s) INSIDE ITS ARENA: %s -- "
+				% [i + 1, indoors.size(), str(indoors)]
+				+ "reported, not failed; §9.0.20 says whose call that is")
 
 	# **The check must be able to fail.** A rule that passes on every input
 	# is a rule that is not being applied, and this one would have passed
@@ -592,6 +605,34 @@ func _section_can_you_cross_it() -> void:
 		"blocking %s, unreachable %s"
 			% [str(island.blocking_ledges()), str(island.unreachable_ledges())])
 	_note("floor four's three platforms were exactly this before this run")
+
+	# **And the trap rule must be able to fail too**, which is floor two
+	# as run 16 shipped it: the ledge at 430 spanned 398 .. 462 with its
+	# underside 8 px off the floor, and the trap was at 420.
+	var sealed: FloorSpec = _spec(0).duplicate()
+	sealed.ledges = [Vector3(430, 180, 64)] as Array[Vector3]
+	sealed.traps = [420.0] as Array[float]
+	_check("and the trap rule catches a step standing on the spikes",
+		sealed.buried_traps().size() == 1, str(sealed.buried_traps()))
+	# The other half, and the half that keeps it from being a ban on
+	# traps near ledges: floor two's own shelf at y 148 has 40 px of air
+	# under it and a trap at 680, which is a tunnel.
+	var tunnel: FloorSpec = _spec(0).duplicate()
+	tunnel.ledges = [Vector3(690, 148, 160)] as Array[Vector3]
+	tunnel.traps = [680.0] as Array[float]
+	_check("and passes one you can walk under to get at",
+		tunnel.buried_traps().is_empty(), str(tunnel.buried_traps()))
+	# One number, two consumers -- §9.0.16's recurring fault. `TRAP_HALF_W`
+	# is the HurtArea's own half-width and this is where they are made to
+	# agree, rather than in a comment that says they do.
+	var plate: Node = load("res://features/traps/spike_trap.tscn").instantiate()
+	var hurt: CollisionShape2D = plate.get_node(^"HurtArea/CollisionShape2D")
+	var hurt_w: float = (hurt.shape as RectangleShape2D).size.x
+	_check("and TRAP_HALF_W is spike_trap.tscn's own HurtArea, not a guess",
+		is_equal_approx(FloorSpec.TRAP_HALF_W, hurt_w * 0.5),
+		"spec %.1f, scene %.1f of %.0f px"
+			% [FloorSpec.TRAP_HALF_W, hurt_w * 0.5, hurt_w])
+	plate.free()
 
 	var chain: FloorSpec = _spec(0).duplicate()
 	chain.ledges = [Vector3(400, 188, 64), Vector3(490, 180, 64)] as Array[Vector3]

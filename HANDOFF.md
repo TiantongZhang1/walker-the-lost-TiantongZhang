@@ -5,6 +5,38 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 16a — what the author found by playing floor two · 2026-12-15
+
+*第二层俩小问题，第一个是有一个台阶把地刺挡住了，第二个是boss房里不应该出现
+台阶.*
+
+Both true, both invisible to 131 passing checks. §9.0.20.
+
+| | |
+|---|---|
+| a step on the spikes | `FloorSpec.buried_traps()` — **derived from `CLEAR_Y`**, which `blocking_ledges()` has used since §9.0.15. A ledge that does not clear the player's head has sealed the floor under it; a trap in there cannot be reached or seen |
+| what it is NOT | a ban on traps near ledges. Floor two's shelf at y 148 has 40 px of air and a trap at 680; floor three's has 84. Both pass, both shipped that way |
+| the fix | floor two's trap 420 → **480**, into the gap between the second and third steps. Minion 560 → 580 (it sat inside the third ledge's own rect) |
+| a step in the arena | floor two's `(1300, 176, 80)` is **gone**. Its arena is flat from the arch to the door |
+| `ledges_in_the_arena()` | **prints, fails nothing.** Floor one has one at x 1620 and the author has played it — removing it is their call plus a seventh dated exception. Section I prints it every run |
+| `TRAP_HALF_W` 8 | `spike_trap.tscn`'s `HurtArea` is 16 wide, NOT the 66 px `DetectArea`. Section I loads the scene and asserts they agree |
+
+```bash
+./scripts/run-test.sh test_floors.gd 60         # 138 checks — also 30 and 144
+```
+
+Watched failing on the author's own floor first:
+`FAIL floor 2: NO LEDGE IS STANDING ON A TRAP [buried: [1]]`.
+
+**This is the fifth fault in this assignment found by playing rather than by
+the suite** — §9.0.2, §9.0.10, §9.0.12, §9.0.15, and this. Every one of them
+cost a rule the suite did not have.
+
+**Where the suite stands:** 3215 assertions across 29 suites, 0 failures —
+1557 at 60 and 1658 more at 30 and 144.
+
+---
+
 ## Run 16 — floor two, and a boss with two verbs · 2026-12-15
 
 *第二层也这么干，boss 是个很大的机器人，会近战挥刀也会发射电磁波，小怪是小

@@ -346,6 +346,67 @@ func blocking_ledges() -> PackedInt32Array:
 	return out
 
 
+## Half the width of the part of a trap that actually hurts: `HurtArea` in
+## `spike_trap.tscn` is 16 x 20, and `spike_trap.gd` says why it is not the
+## 66 px `DetectArea` -- *"being seen is not the same as being hit"*. One
+## number, two consumers, so `test_floors.gd` reads the scene and asserts
+## this matches rather than trusting it.
+const TRAP_HALF_W := 8.0
+
+
+## The traps a ledge is standing on top of. Empty is the only passing
+## answer.
+##
+## [b]The author found this one by playing floor two[/b] -- *有一个台阶把
+## 地刺挡住了*, a step covering the spikes. The ledge was 398 .. 462 with
+## its underside 8 px above the floor, and the trap was at 420.
+##
+## [b]It is the same question [method blocking_ledges] asks, pointed at a
+## different victim.[/b] A ledge whose underside clears [constant CLEAR_Y]
+## is one the player can walk under, so the spikes beneath it are visible
+## and can be stood on -- floor two's own shelf at y 148 has 40 px of air
+## under it and a trap at 680, and that is a tunnel, not a bug. A ledge
+## that does NOT clear it has sealed the floor underneath, and a trap in
+## there is a hazard nothing can reach and nobody can see.
+##
+## So the rule is derived from a constant this file already had, which is
+## why the three floors nobody is editing pass it unchanged.
+func buried_traps() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for t in traps.size():
+		var west: float = traps[t] - TRAP_HALF_W
+		var east: float = traps[t] + TRAP_HALF_W
+		for i in ledges.size():
+			if _bottom(i) <= CLEAR_Y:
+				continue
+			var box := ledge_rect(i)
+			if east > box.position.x and west < box.end.x:
+				out.append(t)
+				break
+	return out
+
+
+## The ledges standing inside the boss arena, if this floor has one.
+##
+## [b]Reported, not failed -- for now.[/b] The author's second sentence was
+## *boss房里不应该出现台阶*, a rule rather than a bug report, and they said
+## it about floor two. **Floor one has one too**, at x 1620, between the
+## boss's east post and the door; it has been there since §9.0.18 and the
+## author has played it. Removing it is a one-line change to a floor they
+## have approved, so it is their call and not an agent's, and until they
+## make it a hard assertion here would be a rule with an exception written
+## into it. §9.0.15's `tight_ledges()` is the precedent: print the number,
+## decide the threshold after somebody has looked at it.
+func ledges_in_the_arena() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	if not has_boss_room():
+		return out
+	for i in ledges.size():
+		if ledge_rect(i).end.x > boss_room_from:
+			out.append(i)
+	return out
+
+
 func _top(i: int) -> float:
 	return ledges[i].y - LEDGE_H * 0.5
 
