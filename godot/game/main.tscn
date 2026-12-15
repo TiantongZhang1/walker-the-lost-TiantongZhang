@@ -35,9 +35,6 @@ size = Vector2(72, 24)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ledgeB"]
 size = Vector2(88, 24)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ledgeC"]
-size = Vector2(72, 24)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
 size = Vector2(16, 360)
 
@@ -106,20 +103,6 @@ region_rect = Rect2(0, 0, 88, 24)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Ledges/LedgeB"]
 shape = SubResource("RectangleShape2D_ledgeB")
-
-[node name="LedgeC" type="StaticBody2D" parent="Ledges"]
-position = Vector2(1620, 188)
-collision_layer = 1
-collision_mask = 0
-
-[node name="Sprite2D" type="Sprite2D" parent="Ledges/LedgeC"]
-texture_repeat = 2
-texture = ExtResource("1_floor")
-region_enabled = true
-region_rect = Rect2(0, 0, 72, 24)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Ledges/LedgeC"]
-shape = SubResource("RectangleShape2D_ledgeC")
 
 [node name="Door" parent="." instance=ExtResource("11_door")]
 position = Vector2(1860, 178)

@@ -5,6 +5,78 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 17 — floor three, and the ledge the author said to delete · 2026-12-15
+
+*删掉吧，然后第三层的小怪是骷髅兵，boss是亡灵法师，一个发射冰弹魔法和从地板
+中喷出火柱魔法的，披着巫师袍的骷髅.*
+
+Two instructions. §9.0.21.
+
+### Half one · the arena ledge
+
+| | |
+|---|---|
+| gone | `main.tscn`'s `LedgeC` node **and** its `RectangleShape2D` sub-resource; `floor_01.tres` is two ledges |
+| the rule | `ledges_in_the_arena()` went from a `_note` that prints to an **assertion that fails**. §9.0.20 wrote the case and left the call to the author; they made it |
+| the **seventh dated exception** | `test_floors.gd`'s `SHIPPED_LEDGES` holds two entries. **The constants moved, the sentence did not** — section B still asserts that floor one's spec reproduces the hand-built scene exactly, and two checks that had typed `3` now derive it from `SHIPPED_LEDGES.size()` |
+
+### Half two · the necromancer
+
+| | |
+|---|---|
+| the third verb | a `pillar` branch below `volley`. **Three verbs, three disjoint bands** -- blade `<= strike_px`, bolt `(strike_px, volley_px]`, pillar `(volley_px, pillar_px]`. `_player_in_pillar_range` takes its near edge from `volley_px if has_volley() else strike_px`, so order is readability and the bounds are the guarantee |
+| **why it exists** | it is the first attack in this game that **starts where the PLAYER is**. Backing away answers a blade and a bolt; it does not answer this |
+| the three answers | jumping is false (`HEIGHT` 48 > the measured 39 px apex); rolling once it lights is false (`ROLL_SPEED` 168 x `IFRAME_FROM` 0.050 = 8.4 px, against 15 px of column); **walking is true** (`WARN_SECONDS` 0.50 x 96 = 48 px) |
+| `monitoring` is ON for the pillar's whole life | the STATE gates the damage. An `Area2D` that starts monitoring at burn-time knows about nobody, and `body_entered` only fires on a crossing -- the one player this is aimed at never crossed anything |
+| it is a HAZARD | layer 4 masking the player, `spike_trap.tscn`'s own pair. A rolling player is invisible to it without this file knowing the roll exists |
+| `EmpWave` -> `EnemyBolt` | `git mv`, `.uid` and all. One projectile, two textures: `emp_wave.tscn` and the new `ice_bolt.tscn` |
+| `arena_style` | gained **`Bones`**. §9.0.19's rule holds: the style changes the material and never the geometry, asserted across all three arenas |
+| CALDER | sight **128 -> 280**, which §9.0.19 said was owed him and did not pay. It is a bound, not a dial: `pillar_px` 260 must be <= `sight_px` |
+| sprites | `tools/make_undead_sprites.py` — `necromancer.png` 40x44, `skeleton.png` 16x28, `ice_bolt.png`, `fire_pillar.png` 20x48, `fire_pillar_warn.png`. It **hashes the seven earlier sprites before and after** |
+
+### Two lists of floor numbers that had gone stale in a week
+
+`test_boss_room.gd` went 140/**2** the moment floor three got an arena, and
+it had not been edited. `_arena_floors()` and `_armed()` replaced the
+counting; **no expectation was weakened**, and the volley suite's roll
+bound now reads the projectile's own box length from its scene instead of
+the literal 14 that happened to be floor two's wave.
+
+```bash
+./scripts/run-test.sh test_pillar.gd 60       # 40 checks — also 30 and 144
+./scripts/run-test.sh test_volley.gd 60       # 58  (was 42)
+./scripts/run-test.sh test_boss_room.gd 60    # 161 (was 134)
+./scripts/run-test.sh test_floors.gd 60       # 142 (was 138)
+./scripts/run-test.sh test_guard_bt.gd 60     # 53, UNEDITED for a third run
+```
+
+**Fifteen mutations, all fifteen caught** — twelve on the first pass. The
+three that lived named three real holes: `has_pillar()` reading only the
+scene, `CastPillar` answering RUNNING on cooldown (**every check held the
+GAP rather than the ground, so a boss that stood still looked identical to
+one that closed**), and a builder that keeps the scene and zeroes the
+range.
+
+**Two bugs in the new suite itself**, both of which made a check
+meaningless: a GDScript lambda captures a local **by value**, so a
+`tree_exiting` callback wrote to its own copy; and a loop that counted its
+own turns counted half the time at 30, because `_advance(1)` is one physics
+frame and a `--fixed-fps 30` run advances two per `process_frame`.
+
+**A claim in `fire_pillar.gd`'s own doc comment was false and the test
+caught it.** It said the burn outlasts the roll's i-frames; a roll covers
+50 px and the column is 20 wide, so that mechanism never runs. The real one
+is the other end of the window and the comment says so now.
+
+**Where the suite stands:** 3476 assertions across 30 suites, 0 failures —
+1644 at 60 and 1832 more at 30 and 144. `check_claude_refs.py` 64/0,
+`CLAUDE.md` 119 lines, `check_sword_reach.py` 0 mismatches.
+
+**Not played.** Floor four is still one room; floor two's sinking ground
+and §9's per-floor music are still unbuilt.
+
+---
+
 ## Run 16a — what the author found by playing floor two · 2026-12-15
 
 *第二层俩小问题，第一个是有一个台阶把地刺挡住了，第二个是boss房里不应该出现

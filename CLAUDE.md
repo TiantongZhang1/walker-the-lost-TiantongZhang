@@ -17,7 +17,7 @@ Every fact carries the file it came from. Check them; do not trust them.
 | Guard, decision tick | behaviour tree, **every 6th physics frame = 0.100 s**; sight is a **band** — acquire `SIGHT_PX` 72, release = acquire + `SIGHT_BAND` 12, **derived from the PLAYER's speed so it transfers to any radius** | `godot/features/enemy/guard.gd`; `git show a9:CHANGE-BRIEF.md` §4.4 |
 | **Four bosses, one tree (A10)** | Speed/sight/reach/cooldown/dwell are per-floor `@export`s defaulting to floor one's constants; the tree, tick and strike window are not. **`strike_px` sizes the `Attack` box** — one number, two consumers. **Assert what the NODE holds, never what the `.tres` says**: `guard_sight_px` shipped for a whole run with no reader | `floor_spec.gd`'s boss group; `test_floors.gd` K |
 | **The roll (A10)** | `roll` on K / Shift. 0.300 s committed; i-frames **0.050 → 0.250**, twice `Guard.STRIKE_ACTIVE`. **They are `collision_layer`**: the player leaves layer 2, so every attacker misses without knowing the roll exists | `player.gd`'s `invulnerable`; `test_roll.gd` C, E |
-| **The approach and the arena (A10)** | a floor is an approach with small monsters, then an arch at `boss_room_from` and the arena. **`is_boss` decides exactly two things** -- `fell` vs `_purify()` at zero health, and who `run.gd` and `key_drop.gd` watch. **`bulk` scales the `Hurtbox` only**; the body box stays 10 x 28, which every jump number was measured against. Floors one and two; 3-4 are still one room. **Floor two's boss has a SECOND VERB** -- one tree, a `volley` branch between `in range` and `MoveToPlayer`, and the two bands are disjoint so the order is only how you read it | `guard.gd`; `test_boss_room.gd` B, F; `test_volley.gd` A, D |
+| **The approach and the arena (A10)** | a floor is an approach with small monsters, then an arch at `boss_room_from` and the arena. **`is_boss` decides exactly two things** -- `fell` vs `_purify()` at zero health, and who `run.gd` and `key_drop.gd` watch. **`bulk` scales the `Hurtbox` only**; the body box stays 10 x 28, which every jump number was measured against. Floors 1-3; floor 4 is still one room. **One tree, three verbs, three DISJOINT bands** -- `volley` and `pillar` branches below `in range`, so order is readability and the bounds are the guarantee. The pillar starts where the PLAYER is, so backing away is not an answer to it | `guard.gd`; `test_boss_room.gd` B, F; `test_volley.gd` A, D; `test_pillar.gd` A, C |
 | **The chest (A10)** | `interact` on E opens it; three states, and the contents eject into the ROOM as `Loot` nodes. **There is no inventory and that is the design**, not a gap — §7.2 is [decided]. `Run.gold` counts up and has nothing to spend it on until a Shrine exists | `godot/features/chest/`; `test_chest.gd` A, F |
 | **The weapon (A10)** | talking to the blacksmith swaps `sword.tres` <-> `staff.tres` and writes it to the save; `WeaponRack` is the one list. **A weapon changes what a swing DOES, never the swing** -- A7's clip is untouched, and a BOLT weapon zeroes `Hitbox.collision_mask`, which kills BOTH damage paths at once | `godot/features/weapon/`; `test_weapon.gd` C, D |
 | **The Shrine (A10)** | `menu` → **hall** → floor → hall. Three people, four reserved places; a cleared floor fills one. **The room is the progress bar — nothing in it prints a count**, §2 [decided]. Fixed camera, no `CanvasLayer` | `godot/features/shrine/`; `test_shrine.gd` C, E, J |
@@ -53,7 +53,7 @@ an assertion** (not a `SCRIPT ERROR`) on the starter.
 
 **Sweep with `ls godot/tests/*.gd`, never a remembered list** — tag `a9` shipped 17 failing
 assertions in a suite nobody reran. Everything at **60**; the two trap suites and
-`test_{step_dust_state,floor_exit,roll,chest,shrine,dialogue,floors,weapon,boss_room,volley}.gd` also at **30 and 144**;
+`test_{step_dust_state,floor_exit,roll,chest,shrine,dialogue,floors,weapon,boss_room,volley,pillar}.gd` also at **30 and 144**;
 cost scripts as `60 300`; `realtime` for audio; `gpu_cost_effects.gd` and the `audit_*` scripts
 are run by hand. `godot` is not on PATH — `scripts/run-test.sh:69` resolves it.
 
@@ -112,8 +112,8 @@ fail loudly; their *property* names do not. **If unsure it exists, probe it**; `
 Do not touch: existing collision layers and shapes, `SPEED`, `JUMP_VELOCITY`, `GRAVITY`, the
 input bindings, the trap's state machine or its timings, the `.glb` files (probed 2026-11-15:
 `skins: 0`, no animations), `godot/shaders/`, every A6 effect scene, `godot/assets/poses/`, and
-any test's expectations except `test_input_map.gd`'s action count. **Six dated exceptions, in
+any test's expectations except `test_input_map.gd`'s action count. **Seven dated exceptions, in
 `CHANGE-BRIEF.md` §9:** 9.0.1 the `Hitbox`; 9.0.7 the win moved to the door; 9.0.10 a cleared
-floor goes home; 9.0.13 three buttons on the title; 9.0.18 floor one's scene moved; 9.0.19
-`test_boss_room.gd` A became a rule over four floors. **Presentation and AI read game
-state and never write it** — A7's exception is the `swing` clip writing `Hitbox.monitoring`.
+floor goes home; 9.0.13 three title buttons; 9.0.18 floor one's scene moved; 9.0.19
+`test_boss_room.gd` A became a rule; 9.0.21 floor one's arena ledge. **Presentation and AI read
+game state and never write it** — A7's exception: the `swing` clip writes `Hitbox.monitoring`.

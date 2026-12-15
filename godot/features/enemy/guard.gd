@@ -266,6 +266,34 @@ const HUMAN_TEXTURE: Texture2D = preload("res://assets/sprites/guard_human.png")
 ## makes a jump an answer.
 @export var volley_muzzle: Vector2 = Vector2(16.0, 0.0)
 
+
+## ------------------------------------------------------- A10 run 17
+##
+## [b]The floor half, and it is OFF unless a floor asks for it.[/b]
+##
+## `pillar_px` is 0 on every floor that does not name one and
+## [method has_pillar] reads that, so `PlayerInPillarRange` answers no and
+## the branch falls straight through -- the same bargain the volley made
+## in run 16, for the same reason: [b]one tree[/b].
+##
+## [b]Three verbs, three bands, and the bands do not overlap.[/b] The
+## blade owns `away <= strike_px`, the bolt owns the band above it up to
+## `volley_px`, and this owns the band above THAT up to `pillar_px`. A
+## player walking in from the far side of the room meets all three in
+## order, and §9.0.19's rule holds in each: every cooldown is longer than
+## the time it takes to walk out of the band that uses it, so closing is
+## always an answer to being hit from a distance.
+##
+## [b]A floor may have this and no volley.[/b] Then the lower bound is
+## `strike_px`, because the band below is whatever the next verb in is --
+## see [method _player_in_pillar_range], which asks rather than assumes.
+@export_group("The floor half")
+@export var pillar_scene: PackedScene = null
+## How far out it will call one up. 0 means this boss cannot.
+@export var pillar_px: float = 0.0
+@export var pillar_cooldown: float = 2.0
+@export var pillar_damage: int = 1
+
 var health := MAX_HEALTH
 ## How many shots this boss has actually put in the room.
 ##
@@ -275,6 +303,9 @@ var health := MAX_HEALTH
 ## was fired. Which of the two happened is in `bt_status["FireVolley"]`,
 ## where a reader can tell them apart.
 var volleys_fired := 0
+## How many pillars this boss has called up. A COUNT OF PILLARS, not of
+## decisions -- §9.0.17's survivor was a counter read at the wrong event.
+var pillars_cast := 0
 ## Read-only outside this file, like `bt_status` and `decisions`. Named
 ## `is_purified` and not `purified` only because the signal has that name.
 var is_purified := false
@@ -297,6 +328,7 @@ var _has_player := false
 var _strike_left := 0.0
 var _cooldown_left := 0.0
 var _volley_left := 0.0
+var _pillar_left := 0.0
 var _move_dir := 0.0
 var _traps: Array[Node] = []
 var _player: Node2D = null
@@ -468,6 +500,16 @@ func _build_tree() -> BTNode:
 					BTCondition.new(&"PlayerInVolleyRange", _player_in_volley_range),
 					BTAction.new(&"FireVolley", _fire_volley),
 				]),
+				# **Furthest out, so it is the first thing a floor-three
+				# player meets.** It is below the volley because the
+				# bands do not overlap and reading top to bottom should
+				# read near to far; the ORDER is not what keeps them
+				# apart, the bounds are. §9.0.19 proved that by swapping
+				# two of them and watching nothing change.
+				BTSequence.new(&"pillar", [
+					BTCondition.new(&"PlayerInPillarRange", _player_in_pillar_range),
+					BTAction.new(&"CastPillar", _cast_pillar),
+				]),
 				BTAction.new(&"MoveToPlayer", _move_to_player),
 			]),
 		]),
@@ -535,6 +577,7 @@ func _physics_process(delta: float) -> void:
 	_dwell_left = maxf(_dwell_left - delta, 0.0)
 	_stagger_left = maxf(_stagger_left - delta, 0.0)
 	_volley_left = maxf(_volley_left - delta, 0.0)
+	_pillar_left = maxf(_pillar_left - delta, 0.0)
 
 	if health > 0:
 		_frames_since_decision += 1
@@ -704,6 +747,32 @@ func _player_in_volley_range(_ctx) -> bool:
 	return away > strike_px and away <= volley_px
 
 
+## Does this boss have the floor spell at all?
+##
+## [method has_volley]'s sentence, for the second pair of fields: the
+## floor sets a scene and a range, and this is the one place that says
+## what the pair of them MEANS.
+func has_pillar() -> bool:
+	return pillar_scene != null and pillar_px > 0.0
+
+
+func _player_in_pillar_range(_ctx) -> bool:
+	if not has_pillar():
+		return false
+	if _player == null or _player.health <= 0:
+		return false
+	if (_player.global_position.x - global_position.x) * float(facing) <= 0.0:
+		return false
+	# **The band above whatever the next verb in is.** A boss with a bolt
+	# hands the near edge to the bolt; a boss with only a blade hands it
+	# to the blade. Asked rather than assumed, so a floor that names a
+	# pillar and no bolt is a floor that works instead of a floor with a
+	# hole between 16 px and wherever somebody remembered to type.
+	var near: float = volley_px if has_volley() else strike_px
+	var away := global_position.distance_to(_player.global_position)
+	return away > near and away <= pillar_px
+
+
 # ------------------------------------------------------------------- actions
 
 ## Stand still -- unless standing still is the problem.
@@ -793,7 +862,7 @@ func _fire_volley(_ctx) -> BTNode.Status:
 ## learned this first and the comment is there too.
 ##
 ## [b]Configured before `add_child`.[/b] `_ready` runs on the frame a node
-## enters the tree and `emp_wave.gd` reads `life_s` and `direction` in it,
+## enters the tree and `enemy_bolt.gd` reads `life_s` and `direction` in it,
 ## so a version that set them afterwards would fire one wave with the
 ## defaults every time.
 func _spawn_volley() -> void:
@@ -809,6 +878,40 @@ func _spawn_volley() -> void:
 	(wave as Node2D).global_position = global_position + Vector2(
 		absf(volley_muzzle.x) * signf(float(facing)), volley_muzzle.y)
 	volleys_fired += 1
+
+
+## Call a column of fire up under the player, then nothing for
+## `pillar_cooldown` seconds.
+##
+## [method _fire_volley]'s shape, including the FAILURE on cooldown that
+## lets the Selector fall through to closing -- a boss that stood still
+## waiting for its own clock would be a boss you could walk away from.
+func _cast_pillar(_ctx) -> BTNode.Status:
+	_move_dir = 0.0
+	if _pillar_left > 0.0:
+		return BTNode.Status.FAILURE
+	_pillar_left = pillar_cooldown
+	if strike_enabled:
+		_spawn_pillar()
+	return BTNode.Status.RUNNING
+
+
+## Put it on the floor under the player, in the ROOM.
+##
+## [b]The floor is derived, not 200.[/b] This guard is standing on it and
+## its body box is [constant BODY_H] tall, so the surface is half a body
+## below its own origin. A literal would have been right on every floor
+## this game has and wrong on the first one that is not flat.
+func _spawn_pillar() -> void:
+	var host := get_parent()
+	if pillar_scene == null or host == null or _player == null:
+		return
+	var fire := pillar_scene.instantiate()
+	fire.set("damage", pillar_damage)
+	host.add_child(fire)
+	(fire as Node2D).global_position = Vector2(
+		_player.global_position.x, global_position.y + BODY_H * 0.5)
+	pillars_cast += 1
 
 
 func _move_to_player(_ctx) -> BTNode.Status:

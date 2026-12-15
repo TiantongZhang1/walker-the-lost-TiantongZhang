@@ -2339,3 +2339,300 @@ confirmed empty rather than asserted empty.
 `CLAUDE.md` at 119 lines. `godot/shaders/`, `scripts/run-test.sh`,
 `test_guard_bt.gd` and `test_health_pips.gd` all print nothing under
 `git diff --stat`.
+
+### 9.0.21 — 2026-12-15 · floor three, and the first attack that is not aimed at where you are standing
+
+**The author's instruction, in full:** *删掉吧，然后第三层的小怪是骷髅兵，
+boss是亡灵法师，一个发射冰弹魔法和从地板中喷出火柱魔法的，披着巫师袍的骷髅* —
+delete it; then floor three's small monsters are skeleton soldiers and its
+boss is a necromancer, a skeleton in a wizard's robe who fires ice-bolt
+magic AND calls pillars of fire up out of the floor.
+
+*删掉吧* answers the question §9.0.20 left open, and the rest is the third
+of the four floors.
+
+#### The seventh dated exception, which §9.0.20 wrote the case for and left
+
+§9.0.20 found a ledge standing inside floor two's arena, removed it, and
+**refused to enforce the rule** because floor one had one too — at x 1620,
+between the boss's east post and the door, shipped in §9.0.18 and played
+since. The revision said so in as many words: *"Removing it is a one-line
+change to a floor the author has approved, plus a seventh dated exception
+for `test_floors.gd`'s `SHIPPED_LEDGES`; that is their call and not an
+agent's."*
+
+They made it. `main.tscn`'s `LedgeC` node and its `SubResource` are gone,
+`floor_01.tres` carries two ledges, and **`ledges_in_the_arena()` went from
+a `_note` that prints to an assertion that fails** — one line, in the
+resource, asked of every floor:
+
+```
+FAIL  floor 1: NO LEDGE STANDS INSIDE THE BOSS ARENA   [inside: [2]]
+```
+
+watched failing on the shipped layout before it was believed, with a
+synthetic fixture beside it (*"the arena rule catches a step behind the
+arch"*) so the rule is checked and not merely stated.
+
+**The exception is the constants and not the rule**, exactly as §9.0.18
+set it up: `SHIPPED_LEDGES` holds two entries now and section B still
+asserts the one sentence it has always asserted — *floor one's spec
+reproduces the hand-built scene exactly.* Two other checks that had typed
+the number three were **derived from `SHIPPED_LEDGES.size()`** rather than
+retyped, which is the part worth keeping: a count typed in three places is
+§9.0.16's recurring fault with the ledges standing in for the numbers.
+Seventh after 9.0.1, 9.0.7, 9.0.10, 9.0.13, 9.0.18 and 9.0.19.
+
+#### Three verbs, three disjoint bands, and three different answers
+
+The `engage` Selector gained a fourth child, below `volley`:
+
+```
+in range      PlayerInStrikeRange -> Strike          away <= strike_px
+volley        PlayerInVolleyRange -> FireVolley      strike_px < away <= volley_px
+pillar        PlayerInPillarRange -> CastPillar      volley_px  < away <= pillar_px
+              MoveToPlayer
+```
+
+**One tree, still.** `has_pillar()` reads `pillar_scene` and `pillar_px`
+together, so the three floors that name neither fall through to exactly the
+tree they had before this run. `test_guard_bt.gd` is **53 checks, 0
+failures, unedited** for the third run running, and that is the evidence
+rather than the claim.
+
+**The near edge is asked, not assumed.** `_player_in_pillar_range` takes
+its lower bound from `volley_px if has_volley() else strike_px`, so a floor
+that one day names a pillar and no bolt has no hole between 16 px and
+whatever somebody remembered to type. §9.0.19 found the volley firing
+point-blank because `_strike` answers FAILURE on cooldown and the Selector
+fell through; the pillar sits one branch further down and would have
+inherited that bug, so section C asks the same question of it (*"standing
+inside the bolt's band, the floor stays cold"*).
+
+**The three verbs have three different answers, and that is the whole
+reason this one exists.** §9.0.19 gave floor two a boss you answer by
+walking at it, and a boss with only that has a single correct line through
+every fight. A blade reaches and a bolt flies, and both of them start where
+the ENEMY is — so the answer to both is a fact about the distance between
+two bodies. **The pillar starts where the PLAYER is.** Backing away does
+not answer it; moving does. The numbers are chosen to make the other two
+answers false:
+
+| | the number | the bound it is |
+|---|---|---|
+| jumping | `HEIGHT` **48 px** | against the **39 px** apex `audit_jump_reach.gd` measured (§9.0.15). A player at the top of their jump is still inside the column |
+| rolling once it lights | `ROLL_SPEED` 168 × `IFRAME_FROM` 0.050 = **8.4 px** | against the **15 px** that separates a standing player's edge from the column's. The roll is still solid when it is caught |
+| walking | `WARN_SECONDS` 0.50 × `SPEED` 96 = **48 px** | against the same 15 px. There is room to be slow about it |
+
+#### A sentence this file's own code made up, and the test that caught it
+
+`fire_pillar.gd`'s first draft explained the roll the other way round:
+
+> *"Rolling on the spot does not work. The burn lasts `BURN_SECONDS` 0.35 s
+> and the roll's i-frames are 0.200 s, so a roll begun on the first frame
+> of the burn runs out before the fire does."*
+
+**That is arithmetic about a player who does not move, and there is no such
+player.** A roll is 168 px/s for 0.300 s — 50 px — so a player who rolls
+anywhere is 50 px away before the i-frames would have expired, and the
+column is 20 px wide. The sentence described a mechanism that never runs.
+
+The real one is at the *other end of the same window*: `IFRAME_FROM` is
+0.050 s in, which is 8.4 px of travel, and the column's edge is 15 px away.
+**A roll begun on the frame the fire lights is caught standing in it.** The
+comment now says that, and section E drives a real roll through `Input` to
+show it rather than asserting the arithmetic alone.
+
+It is recorded here because of what produced it: a derivation written
+beside the constant it justifies, never run, and plausible enough to read
+twice. §9.0.9 recorded two ledger rows whose stated reasons did not survive
+being read; this is a *code comment* with the same fault, and the only
+reason it was caught is that the suite was written to drive the claim
+instead of to restate it.
+
+#### Monitoring is on for the whole life and the STATE gates the damage
+
+Turning the hurt box on at the start of the burn is the tidier-looking
+version and it does not work. §9.0.8 measured that an `Area2D` publishes
+its overlap list at the **end** of a physics step, so a box that has just
+started monitoring knows about nobody, and `body_entered` only fires on a
+**crossing** — and the one player this attack is aimed at is the one who
+was already standing there and never crossed anything. Both would have let
+them walk away unburned. `_begin_burn()` scans `get_overlapping_bodies()`
+instead, and the mutation that moves `monitoring` to burn-start fails
+**four** checks.
+
+**It is a hazard and not an attacker:** layer 4 Hazard masking the player,
+which is `spike_trap.tscn`'s own pair. So a rolling player is invisible to
+it for the same reason and *without this file knowing the roll exists*, and
+nothing else in the room can be burned by it. That is §10's one-property-on-
+one-node sentence for the fourth time, after the roll's `collision_layer`,
+the trap's detector and the staff's `Hitbox.collision_mask`.
+
+#### `EmpWave` became `EnemyBolt`, which is a rename and an admission
+
+Run 16 wrote one projectile and named it after floor two's electromagnetic
+wave. Floor three's ice bolt is the **same file** — speed, life, damage,
+direction, `travelled`, `ended`, a box, two layers — differing only in its
+texture, its size and the numbers a floor hands it. A second copy would
+have been §9.0.16's recurring fault arriving as a whole class.
+
+`git mv` kept the history, the `.uid` moved with it, and `emp_wave.tscn`
+still exists and still means floor two's wave. **A name that describes one
+caller is a name that gets copied the second time somebody needs it.**
+
+#### `arena_style` grows a third value, and the geometry still does not move
+
+§9.0.19 made `arena_style` an enum *so that a third arena could have a
+third answer*. `Bones` is it: a lintel with carved notches instead of soot
+stripes or moss, a censer on a chain instead of cables or vines, finger
+bones along the lip instead of conduit stubs or grass. `arena_palette()`
+became a `match` and §9.0.19's rule holds — `test_boss_room.gd` G2 asserts
+that the tuft offsets relative to `boss_room_from` are **identical on all
+three arenas**, that the three palettes are pairwise disjoint, and that
+there are exactly as many styles as there are arenas.
+
+#### Two lists of floor numbers that had gone stale in a week
+
+`test_boss_room.gd` went 140 checks / **2 failures** the moment floor three
+got an arena, and `test_volley.gd` would have gone the same way the moment
+a second floor was armed. Neither had been edited; both were simply about
+*floor two, by number*.
+
+| | before | now |
+|---|---|---|
+| `test_boss_room.gd` | "the two arenas are not dressed the same way" | `_arena_floors()`, and section B loops it |
+| `test_volley.gd` | `const ARMED := 1` | `_armed()` / `_first_armed()`, and B and C run on **every** armed floor |
+
+§9.0.19 turned section A into a rule over four floors and called that the
+sixth dated exception. **The rest of that suite was still counting**, and
+so was the volley suite written in the same run. No exception was needed
+here because no expectation was weakened: the bounds that used to be read
+off floor two's resource are now read off each armed floor's own, and the
+roll bound reads the projectile's **own box length** from its scene instead
+of the literal 14 that happened to be floor two's wave. 134 → **161** and
+42 → **58**, 0 failures.
+
+#### CALDER takes back the longest sight, which §9.0.19 said was owed
+
+§9.0.19 gave floor two 180 px of sight and recorded the cost rather than
+absorbing it: *"**CALDER no longer has the longest sight in the game**, and
+nothing in this run re-earned it for him. Floor three is the next floor to
+get an approach and an arena, and re-balancing him belongs to that change."*
+
+This is that change. **280 px**, and it is not a dial — it is the first
+bound this run's own test asserts: `pillar_px` 260 must be ≤ `sight_px`, or
+the boss carries a range it can never use, which is `guard_sight_px` in run
+14 all over again. §7.4's *"verticality and sightlines"* and §9.0.16's
+bellringer who *"watched the floor"* now cost something: he sees you from
+most of a screen away and he has a verb that reaches you there.
+
+He pays for it the way he always did. Speed **40**, the slowest in the
+game; strike cooldown **1.1**; dwell **1.2**. The blade is 16 px, floor
+one's number, because the blade is not what this fight is about.
+
+#### Eleven numbers, and the three that are bounds rather than taste
+
+| | | |
+|---|---|---|
+| `pillar_px` 260 ≤ `sight_px` 280 | it cannot reach where it cannot see | or the field has no reader |
+| `pillar_px` 260 > `volley_px` 150 | the bands stack outward and do not overlap | a verb with no distance of its own is not a verb |
+| `pillar_cooldown` 1.50 > (260 − 150) / 96 = **1.146 s** | **walking out of the band is always an answer** | the outer range is a phase and not a wall |
+
+The skeletons are four, one health, 60 px/s, 14 px of reach, `minion_bulk`
+1.0 — §9.0.18's `bulk` scales the `Hurtbox` only, so they are the same
+walkers every jump number was measured against.
+
+#### Fifteen mutations, and all fifteen caught — but three of them only after
+
+Six of the fifteen were about the pillar's own machine, five about the
+guard's branch, two about the builder and two about the constants. **Twelve
+were caught on the first pass** — 4 checks each for the muzzle-of-the-floor
+pair (the pillar parented to the guard, and `monitoring` moved to
+burn-start) and for a `_begin_burn` that waits to be told instead of
+asking; 3 for a warning too short to walk out of; 2 for a `_burn` that is
+not gated on the state; 1 each for the other seven. The three that lived
+each named a real hole and each got a check:
+
+| Survivor | Why it lived | What went in |
+|---|---|---|
+| **P1** `has_pillar()` reads only the scene | the three unarmed floors name no scene either, so every check passed | *a pillar scene with no range is still not armed* — the pair is the switch, which is the shape `has_volley()` already carried |
+| **P3** `CastPillar` answers RUNNING on cooldown | **every check in the file held the GAP rather than the ground.** A boss that stands still waiting for its own clock looks identical to one that closes, to a fixture pinned relative to it | a fixture pinned to a SPOT, and the boss asserted to have walked |
+| **P8** the builder keeps the scene and zeroes the range | the re-dress check asked `has_pillar()`, which is false either way | the re-dress asks for the **scene** and the number, not for the verdict |
+
+After the three additions: **40 checks, 0 failures, all fifteen caught**,
+at 1, 1, 1, 2, 4, 1, 1, 3, 4, 2, 4, 3, 1, 1 and 1 checks.
+
+**P3 is the useful one and it is §9.0.16's lesson at one more remove.**
+There it was *a number stored and not used looks exactly like a number
+used, to a test that reads the number*; §9.0.17 made it *a counter read at
+the first event looks like one read at the last, to a test that does not
+wait*; §9.0.19 made it *a position read late looks like one read at the
+event, to a test that does not watch.* Here it is: **a fixture that moves
+with the thing it is measuring cannot see whether the thing moved.**
+
+#### Two bugs in the new suite, both of which made a check meaningless
+
+1. **A GDScript lambda captures a local by value.** The `tree_exiting`
+   callback that was supposed to record whether the fire burned anybody
+   wrote to its own copy, so the check read whatever the variable was
+   initialised to and nothing else. It was initialised to `true` and the
+   check went red on a correct game. A `Dictionary` is captured by
+   reference and `test_volley.gd` had already used one for exactly this;
+   the note is now in both files.
+2. **A loop that counted its own turns counted half the time at 30.**
+   `_advance(1)` waits for one physics frame, but a `--fixed-fps 30` run
+   advances *two* of them per `process_frame`. The burn measured 0.12 s at
+   30 and 0.25 s at 60, on a pillar that burned for exactly as long in
+   both. §9.0.15's rule arriving from a third direction, and the fix is
+   the same: count the clock that moves the thing.
+
+Neither was found by thinking about it. The first was found because the
+check went red, the second because `test_pillar.gd` was added to the 30/144
+sweep list before it was run there — **the same precaution that caught
+§9.0.15's section J bug, taken for the same reason, which is no specific
+reason at all.**
+
+#### What this did not touch, measured rather than asserted
+
+`godot/shaders/` and `scripts/run-test.sh` both print nothing under
+`git diff --stat`, and so do `test_guard_bt.gd` (53) and
+`test_health_pips.gd` (14). No collision layer or shape changed: the fire
+is on layer 4 Hazard masking the player, which is `spike_trap.tscn`'s pair,
+and the ice bolt is on layer 7 EnemyAttack masking World and Player, which
+is the wave's. The body box is 10 x 28 on all four floors.
+`make_undead_sprites.py` hashes the seven sprites that already existed
+before and after it runs and asserts none of them moved.
+
+**Full sweep 3476 assertions across 30 suites, 0 failures** — 1644 at 60,
+and 1832 more at 30 and 144 for the thirteen suites that move something.
+`check_claude_refs.py` 64 assertions, 0 problems, `CLAUDE.md` at 119 lines;
+`check_sword_reach.py` 0 mismatches. `test_keyboard.gd` still prints no
+count: it preloads `res://game/session.gd`, a `walker-ninja` file that has
+never existed in this repository, and it has failed that way since before
+this assignment.
+
+#### What is left, and what nobody has done
+
+**Floor four is still one room.** It is the last of the four and it is the
+same change again: minions, an arch, an arena, a style, and a boss with
+something of its own. `boss_02.png` and `boss_03.png` are now referenced by
+nothing, left on disk because floor four will ask the same question.
+
+**Floor two's sinking ground (§7.4) is still not built** — named in
+§9.0.14, §9.0.17, §9.0.19 and again here. **§9's per-floor music** is still
+one loop. The merchant still sells nothing.
+
+**And the author has not played floor three.** The necromancer has been
+burned, shot and walked away from in a test, and `capture_boss_room.gd`'s
+six frames were looked at — the arena is flat from the arch to the door,
+the bones read as bones and not as weeds, and the robed skeleton is taller
+than the player. **Whether three verbs is one verb too many for a game
+whose one defensive move is a 0.300 s roll** is the author's verdict in
+`TUNING.md`, in their own words. §9.0.17 raised that question from the
+player's side when the staff arrived and §9.0.19 raised it from the
+enemy's; this is the third time it has been written down and the first
+time there is a fight that can actually answer it.
+
+**The paperwork §4 and §7 describe is at zero and due 2026-12-20: five
+days.**

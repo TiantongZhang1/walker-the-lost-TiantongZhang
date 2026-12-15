@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://features/enemy/emp_wave.gd" id="1_wave"]
+[ext_resource type="Script" path="res://features/enemy/enemy_bolt.gd" id="1_wave"]
 [ext_resource type="Texture2D" path="res://assets/sprites/emp_wave.png" id="2_art"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wave"]

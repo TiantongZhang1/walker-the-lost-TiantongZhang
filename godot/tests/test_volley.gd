@@ -36,8 +36,6 @@ const SPECS: Array[String] = [
 	"res://features/floor/floor_04.tres",
 ]
 const GROUND_Y := 200.0
-## The floor that has one. Named once so a reader does not have to count.
-const ARMED := 1
 
 var _checks := 0
 var _failures := 0
@@ -73,15 +71,41 @@ func _spec(i: int) -> FloorSpec:
 	return load(SPECS[i]) as FloorSpec
 
 
+## The floors whose boss has something that flies, asked of the specs.
+##
+## **It was a constant naming floor two for one run.** Run 16 armed one
+## floor and wrote the number down; run 17 armed a second and every
+## section in this file was about the first by name.
+## `test_boss_room.gd` learned the same lesson in the same week and the
+## rule is the same: a list of floor numbers typed into a test is a list
+## that goes stale the next time somebody adds a floor.
+func _armed() -> Array[int]:
+	var out: Array[int] = []
+	for i in 4:
+		var spec := _spec(i)
+		if spec.boss_volley_scene != null and spec.boss_volley_px > 0.0:
+			out.append(i)
+	return out
+
+
+## The one the single-floor sections drive.
+func _first_armed() -> int:
+	var armed := _armed()
+	return armed[0] if not armed.is_empty() else 0
+
+
 func _init() -> void:
 	await process_frame
 
 	print("=== A · one floor names a ranged attack and three do not ===")
 	_section_spec()
-	print("\n=== B · and the BOSS is the one that ends up holding it ===")
-	await _section_applied()
-	print("\n=== C · it fires, into the room, the way it is facing ===")
-	await _section_it_fires()
+	for which in _armed():
+		print("\n=== B%d · and floor %d's BOSS is the one holding it ==="
+			% [which + 1, which + 1])
+		await _section_applied(which)
+		print("\n=== C%d · it fires, into the room, the way it is facing ==="
+			% (which + 1))
+		await _section_it_fires(which)
 	print("\n=== D · the blade outranks it ===")
 	await _section_melee_first()
 	print("\n=== E · what the wave does to a player ===")
@@ -99,36 +123,43 @@ func _init() -> void:
 ## sentence is asserted rather than the value. A check that said
 ## `volley_px == 160` would pass on a boss that could not see that far.
 func _section_spec() -> void:
-	var armed: Array[int] = []
-	for i in 4:
-		var spec := _spec(i)
-		if spec.boss_volley_scene != null and spec.boss_volley_px > 0.0:
-			armed.append(i)
-		else:
-			_check("floor %d's boss has no ranged attack at all" % (i + 1),
-				spec.boss_volley_scene == null or spec.boss_volley_px <= 0.0,
-				"scene %s, px %.0f"
-					% [str(spec.boss_volley_scene), spec.boss_volley_px])
-	_check("EXACTLY ONE FLOOR HAS ONE", armed.size() == 1, str(armed))
-	_check("and it is floor two", armed.size() == 1 and armed[0] == ARMED,
-		str(armed))
+	var armed := _armed()
+	_check("AT LEAST ONE FLOOR'S BOSS HAS SOMETHING THAT FLIES",
+		not armed.is_empty(), str(armed))
+	# **And at least one does not**, which is the half that keeps the
+	# branch honest: the unarmed floors reach `PlayerInVolleyRange` and
+	# fail it every tick, and if they stopped doing that nothing else in
+	# this file would notice.
+	_check("and at least one does not", armed.size() < 4, str(armed))
+	_check("THE FIRST BOSS IN THE GAME IS A MELEE BOSS", not armed.has(0),
+		"floor one is %s" % ("armed" if armed.has(0) else "not"))
+	_note("armed floors: %s" % str(armed))
 
-	var spec := _spec(ARMED)
+	for i in armed:
+		_bounds(i)
+
+
+## **Every number here is a bound with a sentence behind it**, asked of
+## every floor that carries one. A floor added later gets the same five
+## questions without this file being edited.
+func _bounds(which: int) -> void:
+	var spec := _spec(which)
+	var on := "floor %d: " % (which + 1)
 	# 1. It cannot shoot further than it can see. `PlayerInSight` gates
 	#    the whole `fight` branch above `volley`, so a boss whose volley
 	#    outranged its sight would carry a number it could never use --
 	#    which is `guard_sight_px` in run 14 all over again.
-	_check("IT CANNOT SHOOT FURTHER THAN IT CAN SEE",
+	_check(on + "IT CANNOT SHOOT FURTHER THAN IT CAN SEE",
 		spec.boss_volley_px <= spec.guard_sight_px,
 		"volley %.0f, sight %.0f" % [spec.boss_volley_px, spec.guard_sight_px])
 	# 2. Faster than a walking player, so retreating is not the answer.
 	#    §7.1 has one defensive verb and this is the floor that asks for it.
-	_check("the wave is faster than a walking player",
+	_check(on + "the shot is faster than a walking player",
 		spec.boss_volley_speed > Player.SPEED,
 		"%.0f against %.0f" % [spec.boss_volley_speed, Player.SPEED])
 	# 3. A shot taken at the edge of its range still gets there, or the
 	#    boss spends its cooldown on a wave that expires in mid-air.
-	_check("and lives long enough to cross its own range",
+	_check(on + "and lives long enough to cross its own range",
 		spec.boss_volley_speed * spec.boss_volley_life_s >= spec.boss_volley_px,
 		"%.0f px of flight against %.0f px of range"
 			% [spec.boss_volley_speed * spec.boss_volley_life_s,
@@ -139,7 +170,7 @@ func _section_spec() -> void:
 	#    range is a wall rather than a phase.
 	var band: float = spec.boss_volley_px - spec.guard_strike_px
 	var closing: float = band / Player.SPEED
-	_check("WALKING AT IT IS ALWAYS AN ANSWER TO BEING SHOT AT",
+	_check(on + "WALKING AT IT IS ALWAYS AN ANSWER TO BEING SHOT AT",
 		spec.boss_volley_cooldown > closing,
 		"%.2f s of cooldown against %.2f s of closing"
 			% [spec.boss_volley_cooldown, closing])
@@ -151,9 +182,18 @@ func _section_spec() -> void:
 	#    one wave and **the slack is 0.040 s**, which is a quarter of the
 	#    exposure and not a comfortable margin. It is asserted as the
 	#    bound it is rather than rounded up into a claim about ease.
-	var crossing: float = (10.0 + 14.0) / spec.boss_volley_speed
-	_check("ONE ROLL COVERS ONE WAVE", crossing < 0.200,
-		"%.3f s to pass against 0.200 s of i-frames" % crossing)
+	# **The shot's own length, read off its own scene.** Run 16 typed 14
+	# because floor two's wave is 14 px long; floor three's shard is 12,
+	# and a bound that is really about this projectile has to ask this
+	# projectile.
+	var shot: Node = spec.boss_volley_scene.instantiate()
+	var hull: CollisionShape2D = shot.get_node(^"CollisionShape2D")
+	var shot_len: float = (hull.shape as RectangleShape2D).size.x
+	shot.free()
+	var crossing: float = (10.0 + shot_len) / spec.boss_volley_speed
+	_check(on + "ONE ROLL COVERS ONE SHOT", crossing < 0.200,
+		"%.0f px at %.0f px/s is %.3f s against 0.200 s"
+			% [10.0 + shot_len, spec.boss_volley_speed, crossing])
 	_note("the slack is %.3f s; the jump is the answer with room in it"
 		% (0.200 - crossing))
 	_note("IFRAME_FROM 0.050 to IFRAME_TO 0.250 -- §9.0.8's one number")
@@ -162,17 +202,17 @@ func _section_spec() -> void:
 ## §9.0.16's lesson, which this project has now paid for twice: **a field
 ## a resource names and nothing applies looks exactly like a field that
 ## works.** So this asks the NODE.
-func _section_applied() -> void:
+func _section_applied(which: int) -> void:
 	var room: Node = load(MAIN).instantiate()
 	root.add_child(room)
 	await _advance(2)
 	var build: FloorBuild = room.get_node(^"FloorBuild")
 	var boss: Guard = room.get_node(^"Guard")
 
-	build.apply(_spec(ARMED))
+	build.apply(_spec(which))
 	await _advance(2)
-	var spec := _spec(ARMED)
-	_check("floor two's boss is armed", boss.has_volley(),
+	var spec := _spec(which)
+	_check("floor %d's boss is armed" % (which + 1), boss.has_volley(),
 		"scene %s, px %.0f" % [str(boss.volley_scene), boss.volley_px])
 	_check("with the floor's own numbers and not the class defaults",
 		is_equal_approx(boss.volley_px, spec.boss_volley_px)
@@ -187,10 +227,12 @@ func _section_applied() -> void:
 	# dies on floor two and retries floor one is this: the same node,
 	# dressed twice. A builder that only writes the fields a floor NAMES
 	# would leave floor one's boss holding floor two's volley.
-	for i in [0, 2, 3]:
+	for i in 4:
+		if _armed().has(i):
+			continue
 		build.apply(_spec(i))
 		await _advance(2)
-		_check("floor %d's boss is not armed after floor two was" % (i + 1),
+		_check("floor %d's boss is not armed after an armed one was" % (i + 1),
 			not boss.has_volley(),
 			"scene %s, px %.0f" % [str(boss.volley_scene), boss.volley_px])
 	_note("the same node, dressed twice -- which is what a retry is")
@@ -198,7 +240,7 @@ func _section_applied() -> void:
 	# And the small ones never get one, on any floor. `_dress_a_minion`
 	# does not touch the volley fields at all, and `guard.tscn` ships them
 	# empty, so this is asking whether that silence is actually silence.
-	build.apply(_spec(ARMED))
+	build.apply(_spec(which))
 	await _advance(2)
 	var crowd := room.get_node_or_null(^"Minions")
 	var armed_minions := 0
@@ -219,7 +261,7 @@ func _section_applied() -> void:
 
 ## A world with nothing in it but a floor, a boss and a fixture — so that
 ## what fires is the tree and not the room.
-func _world(volley: bool, boss_x := 700.0) -> Dictionary:
+func _world(volley: bool, boss_x := 700.0, which := -1) -> Dictionary:
 	var world := Node2D.new()
 	var ground := StaticBody2D.new()
 	ground.collision_layer = 1
@@ -232,7 +274,7 @@ func _world(volley: bool, boss_x := 700.0) -> Dictionary:
 	ground.add_child(shape)
 	world.add_child(ground)
 
-	var spec := _spec(ARMED)
+	var spec := _spec(which if which >= 0 else _first_armed())
 	var boss: Guard = load(GUARD).instantiate()
 	boss.name = "Boss"
 	boss.position = Vector2(boss_x, GROUND_Y - 14.0)
@@ -243,7 +285,7 @@ func _world(volley: bool, boss_x := 700.0) -> Dictionary:
 	boss.strike_cooldown = spec.guard_strike_cooldown
 	boss.max_health = 99
 	if volley:
-		boss.volley_scene = load(WAVE)
+		boss.volley_scene = spec.boss_volley_scene
 		boss.volley_px = spec.boss_volley_px
 		boss.volley_speed = spec.boss_volley_speed
 		boss.volley_life_s = spec.boss_volley_life_s
@@ -260,11 +302,11 @@ func _world(volley: bool, boss_x := 700.0) -> Dictionary:
 	return {"world": world, "boss": boss, "player": player}
 
 
-## Every `EmpWave` currently in a world.
+## Every `EnemyBolt` currently in a world.
 func _waves(world: Node) -> Array[Node]:
 	var out: Array[Node] = []
 	for child in world.get_children():
-		if child is EmpWave and is_instance_valid(child):
+		if child is EnemyBolt and is_instance_valid(child):
 			out.append(child)
 	return out
 
@@ -294,8 +336,8 @@ func _hold_gap(player: Node2D, boss: Node2D, dx: float, frames: int) -> void:
 		await _advance(1)
 
 
-func _section_it_fires() -> void:
-	var w := _world(true)
+func _section_it_fires(which: int) -> void:
+	var w := _world(true, 700.0, which)
 	var world: Node2D = w["world"]
 	var boss: Guard = w["boss"]
 	var player: Player = w["player"]
@@ -342,13 +384,13 @@ func _section_it_fires() -> void:
 	# a boss that turns drags its own shot around behind it.
 	var under_boss := 0
 	for child in boss.get_children():
-		if child is EmpWave:
+		if child is EnemyBolt:
 			under_boss += 1
 	_check("and not one hanging off the boss", under_boss == 0,
 		"%d" % under_boss)
 
 	if not waves.is_empty():
-		var wave := waves[0] as EmpWave
+		var wave := waves[0] as EnemyBolt
 		_check("it is travelling the way the boss is facing",
 			wave.direction == boss.facing,
 			"wave %d, boss %d" % [wave.direction, boss.facing])
@@ -378,7 +420,7 @@ func _section_it_fires() -> void:
 	# of `strike_cooldown` passed every check that asked what the field
 	# HELD -- so this measures the gap between two shots rather than
 	# counting them in a window.
-	var spec := _spec(ARMED)
+	var spec := _spec(which)
 	var at_shot: Array[int] = []
 	var was := boss.volleys_fired
 	var was_closing := false
@@ -478,7 +520,7 @@ func _section_it_hurts() -> void:
 	# arrives is a test that passes or fails on timing; the claim is
 	# about two boxes, so the claim is checked as two boxes. The 39 px
 	# is `audit_jump_reach.gd`'s measured apex, §9.0.15.
-	var spec := _spec(ARMED)
+	var spec := _spec(_first_armed())
 	var wave_top: float = spec.boss_volley_muzzle.y - 5.0
 	var wave_bottom: float = spec.boss_volley_muzzle.y + 5.0
 	var player_bottom := 14.0 - 39.0
@@ -525,8 +567,8 @@ func _section_it_hurts() -> void:
 		# 7 px half-length is 0.12 s at 150 px/s, against 0.200 s of
 		# i-frames. Spawning it clear and letting it fly in would start
 		# the crossing before the window opened.
-		var spec2 := _spec(ARMED)
-		var wave: EmpWave = load(WAVE).instantiate()
+		var spec2 := _spec(_first_armed())
+		var wave: EnemyBolt = load(WAVE).instantiate()
 		wave.speed = spec2.boss_volley_speed
 		wave.life_s = spec2.boss_volley_life_s
 		wave.damage = spec2.boss_volley_damage
@@ -549,7 +591,7 @@ func _section_it_hurts() -> void:
 				lost > 0, "lost %d" % lost)
 		world3.queue_free()
 		await process_frame
-	_note("i-frames are collision_layer 0, so `emp_wave.gd` never learns the roll exists")
+	_note("i-frames are collision_layer 0, so `enemy_bolt.gd` never learns the roll exists")
 
 
 func _key(key: Key, down: bool) -> void:
@@ -576,8 +618,8 @@ func _section_stopped() -> void:
 	world.add_child(wall)
 	root.add_child(world)
 
-	var spec := _spec(ARMED)
-	var wave: EmpWave = load(WAVE).instantiate()
+	var spec := _spec(_first_armed())
+	var wave: EnemyBolt = load(WAVE).instantiate()
 	wave.speed = spec.boss_volley_speed
 	wave.life_s = spec.boss_volley_life_s
 	wave.direction = 1

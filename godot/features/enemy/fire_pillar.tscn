@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://features/enemy/fire_pillar.gd" id="1_pillar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fire_pillar_warn.png" id="2_warn"]
+[ext_resource type="Texture2D" path="res://assets/sprites/fire_pillar.png" id="3_column"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pillar"]
+size = Vector2(20, 48)
+
+[node name="FirePillar" type="Node2D"]
+script = ExtResource("1_pillar")
+
+[node name="WarnArt" type="Sprite2D" parent="."]
+position = Vector2(0, -5)
+texture = ExtResource("2_warn")
+
+[node name="Column" type="Sprite2D" parent="."]
+position = Vector2(0, -24)
+texture = ExtResource("3_column")
+
+[node name="Hurt" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurt"]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_pillar")

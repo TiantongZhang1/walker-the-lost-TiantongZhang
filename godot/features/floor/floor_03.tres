@@ -1,8 +1,11 @@
-[gd_resource type="Resource" script_class="FloorSpec" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="FloorSpec" load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://features/floor/floor_spec.gd" id="1_spec"]
-[ext_resource type="Texture2D" path="res://assets/sprites/boss_03.png" id="2_boss"]
+[ext_resource type="Texture2D" path="res://assets/sprites/necromancer.png" id="2_boss"]
 [ext_resource type="Texture2D" path="res://assets/sprites/boss_human_03.png" id="3_human"]
+[ext_resource type="Texture2D" path="res://assets/sprites/skeleton.png" id="4_minion"]
+[ext_resource type="PackedScene" path="res://features/enemy/ice_bolt.tscn" id="5_bolt"]
+[ext_resource type="PackedScene" path="res://features/enemy/fire_pillar.tscn" id="6_pillar"]
 
 [resource]
 script = ExtResource("1_spec")
@@ -21,21 +24,44 @@ mote_tint = Color(0.78, 0.60, 1, 1)
 light_from = 2
 lip_breaks_at_traps = true
 player_x = 96.0
-guard_x = 1400.0
+guard_x = 1450.0
 chest_x = 700.0
 door_x = 1860.0
 ledges = Array[Vector3]([Vector3(240, 188, 56), Vector3(330, 180, 48), Vector3(410, 148, 48), Vector3(490, 116, 48), Vector3(620, 104, 144), Vector3(750, 148, 56), Vector3(850, 188, 72)])
 traps = Array[float]([180.0, 560.0, 980.0, 1180.0])
+minions = Array[float]([300.0, 530.0, 940.0, 1120.0])
+boss_room_from = 1220.0
+arena_style = 2
+boss_bulk = 2.2
 torch_x = Array[float]([])
 alcove_x = Array[float]([200.0, 760.0, 1480.0])
 guard_health = 4
-post_west = 1340.0
-post_east = 1500.0
+post_west = 1360.0
+post_east = 1540.0
 guard_speed = 40.0
-guard_sight_px = 128.0
+guard_sight_px = 280.0
 guard_strike_px = 16.0
 guard_strike_cooldown = 1.1
 guard_dwell_seconds = 1.2
+boss_volley_scene = ExtResource("5_bolt")
+boss_volley_px = 150.0
+boss_volley_speed = 140.0
+boss_volley_life_s = 1.2
+boss_volley_damage = 1
+boss_volley_cooldown = 1.6
+boss_volley_muzzle = Vector2(18, -4)
+boss_pillar_scene = ExtResource("6_pillar")
+boss_pillar_px = 260.0
+boss_pillar_cooldown = 1.5
+boss_pillar_damage = 1
 monster_texture = ExtResource("2_boss")
 human_texture = ExtResource("3_human")
+minion_texture = ExtResource("4_minion")
+minion_health = 1
+minion_speed = 60.0
+minion_sight_px = 72.0
+minion_strike_px = 14.0
+minion_strike_cooldown = 0.9
+minion_dwell_seconds = 0.5
+minion_bulk = 1.0
 key_tint = Color(0.72, 0.55, 1, 1)

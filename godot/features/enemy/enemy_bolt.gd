@@ -1,7 +1,17 @@
-class_name EmpWave
+class_name EnemyBolt
 extends Area2D
 
-## Floor two's boss fires these: a horizontal pulse at chest height.
+## A straight-flying thing a boss fired. Floor two's EMP wave and floor
+## three's ice shard are the same node with two pictures and two boxes.
+##
+## [b]It was `EmpWave` for one run and the rename is the point.[/b] Run 16
+## wrote it for one floor and gave it that floor's word for it; run 17
+## needed exactly the same behaviour with a different sprite, and a class
+## called `EmpWave` carrying an ice shard would have been this repository
+## telling the next reader something untrue. Nothing about the FLIGHT is
+## per-floor -- speed, life, direction, what stops it -- so nothing about
+## it is named per-floor either. The two scenes are
+## `emp_wave.tscn` and `ice_bolt.tscn`; the script is one.
 ##
 ## [b]It is the mirror of `magic_bolt.gd`, deliberately.[/b] The staff gave
 ## the PLAYER a thing that flies, dies on the first body it meets and is
@@ -12,8 +22,8 @@ extends Area2D
 ## base class with a layer mask argument would hide that behind a
 ## parameter.
 ##
-## [b]Chest height is load-bearing.[/b] The box is 14 x 10 and the muzzle
-## sits on the guard's own y, so the pulse spans roughly y 181..191 in a
+## [b]Chest height is load-bearing.[/b] Floor two's box is 14 x 10 and its
+## muzzle sits on the guard's own y, so the pulse spans roughly y 181..191 in a
 ## room whose floor surface is y 200. That is inside a standing player
 ## (28 tall, centred on 186) and clear of a jumping one: `JUMP_VELOCITY`
 ## carries the player 39 px up, which puts them at y 133..161 at the apex.
@@ -25,8 +35,7 @@ extends Area2D
 ## [b]It masks World, so a ledge stops it.[/b] `magic_bolt.gd` says the
 ## same thing about the staff and gives the reason: a projectile that
 ## passed through stone would be strictly better than the alternative.
-## Here the alternative is the boss's own blade, and the arena's one
-## ledge is where a player gets out of the line of fire.
+## Here the alternative is the boss's own blade.
 
 ## Set by `guard.gd` from its own exports before the node enters the tree.
 var speed := 150.0

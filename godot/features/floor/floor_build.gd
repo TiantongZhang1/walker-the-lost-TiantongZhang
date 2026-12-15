@@ -320,6 +320,12 @@ func _dress_the_boss(room: Node) -> void:
 		guard.volley_damage = spec.boss_volley_damage
 		guard.volley_cooldown = spec.boss_volley_cooldown
 		guard.volley_muzzle = spec.boss_volley_muzzle
+		# And the floor half, on the same terms. Four fields, every
+		# time, including the ones that are zero.
+		guard.pillar_scene = spec.boss_pillar_scene
+		guard.pillar_px = spec.boss_pillar_px
+		guard.pillar_cooldown = spec.boss_pillar_cooldown
+		guard.pillar_damage = spec.boss_pillar_damage
 		if spec.monster_texture != null:
 			guard.monster_texture = spec.monster_texture
 			var art := guard.get_node_or_null(^"Sprite2D") as Sprite2D

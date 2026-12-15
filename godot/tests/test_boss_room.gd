@@ -191,9 +191,9 @@ func _section_spec() -> void:
 		contiguous = contiguous and with_arena[n] == n
 	_check("EVERY FLOOR WITH AN ARENA IS SHALLOWER THAN EVERY FLOOR WITHOUT",
 		contiguous, str(with_arena))
-	_check("and two of them have one so far", with_arena.size() >= 2,
+	_check("and more than one floor has one", with_arena.size() >= 2,
 		str(with_arena.size()))
-	_note("one number to raise when floor three gets its own; a lost arena fails here")
+	_note("%d of 4 floors are an approach and an arena" % with_arena.size())
 
 	var one := _spec(0)
 	# One number each, and the second is derived. §9.0.16's rule about the
@@ -217,7 +217,7 @@ func _section_spec() -> void:
 ## one is applied again. None of that is exercised by a floor whose crowd
 ## is exactly the crowd the scene carries.
 func _section_built() -> void:
-	for fi in [0, 1]:
+	for fi in _arena_floors():
 		var room := await _open(fi)
 		var crowd := _minions(room)
 		var spec := _spec(fi)
@@ -274,13 +274,23 @@ func _section_built() -> void:
 
 	# Floors with no arena must come out of the same scene with nobody in
 	# the approach -- the spares are freed, not left patrolling off-screen.
-	# Floor three is the one that proves it now that floor two has a crowd
-	# of its own, and the trip is made FROM a floor that has one so the
-	# freeing is what is being watched.
-	var three := await _open(2)
-	_check("a one-room floor builds no minions at all",
-		_minions(three).is_empty(), str(_minions(three).size()))
-	await _close(three)
+	# **Whichever floor that is.** It was floor two until run 16 and floor
+	# three until run 17, and naming it by number is how this check came
+	# to be describing a game that no longer existed, twice.
+	var bare := _arena_floors()
+	var one_room := -1
+	for i in 4:
+		if not bare.has(i):
+			one_room = i
+			break
+	_check("there is still a floor that is one room", one_room >= 0,
+		"arenas: %s" % str(bare))
+	if one_room >= 0:
+		var plain := await _open(one_room)
+		_check("floor %d is one room and builds no minions at all"
+			% (one_room + 1),
+			_minions(plain).is_empty(), str(_minions(plain).size()))
+		await _close(plain)
 
 
 ## Twelve lines pointed at a minion.
@@ -569,14 +579,30 @@ func _section_overgrowth() -> void:
 ## It is checked through `FloorBuild` and not only on a bare backdrop,
 ## because §9.0.16's lesson is that a field a resource names and nothing
 ## applies looks exactly like a field that works.
+## The floors that are an approach and an arena, asked of the specs.
+##
+## **Every list of floor numbers in this file goes through here.** Run 16
+## had three of them written out as `[0, 1]` and as the number 2, and run
+## 17 made all three wrong at once -- which is the same failure section A
+## was rewritten to stop, one level down.
+func _arena_floors() -> Array[int]:
+	var out: Array[int] = []
+	for i in 4:
+		if _spec(i).has_boss_room():
+			out.append(i)
+	return out
+
+
 func _section_arena_style() -> void:
 	var styles := {}
 	for i in 4:
 		var spec := _spec(i)
 		if spec.has_boss_room():
 			styles[spec.arena_style] = true
-	_check("THE TWO ARENAS ARE NOT DRESSED THE SAME WAY", styles.size() == 2,
-		str(styles.keys()))
+	_check("NO TWO ARENAS ARE DRESSED THE SAME WAY",
+		styles.size() == _arena_floors().size(),
+		"%d styles across %d arenas: %s"
+			% [styles.size(), _arena_floors().size(), str(styles.keys())])
 	_note("§8 is [decided] that the UI says nothing, so the room has to")
 
 	# **And the drawing has to actually read it.** A style a resource
@@ -586,22 +612,29 @@ func _section_arena_style() -> void:
 	# palette is a function, and the two styles must disagree about every
 	# colour in it: a machine arena that shared one colour with a grown
 	# one would be a half-applied style, which is worse than neither.
-	var bare := load("res://game/room_backdrop.gd").new() as Node2D
-	bare.arena_style = 0
-	var weeds: PackedColorArray = bare.arena_palette()
-	bare.arena_style = 1
-	var metal: PackedColorArray = bare.arena_palette()
+	var swatch := load("res://game/room_backdrop.gd").new() as Node2D
+	var paints := {}
+	for style in styles.keys():
+		swatch.arena_style = style
+		paints[style] = swatch.arena_palette()
+	swatch.free()
 	var shared := 0
-	for i in mini(weeds.size(), metal.size()):
-		if weeds[i].is_equal_approx(metal[i]):
-			shared += 1
-	_check("and they do not share a single colour",
-		weeds.size() == 4 and metal.size() == 4 and shared == 0,
-		"%d of %d colours in common" % [shared, weeds.size()])
-	bare.free()
+	var sized := true
+	var keys: Array = paints.keys()
+	for a in keys.size():
+		var one: PackedColorArray = paints[keys[a]]
+		sized = sized and one.size() == 4
+		for b in range(a + 1, keys.size()):
+			var two: PackedColorArray = paints[keys[b]]
+			for c in mini(one.size(), two.size()):
+				if one[c].is_equal_approx(two[c]):
+					shared += 1
+	_check("and no two of them share a single colour",
+		sized and shared == 0,
+		"%d colours in common across %d palettes" % [shared, keys.size()])
 
 	var shapes := {}
-	for i in [0, 1]:
+	for i in _arena_floors():
 		var spec := _spec(i)
 		var room := await _open(i)
 		var back := room.get_node(^"Backdrop")
@@ -640,16 +673,22 @@ func _section_arena_style() -> void:
 	# **The style must not have moved anything.** Same stride, same seed,
 	# same offsets from the arch -- so the only thing that differs between
 	# the two arenas is what the strokes are drawn in.
-	var a: Array = shapes[0]
-	var b: Array = shapes[1]
-	var aligned: bool = a.size() == b.size()
-	if aligned:
+	var floors: Array[int] = _arena_floors()
+	var a: Array = shapes[floors[0]]
+	var aligned := true
+	var sizes := PackedInt32Array()
+	for f in floors:
+		var b: Array = shapes[f]
+		sizes.append(b.size())
+		if b.size() != a.size():
+			aligned = false
+			continue
 		for i in a.size():
 			if not is_equal_approx(float(a[i]), float(b[i])):
 				aligned = false
 				break
 	_check("A STYLE CHANGES THE MATERIAL AND NEVER THE GEOMETRY", aligned,
-		"%d offsets against %d" % [a.size(), b.size()])
+		"offsets per arena: %s" % str(sizes))
 
 
 ## **The three mutations that survived the first pass, in one fixture.**

@@ -144,6 +144,7 @@ const VINE_MAX := 58.0
 ## bool would have to be rewritten to give it one.
 const STYLE_WEEDS := 0
 const STYLE_MACHINERY := 1
+const STYLE_BONES := 2
 
 const MOSS := Color("2f5c37")
 const MOSS_DEEP := Color("1d3a24")
@@ -159,6 +160,16 @@ const SOOT := Color("3c2a21")
 const SOOT_DEEP := Color("231711")
 const SPARK := Color("ff7a1e")
 const GANTRY := Color("3f444e")
+
+## Floor three: the same room, kept. Bone dust where the moss is, pale
+## chancel stone where the arch is, hanging censer chains where the vines
+## are, and finger bones pushing up through the lip. The highlight is
+## floor three's own `accent` (0.608, 0.416, 0.816), so the light in the
+## arena is the witchlight the rest of the church is lit by.
+const ASH := Color("3a3442")
+const ASH_DEEP := Color("241f2c")
+const BONE_TIP := Color("b9b2a0")
+const CHANCEL := Color("5b5168")
 
 
 func _draw() -> void:
@@ -242,8 +253,11 @@ func _draw() -> void:
 ## quietly ignores, which is precisely the shape of
 ## `lip_breaks_at_traps` before `lip_gaps()` existed.
 func arena_palette() -> PackedColorArray:
-	if arena_style == STYLE_MACHINERY:
-		return PackedColorArray([SOOT_DEEP, SOOT, SPARK, GANTRY])
+	match arena_style:
+		STYLE_MACHINERY:
+			return PackedColorArray([SOOT_DEEP, SOOT, SPARK, GANTRY])
+		STYLE_BONES:
+			return PackedColorArray([ASH_DEEP, ASH, BONE_TIP, CHANCEL])
 	return PackedColorArray([MOSS_DEEP, MOSS, GRASS_TIP, ARCH_STONE])
 
 
@@ -455,6 +469,7 @@ func _draw_arena_dressing() -> void:
 		return
 
 	var machine := arena_style == STYLE_MACHINERY
+	var bones := arena_style == STYLE_BONES
 	var paint := arena_palette()
 	var deep := paint[0]
 	var mid := paint[1]
@@ -494,6 +509,15 @@ func _draw_arena_dressing() -> void:
 				tip if i % 2 == 0 else deep)
 			stripe_x += band
 			i += 1
+	elif bones:
+		# A carved band of notches, which is the oldest way a mason has of
+		# saying this doorway was built for something solemn.
+		draw_rect(Rect2(arch.position.x - 7.0, arch.position.y - 7.0,
+			arch.size.x + 14.0, 3.0), mid)
+		var notch := arch.position.x - 5.0
+		while notch < arch.end.x + 5.0:
+			draw_rect(Rect2(notch, arch.position.y - 6.0, 2.0, 1.0), tip)
+			notch += 6.0
 	else:
 		draw_rect(Rect2(arch.position.x - 7.0, arch.position.y - 7.0,
 			arch.size.x + 14.0, 3.0), mid)
@@ -507,6 +531,12 @@ func _draw_arena_dressing() -> void:
 		if machine:
 			draw_rect(Rect2(drop.x - 2.0, drop.y - 1.0, 4.0, 4.0), stone)
 			draw_rect(Rect2(drop.x - 1.0, drop.y, 2.0, 2.0), tip)
+		elif bones:
+			# A censer on the end of its chain, still swinging in nobody's
+			# hand. Three pixels of lit smoke under it.
+			draw_rect(Rect2(drop.x - 3.0, drop.y - 1.0, 6.0, 5.0), stone)
+			draw_rect(Rect2(drop.x - 2.0, drop.y, 4.0, 3.0), deep)
+			draw_rect(Rect2(drop.x - 1.0, drop.y + 1.0, 2.0, 1.0), tip)
 
 	# Up through the lip. On floor one, three grass blades a tuft with the
 	# outer two leaning away -- the cheapest thing that stops a tuft
@@ -520,6 +550,18 @@ func _draw_arena_dressing() -> void:
 				base + Vector2(2.0, -tuft.y), deep, 1.0)
 			draw_line(base + Vector2(0.0, -tuft.y - 1.0),
 				base + Vector2(0.0, -tuft.y), tip, 1.0)
+		elif bones:
+			# A hand out of the floor: three fingers, the outer two
+			# shorter, with the knuckle lit. Same three strokes as the
+			# grass and the same geometry -- which is the claim the whole
+			# style mechanism rests on.
+			draw_line(base, base + Vector2(0.0, -tuft.y), mid, 2.0)
+			draw_line(base + Vector2(-2.0, -tuft.y * 0.5),
+				base + Vector2(-2.0, -tuft.y * 0.8), deep, 1.0)
+			draw_line(base + Vector2(2.0, -tuft.y * 0.5),
+				base + Vector2(2.0, -tuft.y * 0.8), deep, 1.0)
+			draw_line(base + Vector2(-1.0, -tuft.y),
+				base + Vector2(1.0, -tuft.y), tip, 1.0)
 		else:
 			draw_line(base, base + Vector2(0.0, -tuft.y), mid, 1.0)
 			draw_line(base, base + Vector2(-2.0, -tuft.y * 0.7), deep, 1.0)

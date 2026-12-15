@@ -111,7 +111,7 @@ enum Light { ABOVE, BELOW, RAKING, FRONT }
 ## floors, one room, four ways of lighting it.
 ##
 ## A floor with `boss_room_from` 0 never reads this.
-@export_enum("Weeds", "Machinery") var arena_style: int = 0
+@export_enum("Weeds", "Machinery", "Bones") var arena_style: int = 0
 ## Where the wall torches go, when the light comes from above. Empty on
 ## every other floor, which is how `room_backdrop.gd` knows not to draw
 ## any: the absence is data, not a branch somebody forgot.
@@ -216,6 +216,24 @@ enum Light { ABOVE, BELOW, RAKING, FRONT }
 @export var boss_volley_damage: int = 1
 @export var boss_volley_cooldown: float = 1.6
 @export var boss_volley_muzzle: Vector2 = Vector2(16.0, 0.0)
+
+## The floor spell, A10 run 17. Null and 0 mean this boss does not have
+## one, which is three floors out of four.
+##
+## Three bounds, and `test_pillar.gd` section A asserts each as the
+## sentence behind it rather than as the value:
+##
+## 1. `boss_pillar_px` <= `guard_sight_px` -- it cannot reach somewhere it
+##    cannot see, which is `guard_sight_px` in run 14 all over again.
+## 2. `boss_pillar_px` > `boss_volley_px` on a floor that has both, or the
+##    two bands overlap and the tree's order starts deciding things the
+##    bounds are supposed to.
+## 3. `boss_pillar_cooldown` > the time it takes to walk out of the band
+##    it owns, so closing is an answer here too.
+@export var boss_pillar_scene: PackedScene = null
+@export var boss_pillar_px: float = 0.0
+@export var boss_pillar_cooldown: float = 2.0
+@export var boss_pillar_damage: int = 1
 
 
 @export_group("The minions")

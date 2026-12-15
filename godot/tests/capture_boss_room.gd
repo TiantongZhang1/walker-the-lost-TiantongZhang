@@ -27,13 +27,14 @@ const OUT_DIR := "res://../out"
 ## boss puts the player sprite on top of the thing the frame is about.
 ## 70 px puts the arch in the same frame as the thing behind it.
 ##
-## **Floor two is photographed from the same two kinds of place**, not
-## from the same two numbers: its arch is at 1220 and its boss patrols
+## **Every armed floor is photographed from the same two kinds of place**,
+## not from the same two numbers: its arch is at 1220 and its boss patrols
 ## 1360..1540, so the vantages move with the floor. What the pair of
 ## pairs is for is the comparison -- §9.0.19 claims a style changes the
 ## MATERIAL and never the geometry, and four frames are how a person
 ## checks that an arena of cables and soot is the same ROOM as an arena
-## of weeds and vines.
+## of weeds and vines -- and floor three's bone chancel is the third
+## answer to that same question.
 const SHOTS: Array[Dictionary] = [
 	{"name": "boss-room-approach.png",
 		"spec": "res://features/floor/floor_01.tres", "x": 700.0},
@@ -43,6 +44,10 @@ const SHOTS: Array[Dictionary] = [
 		"spec": "res://features/floor/floor_02.tres", "x": 780.0},
 	{"name": "boss-room-arena-02.png",
 		"spec": "res://features/floor/floor_02.tres", "x": 1380.0},
+	{"name": "boss-room-approach-03.png",
+		"spec": "res://features/floor/floor_03.tres", "x": 700.0},
+	{"name": "boss-room-arena-03.png",
+		"spec": "res://features/floor/floor_03.tres", "x": 1380.0},
 ]
 
 

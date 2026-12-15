@@ -47,8 +47,14 @@ const SHIPPED_DOOR := Vector2(1860, 178)
 const SHIPPED_TRAPS: Array[Vector2] = [
 	Vector2(180, 200), Vector2(980, 200), Vector2(1740, 200)]
 ## x, y, width; the height was always 24.
+## **The seventh dated exception, and the second this run.** §9.0.21: the
+## author's rule is that a boss room has no steps in it, and floor one had
+## one at x 1620 between the boss's east post and the door. It is gone from
+## `main.tscn` and from `floor_01.tres` together, so the sentence section B
+## exists to assert -- *floor one's spec reproduces the hand-built scene
+## exactly* -- is still true of both.
 const SHIPPED_LEDGES: Array[Vector3] = [
-	Vector3(440, 188, 72), Vector3(880, 176, 88), Vector3(1620, 188, 72)]
+	Vector3(440, 188, 72), Vector3(880, 176, 88)]
 const SHIPPED_GUARD_HEALTH := 3
 const SHIPPED_POSTS := Vector2(1340, 1500)
 
@@ -199,9 +205,10 @@ func _section_floor_one_unmoved() -> void:
 			str((traps.get_child(i) as Node2D).position))
 
 	var ledges := room.get_node(^"Ledges")
-	_check("three ledges, as shipped", ledges.get_child_count() == 3,
+	_check("two ledges, as shipped",
+		ledges.get_child_count() == SHIPPED_LEDGES.size(),
 		"%d" % ledges.get_child_count())
-	for i in mini(3, ledges.get_child_count()):
+	for i in mini(SHIPPED_LEDGES.size(), ledges.get_child_count()):
 		var body := ledges.get_child(i) as StaticBody2D
 		var want := SHIPPED_LEDGES[i]
 		var shape := (body.get_node(^"CollisionShape2D")
@@ -261,9 +268,14 @@ func _section_another_room() -> void:
 	# three and the scene is rebuilt for a retry.
 	build.apply(_spec(0))
 	await process_frame
-	_check("applying floor one again restores the three ledges",
-		room.get_node(^"Ledges").get_child_count() == 3,
-		"%d" % room.get_node(^"Ledges").get_child_count())
+	# Floor three climbs on seven ledges and floor one has two, so the
+	# count going back is the count the spec asks for and not the count
+	# the last floor left behind. Derived from SHIPPED_LEDGES rather than
+	# typed, so removing one does not need this line edited twice.
+	_check("applying floor one again restores its own ledges",
+		room.get_node(^"Ledges").get_child_count() == SHIPPED_LEDGES.size(),
+		"%d of %d" % [room.get_node(^"Ledges").get_child_count(),
+			SHIPPED_LEDGES.size()])
 	_check("and the wall",
 		(room.get_node(^"Backdrop")).wall.is_equal_approx(Color("1b1620")),
 		str((room.get_node(^"Backdrop")).wall))
@@ -574,11 +586,15 @@ func _section_can_you_cross_it() -> void:
 		var buried := spec.buried_traps()
 		_check("floor %d: NO LEDGE IS STANDING ON A TRAP" % (i + 1),
 			buried.is_empty(), "buried: %s" % str(buried))
+		# **A report for one run, and a rule from this one.** §9.0.20 printed
+		# this and failed nothing, because the author had stated the rule
+		# about floor two and floor one had one they had played. They have
+		# now said to remove it, so the number has a threshold and the
+		# threshold is zero -- §9.0.6's sentence, used for the fourth time:
+		# print it, then decide, then assert.
 		var indoors := spec.ledges_in_the_arena()
-		if not indoors.is_empty():
-			_note("floor %d has %d ledge(s) INSIDE ITS ARENA: %s -- "
-				% [i + 1, indoors.size(), str(indoors)]
-				+ "reported, not failed; §9.0.20 says whose call that is")
+		_check("floor %d: NO LEDGE STANDS INSIDE THE BOSS ARENA" % (i + 1),
+			indoors.is_empty(), "inside: %s" % str(indoors))
 
 	# **The check must be able to fail.** A rule that passes on every input
 	# is a rule that is not being applied, and this one would have passed
@@ -633,6 +649,15 @@ func _section_can_you_cross_it() -> void:
 		"spec %.1f, scene %.1f of %.0f px"
 			% [FloorSpec.TRAP_HALF_W, hurt_w * 0.5, hurt_w])
 	plate.free()
+
+	# It has to be able to fail, like every other rule in this section.
+	var indoor: FloorSpec = _spec(0).duplicate()
+	indoor.ledges = [Vector3(1300, 176, 80)] as Array[Vector3]
+	_check("and the arena rule catches a step behind the arch",
+		indoor.has_boss_room() and indoor.ledges_in_the_arena().size() == 1,
+		"from %.0f: %s"
+			% [indoor.boss_room_from, str(indoor.ledges_in_the_arena())])
+	_note("that is floor two's own ledge, which run 16 shipped and run 16a removed")
 
 	var chain: FloorSpec = _spec(0).duplicate()
 	chain.ledges = [Vector3(400, 188, 64), Vector3(490, 180, 64)] as Array[Vector3]
