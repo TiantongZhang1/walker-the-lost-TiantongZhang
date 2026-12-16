@@ -48,6 +48,10 @@ const SHOTS: Array[Dictionary] = [
 		"spec": "res://features/floor/floor_03.tres", "x": 700.0},
 	{"name": "boss-room-arena-03.png",
 		"spec": "res://features/floor/floor_03.tres", "x": 1380.0},
+	{"name": "boss-room-approach-04.png",
+		"spec": "res://features/floor/floor_04.tres", "x": 700.0},
+	{"name": "boss-room-arena-04.png",
+		"spec": "res://features/floor/floor_04.tres", "x": 1380.0},
 ]
 
 

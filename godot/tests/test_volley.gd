@@ -36,6 +36,12 @@ const SPECS: Array[String] = [
 	"res://features/floor/floor_04.tres",
 ]
 const GROUND_Y := 200.0
+## How late a loop can NOTICE something that happened on an exact tick.
+## At `--fixed-fps 30` a `process_frame` carries two physics frames, so a
+## watcher sees every other one and a value that is exact at 60 reads up
+## to two frames late. Three frames of slack, so the bound is about the
+## guard's clock and not about the suite's sampling rate.
+const SAMPLE_SLACK := 3.0 / 60.0
 
 var _checks := 0
 var _failures := 0
@@ -67,6 +73,18 @@ func _frames(seconds: float) -> int:
 	return maxi(int(seconds * float(Engine.physics_ticks_per_second)), 1)
 
 
+## §2's rule: the fixture is driven through `Input`, never by calling a
+## player method. `Input.parse_input_event` reaches `_unhandled_input`
+## from a `SceneTree` script; `test_menu.gd` records the one place it
+## does not.
+func _tap(code: Key) -> void:
+	_key(code, true)
+	Input.flush_buffered_events()
+	await _advance(1)
+	_key(code, false)
+	Input.flush_buffered_events()
+
+
 func _spec(i: int) -> FloorSpec:
 	return load(SPECS[i]) as FloorSpec
 
@@ -89,6 +107,41 @@ func _armed() -> Array[int]:
 
 
 ## The one the single-floor sections drive.
+## The floors whose boss fires more than one shot per commitment. Asked
+## of the specs: §9.0.21 deleted two lists of floor numbers from this
+## suite in one afternoon and this file is not getting a third.
+func _bursting() -> Array[int]:
+	var out: Array[int] = []
+	for i in _armed():
+		if _spec(i).boss_volley_burst > 1:
+			out.append(i)
+	return out
+
+
+## The shot's own box, read off its own scene rather than typed.
+func _shot_box(spec: FloorSpec) -> Vector2:
+	var shot: Node = spec.boss_volley_scene.instantiate()
+	var hull: CollisionShape2D = shot.get_node(^"CollisionShape2D")
+	var size: Vector2 = (hull.shape as RectangleShape2D).size
+	shot.free()
+	return size
+
+
+## How long the player's FEET stay above `h` pixels of floor, derived
+## from `Player.JUMP_VELOCITY` and `Player.GRAVITY` and never typed.
+##
+## h(t) = v·t − ½g·t², so the feet are above `h` between the two roots
+## of ½g·t² − v·t + h = 0 and the airtime above it is the gap between
+## them. Zero if the jump never gets there at all.
+func _airtime_above(h: float) -> float:
+	var v := -Player.JUMP_VELOCITY
+	var g := Player.GRAVITY
+	var disc := v * v - 2.0 * g * h
+	if disc <= 0.0:
+		return 0.0
+	return 2.0 * sqrt(disc) / g
+
+
 func _first_armed() -> int:
 	var armed := _armed()
 	return armed[0] if not armed.is_empty() else 0
@@ -114,6 +167,10 @@ func _init() -> void:
 	await _section_stopped()
 	print("\n=== G · a boss with no volley never reaches the branch ===")
 	await _section_unarmed()
+	for which in _bursting():
+		print("\n=== H%d · floor %d fires THREE, and the jump is the answer ==="
+			% [which + 1, which + 1])
+		await _section_barrage(which)
 
 	print("\n%d checks, %d failures" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -198,6 +255,45 @@ func _bounds(which: int) -> void:
 		% (0.200 - crossing))
 	_note("IFRAME_FROM 0.050 to IFRAME_TO 0.250 -- §9.0.8's one number")
 
+	# ---- and if it fires more than one, the jump has to cover all of them
+	#
+	# **A burst is a chain with the other verb**: N beats spaced S apart,
+	# continued by the clock. The roll answers one shot (above) and the
+	# jump answers the barrage, so the barrage's bound is the JUMP -- how
+	# long the player's feet stay above the bolt's top edge against how
+	# long the barrage takes to pass through them.
+	_check(on + "the burst is a whole number of shots",
+		spec.boss_volley_burst >= 1, "burst %d" % spec.boss_volley_burst)
+	if spec.boss_volley_burst <= 1:
+		_check(on + "and a single shot names no spacing",
+			is_zero_approx(spec.boss_volley_spacing),
+			"spacing %.2f" % spec.boss_volley_spacing)
+	else:
+		var box := _shot_box(spec)
+		_check(on + "shots that come in a burst are spaced apart",
+			spec.boss_volley_spacing > 0.0,
+			"spacing %.2f" % spec.boss_volley_spacing)
+		# The muzzle sits `volley_muzzle.y` from the boss's centre and the
+		# boss's centre is half a body box off the floor, so this is the
+		# bolt's TOP edge measured from the ground the player stands on.
+		var top := Guard.BODY_H * 0.5 - spec.boss_volley_muzzle.y + box.y * 0.5
+		var clear := _airtime_above(top)
+		var span: float = float(spec.boss_volley_burst - 1) \
+			* spec.boss_volley_spacing
+		var pass_through: float = (10.0 + box.x) / spec.boss_volley_speed
+		_check(on + "THE JUMP CLEARS THE WHOLE BARRAGE AND NOT JUST THE FIRST",
+			clear > span + pass_through,
+			"%.3f s above %.0f px against %.3f s of barrage"
+				% [clear, top, span + pass_through])
+		_note("slack %.3f s -- asserted as the bound it is, not as ease"
+			% (clear - span - pass_through))
+		# And the commitment has to finish inside its own wait, or
+		# `volley_cooldown` stops meaning the gap between barrages.
+		_check(on + "and the whole barrage is shorter than its cooldown",
+			span < spec.boss_volley_cooldown,
+			"%.3f s of barrage, %.2f s of wait"
+				% [span, spec.boss_volley_cooldown])
+
 
 ## §9.0.16's lesson, which this project has now paid for twice: **a field
 ## a resource names and nothing applies looks exactly like a field that
@@ -222,6 +318,16 @@ func _section_applied(which: int) -> void:
 		"px %.0f speed %.0f cool %.2f dmg %d"
 			% [boss.volley_px, boss.volley_speed, boss.volley_cooldown,
 				boss.volley_damage])
+	# **And the burst, asked of the NODE.** A mutation that deleted the
+	# two lines writing it survived every check in this file: the bishop
+	# fired one shot instead of three and nothing above asks the boss how
+	# many it carries. That is §9.0.16's `guard_sight_px` for the third
+	# time in this project -- a number stored and not used looks exactly
+	# like a number used, to a test that reads the number.
+	_check("and the burst it carries is the floor's, not the class default",
+		boss.volley_burst == spec.boss_volley_burst
+			and is_equal_approx(boss.volley_spacing, spec.boss_volley_spacing),
+		"burst %d spacing %.2f" % [boss.volley_burst, boss.volley_spacing])
 
 	# **The re-dress, which is the one a builder gets wrong.** A player who
 	# dies on floor two and retries floor one is this: the same node,
@@ -235,25 +341,53 @@ func _section_applied(which: int) -> void:
 		_check("floor %d's boss is not armed after an armed one was" % (i + 1),
 			not boss.has_volley(),
 			"scene %s, px %.0f" % [str(boss.volley_scene), boss.volley_px])
+		_check("and floor %d's boss fires once, not in a burst" % (i + 1),
+			boss.volley_burst == _spec(i).boss_volley_burst
+				and is_equal_approx(boss.volley_spacing,
+					_spec(i).boss_volley_spacing),
+			"burst %d spacing %.2f" % [boss.volley_burst, boss.volley_spacing])
 	_note("the same node, dressed twice -- which is what a retry is")
 
-	# And the small ones never get one, on any floor. `_dress_a_minion`
-	# does not touch the volley fields at all, and `guard.tscn` ships them
-	# empty, so this is asking whether that silence is actually silence.
+	# **A minion is armed exactly when its floor says so, and that is a
+	# rule over all four floors rather than a fact about floor two's
+	# crawlers.** Until floor four there was nothing to say but "never",
+	# and "never" is the one answer a builder can give by doing nothing
+	# at all. The pilgrims carry a book, so the silence on the other
+	# three floors is now a decision somebody had to write down -- and
+	# the re-dress above is the shape that gets it wrong.
+	for i in 4:
+		var floor_spec := _spec(i)
+		build.apply(floor_spec)
+		await _advance(2)
+		var crowd := room.get_node_or_null(^"Minions")
+		var armed_minions := 0
+		var crowd_size := 0
+		var wrongly_dressed := 0
+		if crowd != null:
+			for one in crowd.get_children():
+				if one is Guard:
+					crowd_size += 1
+					var small := one as Guard
+					if small.has_volley():
+						armed_minions += 1
+						if small.volley_scene != floor_spec.minion_volley_scene \
+							or not is_equal_approx(
+								small.volley_px, floor_spec.minion_volley_px):
+							wrongly_dressed += 1
+		var wants: bool = floor_spec.minion_volley_scene != null \
+			and floor_spec.minion_volley_px > 0.0
+		_check("floor %d's small monsters are armed only if its floor says so"
+			% (i + 1),
+			crowd_size > 0 and armed_minions == (crowd_size if wants else 0),
+			"%d of %d armed, floor asks for %s"
+				% [armed_minions, crowd_size, "a book" if wants else "nothing"])
+		if wants:
+			_check("and every one of them took floor %d's own numbers" % (i + 1),
+				wrongly_dressed == 0,
+				"%d of %d wrong" % [wrongly_dressed, armed_minions])
+	_note("floor four is the first floor in this game whose MINIONS shoot back")
 	build.apply(_spec(which))
 	await _advance(2)
-	var crowd := room.get_node_or_null(^"Minions")
-	var armed_minions := 0
-	var crowd_size := 0
-	if crowd != null:
-		for one in crowd.get_children():
-			if one is Guard:
-				crowd_size += 1
-				if (one as Guard).has_volley():
-					armed_minions += 1
-	_check("the crawlers in front of it are not armed with one",
-		crowd_size > 0 and armed_minions == 0,
-		"%d of %d" % [armed_minions, crowd_size])
 
 	room.queue_free()
 	await process_frame
@@ -292,6 +426,8 @@ func _world(volley: bool, boss_x := 700.0, which := -1) -> Dictionary:
 		boss.volley_damage = spec.boss_volley_damage
 		boss.volley_cooldown = spec.boss_volley_cooldown
 		boss.volley_muzzle = spec.boss_volley_muzzle
+		boss.volley_burst = spec.boss_volley_burst
+		boss.volley_spacing = spec.boss_volley_spacing
 	world.add_child(boss)
 
 	var player: Player = load(PLAYER).instantiate()
@@ -359,7 +495,15 @@ func _section_it_fires(which: int) -> void:
 	# every check still passed, because the wave had flown back past him.
 	var born_at := 0.0
 	var seen := false
-	for f in _frames(1.2):
+	# **Bounded in PHYSICS FRAMES, not in turns of this loop.** `_advance(1)`
+	# waits for one physics frame, but at `--fixed-fps 30` each
+	# `process_frame` carries two of them -- so counting iterations ran
+	# this window for 2.4 s instead of 1.2 s, and floor four's barrage had
+	# been fired and consumed before the check looked: *there is a wave in
+	# the ROOM [0]*, at 30 only, on a boss that is fine. §9.0.15's rule and
+	# §9.0.21's, arriving in this file for the third time.
+	var until := Engine.get_physics_frames() + _frames(1.2)
+	while Engine.get_physics_frames() < until:
 		player.global_position = Vector2(
 			boss.global_position.x + gap, boss.global_position.y)
 		await _advance(1)
@@ -420,26 +564,44 @@ func _section_it_fires(which: int) -> void:
 	# of `strike_cooldown` passed every check that asked what the field
 	# HELD -- so this measures the gap between two shots rather than
 	# counting them in a window.
+	#
+	# **A bursting boss makes "between shots" two numbers**, so this one
+	# counts a whole commitment and then asks about the gap AFTER it.
+	# Asking for the cooldown between every pair of shots would be asking
+	# the bishop not to fire three; `test_floors.gd` section K was taught
+	# the same sentence for the crozier's chain in the same run.
 	var spec := _spec(which)
+	var burst: int = maxi(spec.boss_volley_burst, 1)
 	var at_shot: Array[int] = []
 	var was := boss.volleys_fired
 	var was_closing := false
 	for f in _frames(spec.boss_volley_cooldown * 3.0):
 		player.global_position = Vector2(
 			boss.global_position.x + gap, boss.global_position.y)
+		# **The fixture's health is pinned the way its position is, and
+		# for the same reason.** Two whole barrages is six hits and the
+		# player has five: the measurement died halfway through and the
+		# boss stopped firing, because `_player_in_sight` answers false
+		# for a corpse (§9.0.16 paid for that sentence once already). It
+		# is restored every frame rather than once, so it can never reach
+		# zero and the DEAD state is never entered. Nothing here asserts
+		# damage -- section E is where the wave is allowed to hurt.
+		player.health = Player.MAX_HEALTH
 		await _advance(1)
 		if boss.bt_status.has("MoveToPlayer"):
 			was_closing = true
 		if boss.volleys_fired > was:
 			at_shot.append(Engine.get_physics_frames())
 			was = boss.volleys_fired
-			if at_shot.size() >= 2:
+			if at_shot.size() >= burst + 1:
 				break
 	var closed_in := was_closing
 	var waited := -1.0
-	if at_shot.size() >= 2:
-		waited = float(at_shot[1] - at_shot[0]) \
+	if at_shot.size() >= burst + 1:
+		waited = float(at_shot[burst] - at_shot[burst - 1]) \
 			/ float(Engine.physics_ticks_per_second)
+	_check("it fired a whole commitment of %d to be measured" % burst,
+		at_shot.size() == burst + 1, str(at_shot))
 	# The decision tick is 0.100 s, so a wait rounds up to the next one.
 	_check("IT ACTUALLY WAITS ITS COOLDOWN BETWEEN SHOTS",
 		waited >= spec.boss_volley_cooldown
@@ -692,3 +854,137 @@ func _section_unarmed() -> void:
 		", ".join(PackedStringArray(boss.bt_status.keys())))
 	world.queue_free()
 	await process_frame
+
+
+## Three shots leave the crozier, spaced, and a jump clears all three.
+##
+## **The A/B is one difference and it is the jump.** §9.0.19 recorded
+## what a loose bound on a fixture that is merely rolling badly is worth;
+## the same applies to a fixture that is merely jumping at the wrong
+## moment, so both arms stand in the same place, the barrage is the same
+## barrage, and the only thing that differs is whether the key is tapped.
+##
+## **When to tap is computed, not guessed.** The feet are above the
+## bolt's top edge for `_airtime_above()` seconds, the barrage takes
+## `span + crossing` to pass, and the jump is started when the leading
+## bolt is far enough away that the barrage arrives in the middle of that
+## window. A test that tapped jump on the frame the first bolt appeared
+## would be measuring the distance the fixture happens to be standing at.
+func _section_barrage(which: int) -> void:
+	var spec := _spec(which)
+	var burst := spec.boss_volley_burst
+	var box := _shot_box(spec)
+	var top := Guard.BODY_H * 0.5 - spec.boss_volley_muzzle.y + box.y * 0.5
+	var span: float = float(burst - 1) * spec.boss_volley_spacing
+	var crossing: float = (10.0 + box.x) / spec.boss_volley_speed
+
+	# ---- three leave the muzzle, spaced ---------------------------------
+	var w := _world(true, 700.0, which)
+	var world: Node = w["world"]
+	var boss: Guard = w["boss"]
+	var player: Player = w["player"]
+	await _advance(4)
+
+	# **Count for one commitment's worth of time and no longer.** Bounded
+	# at the first shot plus the span plus a margin that is still well
+	# inside `volley_cooldown`, so a fourth entry here is a fourth SHOT
+	# and never the next barrage.
+	var born: Array[int] = []
+	var seen := boss.volleys_fired
+	var start := Engine.get_physics_frames()
+	var deadline := start + _frames(spec.boss_volley_cooldown + 1.0)
+	while Engine.get_physics_frames() < deadline:
+		await _hold_gap(player, boss, -120.0, 1)
+		if boss.volleys_fired > seen:
+			seen = boss.volleys_fired
+			born.append(int(Engine.get_physics_frames() - start))
+			if born.size() == 1:
+				deadline = Engine.get_physics_frames() + _frames(span + 0.4)
+	_check("floor %d's boss fired %d shots, not one and not four"
+		% [which + 1, burst], born.size() == burst, str(born))
+	if born.size() == burst:
+		for k in burst - 1:
+			var apart := float(born[k + 1] - born[k]) \
+				/ float(Engine.physics_ticks_per_second)
+			_check("shot %d follows shot %d after %.2f s"
+				% [k + 2, k + 1, spec.boss_volley_spacing],
+				apart >= spec.boss_volley_spacing
+					and apart <= spec.boss_volley_spacing + SAMPLE_SLACK,
+				"measured %.3f s" % apart)
+	_note("the burst is finished by the CLOCK, so its spacing does not round")
+	_note("up to the 0.100 s decision tick the way the cooldown does")
+	await _close_world(world)
+
+	# ---- and what it costs a player who stands there, or jumps ---------
+	var took: Array[int] = []
+	for jumping in [false, true]:
+		var w2 := _world(true, 700.0, which)
+		var world2: Node = w2["world"]
+		var boss2: Guard = w2["boss"]
+		var player2: Player = w2["player"]
+		await _advance(4)
+		# Settle the fixture where it will stand for the barrage, out of
+		# the blade's band and inside the bolt's.
+		await _hold_gap(player2, boss2, -120.0, 4)
+		var before := player2.health
+		var jumped := false
+		var fired := false
+		# **One barrage, and the window closes well before the next.**
+		# The first version ran for longer than `volley_cooldown` and
+		# counted five hits out of three, which is two barrages and a
+		# check that could never have been right. The window reopens on
+		# the first shot and lasts the span, the flight and a margin --
+		# all of it inside the cooldown, asserted above.
+		var flight: float = 120.0 / spec.boss_volley_speed
+		var done := Engine.get_physics_frames() \
+			+ _frames(spec.boss_volley_cooldown + 1.0)
+		while Engine.get_physics_frames() < done:
+			if not jumped:
+				# Hold until the jump; after it, let go, because a pinned
+				# fixture is a fixture that cannot leave the ground.
+				player2.global_position = Vector2(
+					boss2.global_position.x - 120.0, boss2.global_position.y)
+			var shots := _waves(world2)
+			if not shots.is_empty():
+				if not fired:
+					fired = true
+					done = Engine.get_physics_frames() \
+						+ _frames(span + flight + 0.5)
+				var lead: Node2D = shots[0]
+				for one in shots:
+					if absf((one as Node2D).global_position.x
+							- player2.global_position.x) \
+						< absf(lead.global_position.x
+							- player2.global_position.x):
+						lead = one as Node2D
+				var away: float = absf(
+					lead.global_position.x - player2.global_position.x)
+				# Aim the arrival at the middle of the window the feet are
+				# above the bolt, which leaves the same slack on each side.
+				var lead_in: float = 0.5 * (_airtime_above(top) - span - crossing) \
+					+ 0.5 * (span + crossing)
+				if jumping and not jumped and away <= spec.boss_volley_speed * lead_in:
+					jumped = true
+					await _tap(KEY_SPACE)
+					continue
+			await _advance(1)
+		_check("%s: the barrage was fired at it"
+			% ("jumping" if jumping else "standing"), fired)
+		if jumping:
+			_check("and the fixture left the ground", jumped,
+				"tapped %s" % str(jumped))
+		took.append(before - player2.health)
+		await _close_world(world2)
+
+	_check("STANDING THERE COSTS EVERY SHOT OF THE BARRAGE",
+		took[0] == burst * spec.boss_volley_damage,
+		"%d of %d" % [took[0], burst * spec.boss_volley_damage])
+	_check("AND ONE JUMP CLEARS ALL %d OF THEM" % burst,
+		took[1] == 0, "standing %d, jumping %d" % [took[0], took[1]])
+	_note("one jump, three shots -- the roll answers one and the jump the set")
+
+
+## `_world` returns a loose `Node2D` under `root`; this takes it away.
+func _close_world(world: Node) -> void:
+	world.queue_free()
+	await _advance(2)

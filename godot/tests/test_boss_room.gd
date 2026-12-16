@@ -272,25 +272,48 @@ func _section_built() -> void:
 		_spec(1).human_texture != null,
 		str(_spec(1).human_texture))
 
-	# Floors with no arena must come out of the same scene with nobody in
-	# the approach -- the spares are freed, not left patrolling off-screen.
-	# **Whichever floor that is.** It was floor two until run 16 and floor
-	# three until run 17, and naming it by number is how this check came
-	# to be describing a game that no longer existed, twice.
+	# **The eighth dated exception, and it is the game finishing.**
+	#
+	# Run 15 asserted "floor one has an arena and floors two to four do
+	# not", by number. §9.0.19 turned that into a rule over all four --
+	# the set of arena floors must be a prefix `{0..n-1}` -- and kept one
+	# half of the old sentence inside it: *there is still a floor that is
+	# one room*, with the comment that naming it by number was how the
+	# check came to describe a game that no longer existed, twice.
+	#
+	# Floor four was that floor and it is an approach and an arena now, so
+	# the half that counted bare floors has run out of game. It is
+	# replaced by the statement the finished thing actually makes, which
+	# is stronger than what it replaced: **every floor is an approach and
+	# an arena.** The prefix rule above is unchanged and still asserted;
+	# so is the rule the bare floor was there to exercise, which has a
+	# synthetic spec now instead of a real floor, because a branch with
+	# no caller is a branch that quietly rots.
 	var bare := _arena_floors()
-	var one_room := -1
-	for i in 4:
-		if not bare.has(i):
-			one_room = i
-			break
-	_check("there is still a floor that is one room", one_room >= 0,
+	_check("EVERY FLOOR IS AN APPROACH AND THEN AN ARENA", bare.size() == 4,
 		"arenas: %s" % str(bare))
-	if one_room >= 0:
-		var plain := await _open(one_room)
-		_check("floor %d is one room and builds no minions at all"
-			% (one_room + 1),
-			_minions(plain).is_empty(), str(_minions(plain).size()))
-		await _close(plain)
+	var plain_spec := _spec(0).duplicate(true) as FloorSpec
+	plain_spec.boss_room_from = 0.0
+	plain_spec.minions = ([] as Array[float])
+	var plain: Node = load(MAIN).instantiate()
+	root.add_child(plain)
+	await _advance(2)
+	var plain_build: FloorBuild = plain.get_node(^"FloorBuild")
+	plain_build.apply(plain_spec)
+	await _advance(2)
+	_check("A FLOOR THAT NAMES NO ARENA STILL BUILDS NO MINIONS AT ALL",
+		_minions(plain).is_empty(), str(_minions(plain).size()))
+	var backdrop := plain.get_node(^"Backdrop") as Node2D
+	_check("and gets no arch to walk through",
+		(backdrop.arch_rect() as Rect2).size == Vector2.ZERO,
+		str(backdrop.arch_rect()))
+	_check("and nothing growing in it",
+		(backdrop.arena_tufts() as Array).is_empty()
+			and (backdrop.arena_drops() as Array).is_empty(),
+		"%d tuft(s), %d drop(s)"
+			% [(backdrop.arena_tufts() as Array).size(),
+				(backdrop.arena_drops() as Array).size()])
+	await _close(plain)
 
 
 ## Twelve lines pointed at a minion.

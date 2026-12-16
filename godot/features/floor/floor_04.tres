@@ -1,8 +1,11 @@
-[gd_resource type="Resource" script_class="FloorSpec" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="FloorSpec" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://features/floor/floor_spec.gd" id="1_spec"]
-[ext_resource type="Texture2D" path="res://assets/sprites/boss_04.png" id="2_boss"]
+[ext_resource type="Texture2D" path="res://assets/sprites/bishop.png" id="2_boss"]
 [ext_resource type="Texture2D" path="res://assets/sprites/boss_human_04.png" id="3_human"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pilgrim.png" id="4_minion"]
+[ext_resource type="PackedScene" path="res://features/enemy/hymn_bolt.tscn" id="5_hymn"]
+[ext_resource type="PackedScene" path="res://features/enemy/prayer_bolt.tscn" id="6_prayer"]
 
 [resource]
 script = ExtResource("1_spec")
@@ -21,21 +24,51 @@ mote_tint = Color(1, 0.96, 0.82, 1)
 light_from = 3
 lip_breaks_at_traps = false
 player_x = 96.0
-guard_x = 1400.0
-chest_x = 1120.0
+guard_x = 1450.0
+chest_x = 560.0
 door_x = 1860.0
-ledges = Array[Vector3]([Vector3(560, 188, 96), Vector3(1000, 188, 96), Vector3(1440, 188, 96)])
-traps = Array[float]([420.0, 700.0, 1180.0, 1560.0])
+ledges = Array[Vector3]([Vector3(480, 188, 96), Vector3(820, 180, 96), Vector3(1120, 188, 96)])
+traps = Array[float]([260.0, 620.0, 940.0, 1190.0])
+minions = Array[float]([300.0, 700.0, 980.0, 1060.0])
+boss_room_from = 1220.0
+arena_style = 3
+boss_bulk = 2.6
 torch_x = Array[float]([])
 alcove_x = Array[float]([])
 guard_health = 6
-post_west = 1280.0
-post_east = 1560.0
+post_west = 1360.0
+post_east = 1540.0
 guard_speed = 56.0
-guard_sight_px = 88.0
+guard_sight_px = 220.0
 guard_strike_px = 28.0
-guard_strike_cooldown = 0.9
+guard_strike_cooldown = 1.0
 guard_dwell_seconds = 0.7
+guard_strike_chain = 2
+guard_strike_gap = 0.2
+boss_volley_scene = ExtResource("5_hymn")
+boss_volley_px = 200.0
+boss_volley_speed = 160.0
+boss_volley_life_s = 1.6
+boss_volley_damage = 1
+boss_volley_cooldown = 2.4
+boss_volley_muzzle = Vector2(20, -2)
+boss_volley_burst = 3
+boss_volley_spacing = 0.1
 monster_texture = ExtResource("2_boss")
 human_texture = ExtResource("3_human")
+minion_texture = ExtResource("4_minion")
+minion_health = 1
+minion_speed = 46.0
+minion_sight_px = 120.0
+minion_strike_px = 12.0
+minion_strike_cooldown = 1.2
+minion_dwell_seconds = 1.0
+minion_bulk = 1.0
+minion_volley_scene = ExtResource("6_prayer")
+minion_volley_px = 110.0
+minion_volley_speed = 120.0
+minion_volley_life_s = 1.2
+minion_volley_damage = 1
+minion_volley_cooldown = 2.4
+minion_volley_muzzle = Vector2(10, -2)
 key_tint = Color(1, 0.94, 0.74, 1)

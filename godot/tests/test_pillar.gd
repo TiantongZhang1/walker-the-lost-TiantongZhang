@@ -274,22 +274,31 @@ func _section_applied(which: int) -> void:
 			"scene %s, px %.0f" % [str(boss.pillar_scene), boss.pillar_px])
 	_note("the same node, dressed twice -- which is what a retry is")
 
-	# And the small ones never get one. `_dress_a_minion` does not touch
-	# these fields and `guard.tscn` ships them empty, so this is asking
-	# whether that silence is actually silence.
+	# **No small monster on any floor can call fire out of the floor, and
+	# that is asked of all four.** It used to be asked of floor three's
+	# skeletons alone, which was a fact about one crowd; `_dress_a_minion`
+	# now WRITES `pillar_scene = null` rather than leaving it alone, so
+	# the silence is a line of code that can be deleted and a check that
+	# notices. Floor four's pilgrims are the reason: they are armed, so
+	# "the builder never touches a minion's attacks" stopped being true.
+	for i in 4:
+		build.apply(_spec(i))
+		await _advance(2)
+		var crowd := room.get_node_or_null(^"Minions")
+		var armed_minions := 0
+		var crowd_size := 0
+		if crowd != null:
+			for one in crowd.get_children():
+				if one is Guard:
+					crowd_size += 1
+					if (one as Guard).has_pillar():
+						armed_minions += 1
+		_check("floor %d's small monsters cannot call one" % (i + 1),
+			crowd_size > 0 and armed_minions == 0,
+			"%d of %d" % [armed_minions, crowd_size])
+	_note("the pillar is the boss's alone on every floor, asked floor by floor")
 	build.apply(_spec(which))
 	await _advance(2)
-	var crowd := room.get_node_or_null(^"Minions")
-	var armed_minions := 0
-	var crowd_size := 0
-	if crowd != null:
-		for one in crowd.get_children():
-			if one is Guard:
-				crowd_size += 1
-				if (one as Guard).has_pillar():
-					armed_minions += 1
-	_check("the skeletons in front of it cannot", crowd_size > 0
-		and armed_minions == 0, "%d of %d" % [armed_minions, crowd_size])
 
 	room.queue_free()
 	await process_frame

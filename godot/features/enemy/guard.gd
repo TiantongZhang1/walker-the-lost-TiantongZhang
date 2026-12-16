@@ -215,6 +215,35 @@ const HUMAN_TEXTURE: Texture2D = preload("res://assets/sprites/guard_human.png")
 @export var strike_px: float = STRIKE_PX
 ## Seconds between strikes.
 @export var strike_cooldown: float = STRIKE_COOLDOWN
+## ------------------------------------------------------- A10 run 18
+## How many blows one commitment is worth. 1 is every boss before floor
+## four; floor four's swings its crozier twice.
+##
+## [b]A chain is committed in TIME, the way the player's swing is.[/b]
+## `player.gd` refuses to cancel, restart or turn a swing, and
+## [method _advance_chain] gives the boss the same deal: once the first
+## blow opens, the second one happens, on the clock and not on the tree.
+## A player who rolls out of reach is not followed -- the blow lands
+## where the boss is standing.
+##
+## [b]What it does NOT commit is the facing.[/b] `_face()` runs every
+## physics frame from `facing`, which the tree writes, so a boss with a
+## 0.100 s decision tick can turn once inside a 0.200 s gap. That is an
+## asymmetry with the player's rule and it is left in rather than
+## papered over: locking it would mean a second owner for a property A9
+## gave to one place. §9.0.22.
+@export var strike_chain: int = 1
+## Seconds from one blow OPENING to the next one opening, so it has to
+## clear [constant STRIKE_ACTIVE] or the two windows are one window.
+##
+## [b]The bound is the roll, measured as distance and not as time.[/b]
+## One roll's i-frames are 0.200 s and cannot cover a chain that spans
+## longer than that -- but the roll also MOVES, at `Player.ROLL_SPEED`
+## 168, and the staff only reaches `strike_px`. So the question a floor
+## has to answer is `ROLL_SPEED * strike_gap > strike_px`: by the time
+## the second blow opens, has the roll carried the player out of the
+## box? `test_chain.gd` section A asserts it and section D drives it.
+@export var strike_gap: float = 0.0
 ## How long it stands at a post before turning around.
 @export var dwell_seconds: float = DWELL_SECONDS
 ## This floor's pair. Null means floor one's, which is what `guard.tscn`
@@ -294,6 +323,27 @@ const HUMAN_TEXTURE: Texture2D = preload("res://assets/sprites/guard_human.png")
 @export var pillar_cooldown: float = 2.0
 @export var pillar_damage: int = 1
 
+## ------------------------------------------------------- A10 run 18
+@export_group("The barrage")
+## How many projectiles one shot is worth. 1 is floor two and floor
+## three; floor four's bishop throws three.
+##
+## [b]The same idea as [member strike_chain], deliberately.[/b] A
+## commitment of N beats spaced S apart, continued by the clock rather
+## than by the tree -- one shape, two verbs, so a reader who has
+## understood the double swing has understood the barrage.
+@export var volley_burst: int = 1
+## Seconds between the shots of one burst.
+##
+## [b]The bound is the JUMP, and that is floor four's whole answer.[/b]
+## Three shots at one height cannot be rolled: the i-frame window is
+## 0.200 s and the burst is longer than that whatever the spacing. But
+## the player is off the ground for `2 * |JUMP_VELOCITY| / GRAVITY`
+## seconds, and the bolts pass underneath. So the floor must satisfy
+## `(burst - 1) * spacing + crossing <= the airtime above the bolt`.
+## `test_volley.gd` asserts it and drives a real jump against it.
+@export var volley_spacing: float = 0.0
+
 var health := MAX_HEALTH
 ## How many shots this boss has actually put in the room.
 ##
@@ -306,6 +356,11 @@ var volleys_fired := 0
 ## How many pillars this boss has called up. A COUNT OF PILLARS, not of
 ## decisions -- §9.0.17's survivor was a counter read at the wrong event.
 var pillars_cast := 0
+## How many strike WINDOWS this boss has opened. A chain of two counts
+## twice -- §9.0.17's survivor was a counter read at the wrong event,
+## and a counter that counted commitments could not tell a double swing
+## from a single one.
+var swings_opened := 0
 ## Read-only outside this file, like `bt_status` and `decisions`. Named
 ## `is_purified` and not `purified` only because the signal has that name.
 var is_purified := false
@@ -329,6 +384,11 @@ var _strike_left := 0.0
 var _cooldown_left := 0.0
 var _volley_left := 0.0
 var _pillar_left := 0.0
+## The two commitments: blows still owed, and the clock until the next.
+var _chain_left := 0
+var _gap_left := 0.0
+var _burst_left := 0
+var _spacing_left := 0.0
 var _move_dir := 0.0
 var _traps: Array[Node] = []
 var _player: Node2D = null
@@ -578,6 +638,13 @@ func _physics_process(delta: float) -> void:
 	_stagger_left = maxf(_stagger_left - delta, 0.0)
 	_volley_left = maxf(_volley_left - delta, 0.0)
 	_pillar_left = maxf(_pillar_left - delta, 0.0)
+	_gap_left = maxf(_gap_left - delta, 0.0)
+	_spacing_left = maxf(_spacing_left - delta, 0.0)
+	# **Both commitments are finished HERE and not in the tree.** A
+	# chain the tree had to come back for would stop the moment the
+	# player left reach, which is a combo you can walk out of halfway.
+	_advance_chain()
+	_advance_burst()
 
 	if health > 0:
 		_frames_since_decision += 1
@@ -824,15 +891,59 @@ func _reel(_ctx) -> BTNode.Status:
 
 func _strike(_ctx) -> BTNode.Status:
 	_move_dir = 0.0
-	if _strike_left > 0.0:
+	if _strike_left > 0.0 or _chain_left > 0:
 		return BTNode.Status.RUNNING
 	if _cooldown_left > 0.0:
 		# Not yet. FAILURE, so the Selector above falls through to
 		# MoveToPlayer and the guard closes instead of standing still.
 		return BTNode.Status.FAILURE
-	_strike_left = STRIKE_ACTIVE
-	_cooldown_left = strike_cooldown
+	# `strike_chain` 1 is every boss before floor four and this is then
+	# exactly the two lines it used to be: open a window, start the
+	# cooldown. `maxi` because a floor that writes 0 means one blow,
+	# not none.
+	_chain_left = maxi(strike_chain, 1)
+	_open_strike_window()
 	return BTNode.Status.RUNNING
+
+
+## One blow: the window opens, and whatever comes next starts counting.
+##
+## The cooldown begins on the LAST blow of a chain, not the first, so
+## `strike_cooldown` means the same thing on a boss that swings twice as
+## on one that swings once -- the gap between flurries, not a number a
+## chain quietly eats into.
+func _open_strike_window() -> void:
+	_strike_left = STRIKE_ACTIVE
+	swings_opened += 1
+	_chain_left -= 1
+	if _chain_left > 0:
+		_gap_left = maxf(strike_gap, STRIKE_ACTIVE)
+	else:
+		_cooldown_left = strike_cooldown
+
+
+func _advance_chain() -> void:
+	if _chain_left <= 0:
+		return
+	# **Being hit breaks the chain, and that is the reward for hitting
+	# it.** A combo that finishes through a stagger would make the
+	# player's own swing worth nothing on the one floor where trading
+	# blows is the question. Dying breaks it too, for the obvious
+	# reason: `_purify()` has already closed the box.
+	if health <= 0 or _stagger_left > 0.0:
+		_chain_left = 0
+		_gap_left = 0.0
+		# **And the cooldown starts HERE.** It normally starts on the last
+		# blow, so a chain that is cut short had never set it — and the
+		# boss, free of both the chain and the wait, simply swung again at
+		# the next decision tick, 0.100 s later. Hitting it between blows
+		# bought the player six frames and a worse rhythm than not hitting
+		# it at all. A broken commitment is a finished one.
+		_cooldown_left = strike_cooldown
+		return
+	if _gap_left > 0.0 or _strike_left > 0.0:
+		return
+	_open_strike_window()
 
 
 ## Fire, or FAIL so the Selector below closes the distance instead.
@@ -842,16 +953,49 @@ func _strike(_ctx) -> BTNode.Status:
 ## nothing for `volley_cooldown` seconds.
 func _fire_volley(_ctx) -> BTNode.Status:
 	_move_dir = 0.0
-	if _volley_left > 0.0:
+	if _volley_left > 0.0 or _burst_left > 0:
 		return BTNode.Status.FAILURE
-	_volley_left = volley_cooldown
+	# `_burst_left` is what holds the branch shut while the barrage is in
+	# the air; the cooldown starts on the LAST shot, the same place the
+	# chain's does. Starting it here instead would make `volley_cooldown`
+	# the period between barrage STARTS, so a floor that fired one more
+	# shot would silently shorten the rest -- and the two commitments
+	# would mean two different things while reading as one idea.
+	_burst_left = maxi(volley_burst, 1)
 	# `strike_enabled` is the cost script's and R6's switch, and it means
 	# "decide, but do not touch anything outside yourself". It covers both
 	# attacks, because a ranged attack is the one that reaches furthest
 	# outside and would be the odd exemption.
+	_release_one_shot()
+	return BTNode.Status.RUNNING
+
+
+## One projectile of a burst, and the clock to the next.
+func _release_one_shot() -> void:
+	_burst_left -= 1
+	if _burst_left > 0:
+		_spacing_left = maxf(volley_spacing, 0.0)
+	else:
+		_volley_left = volley_cooldown
 	if strike_enabled:
 		_spawn_volley()
-	return BTNode.Status.RUNNING
+
+
+func _advance_burst() -> void:
+	if _burst_left <= 0:
+		return
+	# A burst outlives a stagger, unlike a chain. The shots have left
+	# the crozier's head as far as the fiction goes -- three verses
+	# already spoken -- and more usefully: a ranged attack the player
+	# can cancel by hitting the caster is a ranged attack that never
+	# happens, because being in range to hit is being past the bolts.
+	if health <= 0:
+		_burst_left = 0
+		_volley_left = volley_cooldown
+		return
+	if _spacing_left > 0.0:
+		return
+	_release_one_shot()
 
 
 ## Put a wave in the ROOM, not under the guard.

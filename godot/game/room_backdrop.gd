@@ -145,6 +145,7 @@ const VINE_MAX := 58.0
 const STYLE_WEEDS := 0
 const STYLE_MACHINERY := 1
 const STYLE_BONES := 2
+const STYLE_CANDLES := 3
 
 const MOSS := Color("2f5c37")
 const MOSS_DEEP := Color("1d3a24")
@@ -170,6 +171,17 @@ const ASH := Color("3a3442")
 const ASH_DEEP := Color("241f2c")
 const BONE_TIP := Color("b9b2a0")
 const CHANCEL := Color("5b5168")
+
+## Floor four: the same room, still in use. Spilled wax where the moss
+## is, pale nave stone where the arch is, hanging prayer banners where
+## the vines are, and guttered candle stubs standing in the lip. The
+## highlight is floor four's own `accent_core` (1, 0.914, 0.678), which
+## is the gold wash the whole temple is lit by -- so the arena's one
+## bright colour is the room's own and not a fifth palette.
+const WAX := Color("5a4a33")
+const WAX_DEEP := Color("332a1d")
+const CANDLE_TIP := Color("ffe9ad")
+const NAVE := Color("6e6450")
 
 
 func _draw() -> void:
@@ -258,6 +270,8 @@ func arena_palette() -> PackedColorArray:
 			return PackedColorArray([SOOT_DEEP, SOOT, SPARK, GANTRY])
 		STYLE_BONES:
 			return PackedColorArray([ASH_DEEP, ASH, BONE_TIP, CHANCEL])
+		STYLE_CANDLES:
+			return PackedColorArray([WAX_DEEP, WAX, CANDLE_TIP, NAVE])
 	return PackedColorArray([MOSS_DEEP, MOSS, GRASS_TIP, ARCH_STONE])
 
 
@@ -470,6 +484,7 @@ func _draw_arena_dressing() -> void:
 
 	var machine := arena_style == STYLE_MACHINERY
 	var bones := arena_style == STYLE_BONES
+	var candles := arena_style == STYLE_CANDLES
 	var paint := arena_palette()
 	var deep := paint[0]
 	var mid := paint[1]
@@ -518,6 +533,16 @@ func _draw_arena_dressing() -> void:
 		while notch < arch.end.x + 5.0:
 			draw_rect(Rect2(notch, arch.position.y - 6.0, 2.0, 1.0), tip)
 			notch += 6.0
+	elif candles:
+		# A gilded inscription band: a continuous line of lettering
+		# rather than the bones' cut notches. Same band, same three
+		# pixels, different thing written in them.
+		draw_rect(Rect2(arch.position.x - 7.0, arch.position.y - 7.0,
+			arch.size.x + 14.0, 3.0), tip)
+		var letter := arch.position.x - 6.0
+		while letter < arch.end.x + 6.0:
+			draw_rect(Rect2(letter, arch.position.y - 6.0, 1.0, 1.0), deep)
+			letter += 3.0
 	else:
 		draw_rect(Rect2(arch.position.x - 7.0, arch.position.y - 7.0,
 			arch.size.x + 14.0, 3.0), mid)
@@ -537,6 +562,13 @@ func _draw_arena_dressing() -> void:
 			draw_rect(Rect2(drop.x - 3.0, drop.y - 1.0, 6.0, 5.0), stone)
 			draw_rect(Rect2(drop.x - 2.0, drop.y, 4.0, 3.0), deep)
 			draw_rect(Rect2(drop.x - 1.0, drop.y + 1.0, 2.0, 1.0), tip)
+		elif candles:
+			# A prayer banner on its pole: a long cloth with a lit hem,
+			# which is the only one of the four drops that is WIDE
+			# rather than heavy. Floor four looks safe.
+			draw_rect(Rect2(drop.x - 4.0, drop.y - 10.0, 8.0, 12.0), stone)
+			draw_rect(Rect2(drop.x - 3.0, drop.y - 9.0, 6.0, 10.0), deep)
+			draw_rect(Rect2(drop.x - 3.0, drop.y, 6.0, 2.0), tip)
 
 	# Up through the lip. On floor one, three grass blades a tuft with the
 	# outer two leaning away -- the cheapest thing that stops a tuft
@@ -562,6 +594,15 @@ func _draw_arena_dressing() -> void:
 				base + Vector2(2.0, -tuft.y * 0.8), deep, 1.0)
 			draw_line(base + Vector2(-1.0, -tuft.y),
 				base + Vector2(1.0, -tuft.y), tip, 1.0)
+		elif candles:
+			# A candle stub, guttered and still burning: a fat pale
+			# column with a flame on it and wax run down one side. Same
+			# base, same height, same three strokes as the grass.
+			draw_line(base, base + Vector2(0.0, -tuft.y), mid, 3.0)
+			draw_line(base + Vector2(2.0, 0.0),
+				base + Vector2(2.0, -tuft.y * 0.4), deep, 1.0)
+			draw_line(base + Vector2(0.0, -tuft.y - 2.0),
+				base + Vector2(0.0, -tuft.y), tip, 1.0)
 		else:
 			draw_line(base, base + Vector2(0.0, -tuft.y), mid, 1.0)
 			draw_line(base, base + Vector2(-2.0, -tuft.y * 0.7), deep, 1.0)

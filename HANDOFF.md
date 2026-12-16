@@ -5,6 +5,95 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 18 — floor four, and one idea with two verbs · 2026-12-16
+
+*ok，现在做最后一层，小怪是一群朝圣者信徒，会用经书发动祷告攻击，boss是堕落
+主教，近身会用权杖二连挥击，远程会发射三连弹幕.*
+
+§9.0.22. The last of the four floors. §9.0.21 ended with *"floor four is still
+one room"*; it is not.
+
+### The one decision
+
+**A chain and a burst are the same idea with two verbs:** N beats spaced S
+apart, **continued by the clock in `_physics_process` and never by the tree**,
+with the cooldown starting on the **LAST** beat. `_advance_chain()` and
+`_advance_burst()` are two eight-line functions, not two new branches — the
+tree is unchanged and `test_guard_bt.gd` is 53 checks, unedited, for the fourth
+run running.
+
+| | |
+|---|---|
+| the double swing | `guard_strike_chain` 2, `guard_strike_gap` 0.20. Answered by the **roll as a DISTANCE**: `ROLL_SPEED` 168 x 0.20 = **33.6 px** against `strike_px` **28**. The i-frames alone cannot (0.200 s against a 0.300 s chain) |
+| the three-shot barrage | `boss_volley_burst` 3, `boss_volley_spacing` 0.10. Answered by the **jump as AIRTIME**: feet above the bolt's top edge for **0.395 s** against **0.350 s** of barrage, **0.045 s** of slack, derived in the test from `JUMP_VELOCITY`/`GRAVITY` and typed nowhere |
+| committed in FACING too | `facing` is written only on the frames the boss is CLOSING, so a player who crosses sides between blows is swung at through empty air. **Nobody decided this**; it is A7's own rule about the player's swing arriving from the other side. `test_chain.gd` D asserts it |
+| a stagger breaks a chain | and does **not** break a burst — the shots have left the crozier. Deliberate, recorded |
+| the pilgrims | the **first armed MINIONS in this game**: `minion_volley_*`, seven fields, `prayer_bolt.tscn` |
+| `arena_style` | gained **`Candles`** — a gilded inscription band, a prayer banner, a guttered candle stub. Geometry unchanged, asserted: tuft offsets `[27, 27, 27, 27]` |
+| sprites | `tools/make_clergy_sprites.py` — `bishop.png` 46x48, `pilgrim.png` 16x28, `prayer_bolt.png`, `hymn_bolt.png`. It **hashes the twelve earlier sprites** before and after |
+
+### Three bugs, all found by a check going red
+
+1. **`test_floors.gd` section K's fixture had been measuring the wrong
+   thing for two runs.** It snapshotted the guard's position once and stood
+   there; the guard is still FALLING when that snapshot is taken, so from the
+   frame it landed the fixture was 24 px above it and out of reach, and the
+   volley branch took the decisions. It read a clean 1.000 s because of where
+   the guard happened to land in that room — and that depends on every floor
+   applied before it, which is why **floor four's ledges broke floor two's
+   measurement.** The fixture tracks the guard in both axes now (which also
+   stops the fall: two 10 x 28 boxes). §9.0.21's P3 from the other side.
+2. **A broken chain had no cooldown.** The wait starts on the last blow, so a
+   chain cut short by a stagger set none: the boss swung again 0.100 s later.
+   **Hitting it between blows was worse than not hitting it.**
+3. **A loop counted its own turns, at 30, for the third time in this
+   project.** `test_volley.gd`'s 1.2 s window ran 2.4 s and floor four's
+   barrage was gone before the check looked. `SAMPLE_SLACK` is the same fact
+   as a tolerance.
+
+### The eighth dated exception
+
+`test_boss_room.gd` A: *there is still a floor that is one room* has run out of
+game. Replaced by **every floor is an approach and then an arena**, which is
+stronger; the prefix rule is untouched and the no-arena branch is now driven by
+a synthetic spec.
+
+### Mutations — sixteen, thirteen caught, two equivalent, one invisible
+
+P10 (the builder never writes the boss's `volley_burst`) and P11 (never takes a
+chain back off a minion) survived the first pass and each got a check. P3 and
+P8 (the cooldown on the FIRST beat) are **equivalent** under the asserted bound
+*the whole commitment is shorter than its own cooldown*. P14 (the candle
+dressing turned off) is invisible to a dummy renderer by construction, as it is
+for all four styles; the frames are its check.
+
+### Rerun these
+
+```
+./scripts/run-test.sh test_chain.gd 60        # 45,  also 30 and 144
+./scripts/run-test.sh test_volley.gd 60       # 111, also 30 and 144
+./scripts/run-test.sh test_pillar.gd 60       # 43,  also 30 and 144
+./scripts/run-test.sh test_floors.gd 60       # 145, also 30 and 144
+./scripts/run-test.sh test_boss_room.gd 60    # 189, also 30 and 144
+./scripts/run-test.sh test_guard_bt.gd 60     # 53, unedited
+python tools/check_claude_refs.py             # 64 assertions, 0 problems
+python tools/check_sword_reach.py             # 0 mismatches
+```
+
+**Full sweep 3872 assertions across 31 suites, 0 failures** — 1776 at 60 and
+2096 more at 30 and 144 for the fourteen suites that move something.
+`test_keyboard.gd` still prints no count: it preloads `res://game/session.gd`,
+a `walker-ninja` file that has never existed here.
+
+### What is left
+
+**The paperwork §4 and §7 describe is at zero and due 2026-12-20: four days.**
+Floor two's sinking ground, §9's per-floor music and the merchant's service are
+still not built. `boss_02/03/04.png` are now referenced by nothing. **The
+author has not played floor four.**
+
+---
+
 ## Run 17 — floor three, and the ledge the author said to delete · 2026-12-15
 
 *删掉吧，然后第三层的小怪是骷髅兵，boss是亡灵法师，一个发射冰弹魔法和从地板

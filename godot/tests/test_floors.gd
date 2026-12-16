@@ -881,14 +881,40 @@ func _section_four_enemies() -> void:
 	# above green: each one asked what `guard.strike_cooldown` HOLDS, and
 	# none asked how long the guard actually waits. That is the same shape
 	# as `guard_sight_px` sitting unread in the spec for a whole run.
+	# Floor four swings TWICE, so "between swings" is two numbers on one
+	# boss: `strike_gap` inside a commitment and `strike_cooldown` between
+	# commitments. Asking for the cooldown between every pair of windows
+	# would be asking a chaining boss not to chain, so the measurement
+	# counts a whole commitment and asks each gap the question that is
+	# actually its own. A boss that does not chain is `chain = 1` and this
+	# is then exactly the two windows it has always been.
 	for i in [1, 3]:
-		var waited := await _time_between_strikes(i)
-		var want: float = _spec(i).guard_strike_cooldown
+		var spec := _spec(i)
+		var chain: int = maxi(spec.guard_strike_chain, 1)
+		var frames := await _strike_windows(i, chain + 1)
+		_check("floor %d's boss opened %d windows to be measured"
+			% [i + 1, chain + 1], frames.size() == chain + 1, str(frames))
+		if frames.size() < chain + 1:
+			continue
+		var want: float = spec.guard_strike_cooldown
+		var waited := float(frames[chain] - frames[chain - 1]) / 60.0
 		_check("FLOOR %d'S BOSS ACTUALLY WAITS %.2f s BETWEEN SWINGS"
 			% [i + 1, want],
 			waited >= want and waited <= want + 0.13,
 			"measured %.3f s" % waited)
-	_note("the decision tick is 0.100 s, so the wait rounds up to the next tick")
+		# The gap a chain actually holds is `maxf(strike_gap,
+		# STRIKE_ACTIVE)` — a gap shorter than the window would reopen a
+		# box that never closed — so the bound is read off the same
+		# `maxf` the guard uses rather than off the number the floor typed.
+		var gap: float = maxf(spec.guard_strike_gap, Guard.STRIKE_ACTIVE)
+		for k in chain - 1:
+			var inside := float(frames[k + 1] - frames[k]) / 60.0
+			_check("AND FLOOR %d HOLDS %.2f s INSIDE THE CHAIN, NOT THE COOLDOWN"
+				% [i + 1, gap],
+				inside >= gap and inside <= gap + 3.0 / 60.0,
+				"blow %d to %d: %.3f s" % [k + 1, k + 2, inside])
+	_note("the decision tick is 0.100 s, so the WAIT rounds up to the next tick")
+	_note("a chain is continued by the clock and not by the tree, so its gap does not")
 
 	# ---- and floor one is still exactly what it was ----------------------
 	build.apply(_spec(0))
@@ -933,7 +959,31 @@ func _spread(values: Array[float]) -> int:
 ## had been beaten to death by floor two a moment earlier and
 ## `_player_in_strike_range` answers false for a corpse. A fixture that
 ## carries state between measurements measures the state, not the thing.
-func _time_between_strikes(index: int) -> float:
+## Every physics frame on which the strike window OPENS, up to `want` of
+## them, measured from the frame after the floor was applied.
+##
+## [b]The fixture tracks the guard in BOTH axes, every frame.[/b] The first
+## version snapshotted `guard.global_position` once and held the player at
+## that spot for the whole measurement. The guard is still falling when
+## that snapshot is taken, so the fixture ended up standing where the guard
+## had been rather than where it landed — and `_player_in_strike_range`
+## asks for a distance, not a column, so it answered FAILURE from the frame
+## the guard touched down. What got measured after that was whatever the
+## volley branch did instead.
+##
+## It read a clean 1.000 s for two runs and 1.300 s the week floor four's
+## ledges moved, because how far the guard falls depends on the room, and
+## the room an instance of `main.tscn` comes up with depends on every floor
+## applied before it. That is §9.0.21's P3 arriving from the other side:
+## there, a fixture that moved WITH the thing it was measuring could not see
+## the thing move; here, a fixture that did not move with it could not stay
+## where the measurement needed it.
+##
+## Pinning to the guard's own y also stops the fall: the two bodies are the
+## same 10 x 28 box, so a player standing where the guard stands is a player
+## on the floor, and `is_on_floor()` zeroes the velocity that a fixture held
+## in mid-air accumulates for as long as the loop runs.
+func _strike_windows(index: int, want: int) -> Array[int]:
 	var room := await _open()
 	var build: FloorBuild = room.get_node(^"FloorBuild")
 	build.apply(_spec(index))
@@ -942,22 +992,20 @@ func _time_between_strikes(index: int) -> float:
 	var guard := room.get_node(^"Guard") as Guard
 	var player := room.get_node(^"Player") as Node2D
 	var attack := guard.get_node(^"Attack") as Area2D
-	var here := guard.global_position
 	var opened: Array[int] = []
 	var was := attack.monitoring
-	# Bounded: 4 s is three times the longest cooldown any spec names.
-	for frame in int(4.0 * 60.0):
+	# Bounded: 6 s is four times the longest cooldown any spec names, plus
+	# room for a chain in front of it.
+	for frame in int(6.0 * 60.0):
 		# Held every frame — the guard pushes, and a fixture that drifts
 		# out of reach measures the walk back instead of the cooldown.
-		player.global_position = Vector2(
-			here.x + float(guard.facing) * (guard.strike_px - 4.0), here.y)
+		player.global_position = guard.global_position + Vector2(
+			float(guard.facing) * (guard.strike_px - 4.0), 0.0)
 		await physics_frame
 		if attack.monitoring and not was:
 			opened.append(frame)
-			if opened.size() >= 2:
+			if opened.size() >= want:
 				break
 		was = attack.monitoring
 	await _close(room)
-	if opened.size() < 2:
-		return -1.0
-	return float(opened[1] - opened[0]) / 60.0
+	return opened

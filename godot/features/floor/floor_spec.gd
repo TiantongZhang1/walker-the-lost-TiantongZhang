@@ -111,7 +111,7 @@ enum Light { ABOVE, BELOW, RAKING, FRONT }
 ## floors, one room, four ways of lighting it.
 ##
 ## A floor with `boss_room_from` 0 never reads this.
-@export_enum("Weeds", "Machinery", "Bones") var arena_style: int = 0
+@export_enum("Weeds", "Machinery", "Bones", "Candles") var arena_style: int = 0
 ## Where the wall torches go, when the light comes from above. Empty on
 ## every other floor, which is how `room_backdrop.gd` knows not to draw
 ## any: the absence is data, not a branch somebody forgot.
@@ -179,6 +179,18 @@ enum Light { ABOVE, BELOW, RAKING, FRONT }
 @export var guard_speed: float = 56.0
 @export var guard_strike_px: float = 16.0
 @export var guard_strike_cooldown: float = 0.8
+## ------------------------------------------------------- A10 run 18
+## How many blows one commitment is worth, and the seconds between them.
+## 1 and 0 are every floor before four, and leave `guard.gd` doing
+## exactly what it did before run 18.
+##
+## **The bound is the roll, as DISTANCE.** One roll's i-frames are
+## 0.200 s and cannot cover a two-blow chain however it is spaced; what
+## saves the player is that the roll MOVES. `test_chain.gd` asserts
+## `Player.ROLL_SPEED * guard_strike_gap > guard_strike_px` -- the roll
+## has carried them out of the box before the second blow opens.
+@export var guard_strike_chain: int = 1
+@export var guard_strike_gap: float = 0.0
 @export var guard_dwell_seconds: float = 0.6
 ## The two forms. Null means floor one's own pair, which this project has
 ## had since run 9 and which is not re-pointed by a resource.
@@ -216,6 +228,18 @@ enum Light { ABOVE, BELOW, RAKING, FRONT }
 @export var boss_volley_damage: int = 1
 @export var boss_volley_cooldown: float = 1.6
 @export var boss_volley_muzzle: Vector2 = Vector2(16.0, 0.0)
+## ------------------------------------------------------- A10 run 18
+## How many projectiles one shot is worth, and the seconds between them.
+## 1 and 0 are floors two and three.
+##
+## **The bound is the JUMP.** Three bolts at one height span longer than
+## the roll's 0.200 s of i-frames whatever the spacing, so the roll is
+## not the answer; the player is off the ground for
+## `2 * |JUMP_VELOCITY| / GRAVITY` and the barrage passes underneath.
+## `test_volley.gd` asserts the span against the airtime and then jumps
+## a fixture over a real one.
+@export var boss_volley_burst: int = 1
+@export var boss_volley_spacing: float = 0.0
 
 ## The floor spell, A10 run 17. Null and 0 mean this boss does not have
 ## one, which is three floors out of four.
@@ -253,6 +277,24 @@ enum Light { ABOVE, BELOW, RAKING, FRONT }
 @export var minion_dwell_seconds: float = 0.9
 @export var minion_bulk: float = 0.8
 @export var minion_texture: Texture2D = null
+## ------------------------------------------------------- A10 run 18
+## **The first minions in this game that can hurt you from a distance.**
+## Floors one to three leave `minion_volley_scene` null and their small
+## monsters reach exactly as far as they always did; floor four's
+## pilgrims read from the book.
+##
+## The same seven fields as the boss's, because `guard.gd` has one
+## ranged half and a minion is a `Guard` with `is_boss` false -- §9.0.18.
+## The bounds are NOT the same: a minion's shot may be slower than the
+## player, because walking away from one of four is a real answer and
+## walking away from the boss is not.
+@export var minion_volley_scene: PackedScene = null
+@export var minion_volley_px: float = 0.0
+@export var minion_volley_speed: float = 120.0
+@export var minion_volley_life_s: float = 1.2
+@export var minion_volley_damage: int = 1
+@export var minion_volley_cooldown: float = 2.4
+@export var minion_volley_muzzle: Vector2 = Vector2(10.0, -2.0)
 
 
 ## The ledges as rectangles, so that a test and the builder agree about

@@ -2636,3 +2636,215 @@ time there is a fight that can actually answer it.
 
 **The paperwork §4 and §7 describe is at zero and due 2026-12-20: five
 days.**
+
+### 9.0.22 — 2026-12-16 · floor four, and one idea with two verbs
+
+**The author's instruction, in full:** *ok，现在做最后一层，小怪是一群朝圣者
+信徒，会用经书发动祷告攻击，boss是堕落主教，近身会用权杖二连挥击，远程会发射
+三连弹幕* — now do the last floor: its small monsters are a crowd of pilgrim
+followers who launch a prayer attack with a scripture book, and its boss is a
+fallen bishop who swings his crozier **twice** in melee and fires a **three-shot
+barrage** at range.
+
+§9.0.21 ended with *"**Floor four is still one room.** It is the last of the
+four and it is the same change again."* It is not one room any more, and the
+four-floor structure §9.0.18 started is finished.
+
+#### The decision this revision is actually about
+
+**A chain and a burst are the same idea with two verbs**, and the idea is *a
+commitment of N beats spaced S apart, continued by the CLOCK and never by the
+tree*. `_advance_chain()` and `_advance_burst()` are two eight-line functions
+called from `_physics_process`, not two new branches; the behaviour tree is
+unchanged for the fourth run running and `test_guard_bt.gd` is **53 checks, 0
+failures, unedited**.
+
+**Finishing a commitment outside the tree is the whole point.** A chain the
+tree had to come back for would stop the moment the player stepped out of
+reach, which is a two-blow combo with one correct answer. The player has had
+exactly this rule since A7 — `is_locked()` refuses to cancel, restart or turn a
+swing — and the bishop is the first thing in this game that has to live under
+it too.
+
+**Two beats, two cooldowns, one meaning.** `strike_cooldown` and
+`volley_cooldown` both start on the **LAST** beat of their commitment. The
+first draft started the barrage's on the first shot, which measured
+**2.267 s between barrages on a boss holding 2.40 s** — correct arithmetic for
+"period between starts" and the wrong sentence: a floor that fired one more
+shot would silently have shortened the rest, and the two commitments would have
+meant two different things while reading as one idea.
+
+#### The two bounds, and neither of them is a difficulty dial
+
+| the verb | the answer | the bound |
+|---|---|---|
+| the double swing | the **roll**, as a DISTANCE | `ROLL_SPEED` 168 × `strike_gap` 0.20 = **33.6 px** against `strike_px` **28** |
+| the three-shot barrage | the **jump**, as AIRTIME | feet above the bolt's top edge for **0.395 s** against **0.350 s** of barrage |
+
+**The roll's bound is displacement and not invulnerability**, and the second
+half of the same check says so: 0.200 s of i-frames cannot cover a 0.300 s
+chain however it is spaced, so what saves the player is being somewhere else.
+That is §9.0.21's fire-pillar finding arriving from the other side — there the
+roll's *first* 8.4 px were too few to leave a 20 px column, here its whole
+33.6 px are just enough to leave a 28 px reach.
+
+**The jump's bound is derived in the test and typed nowhere.**
+`_airtime_above()` solves `½g·t² − v·t + h = 0` out of `Player.JUMP_VELOCITY`
+and `Player.GRAVITY`; the bolt's top edge comes from `boss_volley_muzzle.y`,
+`Guard.BODY_H` and the projectile scene's own box. The slack is **0.045 s** and
+it is asserted as the bound it is rather than rounded up into a claim about
+ease. `make_clergy_sprites.py` redrew the crozier's crook from canvas row 28 to
+row 32 specifically to buy it: the muzzle is where the art says the shot comes
+from, so moving the art moves the bound.
+
+#### A real bug, in a test fixture, that had been reading a clean number
+
+`test_floors.gd` section K measures how long a boss actually waits, and it
+exists because §9.0.16 had a mutation survive without it. It went red on floor
+**two** the moment floor four's resource changed, which is impossible — floor
+two is measured first, from its own fresh room.
+
+**The fixture snapshotted the guard's position once and stood there.** The
+guard is still falling when that snapshot is taken, so the fixture ends up
+where the guard *was* rather than where it lands, and `_player_in_strike_range`
+asks for a distance and not a column. From the frame the guard touched down the
+check answered FAILURE, the volley branch took the decisions instead, and what
+got measured was whatever that did. It read exactly 1.000 s for two runs
+because the guard happened to land 24 px higher in that room — and how far the
+guard falls depends on the room, which depends on every floor applied before
+it. Floor four's new ledges moved it.
+
+That is **§9.0.21's P3 arriving from the other side.** There: *a fixture that
+moves WITH the thing it is measuring cannot see the thing move.* Here: **a
+fixture that does NOT move with it cannot stay where the measurement needs
+it.** The fixture tracks the guard in both axes now, which also stops the fall
+— two 10 × 28 boxes, so a player standing where the guard stands is a player on
+the floor — and section K is chain-aware: it counts a whole commitment and asks
+each gap the question that is its own.
+
+**No expectation was weakened.** The cooldown is still measured as a real wait,
+within `[want, want + 0.13]`, and the suite gained the gap inside the chain on
+top of it. **142 → 145 checks.**
+
+#### Two more bugs, both found by a check going red
+
+1. **A broken chain had no cooldown.** `_open_strike_window` starts the wait on
+   the last blow, so a chain cut short by a stagger had never set one: the boss
+   was free of both and simply swung again 0.100 s later. **Hitting it between
+   blows bought the player six frames and a worse rhythm than not hitting it.**
+   The break starts the cooldown now, which is the sentence the design already
+   claimed — a broken commitment is a finished one.
+2. **A loop counted its own turns, at 30, for the third time in this
+   project.** `_advance(1)` waits one physics frame but a `--fixed-fps 30`
+   `process_frame` carries two, so a 1.2 s window ran 2.4 s and floor four's
+   barrage had been fired *and consumed* before the check looked: *there is a
+   wave in the ROOM [0]*, at 30 only, on a boss that is fine. §9.0.15 wrote the
+   rule, §9.0.21 hit it in `test_pillar.gd`, and `test_volley.gd` had carried
+   the same shape since run 16 without being caught, because floor two's
+   shorter cooldown happened to put a second wave in the air.
+
+   `SAMPLE_SLACK` is the same fact as a tolerance: at 30 a watcher sees every
+   other physics frame, so a value that is exact at 60 reads up to two frames
+   late. Three frames of slack, so the bound is about the guard's clock and not
+   about the suite's sampling rate.
+
+#### The first armed MINIONS in this game
+
+The pilgrims carry a book, and that breaks a sentence two suites were resting
+on: *the builder never touches a minion's attacks.* It does now, so
+`_dress_a_minion` writes **every** volley field every time, and
+`test_volley.gd`'s rule became *a minion is armed exactly when its floor names
+a `minion_volley_scene`*, asked of all four floors. `test_pillar.gd`'s became
+*no minion on any floor can call fire out of the floor*, also asked of all
+four. Both are strictly stronger than the one-crowd facts they replaced, and
+neither needed an exception: nothing was relaxed.
+
+#### A thing nobody decided, found by asking
+
+**The chain is committed in FACING as well as in time.** `facing` is written in
+`_player_in_strike_range` only on the frames the boss is CLOSING, and a player
+already inside the blade answers SUCCESS before that line — so a player who
+crosses to the other side between blows is swung at through empty air. It is
+A7's own rule about the player's swing, arriving at the other side of the fight
+by accident. Section D asserts it rather than leaving it for a demo.
+
+#### `arena_style` grows a fourth value, and the geometry still does not move
+
+`Candles` is it: a gilded inscription band on the lintel instead of soot,
+notches or moss; a prayer banner on a pole instead of vines, cables or a
+censer; a guttered candle stub along the lip instead of grass, conduit or
+finger bones. `test_boss_room.gd` G2 reports **4 styles across 4 arenas, 0
+colours in common across 4 palettes, and tuft offsets [27, 27, 27, 27]** — the
+same offsets on all four, which is §9.0.19's rule unchanged.
+
+#### The eighth dated exception, and it is the game finishing
+
+`test_boss_room.gd` section A has carried one half-sentence since run 15:
+*there is still a floor that is one room.* §9.0.19 generalised the rest of that
+section into a rule over four floors and kept this clause inside it, with a
+comment that naming the bare floor by number was how the check came to describe
+a game that no longer existed, twice.
+
+**Floor four was that floor.** The clause has run out of game, and it is
+replaced by the statement the finished thing actually makes — *every floor is
+an approach and then an arena* — which is stronger than what it replaced. The
+prefix rule is untouched, and the branch the bare floor existed to exercise
+(*no arena means no arch, no growth and no minions at all*) is now driven by a
+synthetic spec, because a defence with no caller is a defence that rots.
+Eighth after 9.0.1, 9.0.7, 9.0.10, 9.0.13, 9.0.18, 9.0.19 and 9.0.21.
+
+#### Sixteen mutations: thirteen caught, two equivalent, one invisible
+
+Two of the thirteen were caught only after a check was added, and both were the
+same hole:
+
+| Survivor | Why it lived | What went in |
+|---|---|---|
+| **P10** the builder never writes the boss's `volley_burst` | the bishop fired one shot instead of three and **nothing in `test_volley.gd` asked the boss how many it carries** | section B asks the NODE, and asks it again after a re-dress |
+| **P11** the builder never takes a chain back off a minion | nothing in this game dresses one node as a boss and then as a minion, so those six lines had never run on a node that needed them | section B hands a minion a chain, a burst and a pillar and asks for it back clean |
+
+**P10 is `guard_sight_px` for the third time in this assignment** — §9.0.16
+named it, §9.0.21 caught P1 the same way, and here a field was written into
+four resources and read by nothing on the one floor that uses it.
+
+**Two are equivalent and are recorded rather than defeated.** P3 and P8 start
+the cooldown on the FIRST beat of a commitment instead of the last. With the
+shipped numbers that is the same game, because the last beat sets it too and
+the spec bounds assert **the whole commitment is shorter than its own
+cooldown** — `0.300 < 1.00` for the chain, `0.200 < 2.40` for the barrage. The
+difference only becomes visible on a floor those bounds forbid. §9.0.19
+recorded a branch swap for the same reason; this is the fifth survivor in this
+assignment left alive on purpose.
+
+**One is invisible to a headless suite by construction.** P14 turns off the
+candle *dressing* inside `_draw_arena_dressing()` and nothing goes red, because
+a dummy renderer draws nothing. The same mutation survives on all four styles
+and always has — what covers it is the windowed frames, which were taken and
+looked at.
+
+#### Loose ends, named rather than left
+
+- **`boss_02.png`, `boss_03.png` and `boss_04.png` are now referenced by
+  nothing.** All four floors name a monster of their own; the four *human*
+  textures are still named, so all four predecessors come home with the face
+  `make_boss_sprites.py` drew them. The unused monster sprites are left on disk
+  rather than deleted — they are what the four floors looked like before they
+  had characters, and nothing else asks the question now that floor four has
+  answered it.
+- **Floor two's sinking ground (§7.4) is still not built** — named in §9.0.14,
+  §9.0.17, §9.0.19, §9.0.21 and again here. **§9's per-floor music** is still
+  one loop. The merchant still sells nothing.
+- **`make_clergy_sprites.py` hashes the twelve sprites that already existed**
+  before and after it runs and asserts none of them moved.
+
+#### Still not played
+
+The bishop has been swung at, shot at, rolled through and jumped over in a
+test. **Whether a two-blow combo and a three-shot barrage are too much for a
+game whose one defensive move is a 0.300 s roll** is the author's verdict in
+`TUNING.md`, in their own words. §9.0.17 raised that question from the player's
+side when the staff arrived, §9.0.19 from the enemy's, §9.0.21 when a third
+verb landed; this is the fourth time, and it is the last floor, so it is the
+first time the whole set can be judged together.
+
+**The paperwork §4 and §7 describe is at zero and due 2026-12-20: four days.**

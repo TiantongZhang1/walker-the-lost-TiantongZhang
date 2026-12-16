@@ -273,6 +273,27 @@ func _dress_a_minion(one: Guard, i: int) -> void:
 	one.strike_cooldown = spec.minion_strike_cooldown
 	one.dwell_seconds = spec.minion_dwell_seconds
 	one.bulk = spec.minion_bulk
+	# **Every field, every time, including the ones that are zero.**
+	# §9.0.21's P8 was a builder that kept a scene and zeroed a range;
+	# the small monsters are one re-dress away from the same bug, and a
+	# pilgrim that kept its book on floor one would be a floor-one slime
+	# that throws scripture.
+	one.volley_scene = spec.minion_volley_scene
+	one.volley_px = spec.minion_volley_px
+	one.volley_speed = spec.minion_volley_speed
+	one.volley_life_s = spec.minion_volley_life_s
+	one.volley_damage = spec.minion_volley_damage
+	one.volley_cooldown = spec.minion_volley_cooldown
+	one.volley_muzzle = spec.minion_volley_muzzle
+	# A minion never chains, bursts or calls fire out of the floor. Those
+	# are the boss's and they are written here so that a minion re-dressed
+	# after one cannot keep them.
+	one.strike_chain = 1
+	one.strike_gap = 0.0
+	one.volley_burst = 1
+	one.volley_spacing = 0.0
+	one.pillar_scene = null
+	one.pillar_px = 0.0
 	# A seed each, or three monsters standing in a row jitter their dwell
 	# identically and read as one animation played three times.
 	one.rng_seed = 20261215 + i * 101
@@ -326,6 +347,13 @@ func _dress_the_boss(room: Node) -> void:
 		guard.pillar_px = spec.boss_pillar_px
 		guard.pillar_cooldown = spec.boss_pillar_cooldown
 		guard.pillar_damage = spec.boss_pillar_damage
+		# And the two commitments, on the same terms again. A floor that
+		# names neither writes 1 and 0, which is what every boss before
+		# floor four was built with and is not the same as "leave it".
+		guard.strike_chain = spec.guard_strike_chain
+		guard.strike_gap = spec.guard_strike_gap
+		guard.volley_burst = spec.boss_volley_burst
+		guard.volley_spacing = spec.boss_volley_spacing
 		if spec.monster_texture != null:
 			guard.monster_texture = spec.monster_texture
 			var art := guard.get_node_or_null(^"Sprite2D") as Sprite2D
