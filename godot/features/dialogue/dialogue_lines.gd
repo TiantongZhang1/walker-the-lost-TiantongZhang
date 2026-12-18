@@ -38,6 +38,13 @@ extends RefCounted
 ## she names Oren, the blacksmith names the sword he made, the merchant
 ## names what somebody asked him for, and nobody tallies.
 ##
+## [b]Her last script is the ending.[/b] With all four home there is
+## nothing under the hall, and reading the goddess's full-hall
+## conversation to its end is what starts `ascension.gd` -- see
+## `shrine.gd`'s `talk_to`. It is written here and not in that file for
+## the reason every other line is: §2's rule is enforced by scanning this
+## file, and a farewell written anywhere else is a farewell nothing scans.
+##
 ## The one thing a line may count is the story's own premise -- four went
 ## down, and that number never changes, so saying it reports nothing about
 ## the player's progress. `test_dialogue.gd` section A asserts the harder
@@ -164,9 +171,12 @@ static func _goddess(deep: int) -> PackedStringArray:
 			])
 		3:
 			return PackedStringArray([
-				"The hall is full.",
-				"Isolde went down first and came back last. She will not tell me what she found, and I have stopped asking her.",
-				"There is nothing left below you but the thing that emptied this place. Go. I will not need to bring you back.",
+				"The hall is full. Isolde went down first and came back last, and she has not let go of Oren's sleeve since.",
+				"Listen to them. Arguing about rope, in my shrine, after all of that.",
+				"The mist has gone thin. Thin enough that I can reach up through it once, if I spend the rest of myself doing it.",
+				"There is a morning up there. Not one of them has seen one since before you were born. Stand with them.",
+				"I cannot come. I am the shrine, and somebody has to hold the stair shut behind you.",
+				"Go on. Up.",
 			])
 	return PackedStringArray([
 		"I am what is left of the god this shrine was built for. Not much. Enough to open my eyes when somebody walks in.",

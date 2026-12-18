@@ -20,7 +20,7 @@ Every fact carries the file it came from. Check them; do not trust them.
 | **The approach and the arena (A10)** | a floor is an approach with small monsters, then an arch at `boss_room_from` and the arena. **`is_boss` decides exactly two things** -- `fell` vs `_purify()` at zero health, and who `run.gd` and `key_drop.gd` watch. **`bulk` scales the `Hurtbox` only**; the body box stays 10 x 28, which every jump number was measured against. All four floors. **One tree, three verbs, three DISJOINT bands** -- `volley` and `pillar` branches below `in range`, so order is readability and the bounds are the guarantee. The pillar starts where the PLAYER is, so backing away is not an answer to it | `guard.gd`; `test_boss_room.gd` B, F; `test_volley.gd` A, D; `test_pillar.gd` A, C |
 | **The chest (A10)** | `interact` on E opens it; three states, and the contents eject into the ROOM as `Loot` nodes. **There is no inventory and that is the design**, not a gap — §7.2 is [decided]. `Run.gold` counts up and has nothing to spend it on until a Shrine exists | `godot/features/chest/`; `test_chest.gd` A, F |
 | **The weapon (A10)** | talking to the blacksmith swaps `sword.tres` <-> `staff.tres` and writes it to the save; `WeaponRack` is the one list. **A weapon changes what a swing DOES, never the swing** -- A7's clip is untouched, and a BOLT weapon zeroes `Hitbox.collision_mask`, which kills BOTH damage paths at once | `godot/features/weapon/`; `test_weapon.gd` C, D |
-| **The Shrine (A10)** | `menu` → **hall** → floor → hall. Three people, four reserved places; a cleared floor fills one. **The room is the progress bar — nothing in it prints a count**, §2 [decided]. Fixed camera, no `CanvasLayer` | `godot/features/shrine/`; `test_shrine.gd` C, E, J |
+| **The Shrine (A10)** | `menu` → **hall** → floor → hall. Three people, four reserved places; a cleared floor fills one. **The room is the progress bar — nothing in it prints a count**, §2 [decided]. Fixed camera, no `CanvasLayer`. **Four of four home is the ENDING**: the stair seals (`floor_build` would otherwise send you back down to floor four), reading the goddess's last script to its end starts `ascension.gd`, and everybody except her goes up | `godot/features/shrine/`; `test_shrine.gd` C, E, J; `test_ending.gd` A, C, D |
 | **Dialogue (A10)** | `interact` talks; **an open box swallows that key** and `ui_cancel` closes it rather than quitting. A line may react to WHO is home, **never to how many** — §2 [decided]; no line anywhere holds a digit | `godot/features/dialogue/`; `test_dialogue.gd` A, E |
 | **The four floors (A10)** | One scene, four `FloorSpec` resources; the floor you are on is `rescued.size()`, so no save field holds it. `FloorBuild` ships inert. **Floor one's spec reproduces the hand-built scene exactly** | `godot/features/floor/`; `test_floors.gd` B, E |
 | **A floor must be crossable** | Measured, not derived: step up **39 px**, level gap **58**, rising gap **44** (`audit_jump_reach.gd`). Budgets 36 / 48 / 40. **A ledge too high to climb AND too low to pass under is a wall** — run 14 shipped three and 82 passing checks said nothing. **Section J walks the player across each floor for real**. **A ledge that seals the floor under it buries a trap there too** -- `buried_traps` asks `blocking_ledges`' own question on the trap's behalf | `floor_spec.gd`'s `unreachable_ledges`, `blocking_ledges`, `buried_traps`; `test_floors.gd` I, J |
@@ -53,7 +53,7 @@ an assertion** (not a `SCRIPT ERROR`) on the starter.
 
 **Sweep with `ls godot/tests/*.gd`, never a remembered list** — tag `a9` shipped 17 failing
 assertions in a suite nobody reran. Everything at **60**; the two trap suites and
-`test_{step_dust_state,floor_exit,roll,chest,shrine,dialogue,floors,weapon,boss_room,volley,pillar,chain}.gd` also at **30 and 144**;
+`test_{step_dust_state,floor_exit,roll,chest,shrine,dialogue,floors,weapon,boss_room,volley,pillar,chain,ending}.gd` also at **30 and 144**;
 cost scripts as `60 300`; `realtime` for audio; `gpu_cost_effects.gd` and the `audit_*` scripts
 are run by hand. `godot` is not on PATH — `scripts/run-test.sh:69` resolves it.
 
@@ -61,7 +61,7 @@ are run by hand. `godot` is not on PATH — `scripts/run-test.sh:69` resolves it
 
 - A dummy renderer **draws nothing** but **advances clips and reads their structure** —
   whether the motion *reads* is not observable here. **So lift geometry out of `_draw`**:
-  `pip_rect`, `row_rect`, `sight_radius`, `lip_gaps`, `arena_palette` — a flag a test reads is not the
+  `pip_rect`, `row_rect`, `sight_radius`, `lip_gaps`, `arena_palette`, the ascent's four curves — a flag a test reads is not the
   flag the drawing uses, and that gap let one mutation live.
 - **Key times are 32-bit floats; compare with a tolerance**, never `==`.
 - **Branch on track type.** `value_track_get_update_mode` is for value tracks; on a transform
@@ -112,8 +112,8 @@ fail loudly; their *property* names do not. **If unsure it exists, probe it**; `
 Do not touch: existing collision layers and shapes, `SPEED`, `JUMP_VELOCITY`, `GRAVITY`, the
 input bindings, the trap's state machine or its timings, the `.glb` files (probed 2026-11-15:
 `skins: 0`, no animations), `godot/shaders/`, every A6 effect scene, `godot/assets/poses/`, and
-any test's expectations except `test_input_map.gd`'s action count. **Seven dated exceptions, in
+any test's expectations except `test_input_map.gd`'s action count. **Eight dated exceptions, in
 `CHANGE-BRIEF.md` §9:** 9.0.1 the `Hitbox`; 9.0.7 the win moved to the door; 9.0.10 a cleared
-floor goes home; 9.0.13 three title buttons; 9.0.18 floor one's scene moved; 9.0.19
-`test_boss_room.gd` A became a rule; 9.0.21 floor one's arena ledge. **Presentation and AI read
+floor goes home; 9.0.13 three title buttons; 9.0.18 floor one's scene moved; 9.0.19 and 9.0.22
+`test_boss_room.gd` A became a rule and then ran out of bare floors; 9.0.21 floor one's arena ledge. **Presentation and AI read
 game state and never write it** — A7's exception: the `swing` clip writes `Hitbox.monitoring`.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://features/shrine/shrine.gd" id="1_shrine"]
 [ext_resource type="PackedScene" path="res://features/player/player.tscn" id="2_player"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://features/shrine/shrine_boot.gd" id="8_boot"]
 [ext_resource type="PackedScene" path="res://features/dialogue/talker.tscn" id="9_talker"]
 [ext_resource type="PackedScene" path="res://features/dialogue/dialogue_box.tscn" id="10_box"]
+[ext_resource type="Script" path="res://features/shrine/ascension.gd" id="11_ascent"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(640, 160)
@@ -200,6 +201,41 @@ theme_override_font_sizes/font_size = 10
 text = "ESC  TITLE"
 
 [node name="DialogueBox" parent="." instance=ExtResource("10_box")]
+
+[node name="Veil" type="ColorRect" parent="."]
+offset_right = 640.0
+offset_bottom = 360.0
+mouse_filter = 2
+color = Color(0.961, 0.949, 0.902, 0)
+
+[node name="Card" type="Control" parent="Veil"]
+modulate = Color(1, 1, 1, 0)
+mouse_filter = 2
+offset_right = 640.0
+offset_bottom = 360.0
+
+[node name="Title" type="Label" parent="Veil/Card"]
+offset_top = 140.0
+offset_right = 640.0
+offset_bottom = 176.0
+theme_override_colors/font_color = Color(0.102, 0.078, 0.063, 1)
+theme_override_font_sizes/font_size = 26
+text = "THE LOST"
+horizontal_alignment = 1
+
+[node name="Line" type="Label" parent="Veil/Card"]
+offset_top = 186.0
+offset_right = 640.0
+offset_bottom = 202.0
+theme_override_colors/font_color = Color(0.325, 0.239, 0.157, 1)
+theme_override_font_sizes/font_size = 10
+text = "THEY ALL CAME UP"
+horizontal_alignment = 1
+
+[node name="Ascension" type="Node" parent="."]
+script = ExtResource("11_ascent")
+veil_path = NodePath("../Veil")
+card_path = NodePath("../Veil/Card")
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(320, 180)

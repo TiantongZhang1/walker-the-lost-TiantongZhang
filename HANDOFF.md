@@ -5,6 +5,79 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 19 — the ending · 2026-12-18
+
+*ok最后把结局做了，打完第四层的boss之后女神将所有人送回地面，然后游戏结束.*
+
+§9.0.23. The first thing in this project that is not a floor, a fight or a
+system. **The game has an end now.**
+
+### The one decision
+
+**The ending happens in the HALL.** §3's flow chart has one arrow out of a
+purification and it goes home; §2 is [decided] that the invisible progress bar
+is "how many people are standing in the room you come home to". So the last
+room is the hall with four people in it, and a card over floor four's body
+would have been the game congratulating itself where none of the four are
+standing.
+
+| | |
+|---|---|
+| the trigger | **reading the goddess's full-hall script to its last line.** Nothing else. Her four-home script in `dialogue_lines.gd` IS the ending speech, so §2's digit scan covers it; a farewell written in `shrine.gd` would be a line nothing scans |
+| who goes up | the blacksmith, the merchant, the four who were brought back, and the player — **seven**. Picked by `speaker_id`, not by node name |
+| who stays | **the goddess.** Not an invention: her run-13 introduction says *"I cannot follow you. All I can do is catch you when you die, and put you back on your feet in this room."* §7.5, [decided] |
+| the beat | `ascension.gd`, three phases, 5.0 s: they rise and thin (2.4 s), the room whites out under them, a card arrives on the white (2.6 s). Then `to_menu()` |
+| the seal | four home → `can_descend()` false, the stair's prompt becomes `NO WAY DOWN`. **It closes a real bug**: `floor_build.gd` picks `mini(rescued.size(), SPECS.size() - 1)`, so a full hall would have sent the player back to fight ISOLDE again |
+| `_leave_to` | one function for every way out of the hall. Records the attempt, refuses a path that is not a scene. It is the production answer to the worry `test_shrine.gd` section G has carried in a comment since run 12 |
+| the four curves | `rise_offset`, `figure_alpha`, `veil_alpha`, `card_alpha` — **static functions taking seconds**, the seventh geometry decision lifted out of a `_draw` in this project. A `Tween` is the same trap wearing a different hat |
+
+### Mutations: 17 run, 14 caught, 2 more after, 1 equivalent
+
+- **M13** (the white ramps from frame one) survived because `veil_alpha(0)` and
+  `veil_alpha(RISE)` agree either way — **both ends were asked and the middle
+  was not.** Now `VEIL_FROM >= FADE_FROM` is asserted: the room is untouched at
+  the moment the people begin to thin.
+- **M10** (`begin` not idempotent) survived because the check called it twice on
+  the **first** frame, where guarded and unguarded both answer `elapsed == 0`.
+  Now it is called again **half way up**.
+- **M16** (the hall stops swallowing input mid-ascent) is **equivalent**:
+  `PROCESS_MODE_DISABLED` removes a `CollisionObject2D` from the physics space,
+  so a riser is not standing anywhere and no `Talker` has anybody in reach. The
+  guard stays as defence; a check on the **mechanism** went in instead.
+
+### What the frames found and no check could
+
+`capture_ending.gd`, five windowed frames, looked at. The first version left
+**`ESC  TITLE` burning in the corner for the whole ascent** — a hint offering a
+key the ending swallows, and the one label the white fades *through*. Hidden
+now, with a check.
+
+### Reruns before changing anything
+
+| | |
+|---|---|
+| new | `test_ending.gd` **85 checks**, 0 failures at 30, 60 and 144 |
+| unedited and green | `test_shrine.gd` **83** (81 → 83 by itself: section E emits one check per `Label` and the end card is two), `test_dialogue.gd` **93**, `test_guard_bt.gd` **53**, `test_health_pips.gd` **14** |
+| full sweep | **4133 assertions, 32 suites, 0 failures** — 1863 at 60, 2270 more at 30 and 144 for the fifteen suites that move something |
+| guards | `git diff --stat godot/shaders/ scripts/run-test.sh godot/tests/test_guard_bt.gd godot/tests/test_health_pips.gd` prints nothing. `check_claude_refs.py` 64/0, `CLAUDE.md` 119 lines. `check_sword_reach.py` 0 mismatches |
+| no new save field | the ending reads the roster `Progress.record_rescue` has written since §9.0.10 |
+| no dated exception | nothing's expectations moved. `CLAUDE.md`'s count was corrected from seven to eight — §9.0.22's was never added |
+
+### What is left
+
+**Nothing on the design document's own list.** Floor two's sinking ground
+(§7.4) and §9's per-floor music are still not built, named for the fifth and
+fourth time. The merchant still sells nothing and says so himself.
+
+**The paperwork §4 and §7 describe is at zero and due 2026-12-20: two days.**
+The export preset and its three commands, `GDD.md` into the repository with
+`:369`'s renderer row corrected, `LICENSE`, `PERFORMANCE.md`, A3's three
+unreferenced `.glb` files, and the two A10 films.
+
+**And the author has not played the ending.**
+
+---
+
 ## Run 18 — floor four, and one idea with two verbs · 2026-12-16
 
 *ok，现在做最后一层，小怪是一群朝圣者信徒，会用经书发动祷告攻击，boss是堕落

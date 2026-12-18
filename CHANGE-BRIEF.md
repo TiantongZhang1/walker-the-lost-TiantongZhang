@@ -2848,3 +2848,230 @@ verb landed; this is the fourth time, and it is the last floor, so it is the
 first time the whole set can be judged together.
 
 **The paperwork §4 and §7 describe is at zero and due 2026-12-20: four days.**
+
+### 9.0.23 — 2026-12-18 · the ending, and the one room the whole game was counting towards
+
+**The author's instruction, in full:** *ok最后把结局做了，打完第四层的boss
+之后女神将所有人送回地面，然后游戏结束* — now do the ending: after beating
+floor four's boss, the goddess sends everybody back up to the surface, and
+the game ends.
+
+§9.0.22 finished the four-floor structure and ended by saying the floors
+were done. **This is the first thing in this project that is not a floor,
+a fight or a system: it is the last two minutes of the game.**
+
+#### The ending happens in the HALL, and that is the whole design decision
+
+§3's flow chart has exactly one arrow out of a purification and it goes
+home. §9.0.10 followed that arrow once already, when it moved the cleared
+card's first button from `TRY AGAIN` to `TO THE SHRINE`. §2 is [decided]
+twice over that the invisible progress bar is *"how many people are
+standing in the room you come home to"*.
+
+**So the last room is the hall with four people in it, and the ending is
+what happens when the player walks into it.** A victory card over floor
+four's body would have been the game congratulating itself in a room where
+none of the four are standing — and the four of them standing there is the
+only thing this game has ever asked the player to produce.
+
+The beat is three phases and five seconds: they rise and thin out, the
+room goes white under them, and a card arrives on the white. `menu → hall
+→ floor → hall` gained one arrow and lost none.
+
+#### The goddess stays, and she said so in run 13
+
+Everybody in the hall goes up except her. **That is not an invention this
+run made; it is a line she has had since §9.0.11 wrote her introduction**,
+in the empty hall, four weeks before any of this existed:
+
+> *"I cannot follow you. All I can do is catch you when you die, and put
+> you back on your feet in this room."*
+
+§7.5 is [decided] that the goddess's protection is the in-fiction reason
+the player respawns. The one character in this game who is the room cannot
+leave the room, and the frames show it: the last two things visible before
+the white takes everything are the altar and her, standing on the floor
+while the ceiling empties.
+
+`shrine.gd` picks the risers by **`speaker_id`**, not by node name, so
+`STAYS_BEHIND_ID` is one string in one place and a renamed sprite cannot
+quietly send her up with the rest. **Her words are still [proposal]**, like
+every other word the three residents say.
+
+#### Her last conversation IS the ending, and there is no ending script anywhere else
+
+With all four home, reading the goddess's full-hall script to its last line
+is what starts the ascent. Nothing else does: the blacksmith and the
+merchant keep their own full-hall scripts and the player may hear every one
+of them first, and backing out of hers with ESC leaves the hall exactly as
+it was.
+
+**Writing the farewell in `dialogue_lines.gd` rather than in `shrine.gd` or
+in a node is the point.** §2's rule — a line may react to WHO is home and
+never to HOW MANY — is enforced by *scanning that file*: `test_dialogue.gd`
+section A asks all seven speakers what they say in all sixteen roster
+states and fails on a digit. **A farewell written anywhere else is a
+farewell nothing scans.** It is six lines, it names Isolde, and it went
+through the same scan as the other twenty-six scripts without being given
+an exemption.
+
+#### The stair is sealed, and the seal closes a real bug
+
+`floor_build.gd` picks a spec with `mini(result.rescued.size(),
+SPECS.size() - 1)`. **A player who walked down from a full hall was sent to
+fight the fourth predecessor a second time** — a boss the save already
+records as rescued, on a floor whose clear writes nothing, in a hall that
+would look identical when they came back. Nobody could reach that state
+before this run, because nobody could fill the hall.
+
+So `can_descend()` is false exactly when `is_last_hall()` is true, the
+prompt over the stair changes from `E  DESCEND` to `NO WAY DOWN`, and
+section C drives the real key on the real stair and asserts that nothing
+happened. **Neither prompt carries a digit**, which §2 requires of the
+room and therefore of the stair.
+
+#### `_leave_to`, and a worry `test_shrine.gd` wrote down in run 12
+
+That suite has carried this comment since the Shrine shipped:
+
+> *"Both doors are strings in the inspector, which is exactly the kind of
+> thing that still points at a file somebody renamed."*
+
+It asserted that both of them exist and left it there. **`Shrine._leave_to`
+is where that worry became code**: one function for every way out of the
+room, which records the attempt and then refuses a path that is not a
+scene rather than handing it to `change_scene_to_file` and leaving the
+player in a hall whose stair visibly did nothing.
+
+It is also what makes this testable. `test_ending.gd` points both doors at
+`res://tests/nowhere_*.tscn`, drives the real stair and the real ending,
+and reads `left_to` and `leaves` — so the seal and the ending's exit both
+get checks without a scene change taking the suite's own tree with it.
+**No expectation moved and no dated exception was needed**; the count in
+`CLAUDE.md` was corrected from seven to eight, because §9.0.22's was never
+added to it.
+
+#### The four curves are static functions, for the reason this file keeps giving
+
+`rise_offset`, `figure_alpha`, `veil_alpha` and `card_alpha` take seconds
+and answer a number. No node, no clock, no `Tween`.
+
+`CLAUDE.md` has said since §9.0.14 that a dummy renderer draws nothing, so
+geometry inside a `_draw` is geometry no headless check can read; `pip_rect`,
+`row_rect`, `sight_radius`, `lip_gaps`, `arch_rect` and `arena_palette`
+are the six that came before. **A `Tween` is the same trap wearing a
+different hat** — it would have put the whole ending inside the engine's
+interpolator, where a test can read the final value and nothing in
+between. Section A runs with no hall in the tree at all, and it is the
+section that catches a linear climb, a fade that starts on the first
+frame, and a card that is legible while the room still is.
+
+Two of those curves are bounds rather than taste, and both are about
+staging:
+
+| | the number | the sentence |
+|---|---|---|
+| `FADE_FROM` 0.35 | they are solid for the first third of the climb | **a figure that dissolves where it stood has died; one that lifts first and then thins out has gone somewhere** |
+| `VEIL_FROM` 0.45 | the white does not start until after they do | the player watches people leave, not a screen wipe take them |
+
+The ordering between them — `VEIL_FROM >= FADE_FROM` — is asserted, and it
+is the check a survivor bought (below).
+
+#### Seventeen mutations, fourteen caught, two more after, and one equivalent
+
+| Survivor | Why it lived | What went in |
+|---|---|---|
+| **M13** the white ramps from the first frame | `veil_alpha(0)` is 0 either way and `veil_alpha(RISE)` is 1 either way, so **both ends agreed and the middle was never asked** | the ordering above: the room is still untouched at the moment the people begin to thin |
+| **M10** `begin` is not idempotent | the check called it twice on the FIRST frame, where a guarded `begin` and an unguarded one both answer `elapsed == 0` | call it again **half way up**, where an unguarded one re-snapshots the starting places from mid-air and puts the clock back |
+| **M16** the hall stops swallowing input mid-ascent | **equivalent**, and the reason is a fact about the engine | a check that asserts the fact instead |
+
+**M10 is this file's recurring lesson at one more remove.** §9.0.16: *a
+number stored and not used looks exactly like a number used, to a test that
+reads the number.* §9.0.17: *a counter read at the first event looks exactly
+like one read at the last.* §9.0.19: *a position read late looks exactly
+like one read at the event.* §9.0.21: *a fixture that moves with the thing
+it is measuring cannot see it move.* §9.0.22: *a fixture that does not move
+with it cannot stay where the measurement needs it.* Here: **a guard tested
+only at the moment it has nothing to guard is a guard nothing tested.**
+
+**M16 is recorded as knowingly unkilled, the fifth survivor this assignment
+has kept rather than defeated.** `Ascension.begin` sets every riser's
+`process_mode` to `PROCESS_MODE_DISABLED`, and a `CollisionObject2D` whose
+node is disabled is *removed from the physics space* — so the player who
+was standing on the stair is not standing anywhere, no `Talker` has
+anybody in reach, and the hall's ordinary `_physics_process` has nothing
+to answer even with the guard gone. The early return is defence on top of
+that and it stays, because it is one line and it is what a reader looks
+for. What went in instead is a check on the **mechanism**: stand the
+fixture on the stair, start the ascent, and assert `player_at_stair()` has
+gone false.
+
+#### What the frames showed that no check could
+
+`capture_ending.gd` writes five windowed frames and they were looked at
+before this was called done, which has been the rule since §9.0.10.
+
+The first version left **`ESC  TITLE` burning in the corner for the whole
+ascent** — a hint offering a key that the ending deliberately swallows,
+and the one label the white fades *through* rather than covers. It is
+hidden now, with a check, and it is the kind of thing a suite with eighty
+passing assertions has no opinion about whatsoever.
+
+#### What this did not touch, measured rather than asserted
+
+`godot/shaders/` and `scripts/run-test.sh` both print nothing under
+`git diff --stat`, and so do `test_guard_bt.gd` (53) and
+`test_health_pips.gd` (14). **`test_shrine.gd` and `test_dialogue.gd` were
+not edited**: the first went 81 → 83 by itself, because section E emits one
+check per `Label` in the hall and the end card is two of them, and both of
+them are scanned for digits like everything else in that room. No collision
+layer or shape changed. The save file is untouched — **the ending adds no
+field**, and the roster it reads is the one `Progress.record_rescue` has
+been writing since §9.0.10.
+
+**Full sweep 4133 assertions across 32 suites, 0 failures** — 1863 at 60,
+and 2270 more at 30 and 144 for the fifteen suites that move something.
+`check_claude_refs.py` 64 assertions, 0 problems, `CLAUDE.md` at 119 lines;
+`check_sword_reach.py` 0 mismatches. `test_keyboard.gd` still prints no
+count, for the same reason it has not printed one since before this
+assignment. A windowed launch prints twelve `Unreferenced static string`
+errors at shutdown; **they were measured on `HEAD` with every file of this
+revision reverted and the count was identical**, which is §9.0.17's method
+and is recorded for its reason: a warning that appears beside a change is
+not evidence about the change.
+
+#### The ledger, and one honest loose end
+
+§5 row 8 reads *"An end screen — **changed** — the run's result and the
+best time shown on the menu, not as its own scene."* That is still true of
+a **run** ending, and it is now only half the story: the **game** has an
+ending of its own, in the room the whole thing was counting towards. The
+row is not moved — it was written about the per-run card and that card is
+unchanged — and this is recorded as a scope note rather than counted twice,
+the way §9.0.14 recorded rows 7 and 10–12 arriving on four floors.
+
+**A finished save plays the ending again if you ask it to**, and that is
+stated rather than hidden. `CONTINUE` on a full roster opens the last hall,
+the stair is shut, everybody is still there to talk to, and walking up to
+the goddess and reading her out runs it once more. It is a choice the
+player makes rather than a loop they are put in, and `NEW GAME` is the
+other door — §9.0.13 is [decided] that it empties the hall and keeps the
+record. **No `ending_seen` field was added**, because a save field whose
+only job is to take something away from the player is a save field this
+game does not need.
+
+#### What is left
+
+**Nothing on the design document's own list.** Floor two's sinking ground
+(§7.4) is still not built — named in §9.0.14, §9.0.17, §9.0.19, §9.0.21 and
+again here. §9's per-floor music is still one loop. The merchant still
+sells nothing, and says so himself.
+
+**And the author has not played the ending.** Five frames were looked at
+and eighty-five checks are green. **Whether watching six people drift off
+the floor for two and a half seconds reads as an ending or as a bug** is
+the author's verdict in `TUNING.md`, in their own words, as every tuning
+verdict in this project has been.
+
+**The paperwork §4 and §7 describe is at zero and due 2026-12-20: two
+days.**
