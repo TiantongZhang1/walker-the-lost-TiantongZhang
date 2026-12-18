@@ -179,10 +179,14 @@ func _read_roster() -> void:
 	# weapon every player starts with rather than to nothing.
 	var saved: String = result.weapon_id if result.status == SaveFile.Status.OK \
 		else ""
-	var held := WeaponRack.by_id(saved)
-	if held == null:
-		held = WeaponRack.first()
-	weapon_id = held.id if held != null else ""
+	# **The line is read; the blade is worked out.** A10 run 20 put two
+	# upgrades on the sword and put neither of them in the save: the file
+	# says which line you chose and `WeaponRack.tier_for` says how far the
+	# blacksmith has got, off the roster that was read three lines ago.
+	var holding := WeaponRack.held(saved, rescued)
+	if holding == null:
+		holding = WeaponRack.first_at(rescued)
+	weapon_id = holding.id if holding != null else ""
 	_equip_player()
 	if result.status not in [SaveFile.Status.OK, SaveFile.Status.MISSING,
 			SaveFile.Status.NO_PATH]:
@@ -488,9 +492,9 @@ func _hand_over_next_weapon() -> PackedStringArray:
 func _equip_player() -> void:
 	if _player == null:
 		return
-	var held := WeaponRack.by_id(weapon_id)
-	if held != null:
-		_player.equip(held)
+	var holding := WeaponRack.held(weapon_id, rescued)
+	if holding != null:
+		_player.equip(holding)
 
 
 ## The box itself, for tests and for nothing else in the game -- `shrine.gd`

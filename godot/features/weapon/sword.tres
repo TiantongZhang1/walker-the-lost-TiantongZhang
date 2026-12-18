@@ -8,4 +8,5 @@ script = ExtResource("1_weapon")
 id = "sword"
 display_name = "THE SWORD YOU CAME IN WITH"
 kind = 0
+blade_px = 26.0
 texture = ExtResource("2_art")

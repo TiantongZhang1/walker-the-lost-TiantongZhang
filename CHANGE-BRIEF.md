@@ -3075,3 +3075,210 @@ verdict in this project has been.
 
 **The paperwork §4 and §7 describe is at zero and due 2026-12-20: two
 days.**
+
+### 9.0.24 — 2026-12-18 · the blacksmith gives you something twice, and a tier is not an id
+
+**The author's instruction, in full:** *现在处理一下铁匠，第一次升级是在打完
+第一层，升级后剑变长，第二次升级是打完第三次，升级之后挥刀会发出剑气* — now
+deal with the blacksmith: the first upgrade is after clearing floor one and
+makes the sword longer, the second is after clearing floor three and makes a
+swing throw a cut.
+
+#### §7.3 said options, not upgrades, and the author has half-overruled it
+
+§9.0.17 built the swap on §7.3's own sentence — *"neither is the upgrade"* —
+and the row that made it true was the staff's bolt masking the world. **The
+sword line upgrades now and the staff does not**, which is the author's call
+and is recorded here the way §9.0.11 recorded the four floors rather than
+re-argued every run.
+
+**The bound that keeps the staff a real choice is a number.** The keen
+blade's cut is 260 px/s for 0.40 s from a muzzle at +26: it ends about
+**130 px** out. The staff's bolt is 180 px/s for 1.20 s from +14: **230 px**.
+So the second upgrade does not make the sword into a staff — it makes the
+sword into a weapon with a short second range, and the staff is still the one
+that reaches across a room. The cut masks World and Enemy, exactly as the
+bolt does, so a ledge stops it for the same reason.
+
+#### A tier is not an id, and that is why the save format did not move
+
+The obvious build is three more entries in `WeaponRack.PATHS`. It is wrong
+twice: the blacksmith's swap would become a four-way rotation through things
+that are the same weapon, and `save_file.gd` validates the saved id against
+`WeaponRack.ids()`, so **every tier would become a value a save file can hold
+and a thing the loader has to have an opinion about.**
+
+All three blades carry `id = "sword"`. They live in `SWORD_LINE`, which is
+not `PATHS`. The file on disk holds which LINE you chose, `weapon_rack.gd`
+works out which blade that is, and `save_file.gd`, `save_rules` and the save
+version are untouched — `test_save_rules.gd` is 24 checks and unedited.
+
+#### Which tier you are on is not a save field either
+
+§9.0.14 settled this question for the stair:
+
+> *"the number of predecessors already home is the floor you are on … which
+> is the whole reason not to add `current_floor` beside it."*
+
+`WeaponRack.tier_for()` is that question asked about the anvil. It calls
+`DialogueLines.newest_home()` rather than counting a roster of its own,
+because a second way of asking how deep the rescues have got is **how the
+blade and the blacksmith's own script come to disagree about what he has
+done** — and his script is the one thing in the hall that says the upgrade
+happened.
+
+`TIER_AFTER` is `[-1, 0, 2]`: the author's two sentences, as floor indices,
+in one array. A roster that cannot be read is tier zero, which is the
+truthful answer rather than a generous one.
+
+#### One number with two consumers, for the third time in this assignment
+
+`Weapon.blade_px` sizes **the picture** (`Blade.offset.y = -LEN/2`, which is
+what the hilt sitting on the pivot has meant since A7) and **the hitbox**
+(`box_far_for()`). §9.0.16 named "one number, two consumers" as this
+repository's recurring fault and `fit_attack_to_reach()` was the answer on
+the enemy's side; `_fit_hitbox_to_blade()` is the same function on the
+player's.
+
+**The far edge follows the blade by RATIO, and that is how this change is
+proved harmless rather than argued harmless.** 35/26 at 26 px reproduces
+`player.tscn`'s shipped +3 .. +35 exactly, so tier zero IS the shipped game:
+32 × 20 at +19, `Blade.offset.y` −13, measured off the real node in section
+D. §9.0.5's two fixed ends are still fixed — the near edge does not move, so
+the swing gains nothing behind it. At 34 px the box reaches **45.77** and the
+near edge is still +3.00.
+
+Two things that function had to be taught, both of them §9.0.16's and
+§9.0.18's lessons arriving on the player:
+
+1. **The shape is duplicated first.** `player.tscn`'s `Hitbox` box is a
+   `SubResource`, so resizing it in place would resize it on every player in
+   every scene that loads afterwards.
+2. **It owns `_hitbox_offset`,** which `_face()` mirrors every physics frame.
+   A version that moved the box and left the cache alone would have had the
+   next frame put it straight back — ISOLDE's reach in §9.0.16, word for
+   word, now on the other side of the fight.
+
+#### The second upgrade is not more length
+
+`sword_keen.tres` is **the same 34 px** as `sword_long.tres`. A player who
+got longer twice reads the second gift as more of the first, and the author
+asked for a different thing: *挥刀会发出剑气*. So the length stops and the
+cut leaves the steel.
+
+That needed one question splitting in two. Until this run, "does this weapon
+fire something?" was `not weapon.uses_hitbox()` — true for the staff, which
+is a BOLT, false for everything else. The keen blade is a **BLADE that also
+throws**, so the gate is `weapon.has_bolt()` and `uses_hitbox()` keeps its
+own job of deciding whether `Hitbox` may connect. The staff still zeroes
+`Hitbox.collision_mask` and still kills both damage paths with one property;
+nothing about §9.0.17's shape changed, only which question is asked where.
+
+#### The sprite script copies the geometry and asserts the copy
+
+`tools/make_blade_sprites.py` redraws `sword.png` from
+`make_sprites.py::sword()`'s geometry and **compares it pixel-for-pixel with
+the shipped file** before it writes anything. §9.0.14 did the same for the
+four boss sprites and the reason is the same: a change to the shipped sword
+must not silently repaint two upgrades, and an inherited drawing routine
+would make that one import away. It also hashes every PNG in the sprite
+folder before and after — *47 sprite(s) that already existed: none of them
+moved.*
+
+`tools/check_sword_reach.py` is **0 mismatches** and was not edited. It
+measures the shipped sword, the shipped `sword.png` and `player.tscn`'s
+shipped offset, which is to say it now measures **tier zero** — and tier zero
+is exactly the thing this revision had to leave alone.
+
+#### A mutation survived, and the reason is the one this brief keeps writing
+
+Fifteen mutations. **Fourteen were caught** (3, 1, 6, 3, 5, 5, 2, 5, 2, 3, 3,
+2, 4 and 2 checks). The survivor:
+
+> **M9 — `_fit_hitbox_to_blade()` does not call `_face()`.**
+
+Every check passed, because the player's own `_physics_process` calls
+`_face()` on the very next frame and **every check in the file advanced a
+frame before it looked.** The cache was wrong for exactly one frame and
+nothing was watching that frame.
+
+That is §9.0.17's and §9.0.21's lesson in a third place. There: *a counter
+read at the first event looks like one read at the last, to a test that does
+not wait.* Here it is the opposite direction — **a box read one frame late
+looks like a box that was never wrong, to a test that always waits.** The new
+check equips tier zero, advances, equips tier two and reads `Hitbox` with
+**no frame advance at all**. With M9 it prints `40.38 against 45.77`.
+**95 checks → 96, 0 failures, all fifteen caught.**
+
+#### A capture frame that photographed an empty room
+
+`capture_blades.gd`'s fourth frame is the cut in flight. Its first version
+waited **0.30 s** after `Hitbox.monitoring` opened and saved a picture with
+no cut in it — and the three frames beside it looked right, so nothing about
+the set said anything was wrong.
+
+The cut lives 0.40 s, which is 25 physics frames. **A windowed run renders
+slower than it simulates**, so a loop that polls `monitoring` from
+`process_frame` can find the window several physics frames late, and a
+stopwatch started there runs past the end of a thing that short. §9.0.15,
+§9.0.21 and §9.0.22 all recorded a loop counting its own turns at 30 fps;
+this is the same clock mismatch with the window as the slow side.
+
+**The frame waits on the cut now, not on a stopwatch** — until
+`MagicBolt.travelled` reaches 60 px — and every line the script prints ends
+with where the cut actually is, so a frame with nothing in it says so in
+words as well:
+
+```
+wrote blade-2-keen.png  THE SWORD THAT THROWS THE CUT  blade 34 px, box to 45.8 px, threw 1, cut at +35 px
+wrote blade-2-cut.png   THE SWORD THAT THROWS THE CUT  blade 34 px, box to 45.8 px, threw 1, cut at +104 px
+```
+
+**The four frames were looked at**, which §9.0.10 made a rule: the shipped
+sword, the drawn-out sword, the pale keen blade with the crescent just
+leaving it, and the crescent a hundred pixels out with the player still in
+the follow-through.
+
+#### No dated exception, and this time it cost nothing to avoid one
+
+Nothing on `CLAUDE.md`'s *Out of scope* list was touched and **no test's
+expectations moved.** `player.tscn` is unedited: the box and the offset the
+shipped scene carries are what tier zero computes, which is the whole reason
+the far edge is a ratio rather than three typed numbers. The eight dated
+exceptions stand at eight.
+
+`test_weapon.gd` is **93 checks, unedited** — the swap, the two LINES and the
+BOLT rules it owns are all still true, because a tier is not an id.
+
+#### What this did not touch, measured rather than asserted
+
+`godot/shaders/` and `scripts/run-test.sh` both print nothing under
+`git diff --stat`, and so do `test_guard_bt.gd` and `test_health_pips.gd`.
+No collision layer or shape changed: the cut is on layer 6 PlayerAttack
+masking World and Enemy, which is `magic_bolt.tscn`'s own pair, and the
+`Hitbox` is on 6 masking 3 as it has been since A9. `check_claude_refs.py`
+64 assertions, 0 problems, `CLAUDE.md` at 119 lines; `check_sword_reach.py`
+0 mismatches. One line reference in `check_claude_refs.py` moved with the
+code it points at — `player.gd:536` → `:593`, `died.emit()` — and is
+annotated in the file the way the eight before it were.
+
+**Full sweep 4421 assertions across 33 suites, 0 failures** —
+1959 at 60, and 2462 more at 30 and 144 for the sixteen suites that move
+something. `test_keyboard.gd` still prints no count: it preloads
+`res://game/session.gd`, a `walker-ninja` file that has never existed in this
+repository, and it has failed that way since before this assignment.
+
+#### What is left
+
+**Nothing the author has asked for.** Floor two's sinking ground (§7.4) is
+still not built — named in §9.0.14, §9.0.17, §9.0.19, §9.0.21, §9.0.22 and
+§9.0.23. §9's per-floor music is still one loop. The merchant still sells
+nothing.
+
+**And the author has not swung the long blade.** Four frames were looked at
+and ninety-six checks are green. **Whether eight more pixels of steel is felt
+at all, and whether a cut that reaches 130 px makes the staff pointless on
+the two floors where a ledge does not stop it**, is the author's verdict in
+`TUNING.md`, in their own words.
+
+**The paperwork §4 and §7 describe is at zero and due 2026-12-20: two days.**

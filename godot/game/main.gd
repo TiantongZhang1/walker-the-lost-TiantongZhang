@@ -60,10 +60,13 @@ func _ready() -> void:
 	var player := get_node_or_null(^"Player") as Player
 	if player != null:
 		var saved := SaveFile.new("user://the_lost_save.json").load_best()
-		var held := WeaponRack.by_id(saved.weapon_id)
-		if held != null:
-			player.equip(held)
-			print("[weapon] ", held.display_name)
+		# A10 run 20: the LINE comes from the file and the BLADE comes from
+		# the roster, so the hand you walk down with is the hand you walked
+		# up with. One function, two equip sites -- the other is the hall's.
+		var blade := WeaponRack.held(saved.weapon_id, saved.rescued)
+		if blade != null:
+			player.equip(blade)
+			print("[weapon] ", blade.display_name)
 
 	var method: String = ProjectSettings.get_setting(
 		"rendering/renderer/rendering_method", "<unset>")

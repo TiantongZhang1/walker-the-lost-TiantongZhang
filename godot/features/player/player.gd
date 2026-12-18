@@ -139,9 +139,14 @@ var _roll_dir := 1
 ## from the scene in `_ready` rather than written here as a literal 2, so
 ## the one place layer 2 is declared stays `player.tscn`.
 var _base_layer := 0
-## `Hitbox.position` as the scene author placed it. The design lives in
-## `player.tscn`; this script only mirrors it.
+## `Hitbox.position` as the scene author placed it, and then as the blade
+## in hand needs it. The design lives in `player.tscn`; this script mirrors
+## it and, since A10 run 20, stretches it to whatever is being held.
 var _hitbox_offset := Vector2.ZERO
+## True once the hitbox's `RectangleShape2D` is this player's own copy
+## rather than the one `player.tscn` shares between every instance of
+## itself. See [method _fit_hitbox_to_blade].
+var _hitbox_shape_is_mine := false
 
 ## [b]A10: a weapon changes what a swing DOES, never the swing.[/b] The
 ## `swing` clip is A7's and this revision does not touch it -- 18 frames at
@@ -255,8 +260,13 @@ func _physics_process(delta: float) -> void:
 	# accident, and `test_weapon.gd` section D measures it rather than
 	# trusting this paragraph.
 	var window_open: bool = _hitbox != null and _hitbox.monitoring
+	# **`has_bolt()`, not `not uses_hitbox()`.** Until A10 run 20 those two
+	# were the same question asked backwards; the keen sword is a BLADE
+	# that also throws a cut, so the steel connects AND something leaves
+	# it on the same frame. The staff's behaviour is unchanged, which is
+	# what `test_weapon.gd` section D is still measuring.
 	if window_open and not _hitbox_was_open and health > 0 \
-			and weapon != null and not weapon.uses_hitbox():
+			and weapon != null and weapon.has_bolt():
 		_fire_bolt()
 	_hitbox_was_open = window_open
 
@@ -393,8 +403,55 @@ func _apply_weapon() -> void:
 		return
 	if _hitbox != null:
 		_hitbox.collision_mask = _base_hitbox_mask if weapon.uses_hitbox() else 0
+		_fit_hitbox_to_blade()
 	if _blade != null and weapon.texture != null:
 		_blade.texture = weapon.texture
+		# **The hilt sits on the pivot**, which is what `Blade.offset.y`
+		# being `-LEN/2` has meant since the sword came back in A7. A
+		# longer picture with the shipped offset would have hung the grip
+		# in mid-air and swung the blade about its middle.
+		_blade.offset.y = -weapon.blade_px / 2.0
+
+
+## [b]The drawn blade's length sizes the box, and nothing else may.[/b]
+##
+## `Weapon.blade_px` is one number with two consumers — the picture and the
+## reach — and `Guard.fit_attack_to_reach()` is this same function on the
+## other side of the fight. §9.0.5 fixed both ends of the box and they are
+## still fixed: the near edge does not move, so the swing gains nothing
+## behind it, and the far edge follows the blade **by ratio**, which at 26
+## px reproduces `player.tscn`'s shipped +3 .. +35 exactly. That is how
+## this change is proved harmless rather than argued harmless, and it is
+## why `test_swing_edges.gd` is untouched and green.
+##
+## Two things this function had to be taught, both of which this repository
+## has already paid for once:
+##
+## 1. [b]The shape is duplicated first.[/b] A `SubResource` in a
+##    `PackedScene` is shared by every instance of that scene, so resizing
+##    it in place resizes the hall's player the moment the floor's player
+##    equips — §9.0.16 for the guard's `Attack`, §9.0.18 one worse for the
+##    body and hurtbox sharing one shape.
+## 2. [b]It owns `_hitbox_offset`.[/b] [method _face] rebuilds
+##    `Hitbox.position` from that cache every physics frame, so a version
+##    that moved the box and left the cache alone would have had the next
+##    frame put it straight back. A longer sword would have lasted exactly
+##    one frame, which is ISOLDE's reach in §9.0.16, word for word.
+func _fit_hitbox_to_blade() -> void:
+	var shape := _hitbox.get_node_or_null(^"CollisionShape2D") as CollisionShape2D
+	if shape == null:
+		return
+	var box := shape.shape as RectangleShape2D
+	if box == null:
+		return
+	if not _hitbox_shape_is_mine:
+		box = box.duplicate() as RectangleShape2D
+		shape.shape = box
+		_hitbox_shape_is_mine = true
+	var far := weapon.box_far()
+	box.size.x = far - Weapon.BOX_NEAR
+	_hitbox_offset.x = (Weapon.BOX_NEAR + far) * 0.5
+	_face()
 
 
 ## [b]The bolt is added to the ROOM, not to the player.[/b] A child of the

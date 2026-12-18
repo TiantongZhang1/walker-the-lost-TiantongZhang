@@ -188,6 +188,17 @@ static func _goddess(deep: int) -> PackedStringArray:
 	])
 
 
+## [b]A10 run 20: two of his five scripts are an upgrade being handed
+## over.[/b] The author asked for the sword to be reforged after floor one
+## and again after floor three, and `WeaponRack.TIER_AFTER` is those two
+## floors. The lines are HERE rather than in a hand-over table for the
+## reason every other line is -- §2's rule is enforced by scanning this
+## file -- and they describe a change that has ALREADY happened, which is
+## §9.0.17's rule about the weapon swap applied to the thing the swap
+## became: the player is holding the longer blade on the frame they walk
+## into the hall, and he is telling them why.
+
+
 ## §7.1 says the Shrine's residents each have "a small service plus
 ## dialogue". The services are not built -- `CHANGE-BRIEF.md` §9.0.10 says
 ## so plainly, and `Run.gold` has had nothing to buy since §9.0.9. So the
@@ -229,20 +240,21 @@ static func _blacksmith(deep: int) -> PackedStringArray:
 	match deep:
 		0:
 			return PackedStringArray([
-				"He came back up carrying a sword I made.",
-				"Twenty years old, that blade, and the water did not eat it.",
-				"I have started cleaning the anvil. That is all, so far.",
+				"He came back up carrying a sword I made. Twenty years old, that blade, and the water did not eat it.",
+				"So I lit the forge. Your blade is done -- drawn out a hand's width and re-tempered while you were asleep.",
+				"Same sword. Just longer than it was. Do not thank me, it is the least interesting thing I know how to do.",
 			])
 		1:
 			return PackedStringArray([
 				"Vashti brought her picks back. One of them.",
 				"The other is somewhere in the basalt and I am welcome to go and fetch it myself, she says.",
-				"The coals are lit. I am not selling yet. I am remembering how.",
+				"Your blade is holding the length I gave it. I have not thought of anything better to do to it yet.",
 			])
 		2:
 			return PackedStringArray([
 				"Calder's hook came back bent into a shape I did not put in it. He will not say what bent it.",
-				"Give me a little longer. I am closer to being a smith again than I have been in years.",
+				"I have been at yours all night with that shape in my head, and it has stopped behaving. Swing it and see.",
+				"It throws the cut. Do not ask me how. I hammered it and it came out wanting to.",
 			])
 		3:
 			return PackedStringArray([

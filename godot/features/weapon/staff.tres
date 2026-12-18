@@ -9,6 +9,7 @@ script = ExtResource("1_weapon")
 id = "staff"
 display_name = "THE STAFF"
 kind = 1
+blade_px = 26.0
 texture = ExtResource("2_art")
 bolt_scene = ExtResource("3_bolt")
 bolt_speed = 180.0

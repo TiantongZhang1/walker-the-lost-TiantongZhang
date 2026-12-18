@@ -5,6 +5,77 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 20 — the blacksmith's two upgrades · 2026-12-18
+
+*现在处理一下铁匠，第一次升级是在打完第一层，升级后剑变长，第二次升级是打完
+第三次，升级之后挥刀会发出剑气.*
+
+§9.0.24. The smith's service was half built in §9.0.17 — he swaps. **He
+reforges now**, twice, and neither gift is a new weapon.
+
+### The one decision
+
+**A tier is not an id.** Three `.tres` files all say `id = "sword"`. They are
+listed in `WeaponRack.SWORD_LINE`, which is **not** `PATHS`, so the swap is
+still a two-way toggle, `save_file.gd` still validates against
+`WeaponRack.ids()`, and **the save format did not move** — the file holds
+which LINE you chose and `weapon_rack.gd` works out which blade that is.
+
+| | |
+|---|---|
+| the trigger | `WeaponRack.tier_for(rescued)` — `TIER_AFTER` is `[-1, 0, 2]`, the author's two sentences as floor indices. **No save field holds the tier**, the same argument §9.0.14 made for the stair |
+| one depth function | it calls `DialogueLines.newest_home()` rather than counting its own roster. A second way of asking how deep the rescues have got is how the blade and the smith's script come to disagree |
+| the first gift | `sword_long.tres`, **26 px → 34**. `Weapon.blade_px` is one number with two consumers: `Blade.offset.y = -LEN/2` and the `Hitbox` |
+| the box | `box_far_for()` is a **ratio** — 35/26 — so tier zero reproduces `player.tscn` exactly (32 × 20 at +19, offset −13) and tier one/two reach **45.77** with the near edge still **+3.00** |
+| the second gift | `sword_keen.tres`, **the same 34 px**. A player who got longer twice reads the second gift as more of the first. What changes is the cut leaving the steel |
+| the question that split | the bolt gate is `weapon.has_bolt()`, not `not weapon.uses_hitbox()`. The keen blade is a **BLADE that also throws**; the staff still zeroes `Hitbox.collision_mask` and §9.0.17's shape is unchanged |
+| the bound | the cut ends **130 px** out (260 px/s × 0.40 s from +26); the staff's bolt **230 px** (180 × 1.2 from +14). That gap is what keeps §7.3's "options" half true after the author half-overruled it |
+| two traps re-met | the `Hitbox` `SubResource` is **duplicated before it is resized** (§9.0.16), and `_fit_hitbox_to_blade()` owns `_hitbox_offset` and calls `_face()` (§9.0.16's ISOLDE, on the player's side) |
+
+### Mutations: 15 run, 14 caught, 1 more after
+
+**M9** (`_fit_hitbox_to_blade()` does not call `_face()`) survived: the
+player's own `_physics_process` calls `_face()` on the next frame and **every
+check advanced a frame before it looked.** The new check equips tier zero,
+advances, equips tier two and reads `Hitbox` **with no frame advance**. With
+M9 it prints `40.38 against 45.77`. 95 → **96 checks**, all fifteen caught.
+
+### What the frames found and no check could
+
+`capture_blades.gd`'s fourth frame waited 0.30 s after `Hitbox.monitoring`
+opened and **saved a picture with no cut in it.** The cut only lives 25
+physics frames, and a windowed run renders slower than it simulates, so a
+stopwatch started by a `process_frame` poll runs past the end of it. It waits
+on `MagicBolt.travelled` now, and every line it prints ends with where the cut
+actually is. Four frames, looked at.
+
+### Reruns before changing anything
+
+| | |
+|---|---|
+| new | `test_upgrade.gd` **96 checks**, 0 failures at 30, 60 and 144 |
+| unedited and green | `test_weapon.gd` **93**, `test_swing_edges.gd` **67**, `test_swing_clip.gd` **79**, `test_player_clips.gd` **82**, `test_player_states.gd` **26**, `test_roll.gd` **64**, `test_save_rules.gd` **24**, `test_guard_bt.gd` **53**, `test_health_pips.gd` **14** |
+| touched and green | `test_shrine.gd` **83**, `test_dialogue.gd` **93**, `test_ending.gd` **85** |
+| full sweep | **4421 assertions, 33 suites, 0 failures** — 1959 at 60, 2462 more at 30 and 144 for the sixteen suites that move something |
+| guards | `git diff --stat godot/shaders/ scripts/run-test.sh godot/tests/test_guard_bt.gd godot/tests/test_health_pips.gd` prints nothing. `check_claude_refs.py` 64/0, `CLAUDE.md` 119 lines. `check_sword_reach.py` 0 mismatches |
+| sprites | `tools/make_blade_sprites.py` redraws the shipped sword from `make_sprites.py`'s geometry and asserts the copy is pixel-identical before writing; 47 existing PNGs hashed, none moved |
+| no dated exception | nothing's expectations moved; `player.tscn` is unedited. The count stands at eight |
+
+### What is left
+
+**Nothing the author has asked for.** Floor two's sinking ground (§7.4) and
+§9's per-floor music are still not built, named for the sixth and fifth time.
+The merchant still sells nothing.
+
+**The paperwork §4 and §7 describe is at zero and due 2026-12-20: two days.**
+The export preset and its three commands, `GDD.md` into the repository with
+`:369`'s renderer row corrected, `LICENSE`, `PERFORMANCE.md`, A3's three
+unreferenced `.glb` files, and the two A10 films.
+
+**And the author has not swung the long blade.**
+
+---
+
 ## Run 19 — the ending · 2026-12-18
 
 *ok最后把结局做了，打完第四层的boss之后女神将所有人送回地面，然后游戏结束.*
