@@ -88,6 +88,8 @@ func _init() -> void:
 	await _section_accessible_names()
 	print("\n=== E · NEW GAME empties the hall and asks first ===")
 	await _section_new_game()
+	print("\n=== F · Assignment 3's torch is on the title screen ===")
+	await _section_title_relic()
 	_wipe()
 
 	print("\n%d checks, %d failures" % [_checks, _failures])
@@ -355,3 +357,79 @@ func _section_new_game() -> void:
 	_check("while erase_rescued replaces",
 		SaveFile.new(TEST_SAVE).erase_rescued().rescued.is_empty())
 	_wipe()
+
+
+# ---------------------------------------------------------------- section F
+#
+# A10 asks that every earlier layer be "seen in the full session or its
+# removal explained". A3's three glTF assets had been in this repository
+# since tag a5, measured by `check_assets_3d.gd`, and instanced only by
+# `scenes/asset_showcase.tscn` -- a scene the game never navigates to.
+#
+# The EXPORT PACK is what turned that from an argument into a number.
+# `export_filter` is `all_resources`, so the three models ship whatever any
+# scene does; the showcase that used them is excluded. The player's build
+# carried a megabyte of 3D nothing could load.
+#
+# So the torch is on the title screen now. This section asserts the two
+# things that could go wrong with putting a 3D viewport inside a
+# keyboard-only menu: that the ring did not grow a fourth stop, and that
+# the thing in the viewport is the Blender asset and not a stand-in.
+
+func _section_title_relic() -> void:
+	_wipe()
+	var menu := await _open(MENU)
+	await process_frame
+
+	var relic := menu.get_node_or_null(^"Relic") as TitleRelic
+	_check("THE TITLE SCREEN HAS THE RELIC", relic != null)
+	if relic == null:
+		await _close(menu)
+		return
+
+	# It is the A3 asset itself, loaded from the .glb, and not a cube
+	# somebody left in. `check_assets_3d.gd` measures 0.22 x 0.70 x 0.22 m;
+	# here the only question is provenance.
+	var model := relic.get_node_or_null(^"View/Model") as Node3D
+	_check("and the model is a Node3D", model != null)
+	var meshes: Array[Node] = []
+	if model != null:
+		meshes.assign(model.find_children("*", "MeshInstance3D", true, false))
+	_check("IT IS THE BLENDER TORCH, WITH GEOMETRY IN IT",
+		meshes.size() > 0, "%d MeshInstance3D" % meshes.size())
+
+	var scene_file := "" if model == null else model.scene_file_path
+	_check("loaded from assets/models/torch.glb",
+		scene_file.ends_with("torch.glb"), scene_file)
+
+	# The menu is keyboard-only (§9.0.13) and the ring is three buttons.
+	# A Control that can take focus is a Control the ring can land on.
+	_check("the relic cannot take focus",
+		relic.focus_mode == Control.FOCUS_NONE, str(relic.focus_mode))
+	_check("and it ignores the mouse",
+		relic.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		str(relic.mouse_filter))
+
+	var ring: Array[Node] = []
+	ring.assign((menu.get_node(^"Rows") as Node).find_children(
+		"*", "Button", false, false))
+	_check("THE RING IS STILL THREE BUTTONS", ring.size() == 3,
+		"%d" % ring.size())
+
+	# It is drawn into its own viewport, so the 3D world it carries cannot
+	# reach the 2D menu around it.
+	var view := relic.get_node_or_null(^"View") as SubViewport
+	_check("it has its own World3D", view != null and view.own_world_3d)
+	_check("and a transparent background",
+		view != null and view.transparent_bg)
+
+	# And it turns. `_process` runs on the render clock, so this is counted
+	# in `process_frame`s and asserted as a direction, not a rate.
+	var before := relic.spin_degrees()
+	for _i in 12:
+		await process_frame
+	var after := relic.spin_degrees()
+	_check("THE TORCH TURNS", after > before,
+		"%.2f deg -> %.2f deg" % [before, after])
+
+	await _close(menu)

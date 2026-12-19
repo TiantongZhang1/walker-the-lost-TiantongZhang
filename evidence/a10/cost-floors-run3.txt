@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot 4.7.2-stable (official)  headless  --fixed-fps 60
+60 warm-up frames, 300 timed frames, a 60 fps frame is 16.67 ms
+
+empty scene (control)                     6.4 us/frame
+
+floor, condition                     us/frame  over ctrl % of 16.67  minions  in air
+floor 1, approach                       189.9      183.5    1.14%        3       0
+floor 1, arena                          201.4      195.0    1.21%        3       0
+floor 2, approach                       216.0      209.6    1.30%        4       0
+floor 2, arena                          246.5      240.1    1.48%        4       1
+floor 3, approach                       225.2      218.8    1.35%        4       0
+floor 3, arena                          231.8      225.3    1.39%        4       1
+floor 4, approach                       223.4      217.0    1.34%        4       0
+floor 4, arena                          248.1      241.6    1.49%        4       2
+
+Worst floor measured: 248.1 us/frame = 0.248 ms, which is
+1.49% of a 60 fps frame's 16.67 ms.
+
+This is CPU wall time in a process that draws nothing. The
+backdrop shader, the three particle effects and the arena's
+dressing are not in it -- gpu_cost_effects.gd is that half,
+and it needs a window. Neither half is the whole price.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

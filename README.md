@@ -17,8 +17,127 @@ people standing in the room you come home to.
 | Renderer | **Forward+** — Vulkan 1.4.357, NVIDIA GeForce RTX 5080 Laptop GPU, Windows 11 |
 | Resolution | 640 × 360 logical, 1280 × 720 windowed, `canvas_items` stretch, nearest filtering |
 | Scale convention | 16 px = 1 m |
-| Design document | `../the-lost-gdd/GDD.md` — **still outside this repository, and in no git repository at all.** This line used to say it would move into `design/` when A4 landed; A4 landed and it did not. `pitch/PROJECT-BRIEF.md` §A lists it as a gap rather than letting this line keep promising |
-| Current tag | **`a9`** |
+| Design document | **[`GDD.md`](GDD.md) — in this repository as of A10.** It was outside it, and in no git repository at all, from A4 until 2026-12-19. §0 of it is the status pass: every feature labelled TESTED, IMPLEMENTED, CHANGED, PROPOSED or HUMAN, and §0.4 corrects the renderer row that said GL Compatibility for two months |
+| Licence | **MIT** for my own contributions — [`LICENSE`](LICENSE). One file is not mine and not MIT: `godot/assets/music-loop.ogg` is Suno's, personal and non-commercial only |
+| Current tag | **`a10`** |
+
+---
+
+## What this repository is at the `a10` tag
+
+**Assignment 10 — the final project.** The game the design document describes
+is finished: **four floors, four bosses, the hall that fills up, and an
+ending.** Around it, the three layers this project had never had — something
+that persists, a front door, and an export.
+
+### What A10 added, in the order it was built
+
+| | |
+|---|---|
+| The win condition | purify the boss → it throws the key → carry the key to the door (§9.0.7) |
+| The roll | 0.300 s committed, i-frames 0.050 → 0.250, **twice the guard's strike window**. They are `collision_layer`, so every attacker misses without knowing the roll exists (§9.0.8) |
+| The chest | three states, contents eject into the room as physical objects. **There is no inventory and that is the design** (§9.0.9) |
+| The Shrine | `menu → hall → floor → hall`. Three people, four reserved places, a fixed camera and no `CanvasLayer`. **The room is the progress bar and nothing in it prints a count** (§9.0.10) |
+| Dialogue | everybody talks. A line may react to **who** is home, never to **how many** (§9.0.11, §9.0.12) |
+| Two title buttons | CONTINUE and NEW GAME, and NEW GAME asks once before it empties the hall (§9.0.13) |
+| Four floors | **one scene and four `FloorSpec` resources**, not four scenes. Floor one's spec reproduces the hand-built scene exactly (§9.0.14) |
+| A floor must be crossable | the author was stuck in thirty seconds and 82 checks had nothing to say. `audit_jump_reach.gd` measured 39 / 58 / 44 px, and section J now walks the player across each floor for real (§9.0.15) |
+| Four bosses | one tree, four ways of using it. Every number read off that predecessor's trade rather than dialled for difficulty (§9.0.16) |
+| The staff | a weapon changes what a swing **does**, never the swing (§9.0.17) |
+| Approach and arena | a floor is small monsters, then an arch, then the room the floor is about. **`is_boss` decides exactly two things** (§9.0.18–§9.0.22) |
+| Three verbs | blade, bolt, and a pillar of fire that starts where the **player** is. Three disjoint bands, one tree (§9.0.19, §9.0.21) |
+| Chains and bursts | *N beats, spacing S, continued by the clock and never by the tree*, so a commitment cannot be walked out of (§9.0.22) |
+| The ending | four of four home seals the stair, and everybody except the goddess goes up (§9.0.23) |
+| Two sword upgrades | the merchant hands them over, with a `!` over his head when one is waiting (§9.0.24, §9.0.25) |
+| Assignment 3, on the title screen | the Blender torch turns beside the title. See *The three Blender assets*, below |
+
+### The pitch ledger
+
+Assignment 8's `pitch/PROJECT-BRIEF.md` §B listed sixteen things under *will
+exist*, with the line *"Nothing in this list has been started."*
+`CHANGE-BRIEF.md` §5 predicted what would happen to each. **This is what
+actually happened.**
+
+| # | §B item | Predicted | **Actual** | Evidence |
+|---|---|---|---|---|
+| 1 | Enemy | delivered | **delivered** | `features/enemy/guard.gd`; `test_guard_bt.gd` 53 |
+| 2 | Enemy behaviour | delivered | **delivered** | a behaviour tree from scratch, four bosses on one tree |
+| 3 | A title screen | delivered | **delivered** | `game/menu.tscn`; `test_menu.gd` 55 |
+| 4 | State that survives them | delivered | **delivered** | `features/save/`; `test_save_rules.gd` 24 |
+| 5 | Any export at all | delivered | **delivered** | a preset, an inspected pack, a kept release error |
+| 6 | The corrected GDD renderer row | delivered | **delivered** | `GDD.md` §0.4 |
+| 7 | Scene transitions | **changed** — "menu → room → menu only. Not floor to floor." | **delivered in full** — menu → hall → floor → hall, four floors, plus the ending. **The prediction that narrowed it was wrong** | `test_shrine.gd`, `test_floors.gd`, `test_ending.gd` |
+| 8 | An end screen | changed — on the menu, not its own scene | **changed, exactly as predicted** | `features/ui/overlay.gd` |
+| 9 | The roll and its i-frame window | dropped — "a new player state invalidates `test_swing_edges.gd`'s 60 checks" | **delivered.** The stated reason was checked and was false: that suite is **67 checks and all 67 pass** (§9.0.8) | `test_roll.gd` 64 |
+| 10 | A boss in two forms | dropped — "no time" | **delivered ×4** | `test_boss_room.gd`, `test_floors.gd` K |
+| 11 | The purification beat | dropped — "depends on the boss" | **delivered** | `guard.gd::_purify()` |
+| 12 | The floor key and a door that checks for it | dropped — "depends on a second floor" | **delivered** | `test_floor_exit.gd` G |
+| 13 | A chest that ejects | dropped — "no inventory exists to eject into" | **delivered.** The reason was backwards: the absence of an inventory is the feature, [decided] twice in the GDD (§9.0.9) | `test_chest.gd` |
+| 14 | The shrine, the goddess and the four outlines | dropped — "art and narrative scope, not systems" | **delivered.** A category error: the four outlines are the readout of a persisted roster (§9.0.10) | `test_shrine.gd` 84 |
+| 15 | The outline that becomes a person | dropped — "depends on 14" | **delivered ×4** | `Shrine.FACES`, four textures |
+| 16 | The flooded tileset and its cold light | dropped — "a tileset is not a system" | **delivered**, and three more besides | `test_floors.gd` A |
+
+**Fifteen delivered, one changed, none dropped.**
+
+**The prediction's own count was wrong, and that is worth saying.** §5's prose
+reads *"Six delivered or changed, ten dropped"* under a table whose rows are
+six delivered, two changed and eight dropped. **Eight and eight.** That is the
+fourth thing in §5 found not to survive being read — rows 9, 13 and 14 each
+carried a reason that was false, backwards or a category error, and the
+summary line could not add up its own table. §5's header says *"the prediction
+is not the grade"*; this is the strongest evidence for that sentence in the
+file.
+
+### The state claimed, and the evidence for it
+
+**SOURCE-READY, not export-ready.** `CHANGE-BRIEF.md` §4 predicted exactly
+this before any of it was run, and all three predictions held.
+
+| | |
+|---|---|
+| Target, renderer | **Windows Desktop, Forward+.** No renderer switch, decided in `pitch/PROJECT-BRIEF.md` §6 before this assignment existed |
+| `export_presets.cfg` | committed at `godot/export_presets.cfg`. Excludes `tests/`, `tools/`, `previews/`, `scenes/` and `*.md`. **No credentials** — `.godot/export_credentials.cfg` is gitignored and nothing in the preset carries an identity |
+| `--export-pack` | **succeeds.** 326 entries, 1,011,540 bytes uncompressed. Verified: zero entries under any excluded directory |
+| `--export-release` | **fails, and the error is kept** at `evidence/a10/export-release.log`: *"在预期路径处未找到导出模板 … 4.7.2.stable/windows_release_x86_64.exe"*. Export templates for 4.7.2 are about 1.3 GB and are not installed on this machine |
+| What this does **not** show | that an exported build runs anywhere. There is no exported build. Every number in `TEST-REPORT.md` and `PERFORMANCE.md` was measured on the source under the editor binary |
+
+### The three Blender assets
+
+Assignment 3's `slime.glb`, `spike_trap.glb` and `torch.glb` have been in this
+repository since `a5`, measured by `check_assets_3d.gd`, and instanced only by
+`scenes/asset_showcase.tscn` — **a scene the game never navigates to.**
+
+**The export pack is what turned that from an argument into a number.**
+`export_filter` is `all_resources`, so all three ship whatever any scene does,
+while the one scene that used them is excluded. The player's build carried a
+megabyte of 3D that nothing could load.
+
+So **the torch is on the title screen**, turning once every twelve seconds in
+its own `SubViewport`, from the first frame of every session. It takes no
+focus and ignores the mouse, so the keyboard-only three-button ring is
+unchanged; `test_menu.gd` F asserts both, and asserts that the model's
+`scene_file_path` ends in `torch.glb` rather than trusting that something
+3D-shaped is there.
+
+**The slime and the trap are still only in the showcase scene**, and that is
+a decision rather than an oversight: both have 2D counterparts the player
+meets in the dungeon, and a lit 3D copy of either beside the title would read
+as the same thing drawn twice.
+
+### The save rules, in one table
+
+Written in `CHANGE-BRIEF.md` §3 **before any save code existed**, which is the
+design work Module 15 says must come first.
+
+| | |
+|---|---|
+| Path | `user://the_lost_save.json`, and **the path is injectable** |
+| Fields | `version`, `best_guard_clear_s`, `rescued`, `weapon`, `weapon_tier` — the last three **additive at version 1**, absent when empty |
+| Rule 1 | **read `version` before any other field.** A newer file is never overwritten |
+| Rule 2 | validate the whole file before changing live state |
+| Rule 3 | warn and stay playable on any failure. No modal, no stop |
+| Rule 4 | write `…json.tmp`, then rename over the old file |
+| Rule 5 | **tests never touch the real `user://`.** Every suite sets its own path, and `test_save_rules.gd` asserts the real save folder is unchanged |
 
 ---
 
@@ -228,8 +347,13 @@ from the dark, and the thing the floor is actually about standing in it.
 turns back into is Oren, the guard who went down first. The small ones
 turn back into nothing, because they were never anybody.
 
-Floors two to four are still one room with their boss in it; the approach
-and the arena are floor one's so far.
+**All four floors have an approach and an arena**, and each boss fights
+differently inside the same behaviour tree. Floor two's robot swings a blade
+and fires an electromagnetic wave; floor three's necromancer adds a pillar of
+fire that starts where **you** are standing, so backing away is not an answer
+to it; floor four's bishop swings twice in a row and fires a three-shot
+barrage. The small monsters change with the floor — slimes, mechanical
+crawlers, skeletons, and pilgrims who pray at you from a distance.
 
 **Everybody in the hall talks.** Stand next to the goddess, the blacksmith,
 the merchant or anybody you have brought home and press **E**.
@@ -243,14 +367,25 @@ the only place the game explains itself: §8 of the design document is
 After that, **each predecessor you bring home changes what all three of them
 say, once.** What changes is keyed on **who** came back — never on how many.
 
-**The blacksmith hands something over.** Talking to him swaps you between
-the sword you came in with and a staff that fires a magic bolt straight
-forward, and the choice is written into the save and carried down the
-stair. **Neither is the upgrade.** The sword reaches 40 px and lands on
-the frame the swing's window opens; the bolt reaches about five times
-that and has to fly there, so a ledge or a wall stops it and a boss can
-roll it. The swing itself is the same either way — same clip, same
-window, same commitment.
+**The blacksmith swaps your weapon.** Talking to him moves you between the
+sword you came in with and a staff that fires a magic bolt straight forward,
+and the choice is written into the save and carried down the stair.
+**Neither is the upgrade.** The sword reaches 40 px and lands on the frame
+the swing's window opens; the bolt reaches about five times that and has to
+fly there, so a ledge or a wall stops it and a boss can roll it. The swing
+itself is the same either way — same clip, same window, same commitment.
+
+**The merchant reforges it, twice.** When the roster has earned an upgrade a
+yellow **`!`** appears over his head; talk to him and he hands it over. The
+first makes the blade longer, after floor one. The second throws the cut —
+the swing launches a crescent that flies on past the steel — after floor
+three. A reforge is not a new weapon: the save still records which *line* you
+chose, and which tier you have actually collected is a second number, because
+"has the player been to see him" is derivable from nothing else.
+
+**The weapon you are holding is drawn in the corner of the HUD**, under the
+health pips. It is a second 16 × 16 picture per weapon rather than the blade
+sprite, because the blade is three pixels wide and scales to a line.
 §2 is explicit that the room itself is the game's only progress readout, so
 no line of dialogue anywhere contains a digit, and `test_dialogue.gd` asks
 all seven speakers what they say in all sixteen possible states of the
@@ -327,24 +462,72 @@ resolves it relative to the repository and `GODOT=` overrides it.
 
 | Suite | fps | Checks |
 |---|---|---|
-| `test_hit_burst_config.gd` | 60 | 80 |
-| `test_hit_burst_state.gd` | 60 | 22 |
-| `test_dungeon_motes_config.gd` | 60 | 39 |
-| `test_dungeon_motes_state.gd` | 60 | 19 |
-| `test_step_dust_config.gd` | 60 | 63 |
+| `test_boss_room.gd` | 30 · 60 · 144 | 189 each |
+| `test_upgrade.gd` | 30 · 60 · 144 | 153 each |
+| `test_floors.gd` | 30 · 60 · 144 | 145 each |
+| `test_volley.gd` | 30 · 60 · 144 | 111 each |
+| `test_dialogue.gd` | 30 · 60 · 144 | 93 each |
+| `test_weapon.gd` | 30 · 60 · 144 | 93 each |
+| `test_ending.gd` | 30 · 60 · 144 | 85 each |
+| `test_shrine.gd` | 30 · 60 · 144 | 84 each |
+| `test_chest.gd` | 30 · 60 · 144 | 64 each |
+| `test_roll.gd` | 30 · 60 · 144 | 64 each |
+| `test_floor_exit.gd` | 30 · 60 · 144 | 48 each |
+| `test_chain.gd` | 30 · 60 · 144 | 45 each |
+| `test_pillar.gd` | 30 · 60 · 144 | 43 each |
 | `test_step_dust_state.gd` | 30 · 60 · 144 | 26 each |
-| `cost_effects.gd` | `60 300` | a table, not a pass/fail |
-| `test_materials.gd` | 60 | 48 |
 | `test_trap_shader_driver.gd` | 30 · 60 · 144 | 24 each |
 | `test_trap_warning.gd` | 30 · 60 · 144 | 22 each |
-| `test_input_map.gd` | 60 | 5 |
-| `check_assets_3d.gd` | 60 | ALL PASSED, 12 measurements |
+| `test_player_clips.gd` | 60 | 82 |
+| `test_hit_burst_config.gd` | 60 | 80 |
+| `test_swing_clip.gd` | 60 | 79 |
+| `test_swing_edges.gd` | 60 | 67 |
+| `test_step_dust_config.gd` | 60 | 63 |
+| `test_menu.gd` | 60 | 55 |
+| `test_guard_bt.gd` | 60 | 53 |
+| `test_materials.gd` | 60 | 48 |
+| `test_dungeon_motes_config.gd` | 60 | 39 |
+| `test_input_map.gd` | 60 | 31 |
+| `test_player_states.gd` | 60 | 26 |
+| `test_save_rules.gd` | 60 | 24 |
+| `test_hit_burst_state.gd` | 60 | 22 |
+| `test_combat_feedback.gd` | 60 | 20 |
+| `test_dungeon_motes_state.gd` | 60 | 19 |
+| `test_run_loop.gd` | 60 | 16 |
+| `test_health_pips.gd` | 60 | 14 |
+| `check_assets_3d.gd` | by hand | ALL PASSED, 12 measurements |
+| `cost_effects.gd`, `cost_behaviour_tree.gd`, `cost_floors.gd` | `60 300` | tables, not pass/fail — `PERFORMANCE.md` |
+| `gpu_cost_effects.gd` | `./scripts/run-gpu-cost.sh` | **windowed only** |
+| `audit_jump_reach.gd`, `audit_sight_boundary.gd`, `audit_swing_reach.gd` | by hand | they print numbers and assert nothing |
 
-**Assignment 6's own suites are 249 checks and 301 results, 0 failures**;
-Assignment 5's are 99 more and still pass unchanged. All of it from a fresh
-cache with zero import errors. The step-dust and trap suites run at three
-pinned frame rates because a duration or a cadence measured at one rate has
-not been measured. Never add `--rendering-driver` to a test command.
+**The whole sweep is 4,605 assertions across 33 suites, 0 failures** — 2,027
+at 60, and 2,578 more at 30 and 144 for the sixteen suites that move
+something. Sweep with `ls godot/tests/*.gd`, never a remembered list.
+
+> **`test_keyboard.gd` prints no count and has not since before this
+> assignment.** It preloads `res://game/session.gd`, a `walker-ninja` file
+> that has never existed in this repository. It is listed here rather than
+> left out of the count.
+
+### Assignment 9's teaching package
+
+```bash
+GODOT_PROJECT=teach/solution ./scripts/run-test.sh test_e1_composites.gd 60
+GODOT_PROJECT=teach/starter  ./scripts/run-test.sh test_e1_composites.gd 60
+```
+
+**Every exercise check must disagree between the two**, and all three do:
+
+| Check | `teach/solution` | `teach/starter` |
+|---|---|---|
+| `test_e1_composites.gd` | **5 checks, 0 failures** | **3 assertion failures** |
+| `test_e2_condition.gd` | **4 checks, 0 failures** | **4 checks, 1 failure** |
+| `test_e3_priority.gd` | **4 checks, 0 failures** | **4 checks, 1 failure** |
+
+Every starter failure is **an assertion**, not a `SCRIPT ERROR` — a starter
+that crashes teaches nothing about the exercise. `teach/starter`'s E2 prints
+*"TargetInSight on a target 71 px in front: SUCCESS"*, which is the bug the
+exercise is about.
 
 **`cost_effects.gd` is not a budget.** It measures CPU wall clock in a run
 that draws nothing, which is the control on a prediction — `CHANGE-BRIEF.md`
@@ -368,7 +551,29 @@ shader parses, what it declares, and a float on a given frame — never colour.
 Everything about colour in this repository was measured in a real windowed run
 and the captures are in `captures/a5/`.
 
-## The film
+## The two Assignment 10 films
+
+**Not built as of this commit, and this section says so rather than linking
+something that is not there.**
+
+A10 asks for two Brutalist explainers with the `walker` modifier:
+`godot-walkthrough` (what the finished game does, from real play) and
+`godot-gdd` (why it is specified that way, walking the GDD and the pitch
+ledger, with the five Supervisory Capacities each given a cited moment).
+
+| | |
+|---|---|
+| What they are worth | **26 of the 150 implementation points** |
+| What exists already | three earlier films in `youtube/`, their build chains, their evidence ledgers and their checkers — A5's, A7's and A9's, every one of them rebuilt from this repository by its own `BUILD-PROMPT.md` |
+| What the material would be | `GDD.md` §0's 108-row status table is the `godot-gdd` film's spine; the pitch ledger above is its second act; `FRICTIONAL.md` holds the five capacities with their commits |
+| Why they are not here | the two course workflows were not available in the session that wrote the rest of this, and both films turn on the author's own verdict — what the game feels like to play — which is not an agent's to narrate |
+
+The three films that **do** exist are below, each with its link, its length
+and its SHA-256 in [`SUBMISSION.md`](SUBMISSION.md).
+
+---
+
+## Assignment 9's film
 
 `youtube/claude-liam-walker-the-lost-teach-gameai/` —
 **TheLostGameAI_TiantongZhang.mp4**, 3840 × 2160, 30 fps, 26 beats,
@@ -495,8 +700,11 @@ godot/            the Godot project
                   weapon/ -- the sword and the staff, and the bolt the staff fires
   shaders/        the four .gdshader files      (hand-written; see Ownership)
   assets/         sprites, textures, models
-  tests/          headless check scripts
+  tests/          headless check scripts, the capture rigs, the audits, the cost scripts
   tools/          in-engine capture and texture rigs
+  export_presets.cfg   the Windows Desktop preset; excludes tests/ tools/ previews/ scenes/
+design/images/    the GDD's two figures
+logs/a10/         the kept --export-release error and every cost run
 captures/a5/      the windowed-run captures and their reports
 evidence/         the four deliberate breakages and what each one printed
 scripts/          film and evidence build chain      (see TOOLCHAIN.md)
@@ -508,6 +716,9 @@ youtube/          the explainer film and its documents
 
 | File | What is in it |
 |---|---|
+| `GDD.md` | **The design document**, with §0's status pass over all 108 features and the corrected renderer row |
+| `LICENSE` | MIT for my contributions, and the one file that is not mine |
+| `PERFORMANCE.md` | A6's particle cost and A9's AI cost re-run on the final build against their `a6` and `a9` numbers, plus `cost_floors.gd` — what a finished floor costs, which nothing had measured |
 | `SUBMISSION.md` | The assignment's answers, the film link and its SHA-256 |
 | `CHANGE-BRIEF.md` | Each assignment's specification, committed **before** its first agent prompt, with dated revisions appended rather than edited in place. A5's four, A6's six, A7's eight |
 | `TEST-REPORT.md` | Every suite, every rate, every count, and every mutation — A5's four, A6's two, A7's five plus the fresh-cache one |
@@ -523,6 +734,46 @@ youtube/          the explainer film and its documents
 | `PROMPTS.md` | The build prompts used, archived |
 
 ## Known limitations
+
+### Assignment 10
+
+**The two films are not built.** See the section above; 26 points.
+
+**There is no exported build.** The claim is **source-ready**, the evidence is
+a kept `--export-release` error, and §4 of `CHANGE-BRIEF.md` predicted exactly
+that before anything was run. Export templates for 4.7.2 are about 1.3 GB and
+installing them is the author's call.
+
+**Twenty-one of the design document's 108 features were never built**, and
+`GDD.md` §0.2 names the five that matter: the three-hit combo on hold, MP and
+magic that costs it, the four signature weapons the predecessors were meant to
+hand over, floor two's sinking ground, and the music that grows with the hall.
+None of them is claimed at partial credit.
+
+**Gold buys nothing.** It is earned, counted, zeroed on death and saved — the
+whole economic half of §7.5's "the real gamble" has no stake in it, because
+the merchant sells nothing. He reforges instead, free.
+
+**Nobody has played the finished game end to end in one sitting.** The author
+play-tested every run as it shipped and their verdicts are in `TUNING.md`, but
+a single launch-to-ending session is a HUMAN CHECK and `TEST-REPORT.md` lists
+it as one.
+
+**`test_keyboard.gd` prints no check count** and has not since before this
+assignment: it preloads `res://game/session.gd`, a `walker-ninja` file that
+has never existed here.
+
+**`godot --headless --import` warns of a UID duplicate** between
+`previews/swing_preview.tscn` and `previews/swing_move_preview.tscn`. Both are
+A6 preview scenes, which `CLAUDE.md` puts out of scope for an agent, and both
+are excluded from the export. It is recorded rather than fixed.
+
+**A screen reader was never tried.** The buttons carry `accessibility_name`
+and `test_menu.gd` D asserts it; what a screen reader actually announces is
+untested, and Godot's support for it is experimental.
+
+**No gamepad.** §10 of the GDD says "keyboard and gamepad". No joypad event is
+bound to any action.
 
 ### Assignment 9
 

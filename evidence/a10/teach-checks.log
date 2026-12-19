@@ -1,0 +1,8 @@
+===== GODOT_PROJECT=teach/solution =====
+test_e1_composites     5 checks, 0 failures 
+test_e2_condition      4 checks, 0 failures 
+test_e3_priority       4 checks, 0 failures 
+===== GODOT_PROJECT=teach/starter =====
+test_e1_composites     FAIL  a Sequence stops at its failed condition: KeepClear never ran FAIL  a Selector stops before Patrol only when a branch above it answered; with the target out of sight MoveToTarget never ran FAIL  a Selector stops at the branch that answered: Patrol never ran while the hazard was live 
+test_e2_condition      FAIL  TargetInSight on a target 71 px in front: SUCCESS 4 checks, 1 failures 
+test_e3_priority       FAIL  on all 16 decisions where the guard saw a live hazard ahead, the chase branch never ran (16 did) 4 checks, 1 failures 

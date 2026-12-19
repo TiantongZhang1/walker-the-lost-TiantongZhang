@@ -1,0 +1,67 @@
+MIT License
+
+Copyright (c) 2026 Tiantong Zhang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+================================================================================
+WHAT THIS LICENSE COVERS, AND THE ONE FILE IT DOES NOT
+================================================================================
+
+The MIT grant above covers MY OWN CONTRIBUTIONS: the GDScript, the shaders,
+the scenes and resources, the Python and shell tooling, the tests, the
+Blender build scripts and the three .glb models they produced, the
+code-written textures and sprites, the documentation, and the film build
+chain. ATTRIBUTION.md is the file-by-file record and SOURCES.md is the
+authorship record; this file is the grant.
+
+THIS REPOSITORY HAS NO STARTER CODE IN IT. The Assignment 1 starter,
+walker-jumpman, was used in walker-ninja-TiantongZhang and is credited there.
+Its SOURCES.md states that public availability is not a license grant for its
+inherited art, and none of that art is in this repository. The files carried
+over from walker-ninja-TiantongZhang are my own earlier work in this course
+and are listed in SOURCES.md §2.
+
+ONE FILE IS NOT MINE AND IS NOT MIT:
+
+    godot/assets/music-loop.ogg
+
+It was generated with Suno v6-mini on the free (Basic) tier, and Suno's Help
+Center states that Suno retains ownership of songs made on that tier. The
+practical terms, as recorded in ATTRIBUTION.md §1.7:
+
+    PERSONAL AND NON-COMMERCIAL USE ONLY.
+
+It is in this repository as coursework. Anyone taking the MIT grant above and
+using this project for anything else must replace that file. Removing it
+breaks nothing but the music: `room_audio.gd` is the only consumer.
+
+The eight character poses under `godot/assets/poses/` were generated with
+GPT-6. OpenAI's Terms of Use assign to the user all of OpenAI's right, title
+and interest in the output, "IF ANY" — their words, quoted in ATTRIBUTION.md
+§1.6. I license my interest in them under the MIT grant above and make no
+claim about an interest nobody holds.
+
+Fonts used to RENDER evidence images and film cards (Consolas, Segoe UI, EB
+Garamond) are not redistributed by this repository. EB Garamond ships with the
+course toolkit under the SIL Open Font License; the Microsoft faces are used
+for rendering on the licensed machine they came with. ATTRIBUTION.md §2.4.
+
+Godot Engine is MIT-licensed and is not included here. It is downloaded
+separately; README.md says where it is expected to sit.
