@@ -34,6 +34,7 @@ const GOLD_INK := Color(0.78, 0.59, 0.38)
 @onready var _end_card: Label = $EndCard
 @onready var _key: Label = $Key
 @onready var _gold: Label = $Gold
+@onready var _weapon: TextureRect = $Weapon
 
 var _run: Run = null
 var _player: Node = null
@@ -51,10 +52,23 @@ func _ready() -> void:
 	# promise that gold matters, made before the player has seen any.
 	_gold.text = ""
 	_gold.add_theme_color_override("font_color", GOLD_INK)
+	# **Blank until somebody is holding something**, for the key's reason
+	# one more time. A floor is entered with a weapon in hand on every path
+	# this game has, so the slot is never actually empty in play -- but an
+	# empty frame drawn by a fixture that equips nothing should show
+	# nothing rather than the last run's sword.
+	_weapon.texture = null
 	_find()
 	if _player != null:
 		_player.health_changed.connect(_on_health_changed)
 		_on_health_changed(_player.health, _player.MAX_HEALTH)
+		# **Connected AND read.** `main.gd` equips from the save in its own
+		# `_ready`, and which of these two nodes gets there first is a
+		# question about scene order that this file must not have an
+		# opinion about: the signal catches a later equip, the read catches
+		# an earlier one.
+		_player.weapon_changed.connect(_on_weapon_changed)
+		_on_weapon_changed(_player.weapon)
 	if _run != null:
 		_run.tick.connect(_on_tick)
 		_run.state_changed.connect(_on_state_changed)
@@ -88,6 +102,15 @@ func _on_health_changed(current: int, maximum: int) -> void:
 	_health.text = "HP %d/%d" % [current, maximum]
 	_health.add_theme_color_override("font_color",
 		LOST_INK if current <= 1 else INK)
+
+
+## [b]The icon is the weapon's own, not a lookup table here.[/b] A second
+## list of weapons in the HUD is `WeaponRack`'s own warning -- "two copies
+## of this list is how a weapon gets saved that the game cannot load" --
+## arriving in a presentation node, where it would go stale silently.
+func _on_weapon_changed(weapon: Weapon) -> void:
+	_weapon.texture = weapon.icon if weapon != null else null
+	_weapon.visible = _weapon.texture != null
 
 
 func _on_tick(elapsed_s: float) -> void:

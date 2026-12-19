@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="Weapon" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="Weapon" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://features/weapon/weapon.gd" id="1_weapon"]
 [ext_resource type="Texture2D" path="res://assets/sprites/staff.png" id="2_art"]
 [ext_resource type="PackedScene" path="res://features/weapon/magic_bolt.tscn" id="3_bolt"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icon_staff.png" id="4_icon"]
 
 [resource]
 script = ExtResource("1_weapon")
@@ -11,6 +12,7 @@ display_name = "THE STAFF"
 kind = 1
 blade_px = 26.0
 texture = ExtResource("2_art")
+icon = ExtResource("4_icon")
 bolt_scene = ExtResource("3_bolt")
 bolt_speed = 180.0
 bolt_life_s = 1.2

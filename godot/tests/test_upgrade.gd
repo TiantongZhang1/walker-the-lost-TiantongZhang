@@ -16,6 +16,16 @@ extends SceneTree
 ## | D | the real `Hitbox` on a real player, per blade, both facings |
 ## | E | the keen blade cuts AND throws; the others throw nothing |
 ## | F | the hall hands over the right blade, swap and all |
+## | G | the MERCHANT hands it over, and the mark says when he can |
+## | H | the HUD draws what is in the hand, and writes nothing |
+##
+## **A10 run 21 moved the service.** *把两次剑的升级功能给商人，并且在能升级的
+## 时候在商人头顶冒出提示* — the two upgrades belong to the merchant now, and a
+## mark appears over his head when one is waiting. So the tier stopped being
+## purely derived: the roster EARNS one, the merchant HANDS one over, and only
+## the second of those is a fact about a playthrough that nothing else records.
+## Sections C and F were rewritten for it and the move is `CHANGE-BRIEF.md`
+## §9.0.25's dated exception.
 ##
 ## **The claim this file exists to pin down is that `blade_px` is one
 ## number with two consumers** — the picture and the reach. §9.0.16 named
@@ -166,10 +176,15 @@ func _wave_count(room: Node) -> int:
 	return found.size()
 
 
-func _hall(roster: Array[int]) -> Shrine:
+## [param tier] is what the MERCHANT has already handed over, which is a
+## different fact from what [param roster] has earned -- run 21's whole
+## change in one argument.
+func _hall(roster: Array[int], tier := 0) -> Shrine:
 	_wipe()
 	if not roster.is_empty():
 		SaveFile.new(TEST_SAVE).save_rescued(roster)
+	if tier > 0:
+		SaveFile.new(TEST_SAVE).save_weapon_tier(tier)
 	var hall: Shrine = load(SHRINE).instantiate()
 	hall.save_path = TEST_SAVE if not roster.is_empty() else ""
 	hall.floor_scene = ""
@@ -194,6 +209,10 @@ func _init() -> void:
 	await _section_cut()
 	print("\n=== F · the hall hands over the right blade ===")
 	await _section_hall()
+	print("\n=== G · the merchant, and the mark over his head ===")
+	await _section_merchant()
+	print("\n=== H · the HUD draws what is in the hand ===")
+	await _section_hud()
 	_wipe()
 
 	print("\n%d checks, %d failures" % [_checks, _failures])
@@ -337,7 +356,7 @@ func _section_tier() -> void:
 	var want := {0: 0, 1: 1, 2: 1, 3: 2, 4: 2}
 	for home in want:
 		var roster := _roster(home)
-		_check("with %d home the blacksmith has got to blade %d"
+		_check("with %d home the roster has EARNED blade %d"
 			% [home, want[home]],
 			WeaponRack.tier_for(roster) == want[home],
 			"%d" % WeaponRack.tier_for(roster))
@@ -353,21 +372,37 @@ func _section_tier() -> void:
 	_check("an empty roster is the blade you walked in with",
 		WeaponRack.tier_for([] as Array[int]) == 0)
 
-	for home in want:
-		var roster := _roster(home)
-		var blade := WeaponRack.held("sword", roster)
-		_check("and holding the sword with %d home is blade %s"
-			% [home, WeaponRack.SWORD_LINE[want[home]].get_file()],
+	# **A10 run 21: earning a tier and holding one are two questions.**
+	# `held` takes the tier the merchant has actually handed over, so a
+	# roster alone no longer decides what is in the hand -- section G is
+	# where the hand-over itself is driven.
+	for tier in WeaponRack.SWORD_LINE.size():
+		var blade := WeaponRack.held("sword", tier)
+		_check("holding the sword at tier %d is %s"
+			% [tier, WeaponRack.SWORD_LINE[tier].get_file()],
 			blade != null and blade.resource_path
-				== WeaponRack.SWORD_LINE[want[home]],
+				== WeaponRack.SWORD_LINE[tier],
 			"" if blade == null else blade.resource_path.get_file())
-		var staff := WeaponRack.held("staff", roster)
-		_check("while the staff with %d home is still the staff" % home,
+		var staff := WeaponRack.held("staff", tier)
+		_check("while the staff at tier %d is still the staff" % tier,
 			staff != null and staff.id == "staff")
 	_check("a save naming nothing this build has answers null",
-		WeaponRack.held("trebuchet", _roster(2)) == null)
-	var start := WeaponRack.first_at(_roster(4))
-	_check("somebody who never met the blacksmith still gets the best blade",
+		WeaponRack.held("trebuchet", 2) == null)
+	# **This one goes FIRST and the order is the point.** `top_tier()` is
+	# what `save_file.gd` checks a file against and what the checks below
+	# index the line with, so a ceiling one past the end would abort the
+	# section on a bad index instead of failing a check -- a SCRIPT ERROR
+	# the wrapper catches and an assertion nobody wrote. §9.0.21's rule
+	# about bounded walks, arriving at a bound rather than a loop.
+	_check("THE CEILING IS READ OFF THE LIST, NOT TYPED BESIDE IT",
+		WeaponRack.top_tier() == WeaponRack.SWORD_LINE.size() - 1,
+		"%d" % WeaponRack.top_tier())
+	var last: String = WeaponRack.SWORD_LINE[WeaponRack.SWORD_LINE.size() - 1]
+	_check("a tier past the end of the line is clamped, not crashed",
+		WeaponRack.held("sword", 99) != null
+		and WeaponRack.held("sword", 99).resource_path == last)
+	var start := WeaponRack.first_at(2)
+	_check("somebody whose save names no weapon still gets their blade",
 		start != null and start.resource_path == WeaponRack.SWORD_LINE[2],
 		"" if start == null else start.resource_path.get_file())
 
@@ -554,24 +589,41 @@ func _section_cut() -> void:
 
 ## -------------------------------------------------------------- F
 func _section_hall() -> void:
+	# **Earning is not collecting.** Every one of these rosters has earned
+	# a better blade and none of them has been to see the merchant, so all
+	# four halls hand over the sword the player came in with. A version
+	# that still derived the blade from the roster passes every other
+	# check in this file and fails these four.
 	for home in [0, 1, 3, 4]:
-		var roster := _roster(home)
-		var hall := await _hall(roster)
+		var hall := await _hall(_roster(home))
 		var player: Player = hall.get_node(^"Player")
-		var want := WeaponRack.held("sword", roster)
-		_check("the hall with %d home puts %s in your hand"
-			% [home, want.resource_path.get_file()],
+		_check("with %d home and nothing collected, you hold %s"
+			% [home, WeaponRack.SWORD_LINE[0].get_file()],
 			player.weapon != null
-			and player.weapon.resource_path == want.resource_path,
+			and player.weapon.resource_path == WeaponRack.SWORD_LINE[0],
 			"" if player.weapon == null
 				else player.weapon.resource_path.get_file())
+		await _close(hall)
+
+	# And a tier the file DOES record is in your hand on the way in.
+	for tier in [1, 2]:
+		var hall := await _hall(_roster(4), tier)
+		var player: Player = hall.get_node(^"Player")
+		_check("a save that records tier %d opens the hall holding %s"
+			% [tier, WeaponRack.SWORD_LINE[tier].get_file()],
+			player.weapon != null
+			and player.weapon.resource_path == WeaponRack.SWORD_LINE[tier],
+			"" if player.weapon == null
+				else player.weapon.resource_path.get_file())
+		_check("and the hall says so out loud", hall.weapon_tier == tier,
+			"%d" % hall.weapon_tier)
 		await _close(hall)
 
 	# **The swap must not undo the upgrade.** Talking to the blacksmith
 	# runs `next_after` on the LINE and then re-equips; a version that
 	# re-equipped `by_id` would hand back the blade you started the game
 	# with, and the player would have to clear a floor to notice.
-	var hall2 := await _hall(_roster(3))
+	var hall2 := await _hall(_roster(3), 2)
 	var player2: Player = hall2.get_node(^"Player")
 	var smith: Talker = null
 	for t in hall2.talkers():
@@ -599,3 +651,283 @@ func _section_hall() -> void:
 		'"weapon": "sword"' in text or '"weapon":"sword"' in text,
 		text.strip_edges())
 	await _close(hall2)
+
+
+## -------------------------------------------------------------- G
+## The author's second sentence, driven rather than described: *在能升级的时候
+## 在商人头顶冒出提示*.
+func _section_merchant() -> void:
+	# Nobody home: nothing earned, nothing to show.
+	var empty := await _hall([] as Array[int])
+	_check("an empty hall has nothing to offer",
+		not empty.upgrade_waiting())
+	_check("and the mark over him is down", not _mark(empty).visible)
+	_check("talking to him there changes no blade",
+		_say_to(empty, Shrine.MERCHANT_ID) and empty.weapon_tier == 0,
+		"%d" % empty.weapon_tier)
+	empty.dialogue().close()
+	await _close(empty)
+
+	# One home: a tier is earned and none is collected.
+	var hall := await _hall(_roster(1))
+	var mark := _mark(hall)
+	_check("ONE HOME AND THE MARK IS UP", mark.visible)
+	_check("the roster has earned a blade", hall.offered_tier() == 1,
+		"%d" % hall.offered_tier())
+	_check("and the save has not got it yet", hall.weapon_tier == 0,
+		"%d" % hall.weapon_tier)
+	var player: Player = hall.get_node(^"Player")
+	_check("so the hand still holds the one you came in with",
+		player.weapon.resource_path == WeaponRack.SWORD_LINE[0],
+		player.weapon.resource_path.get_file())
+
+	# One word with him is the whole transaction.
+	_say_to(hall, Shrine.MERCHANT_ID)
+	await _advance(2)
+	_check("ONE WORD AND THE BLADE IS DRAWN OUT",
+		player.weapon.resource_path == WeaponRack.SWORD_LINE[1],
+		player.weapon.resource_path.get_file())
+	_check("the hall records what he handed over", hall.weapon_tier == 1,
+		"%d" % hall.weapon_tier)
+	_check("and the mark goes down with it", not mark.visible)
+	# **He says it while he does it.** The lines are appended to his own
+	# script, so the box is showing his first line and holding the rest.
+	var said := DialogueLines.reforge_lines(1)
+	_check("he has something to say about it", said.size() > 0)
+	hall.dialogue().close()
+
+	# A second visit is not a second blade.
+	_say_to(hall, Shrine.MERCHANT_ID)
+	await _advance(2)
+	_check("ASKING AGAIN HANDS OVER NOTHING", hall.weapon_tier == 1,
+		"%d" % hall.weapon_tier)
+	_check("and the mark stays down", not mark.visible)
+	hall.dialogue().close()
+	var text := FileAccess.get_file_as_string(TEST_SAVE)
+	_check("the file holds the tier he handed over",
+		'"weapon_tier": 1' in text or '"weapon_tier":1' in text,
+		text.strip_edges())
+	# **The next floor cleared must not take it back.** `record_rescue`
+	# goes through `save_rescued`, which merges a roster into whatever is
+	# on disk -- and a writer that rebuilt the payload instead of
+	# preserving it would quietly un-reforge the blade on the next clear.
+	# §9.0.10 wrote that rule for the best time and the roster; this is
+	# the fourth field it has to hold for.
+	SaveFile.new(TEST_SAVE).save_rescued([1] as Array[int])
+	var after := SaveFile.new(TEST_SAVE).load_best()
+	_check("AND A LATER RESCUE DOES NOT TAKE IT BACK",
+		after.weapon_tier == 1, "%d" % after.weapon_tier)
+	# **But a NEW GAME does.** The one door that empties the hall empties
+	# this with it, because a tier is earned by the hall filling up -- and
+	# a player who kept it would walk into floor one with floor four's
+	# sword. §9.0.13 kept the best clear and the weapon for reasons that
+	# do not reach this field; the comment in `save_file.gd` says which.
+	SaveFile.new(TEST_SAVE).erase_rescued()
+	var fresh := SaveFile.new(TEST_SAVE).load_best()
+	_check("A NEW GAME TAKES THE REFORGED BLADE BACK",
+		fresh.weapon_tier == 0, "%d" % fresh.weapon_tier)
+	_check("and keeps the best clear, which is still not progress",
+		fresh.status == SaveFile.Status.OK)
+	await _close(hall)
+
+	# **Only he reforges it.** A version that asked `upgrade_waiting()`
+	# without asking WHO was being spoken to hands the blade over at the
+	# first conversation the player has, which on a fresh visit is
+	# whoever they walked past -- and the mark over his head would then be
+	# pointing at nothing in particular.
+	var others := await _hall(_roster(1))
+	var others_mark := _mark(others)
+	_check("with a blade waiting, the mark is up", others_mark.visible)
+	for id in [Shrine.BLACKSMITH_ID, Shrine.STAYS_BEHIND_ID, "pred0"]:
+		_say_to(others, id)
+		await _advance(2)
+		_check("but %s hands nothing over" % id, others.weapon_tier == 0,
+			"%d" % others.weapon_tier)
+		others.dialogue().close()
+		await _advance(1)
+	_check("AND THE MARK IS STILL HIS", others_mark.visible)
+	await _close(others)
+
+	# **The offer is a state, not a stack.** A player who skipped the first
+	# conversation and comes back with three home gets the blade the roster
+	# says they earned, in one conversation and not two.
+	var late := await _hall(_roster(3))
+	_check("three home, nothing collected, and the mark is up",
+		_mark(late).visible)
+	_say_to(late, Shrine.MERCHANT_ID)
+	await _advance(2)
+	_check("ONE CONVERSATION JUMPS STRAIGHT TO THE EARNED BLADE",
+		late.weapon_tier == 2, "%d" % late.weapon_tier)
+	var late_player: Player = late.get_node(^"Player")
+	_check("and that blade is in the hand",
+		late_player.weapon.resource_path == WeaponRack.SWORD_LINE[2],
+		late_player.weapon.resource_path.get_file())
+	late.dialogue().close()
+	await _close(late)
+
+	# Everything collected: he is just a man with shelves again.
+	var done := await _hall(_roster(4), 2)
+	_check("with the line finished there is no mark",
+		not _mark(done).visible)
+	_check("and nothing is waiting", not done.upgrade_waiting())
+	# **The mark goes out with the ending.** Every other prompt in this
+	# room does -- `test_ending.gd` section F -- and a mark left burning
+	# over a man drifting off the floor is the same bug that revision
+	# caught in the corner of the screen.
+	var hungry := await _hall(_roster(4))
+	_check("four home with nothing collected still has a mark",
+		_mark(hungry).visible)
+	hungry.ascension().begin(hungry.risers())
+	await _advance(2)
+	_check("BUT THE ASCENT PUTS IT OUT", not _mark(hungry).visible)
+	await _close(done)
+	await _close(hungry)
+
+	# §2 is [decided] and it covers anything this hall draws.
+	var digits := ""
+	for tier in WeaponRack.SWORD_LINE.size():
+		for line in DialogueLines.reforge_lines(tier):
+			for c in line:
+				if c.is_valid_int():
+					digits += c
+	_check("NO LINE HE SAYS ABOUT IT HOLDS A DIGIT", digits == "",
+		digits)
+	_check("and neither does the mark itself",
+		not _has_digit(_mark_text()), _mark_text())
+
+	# **Absent at zero, for the weapon key's reason.** A file written by a
+	# player who has never collected anything is the same file a build
+	# without upgrades would have written, which is what makes "additive
+	# at version 1" true rather than merely intended.
+	_wipe()
+	SaveFile.new(TEST_SAVE).save_rescued([0] as Array[int])
+	var plain := FileAccess.get_file_as_string(TEST_SAVE)
+	_check("A SAVE WITH NOTHING COLLECTED HAS NO TIER KEY AT ALL",
+		not ("weapon_tier" in plain), plain.strip_edges())
+
+	# The author's second instruction, as geometry: the way down is on the
+	# right-hand side of the hall, past everybody in it.
+	var room := await _hall(_roster(1))
+	var stair: Area2D = room.get_node(^"Stair")
+	var rightmost := -1.0
+	for t in room.talkers():
+		rightmost = maxf(rightmost, (t.get_parent() as Node2D).global_position.x)
+	_check("THE WAY DOWN IS PAST EVERYBODY IN THE ROOM",
+		stair.global_position.x > rightmost,
+		"stair %.0f against %.0f" % [stair.global_position.x, rightmost])
+	var door: ColorRect = room.get_node(^"Doorway")
+	_check("and the doorway is drawn where the stair is",
+		absf(door.position.x + door.size.x * 0.5 - stair.global_position.x) <= 2.0,
+		"art %.0f" % (door.position.x + door.size.x * 0.5))
+	await _close(room)
+
+	# A tier this build cannot forge is CORRUPT, not clamped on the way in.
+	_wipe()
+	var handle := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	handle.store_string('{"version": 1, "weapon_tier": 99}')
+	handle.close()
+	var read := SaveFile.new(TEST_SAVE).load_best()
+	_check("A SAVED TIER THIS BUILD CANNOT FORGE IS CORRUPT",
+		read.status == SaveFile.Status.CORRUPT, read.message)
+	_wipe()
+
+
+## The mark over the merchant, found by speaker id rather than by node
+## name, so a renamed sprite fails the lookup instead of the assertion.
+func _mark(hall: Shrine) -> Label:
+	for who in hall.get_node(^"People").get_children():
+		var voice: Talker = who.get_node_or_null(^"Talker")
+		if voice != null and voice.speaker_id == Shrine.MERCHANT_ID:
+			return who.get_node_or_null(^"Offer") as Label
+	return null
+
+
+func _mark_text() -> String:
+	var hall: Shrine = load(SHRINE).instantiate()
+	root.add_child(hall)
+	var text: String = _mark(hall).text
+	hall.queue_free()
+	return text
+
+
+func _has_digit(text: String) -> bool:
+	for c in text:
+		if c.is_valid_int():
+			return true
+	return false
+
+
+## Open a conversation with whoever carries [param id]. Answers false if
+## nobody in the hall does, so a missing speaker fails its own check.
+func _say_to(hall: Shrine, id: String) -> bool:
+	for t in hall.talkers():
+		if t.speaker_id == id:
+			hall.talk_to(t)
+			return true
+	return false
+
+
+## -------------------------------------------------------------- H
+## *在玩家界面上面用图标显示玩家目前使用的武器*.
+func _section_hud() -> void:
+	# Every weapon this game can put in a hand has a picture for the
+	# corner, and no two of them are the same picture.
+	var every: Array[String] = WeaponRack.SWORD_LINE.duplicate()
+	every.append("res://features/weapon/staff.tres")
+	var seen := {}
+	for path in every:
+		var w := load(path) as Weapon
+		_check("%s has an icon" % path.get_file(), w.icon != null)
+		if w.icon == null:
+			continue
+		_check("and it is a square the HUD can draw",
+			w.icon.get_width() == 16 and w.icon.get_height() == 16,
+			"%d x %d" % [w.icon.get_width(), w.icon.get_height()])
+		_check("and it is not another weapon's icon",
+			not seen.has(w.icon.resource_path), w.icon.resource_path)
+		seen[w.icon.resource_path] = path
+
+	# The HUD itself, over a real player, told through the real signal.
+	var w2 := await _world()
+	var player: Player = w2[&"player"]
+	var room: Node = w2[&"world"]
+	# **Equipped BEFORE the HUD exists**, which is the case the signal
+	# alone cannot cover: `main.gd` equips from the save in its own
+	# `_ready` and nothing decides which of the two nodes gets there
+	# first. A HUD that only subscribed would open every floor blank.
+	player.equip(_blade(2))
+	await _advance(1)
+	var hud: CanvasLayer = load("res://features/ui/hud.tscn").instantiate()
+	room.add_child(hud)
+	await _advance(1)
+	var slot: TextureRect = hud.get_node(^"Weapon")
+	_check("the HUD has a slot for it", slot != null)
+	_check("A WEAPON EQUIPPED BEFORE THE HUD EXISTED IS STILL DRAWN",
+		slot.texture == _blade(2).icon,
+		"" if slot.texture == null else slot.texture.resource_path.get_file())
+	for tier in WeaponRack.SWORD_LINE.size():
+		var blade := _blade(tier)
+		player.equip(blade)
+		await _advance(1)
+		_check("holding %s the corner draws its icon"
+			% blade.resource_path.get_file(),
+			slot.texture == blade.icon,
+			"" if slot.texture == null else slot.texture.resource_path.get_file())
+	var staff := load("res://features/weapon/staff.tres") as Weapon
+	player.equip(staff)
+	await _advance(1)
+	_check("AND THE STAFF DRAWS THE STAFF", slot.texture == staff.icon,
+		"" if slot.texture == null else slot.texture.resource_path.get_file())
+
+	# **It reads and writes nothing**, which is `hud.gd`'s own claim and
+	# `CLAUDE.md`'s rule for every presentation node in this project.
+	var held: Weapon = player.weapon
+	var box: Area2D = player.get_node(^"Hitbox")
+	var mask := box.collision_mask
+	hud.queue_free()
+	await _advance(2)
+	_check("deleting it leaves the weapon alone", player.weapon == held)
+	_check("and the hitbox it sized", box.collision_mask == mask,
+		str(box.collision_mask))
+	await _close(room)
+

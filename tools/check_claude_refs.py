@@ -36,15 +36,17 @@ EXPECT = {
     "godot/features/player/player.gd:32": "16 px = 1 m",
     # A6: the state Effect B reads, and the number Effect A's grit falls at.
     "godot/features/player/player.gd:35": "signal died",
-    "godot/features/player/player.gd:44": "const GRAVITY",
-    "godot/features/player/player.gd:99": "var health",
+    # 44 -> 53: A10 run 21 added `weapon_changed` and nine lines saying
+    # why the HUD is the only thing listening to it.
+    "godot/features/player/player.gd:53": "const GRAVITY",
+    "godot/features/player/player.gd:108": "var health",
     # 127 -> 147: revision 7.0.5 dropped the is_on_floor() gate on the
     # attack and made the lock plant only on the ground, which added
     # twenty lines of comment above this one.
-    # 536 -> 593: A10 run 20 gave the weapon a blade length and the player
-    # a hitbox that follows it, which is fifty-seven lines of function and
-    # comment above this one.
-    "godot/features/player/player.gd:593": "died.emit()",
+    # 536 -> 593 -> 605: run 20 gave the weapon a blade length and the
+    # player a hitbox that follows it; run 21 added the signal the HUD
+    # listens to. Both are above this line and neither is near it.
+    "godot/features/player/player.gd:605": "died.emit()",
     "godot/features/traps/spike_trap.gd:27": "enum State",
     # A6: the four timings whose sum is the 1.40 s cycle that bounds how many
     # Effect A bursts can be alive at once. CHANGE-BRIEF.md section 1.4, A4.
@@ -66,8 +68,8 @@ EXPECT = {
     # A7. The cycle's frame rate is derived from these two numbers, so if
     # either moves the brief's arithmetic in section 4 is wrong before any
     # key is.
-    "godot/features/player/player.gd:42": "SPEED := 96.0",
-    "godot/features/player/player.gd:43": "JUMP_VELOCITY",
+    "godot/features/player/player.gd:51": "SPEED := 96.0",
+    "godot/features/player/player.gd:52": "JUMP_VELOCITY",
     # `stride_px` USED to be asserted here by line, and it drifted three
     # times: 78 -> 82 when A9 instanced the Guard, 82 -> 84 when A10 added
     # Run and HUD, 84 -> 85 when A10 added Progress -- twice in one day.

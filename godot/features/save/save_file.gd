@@ -57,15 +57,25 @@ class Result:
 	## not an error and is not a default: `player.gd` owns what a player
 	## with no choice recorded carries, and this layer does not guess.
 	var weapon_id := ""
+	## How far down the sword line the merchant has actually handed over.
+	## **Not the same question as how far down it the roster has EARNED**,
+	## which `WeaponRack.tier_for` answers off `rescued` and no file holds.
+	## A10 run 21 made the upgrade something you walk over and collect, so
+	## "has the player been to the merchant yet" became a fact about the
+	## playthrough rather than a fact derivable from one -- which is the
+	## one test §9.0.14's rule sets for a new save field, and the reason
+	## §9.0.24 was right to refuse the tier itself.
+	var weapon_tier := 0
 	var message := ""
 
 	func _init(p_status: SaveFile.Status, p_best := -1.0, p_message := "",
-			p_rescued: Array[int] = [], p_weapon := "") -> void:
+			p_rescued: Array[int] = [], p_weapon := "", p_tier := 0) -> void:
 		status = p_status
 		best_s = p_best
 		message = p_message
 		rescued = p_rescued
 		weapon_id = p_weapon
+		weapon_tier = p_tier
 
 	func ok() -> bool:
 		return status == SaveFile.Status.OK
@@ -138,10 +148,18 @@ func load_best() -> Result:
 	if blade.message != "":
 		return Result.new(Status.CORRUPT, -1.0, blade.message)
 
+	# The fourth additive field at version 1, and the argument has not
+	# changed since `rescued` was the first: absent reads as zero, which is
+	# "the merchant has handed nothing over" and is true of every file
+	# written before he could.
+	var tier := _read_tier(parsed)
+	if tier.message != "":
+		return Result.new(Status.CORRUPT, -1.0, tier.message)
+
 	var best: Variant = parsed.get("best_guard_clear_s")
 	if best == null:
 		return Result.new(Status.OK, -1.0, "no best recorded yet",
-			roster.list, blade.id)
+			roster.list, blade.id, tier.value)
 	if typeof(best) != TYPE_FLOAT and typeof(best) != TYPE_INT:
 		return Result.new(Status.CORRUPT, -1.0,
 			"best_guard_clear_s is not a number")
@@ -149,7 +167,8 @@ func load_best() -> Result:
 		return Result.new(Status.CORRUPT, -1.0,
 			"best_guard_clear_s is %s" % str(best))
 
-	return Result.new(Status.OK, float(best), "", roster.list, blade.id)
+	return Result.new(Status.OK, float(best), "", roster.list, blade.id,
+		tier.value)
 
 
 ## RULE 2 again: the roster is checked completely before anything is handed
@@ -180,6 +199,28 @@ static func _read_weapon(parsed: Dictionary) -> Dictionary:
 		return {"id": "",
 			"message": "weapon is %s, which this build does not have" % id}
 	return {"id": id, "message": ""}
+
+
+## RULE 2 for the tier. Returns `{value, message}`; a non-empty message
+## means CORRUPT.
+##
+## [b]A tier this build does not have is an error[/b], for `_read_weapon`'s
+## own reason: something wrote a blade this game cannot forge, and quietly
+## clamping it would be this build rewriting another build's file. The
+## ceiling comes from `WeaponRack` -- one list, not a number kept in step
+## with it by hand.
+static func _read_tier(parsed: Dictionary) -> Dictionary:
+	var raw: Variant = parsed.get("weapon_tier")
+	if raw == null:
+		return {"value": 0, "message": ""}
+	if typeof(raw) != TYPE_FLOAT and typeof(raw) != TYPE_INT:
+		return {"value": 0, "message": "weapon_tier is not a number"}
+	var tier := int(raw)
+	if tier < 0 or tier > WeaponRack.top_tier():
+		return {"value": 0,
+			"message": "weapon_tier is %d; this build forges up to %d"
+				% [tier, WeaponRack.top_tier()]}
+	return {"value": tier, "message": ""}
 
 
 func _read_rescued(parsed: Dictionary) -> Dictionary:
@@ -257,11 +298,22 @@ func save_weapon(weapon_id: String) -> Result:
 	return _write(null, null, false, weapon_id)
 
 
+## The fourth door onto the same private writer. Written when the merchant
+## actually hands the reforged blade over and at no other moment, which is
+## what makes the marker over his head mean something: the file is the
+## record of what he has done, not of what he could do.
+##
+## **A new game does not take it away either**, for `save_weapon`'s reason
+## -- the hall is the progress and this is not the hall.
+func save_weapon_tier(tier: int) -> Result:
+	return _write(null, null, false, null, tier)
+
+
 ## `best_s` or `rescued` may be null, meaning "keep whatever is on disk".
 ## `replace` turns the roster merge into an assignment; only
 ## [method erase_rescued] passes it.
 func _write(best_s: Variant, rescued: Variant, replace := false,
-		weapon_id: Variant = null) -> Result:
+		weapon_id: Variant = null, weapon_tier: Variant = null) -> Result:
 	if path == "":
 		return Result.new(Status.NO_PATH, -1.0,
 			"no save path was set, so nothing was written")
@@ -274,6 +326,17 @@ func _write(best_s: Variant, rescued: Variant, replace := false,
 
 	var keep_weapon: String = existing.weapon_id if weapon_id == null \
 		else String(weapon_id)
+	# **A new game takes the reforged blade back, and that is the one place
+	# this field parts company with `weapon`.** §9.0.13 kept the weapon
+	# because "the hall is progress and the record is not; the weapon is
+	# neither -- it is the player having been shown that the blacksmith
+	# does something." A TIER is not neither. It is earned by the hall
+	# filling up and by nothing else, so a player who empties the hall and
+	# keeps the last blade walks into floor one carrying floor four's
+	# sword. `replace` is passed by `erase_rescued` and by nothing else.
+	var keep_tier: int = 0 if replace \
+		else (existing.weapon_tier if weapon_tier == null
+			else int(weapon_tier))
 	var keep_best: float = existing.best_s if best_s == null else float(best_s)
 	var keep_roster: Array[int] = ([] as Array[int]) if replace \
 		else existing.rescued.duplicate()
@@ -301,6 +364,11 @@ func _write(best_s: Variant, rescued: Variant, replace := false,
 	# "additive at version 1" true rather than merely intended.
 	if keep_weapon != "":
 		payload["weapon"] = keep_weapon
+	# Absent at zero, for the weapon key's reason exactly: a file written
+	# before the merchant has reforged anything is the same file a build
+	# without upgrades would have written.
+	if keep_tier > 0:
+		payload["weapon_tier"] = keep_tier
 
 	# RULE 4: temporary file first.
 	var tmp := path + TMP_SUFFIX
@@ -317,4 +385,5 @@ func _write(best_s: Variant, rescued: Variant, replace := false,
 		return Result.new(Status.UNWRITABLE, -1.0,
 			"wrote %s but could not rename it over %s (error %d)"
 			% [tmp, path, err])
-	return Result.new(Status.OK, keep_best, "", keep_roster)
+	return Result.new(Status.OK, keep_best, "", keep_roster, keep_weapon,
+		keep_tier)

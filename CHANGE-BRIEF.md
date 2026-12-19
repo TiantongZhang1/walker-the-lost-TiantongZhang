@@ -3282,3 +3282,202 @@ the two floors where a ledge does not stop it**, is the author's verdict in
 `TUNING.md`, in their own words.
 
 **The paperwork §4 and §7 describe is at zero and due 2026-12-20: two days.**
+
+### 9.0.25 — 2026-12-19 · the smith made it, the merchant hands it over, and a save field for the difference
+
+**The author's instruction, in full:** *试玩完了,做一些更改：1.把两次剑的升级
+功能给商人，并且在能升级的时候在商人头顶冒出提示 2.把进入下一层的门放在大厅
+右边 3.在玩家界面上面用图标显示玩家目前使用的武器* — I have played it; three
+changes. Give the two sword upgrades to the merchant, with a prompt over his head when
+one is available. Put the door down to the next floor at the right-hand end of the hall.
+And show the weapon the player is currently holding as an icon on the player's UI.
+
+Three requests, and only the first of them changed what the save file holds.
+
+#### §9.0.24 said no save field holds the tier. It was right, and this one is a different field
+
+That revision's own table reads *"**No save field holds the tier**, the same argument
+§9.0.14 made for the stair"*, and nothing in it is retracted. `WeaponRack.tier_for()`
+still derives what the ROSTER has earned, from `rescued` and `TIER_AFTER`, and no field
+holds that.
+
+**What this run discovered is that the roster never knew the other half.** The moment an
+upgrade is something a person HANDS you, the game has to answer a question that is
+derivable from nothing in the file: *has the player been to see him?* A blade the merchant
+has not given yet and a blade he has are the same roster, and the roster cannot tell them
+apart because the difference is not about floors.
+
+So `weapon_tier` is the third optional field at version **1**, beside `rescued` and
+`weapon`, and §9.0.10's argument for not bumping the version is unchanged and not re-made
+here. It is written **only when it is above zero** — a file from a player who has never
+talked to the merchant is byte-identical to one this build's predecessor would have
+written, which is what makes *additive* true rather than merely intended, and
+`test_upgrade.gd` G asserts it by reading the file's own text.
+
+**`upgrade_waiting()` is the disagreement between the two numbers**, and the `!` over the
+merchant's head is that disagreement drawn. Earning and collecting are two questions; a
+single field would have answered them both with whichever one was asked last.
+
+#### The mark says nothing, which is §2 for the fourth run running
+
+It is one character, `!`, 22 px over the merchant's head in his own local space, and
+**§2 applies to it exactly as it applies to every line in the hall**: a mark that read
+*"2 upgrades waiting"* is the counter §2 forbids with a different typeface. Section G
+scans the mark's text for a digit alongside section A's scan of all seven speakers in all
+sixteen roster states.
+
+It also **goes out with the ascent.** `_physics_process`'s ending branch hides the people,
+and a `!` burning over an empty place while the goddess's last script runs would be the
+room arguing with itself. Mutation M8 — the ascent leaves it burning — fails one check.
+
+#### The stair moved, and the rule is not a coordinate
+
+`Doorway` and `Stair` went from the middle of the hall to **x 584 of 640**. The author
+asked for the right-hand end; what the test asserts is *the way down is past everybody in
+the room* — the stair's x is greater than every talker's, whoever they are and wherever
+they stand. A coordinate would have been a check that passes on a hall with the stair at
+584 and the merchant at 600.
+
+§9.0.11 put the one-key order in `shrine.gd` — an open box swallows the key, then a talker
+in reach, then the stair — and that order is untouched. The stair is now further from the
+nearest talker than it was, so nothing that section E had to stage by moving the stair onto
+the blacksmith has got easier to break by accident.
+
+#### The icon is a second picture, because the blade is three pixels wide
+
+`Weapon.icon` is a 16 × 16 texture per weapon and **not** the blade sprite. The blade is
+drawn as a 3 px column so that it reads as a blade at 16 px per metre; scaled into a HUD
+corner it is a line. `tools/make_weapon_icons.py` draws four — 19, 25, 31 and 24 inked
+pixels — asserts they are four different pictures and that the keen blade carries more ink
+than the long one, and **hashes all 47 sprites that already existed before and after it
+runs**, the discipline `make_undead_sprites.py` introduced in §9.0.21.
+
+**The HUD is told, not polled.** `Player.weapon_changed` is a new signal emitted last in
+`_apply_weapon()`, and `hud.gd` connects it **and then reads `_player.weapon` once**. The
+second half is the half that matters: the hall equips the saved blade before the HUD is
+ready on every floor after the first, so a HUD that only listened would be blank until the
+player visited a smith. Mutation M18 — drop the initial read — fails one check, and it is
+the same shape as §9.0.17's survivor from the other end: *a listener that never asks what
+is already true cannot see a state it did not witness being set.*
+
+#### A new game takes the reforged blade back, and §9.0.13 is why
+
+§9.0.13 decided what `NEW GAME` keeps, in these words:
+
+> *"The best clear survives a new game. §3 makes the best time the one value this game
+> persists and it is a record, not progress — §2 is [decided] that the hall is the
+> progress."*
+
+§9.0.17 put the weapon CHOICE on the keeping side for its own reason: *"the weapon is
+neither — it is the player having been shown that the blacksmith does something."*
+
+**The tier is not that.** It is the second half of the hall filling up: it exists because
+floors were cleared, and `erase_rescued` empties the hall. A player who presses NEW GAME
+and keeps a blade earned by rescues that no longer happened is carrying the old
+playthrough's progress into the new one wearing a weapon's clothes. So `_write`'s
+`replace` path — which only `erase_rescued` passes — zeroes `weapon_tier` and leaves the
+best clear and the weapon id alone. Three fields, three different answers to the same
+button, each with its own sentence. Mutation M20 fails *A NEW GAME TAKES THE REFORGED
+BLADE BACK*.
+
+#### The smith's scripts were put back exactly as they were
+
+§9.0.24 gave the blacksmith three reforge scripts written into his deep 0/1/2 lines. They
+are **restored verbatim from `b348c81`**, not rewritten to taste, because the author moved
+a feature and did not ask for his dialogue to be re-authored.
+
+**The merchant's own script is unchanged, deliberately.** The transaction lives entirely
+in `DialogueLines.REFORGE_LINES`, appended to whatever he would have said anyway, so a
+second visit has nothing dangling: a merchant whose standing script says *"give me your
+sword"* is a merchant still asking for it after he has handed it back. The hand-over is a
+thing that happens once and reads once.
+
+#### The ninth dated exception, and it is one day old
+
+`test_upgrade.gd` sections C and F were written in §9.0.24, on 2026-12-18, and rewritten
+on 2026-12-19. C asserted `WeaponRack.held(id)` — a function whose signature gained a tier
+— and F asserted that the hall equips what the ROSTER has earned, which is the sentence
+this run split in two.
+
+It is recorded as an exception rather than waved through as *the agent's own test from
+yesterday*, because the rule in `CLAUDE.md` does not have an age on it and the reason it
+exists does not either: an agent that may edit a test it wrote recently is an agent that
+may edit a test it wrote. **The exception is the expectations, not the rule** — section C
+still asserts the line's shape and its ceiling, and section F still asserts what the hall
+puts in the player's hand; what changed is that both now take a tier. Ninth after 9.0.1,
+9.0.7, 9.0.10, 9.0.13, 9.0.18, 9.0.19, 9.0.21 and 9.0.22.
+
+#### Twenty mutations, two survivors, and the first one was not caught by an assertion at all
+
+All twenty are caught now, at 6, 4, 2, 2, 2, 2, 2, 1, 12, 4, 1, 1, 1, 9, 8, 1, 3, 1, 4 and
+1 checks. Two needed the suite changed first.
+
+**M16 — `top_tier()` returns `SWORD_LINE.size()`, one past the end.** It reported *143
+checks, 0 failures* against the intended 146, and the three missing checks are the whole
+story: `at_tier()` indexed past the end of the array, GDScript raised, and **the section
+stopped**. `scripts/run-test.sh` caught it — that is what the wrapper is for — but a run
+that dies inside a section is a run whose remaining checks were never asked, and a reader
+comparing 143 to 146 has to notice three missing numbers rather than read one red line.
+
+The fix is an ordering rule and it is general: **the bound goes first.** Section C now
+asserts the ceiling before it indexes anything, with `SWORD_LINE.size() - 1` rather than a
+typed 2, so the mutation fails a check on the first line of the section instead of
+exploding on the fourth. This is §9.0.11's lesson — *a test that walks a state machine
+must bound the walk* — pointed at an array instead of a loop.
+
+**M10 — `talk_to` lets ANY speaker reforge.** Four green runs' worth of checks had the
+merchant handing over the blade, and not one of them had ever asked whether anybody else
+could. **A service nobody asserts belongs to one person belongs to everybody.** Section G
+now walks the blacksmith, the goddess and the first predecessor and asserts each of them
+hands over nothing, which is four checks and the reason M10 now fails.
+
+#### A check that models a bug nobody hit
+
+`save_rescued` merges and never removes (§9.0.13), and it writes through the same private
+`_write` the tier does. A version of `_write` that rebuilt the payload without reading the
+existing tier back would lose the reforged blade **on the next floor clear** — not on the
+reforge, not on the next launch, but silently, one rescue later. Mutation M11 is exactly
+that, and the check that catches it writes a tier, then clears a floor, then reads the
+file. It costs one assertion and it covers the one window where a save bug would have been
+blamed on the hall.
+
+#### Four frames, looked at
+
+`capture_upgrade.gd` writes them windowed, because §9.0.10 made looking a rule:
+
+| | |
+|---|---|
+| `upgrade-mark.png` | `offered 1, collected 0` — the `!` and the `E TALK` prompt stacked over the merchant without colliding, the doorway at the far right of the same frame |
+| `upgrade-given.png` | `collected 1, holding sword_long.tres` — the box open on the smith's first reforge line, the mark gone |
+| `upgrade-stair.png` | `stair at x 584 of 640` — `E DESCEND`, the player standing in the right-hand doorway past everybody |
+| `upgrade-hud.png` | `holding THE SWORD THAT THROWS THE CUT` — the icon in the HUD corner under the health pips |
+
+The first attempt at the mark frame stood the player 26 px from the merchant, **just
+outside the 40 px talker reach**, so the prompt was absent and the one thing the frame
+existed to show — whether two labels over one head collide — could not be seen. The third
+photographed the player tilted mid-fall, because it had teleported them to the stair's own
+y. Both are in the script's comments beside the numbers that fix them.
+
+#### What this did not touch, measured rather than asserted
+
+`godot/shaders/` and `scripts/run-test.sh` both print nothing under `git diff --stat`, and
+so do `test_guard_bt.gd` and `test_health_pips.gd`. No collision layer or shape changed;
+no clip, animation library or input binding was touched, and `test_input_map.gd` is still
+seven actions. `test_weapon.gd` is **93 checks, unedited**, and `test_shrine.gd`,
+`test_dialogue.gd` and `test_ending.gd` are 84, 93 and 85, none of them edited — the
+shrine suite grew by one on its own, because section E emits one check per `Label` and the
+hall gained the mark. `check_claude_refs.py` 64 assertions, 0 problems, `CLAUDE.md` at 119
+lines; `check_sword_reach.py` 0 mismatches. Five line references in `check_claude_refs.py`
+moved with the code they point at — `player.gd`'s four constants and `died.emit()`, all
+pushed down nine lines by the new signal's doc block — and are annotated the way the ones
+before them were.
+
+#### What is left
+
+**Nothing the author has asked for.** Floor two's sinking ground (§7.4) is still not built
+— named in §9.0.14, §9.0.17, §9.0.19, §9.0.21, §9.0.22, §9.0.23 and §9.0.24. §9's per-floor
+music is still one loop. **The merchant now hands something over and still sells nothing**,
+so gold is still the earning half of a loop whose other half is not built — §9.0.9's
+sentence, four runs older.
+
+**The paperwork §4 and §7 describe is at zero and due 2026-12-20: one day.**

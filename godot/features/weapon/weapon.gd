@@ -62,6 +62,20 @@ enum Kind {
 ## Drawn on `Rig/SwordArm/Blade`. The clip keys `Blade:visible` and this
 ## never touches that — only which picture is under it.
 @export var texture: Texture2D = null
+## What the HUD shows, 16 x 16, from `tools/make_weapon_icons.py`.
+##
+## [b]It is a SECOND picture and it has to be.[/b] [member texture] is
+## 3 px wide, because the rig holds the weapon upright in the hand; three
+## pixels in the corner of the screen is a line, not an icon. So the icon
+## is the same weapon drawn across its own square, in the same palette,
+## and `make_weapon_icons.py` asserts the four of them are four different
+## pictures -- an icon that cannot be told from the last one tells the
+## player nothing, which is the whole job it has.
+##
+## Null is allowed and draws nothing. `hud.gd` hides the slot rather than
+## showing a hole, for the reason the key and the gold lines are blank
+## until they mean something.
+@export var icon: Texture2D = null
 
 @export_group("bolt")
 @export var bolt_scene: PackedScene = null

@@ -23,9 +23,17 @@ extends RefCounted
 ## file could hold and a thing the loader has to have an opinion about.
 ##
 ## **So a tier is not an id.** All three blades carry `id = "sword"`, they
-## are listed in [constant SWORD_LINE] and not in [constant PATHS], and the
-## save format did not move: the file holds which LINE you chose and this
-## file works out which blade that is.
+## are listed in [constant SWORD_LINE] and not in [constant PATHS], and
+## [method ids] is unchanged: the file holds which LINE you chose, and
+## which blade on it, as two separate facts.
+##
+## [b]A10 run 21: the upgrade moved to the merchant and became something
+## you collect.[/b] So there are now two tiers and they are different
+## questions. [method tier_for] is what the ROSTER has earned -- derived,
+## never stored, exactly as run 20 left it. What the player is actually
+## holding is what the merchant has handed over, which the save file does
+## hold, because "has he been to see him yet" is not derivable from
+## anything else. [method held] takes that one.
 
 ## The id of the line the blacksmith reforges. Written once rather than
 ## compared inline, the way `shrine.gd` keeps `BLACKSMITH_ID`.
@@ -104,19 +112,20 @@ static func next_after(id: String) -> Weapon:
 	return every[0]
 
 
-## How far down the sword line the blacksmith has got, from the roster.
+## How far down the sword line this roster has EARNED. Not what the
+## player is carrying -- see [method held] and run 21's note in the header.
 ##
-## [b]No save field holds this.[/b] §9.0.14 settled the same question for
-## the floor you are on -- "the number of predecessors already home is the
-## floor you are on ... which is the whole reason not to add
-## `current_floor` beside it" -- and a tier is that question asked about
-## the anvil instead of the stair. A roster that cannot be read is tier
+## [b]No save field holds this one.[/b] §9.0.14 settled the same question
+## for the floor you are on -- "the number of predecessors already home is
+## the floor you are on ... which is the whole reason not to add
+## `current_floor` beside it" -- and this is that question asked about the
+## anvil instead of the stair. A roster that cannot be read earns tier
 ## zero, which is the truthful answer rather than a generous one.
 ##
 ## `DialogueLines.newest_home` is the one function in this project that
 ## turns a roster into a depth, and it is called rather than copied. A
 ## second way of asking how deep the rescues have got is how the blade and
-## the blacksmith's own script come to disagree about what he has done.
+## the merchant's own script come to disagree about what he has done.
 static func tier_for(rescued: Array[int]) -> int:
 	var deep := DialogueLines.newest_home(rescued)
 	var tier := 0
@@ -137,22 +146,35 @@ static func at_tier(id: String, tier: int) -> Weapon:
 	return load(SWORD_LINE[i]) as Weapon
 
 
+## The last tier this build can forge. The ceiling `save_file.gd` checks a
+## file against, read off the list rather than typed beside it.
+static func top_tier() -> int:
+	return SWORD_LINE.size() - 1
+
+
 ## What somebody with this save is actually holding: the line they chose,
-## at the tier their roster has earned. **The one function the two equip
-## sites call** -- `game/main.gd` on the floor and `shrine.gd` in the hall
-## -- so the hand you walk down with is the hand you walked up with.
+## at the tier the merchant has handed over. **The one function the two
+## equip sites call** -- `game/main.gd` on the floor and `shrine.gd` in
+## the hall -- so the hand you walk down with is the hand you walked up
+## with.
+##
+## [b]It takes the CLAIMED tier, not the roster.[/b] Run 20 passed the
+## roster here and derived the tier inside; run 21 moved the upgrade to
+## the merchant, so an earned tier the player has not collected must not
+## appear in their hands on the way down. The caller reads the file; this
+## answers what the file says.
 ##
 ## `null` for an id this build does not have, exactly like [method by_id]:
 ## "the save named a weapon we do not have" and "nobody has chosen yet"
 ## are different facts and the caller owns the difference.
-static func held(id: String, rescued: Array[int]) -> Weapon:
-	return at_tier(id, tier_for(rescued))
+static func held(id: String, tier: int) -> Weapon:
+	return at_tier(id, tier)
 
 
-## [method first], at the tier this roster has earned. What a player who
-## has never met the blacksmith is carrying.
-static func first_at(rescued: Array[int]) -> Weapon:
+## [method first], at a claimed tier. What a player whose save names no
+## weapon is carrying.
+static func first_at(tier: int) -> Weapon:
 	var start := first()
 	if start == null:
 		return null
-	return at_tier(start.id, tier_for(rescued))
+	return at_tier(start.id, tier)

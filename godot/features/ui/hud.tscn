@@ -42,6 +42,13 @@ offset_bottom = 48.0
 theme_override_font_sizes/font_size = 10
 text = ""
 
+[node name="Weapon" type="TextureRect" parent="."]
+offset_left = 6.0
+offset_top = 46.0
+offset_right = 22.0
+offset_bottom = 62.0
+mouse_filter = 2
+
 [node name="EndCard" type="Label" parent="."]
 anchors_preset = 8
 anchor_left = 0.5

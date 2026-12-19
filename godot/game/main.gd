@@ -60,10 +60,12 @@ func _ready() -> void:
 	var player := get_node_or_null(^"Player") as Player
 	if player != null:
 		var saved := SaveFile.new("user://the_lost_save.json").load_best()
-		# A10 run 20: the LINE comes from the file and the BLADE comes from
-		# the roster, so the hand you walk down with is the hand you walked
-		# up with. One function, two equip sites -- the other is the hall's.
-		var blade := WeaponRack.held(saved.weapon_id, saved.rescued)
+		# A10 run 20, corrected in run 21: BOTH come from the file -- the
+		# LINE the player chose and the TIER the merchant has handed over.
+		# The roster earns a tier; it does not deliver one, so a player who
+		# has not been to see him walks down with the blade they came up
+		# with. One function, two equip sites -- the other is the hall's.
+		var blade := WeaponRack.held(saved.weapon_id, saved.weapon_tier)
 		if blade != null:
 			player.equip(blade)
 			print("[weapon] ", blade.display_name)

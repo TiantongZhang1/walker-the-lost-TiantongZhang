@@ -224,6 +224,48 @@ const WEAPON_LINES := {
 }
 
 
+## What the merchant says as he hands the reforged blade over, by TIER.
+##
+## [b]The transaction lives entirely in here and not in his script.[/b]
+## `shrine.gd` appends these only when there is actually something to hand
+## over, so a player standing in front of him on a second visit gets his
+## ordinary lines and no dangling "give me your sword". That is the same
+## division [constant WEAPON_LINES] has had since run 17, and it is what
+## stops a script promising a thing the room has already done.
+##
+## **Nobody pays.** §7.2 is [decided] that gold "is only earned in the
+## dungeon and only spent in the Shrine", and the spending half still does
+## not exist -- so rather than invent a price that could strand a player
+## who spent theirs, he says out loud why there is not one. §7.3's "small
+## service plus dialogue, with the weight on the dialogue" is the rule
+## this hall has run on since run 17 and it is unchanged.
+##
+## No line here holds a digit. §2, [decided], and `test_upgrade.gd` scans
+## this dictionary for one.
+const REFORGE_LINES := {
+	1: [
+		"Wait -- before you go down. Steel, out of the crates I never unpacked, and a smith who has just remembered what his hands are for.",
+		"There. Drawn out a hand's width and re-tempered. Same sword, longer than it was.",
+		"No, you are not paying me. It is stock I could never have sold to anybody.",
+	],
+	2: [
+		"Wait. The bellringer's hook came up bent into a shape nobody put in it, and I have been staring at it all night.",
+		"So has he. Give me the sword -- there. Swing it and see.",
+		"It throws the cut now. Neither of us will tell you how, because neither of us knows.",
+	],
+}
+
+
+## What he says while handing over the blade at [param tier]. Empty for a
+## tier with nothing written for it, so a fourth blade costs a line rather
+## than a crash.
+static func reforge_lines(tier: int) -> PackedStringArray:
+	var said: Variant = REFORGE_LINES.get(tier)
+	if said == null:
+		return PackedStringArray()
+	return PackedStringArray(said as Array)
+
+
 ## What the blacksmith says as he hands over [param weapon_id]. Empty for
 ## an id this build does not have, so an unknown weapon costs a line
 ## rather than a crash.
@@ -236,25 +278,30 @@ static func weapon_lines(weapon_id: String) -> PackedStringArray:
 
 ## blacksmith says it himself, in fiction. An empty shop the game explains
 ## is a cold forge; an empty shop the game ignores is a missing feature.
+##
+## [b]A10 run 21 gave these three scripts back their original words.[/b]
+## Run 20 had him announcing the two sword upgrades; the author moved that
+## service to the merchant, so the man who announces it moved with it. He
+## still swaps the LINE -- see [constant WEAPON_LINES] -- and this is the
+## only thing in his scripts that ever claimed otherwise.
 static func _blacksmith(deep: int) -> PackedStringArray:
 	match deep:
 		0:
 			return PackedStringArray([
-				"He came back up carrying a sword I made. Twenty years old, that blade, and the water did not eat it.",
-				"So I lit the forge. Your blade is done -- drawn out a hand's width and re-tempered while you were asleep.",
-				"Same sword. Just longer than it was. Do not thank me, it is the least interesting thing I know how to do.",
+				"He came back up carrying a sword I made.",
+				"Twenty years old, that blade, and the water did not eat it.",
+				"I have started cleaning the anvil. That is all, so far.",
 			])
 		1:
 			return PackedStringArray([
 				"Vashti brought her picks back. One of them.",
 				"The other is somewhere in the basalt and I am welcome to go and fetch it myself, she says.",
-				"Your blade is holding the length I gave it. I have not thought of anything better to do to it yet.",
+				"The coals are lit. I am not selling yet. I am remembering how.",
 			])
 		2:
 			return PackedStringArray([
 				"Calder's hook came back bent into a shape I did not put in it. He will not say what bent it.",
-				"I have been at yours all night with that shape in my head, and it has stopped behaving. Swing it and see.",
-				"It throws the cut. Do not ask me how. I hammered it and it came out wanting to.",
+				"Give me a little longer. I am closer to being a smith again than I have been in years.",
 			])
 		3:
 			return PackedStringArray([

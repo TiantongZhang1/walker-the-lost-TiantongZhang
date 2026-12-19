@@ -33,6 +33,15 @@ extends CharacterBody2D
 
 signal health_changed(current: int, maximum: int)
 signal died
+## A10 run 21. Emitted whenever [method equip] takes, so the HUD can draw
+## what is in the hand without polling for it.
+##
+## [b]The player announces; the HUD listens.[/b] Same direction as
+## `health_changed`, and the same rule `CLAUDE.md` states as "presentation
+## and AI read game state and never write it". The hall has no HUD at all
+## -- §8's fixed camera and `test_shrine.gd`'s zero-`CanvasLayer` check --
+## so this signal has exactly one listener and it lives on the floor.
+signal weapon_changed(weapon: Weapon)
 
 ## What the player is committed to. Presentation reads it; nothing outside
 ## this script writes it.
@@ -411,6 +420,9 @@ func _apply_weapon() -> void:
 		# longer picture with the shipped offset would have hung the grip
 		# in mid-air and swung the blade about its middle.
 		_blade.offset.y = -weapon.blade_px / 2.0
+	# Last, so that anything listening is told about a weapon that is
+	# already wearing all three of its consequences.
+	weapon_changed.emit(weapon)
 
 
 ## [b]The drawn blade's length sizes the box, and nothing else may.[/b]

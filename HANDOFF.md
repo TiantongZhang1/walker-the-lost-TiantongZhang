@@ -5,6 +5,66 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 21 — the merchant hands it over · 2026-12-19
+
+*试玩完了,做一些更改：1.把两次剑的升级功能给商人，并且在能升级的时候在
+商人头顶冒出提示 2.把进入下一层的门放在大厅右边 3.在玩家界面上面用图标显示玩家
+目前使用的武器.*
+
+§9.0.25. Three changes, one of which moved the save format.
+
+### The one decision
+
+**Earning and collecting are two questions.** `WeaponRack.tier_for(rescued)`
+still DERIVES what the roster has earned — §9.0.24's *"no save field holds the
+tier"* is untouched. What no field could hold is *has the player been to see
+him*, which is derivable from nothing, so `weapon_tier` is the third additive
+field at version **1**, written only above zero.
+
+| | |
+|---|---|
+| the mark | `!` over the merchant, `_offer.visible = upgrade_waiting()` — the disagreement between the two numbers, drawn. **No digit** (§2), and it goes out with the ascent |
+| the hand-over | `talk_to` appends `DialogueLines.reforge_lines(tier)` for the MERCHANT only; `_reforge()` jumps straight to the earned tier (a state, not a stack), equips, re-reads the mark, then writes |
+| the smith | deep 0/1/2 **restored verbatim from `b348c81`**. The merchant's own script is unchanged, so a second visit has nothing dangling |
+| a new game | `erase_rescued` → `replace` → `keep_tier = 0`. **The blade goes back**; the best clear and the weapon id stay (§9.0.13, §9.0.17) |
+| the stair | x 584 of 640, and the check is *past everybody in the room*, not a coordinate |
+| the icon | `Weapon.icon`, a **second** 16 × 16 picture — the blade sprite is 3 px wide. `Player.weapon_changed`, plus an initial read in `hud.gd::_ready` |
+
+### Mutations: 20 run, 18 caught, 2 more after
+
+**M16** (`top_tier()` one past the end) printed *143 checks, 0 failures*: an
+out-of-range index **aborted the section** instead of failing a check, so the
+wrapper caught it and no assertion did. **The bound goes first** — section C
+asserts the ceiling before it indexes, with `SWORD_LINE.size() - 1`.
+
+**M10** (any talker reforges) passed everything, because nothing had asked
+whether anybody else could. **A service nobody asserts belongs to one person
+belongs to everybody.** 151 → **153 checks**, all twenty caught.
+
+### Reruns before changing anything
+
+| | |
+|---|---|
+| rewritten | `test_upgrade.gd` **153 checks**, 0 failures at 30, 60 and 144 |
+| unedited and green | `test_weapon.gd` **93**, `test_menu.gd` **45**, `test_save_rules.gd` **24**, `test_run_loop.gd` **16**, `test_swing_edges.gd` **67**, `test_player_clips.gd` **82**, `test_player_states.gd` **26**, `test_roll.gd` **64**, `test_swing_clip.gd` **79**, `test_guard_bt.gd` **53**, `test_health_pips.gd` **14** |
+| touched and green | `test_shrine.gd` **84** (it grew by one on its own — section E emits a check per `Label`), `test_dialogue.gd` **93**, `test_ending.gd` **85** |
+| full sweep | **4595 assertions, 33 suites, 0 failures** — 2017 at 60, 2578 more at 30 and 144 for the sixteen suites that move something |
+| guards | `git diff --stat godot/shaders/ scripts/run-test.sh godot/tests/test_guard_bt.gd godot/tests/test_health_pips.gd` prints nothing. `check_claude_refs.py` 64/0, `CLAUDE.md` 119 lines. `check_sword_reach.py` 0 mismatches |
+| sprites | `tools/make_weapon_icons.py` writes four icons (19 / 25 / 31 / 24 inked px), asserts they are four different pictures, and hashes the 47 that already existed — none moved |
+| frames | `capture_upgrade.gd`, four windowed frames, **looked at**: the mark beside the `E TALK` prompt, the box open with the mark gone, `E DESCEND` at the right-hand end, the icon under the health pips |
+| the ninth dated exception | `test_upgrade.gd` C and F, written yesterday, rewritten today because the service moved. The expectations, not the rule |
+
+### What is left
+
+**Nothing the author has asked for.** Floor two's sinking ground (§7.4) and
+§9's per-floor music are still not built, named for the seventh and sixth
+time. **The merchant hands something over and still sells nothing**, so gold
+is still half a loop.
+
+**The paperwork §4 and §7 describe is at zero and due 2026-12-20: one day.**
+
+---
+
 ## Run 20 — the blacksmith's two upgrades · 2026-12-18
 
 *现在处理一下铁匠，第一次升级是在打完第一层，升级后剑变长，第二次升级是打完

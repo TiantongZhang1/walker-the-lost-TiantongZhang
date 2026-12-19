@@ -64,6 +64,14 @@ var last_message := "no save path set"
 @onready var _people: Node2D = $People
 @onready var _exit_hint: Label = $ExitHint
 @onready var _ascension: Ascension = $Ascension
+## The mark over the merchant's head. A10 run 21: the author asked for a
+## hint when there is an upgrade to be had, and this is it.
+##
+## [b]It carries no digit[/b], which is §2 [decided] and the rule
+## `test_dialogue.gd` section H scans every `Label` in this room for. "!"
+## says there is something here; it does not say how far through the game
+## you are, and the room is still the only thing that does.
+@onready var _offer: Label = $People/Merchant/Offer
 
 ## Where this hall last tried to go, and how many times it has tried.
 ## **Both doors out of this room are `@export` strings**, and
@@ -95,6 +103,13 @@ var _talkers: Array[Talker] = []
 ## the ambiguity.
 var weapon_id := ""
 
+## How far down the sword line the MERCHANT has actually got. Read from
+## the save, raised by talking to him, and never guessed: a tier the
+## roster has earned and he has not handed over is an offer, not a blade.
+## `WeaponRack.tier_for(rescued)` is the other number -- see
+## [method offered_tier] and [method upgrade_waiting].
+var weapon_tier := 0
+
 ## Texture per predecessor index, in floor order.
 ##
 ## [b]A10 run 14 filled the three nulls.[/b] Until it did, this array held
@@ -120,6 +135,15 @@ const OUTLINE_TEXTURE: Texture2D = preload("res://assets/sprites/outline.png")
 ## once rather than compared inline, so the day a second smith appears
 ## there is one line to look at.
 const BLACKSMITH_ID := "blacksmith"
+
+## Who reforges it. A10 run 21, at the author's instruction: the two
+## upgrades moved off the anvil and onto the man with the shelves.
+##
+## [b]Two services, two people, one key.[/b] The smith still swaps the
+## LINE and the merchant now raises the TIER, which is the first time this
+## hall has had more than one thing to walk up to -- and §7.1's second
+## resident stops being somebody who only apologises for his stock.
+const MERCHANT_ID := "merchant"
 
 ## Who does not go up at the end. Her own introduction has said it since
 ## the first line she ever had: "I cannot follow you. All I can do is
@@ -179,13 +203,16 @@ func _read_roster() -> void:
 	# weapon every player starts with rather than to nothing.
 	var saved: String = result.weapon_id if result.status == SaveFile.Status.OK \
 		else ""
-	# **The line is read; the blade is worked out.** A10 run 20 put two
-	# upgrades on the sword and put neither of them in the save: the file
-	# says which line you chose and `WeaponRack.tier_for` says how far the
-	# blacksmith has got, off the roster that was read three lines ago.
-	var holding := WeaponRack.held(saved, rescued)
+	# **Both halves are read; neither is guessed.** Run 20 derived the tier
+	# from the roster; run 21 moved the upgrade to the merchant, so the
+	# file holds the line AND the blade on it. A failed read is tier zero
+	# for the roster's own reason: a save we cannot read is not evidence
+	# that anybody handed anything over.
+	weapon_tier = result.weapon_tier if result.status == SaveFile.Status.OK \
+		else 0
+	var holding := WeaponRack.held(saved, weapon_tier)
 	if holding == null:
-		holding = WeaponRack.first_at(rescued)
+		holding = WeaponRack.first_at(weapon_tier)
 	weapon_id = holding.id if holding != null else ""
 	_equip_player()
 	if result.status not in [SaveFile.Status.OK, SaveFile.Status.MISSING,
@@ -213,6 +240,34 @@ func _dress() -> void:
 	# The stair is dressed with the rest of the room, because what is under
 	# it is a fact about the roster exactly like the four pictures are.
 	_prompt.text = SEALED_PROMPT if is_last_hall() else DESCEND_PROMPT
+	# And so is the mark over the merchant: it is the roster and the save
+	# disagreeing, which is a fact about this visit.
+	_show_offer()
+
+
+## Put the mark over the merchant up or down. One function, called from
+## [method _dress] and from the hand-over, so the room cannot be dressed
+## with a stale mark on it.
+func _show_offer() -> void:
+	_offer.visible = upgrade_waiting()
+
+
+## What the roster has earned. Derived every time it is asked, never
+## stored -- §9.0.14's rule, which run 20 applied to the tier and run 21
+## kept for exactly this half of it.
+func offered_tier() -> int:
+	return WeaponRack.tier_for(rescued)
+
+
+## True when the merchant has something to hand over: the roster has
+## earned a blade further down the line than the one the save records.
+##
+## [b]It does not ask what is in the player's hands.[/b] He reforges the
+## sword whether or not you are carrying it today, which is why a player
+## holding the staff still sees the mark -- and finds the sword already
+## done the next time the smith gives it back.
+func upgrade_waiting() -> bool:
+	return offered_tier() > weapon_tier
 
 
 ## How many reserved places the hall has. Four, from the scene, not from a
@@ -263,6 +318,9 @@ func _physics_process(_delta: float) -> void:
 		# the title is the game advertising a key that does nothing --
 		# and it is the one label the white would otherwise fade through.
 		_exit_hint.visible = false
+		# The mark goes out with the prompts. Everybody it points at is on
+		# their way up and nobody is buying anything.
+		_offer.visible = false
 		return
 	var pressed := Input.is_action_just_pressed("interact")
 	if _box.is_open():
@@ -452,6 +510,14 @@ func talk_to(talker: Talker) -> void:
 	# change that already happened rather than announcing one to come.
 	if talker.speaker_id == BLACKSMITH_ID:
 		lines.append_array(_hand_over_next_weapon())
+	# **The merchant's service, added run 21 and shaped like the smith's.**
+	# The hand-over goes last for the same reason -- every script this man
+	# has opens with the shelves -- and the blade is already changed on the
+	# frame the box opens, so the line confirms rather than promises.
+	# Nothing happens when there is nothing to hand over, and `_reforge`
+	# is the only thing in this file that raises [member weapon_tier].
+	if talker.speaker_id == MERCHANT_ID and upgrade_waiting():
+		lines.append_array(_reforge())
 	# **The goddess's last script IS the ending**, which is why there is no
 	# separate ending script anywhere in this repository. `test_dialogue.gd`
 	# section A scans all seven speakers in all sixteen roster states and
@@ -485,6 +551,33 @@ func _hand_over_next_weapon() -> PackedStringArray:
 	return DialogueLines.weapon_lines(weapon_id)
 
 
+## Take the merchant's offer: raise the tier to what the roster has
+## earned, put the new blade in the player's hands, write it down, and
+## answer with what he says while he does it.
+##
+## [b]The order is `_hand_over_next_weapon`'s, and for its reason.[/b] The
+## player is equipped BEFORE the write, because the write can fail -- a
+## newer file, an unwritable disk -- and §3's rule 3 is warn and stay
+## playable. A player who was shown a blade and then not given it because
+## of a disk is the worse failure.
+##
+## **It jumps straight to the earned tier rather than stepping one.** A
+## player who skipped a visit has the blade the roster says they earned,
+## not a queue of two conversations -- the offer is a state, not a stack.
+func _reforge() -> PackedStringArray:
+	var to := offered_tier()
+	if to <= weapon_tier:
+		return PackedStringArray()
+	weapon_tier = to
+	_equip_player()
+	_show_offer()
+	var result := SaveFile.new(save_path).save_weapon_tier(weapon_tier)
+	last_message = result.message
+	if not result.ok() and result.status != SaveFile.Status.NO_PATH:
+		push_warning("[shrine] %s" % result.message)
+	return DialogueLines.reforge_lines(weapon_tier)
+
+
 ## Put [member weapon_id] in the hall player's hands. The hall is where a
 ## weapon is chosen, so the hall is where it is first held -- a player who
 ## swapped and saw nothing change until the next floor would reasonably
@@ -492,7 +585,7 @@ func _hand_over_next_weapon() -> PackedStringArray:
 func _equip_player() -> void:
 	if _player == null:
 		return
-	var holding := WeaponRack.held(weapon_id, rescued)
+	var holding := WeaponRack.held(weapon_id, weapon_tier)
 	if holding != null:
 		_player.equip(holding)
 

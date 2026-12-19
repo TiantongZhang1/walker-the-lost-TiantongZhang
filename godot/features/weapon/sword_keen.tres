@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Weapon" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="Weapon" load_steps=5 format=3]
 
 ; The blade after Calder is home. Same LENGTH as `sword_long.tres` -- the
 ; second upgrade is the cut leaving the steel, not more reach, because a
@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://features/weapon/weapon.gd" id="1_weapon"]
 [ext_resource type="Texture2D" path="res://assets/sprites/sword_keen.png" id="2_art"]
 [ext_resource type="PackedScene" path="res://features/weapon/sword_wave.tscn" id="3_wave"]
+[ext_resource type="Texture2D" path="res://assets/sprites/icon_sword_keen.png" id="4_icon"]
 
 [resource]
 script = ExtResource("1_weapon")
@@ -21,6 +22,7 @@ display_name = "THE SWORD THAT THROWS THE CUT"
 kind = 0
 blade_px = 34.0
 texture = ExtResource("2_art")
+icon = ExtResource("4_icon")
 bolt_scene = ExtResource("3_wave")
 bolt_speed = 260.0
 bolt_life_s = 0.4
