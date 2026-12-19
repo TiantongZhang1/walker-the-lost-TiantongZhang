@@ -3656,3 +3656,108 @@ author's verdicts only through 2026-11-23. That is 5 points under
 Floor two's sinking ground (§7.4) and §9's per-floor music are still not
 built, for the eighth and seventh time. The merchant hands something over and
 still sells nothing.
+
+### 9.0.27 - 2026-12-19 - the art was redrawn by a second model, and one number drifted
+
+**The author's instruction, in two parts over one evening:** have GPT improve
+the modelling and the picture, then the player's movement art and the floors.
+The floors were left alone on this brief's own advice; what landed is two
+passes of ART, made by **OpenAI Codex (GPT-6)** in an isolated copy, reviewed
+here, and accepted.
+
+#### What was handed over, and what it was checked against
+
+Pass one, 25 files: four bosses, four minions and three Shrine residents
+redrawn, the four floors' scenery rebuilt in `room_backdrop.gd`, the title
+screen and the hall dressed by a new `sanctum_art.gd`, and a player and boss
+health display added to the HUD. Pass two, 4 more: `player_sheet.png`,
+`leg_front.png`, `leg_back.png` and `animations/legs.tres`.
+
+**The rule that made this cheap to accept is that the PNG is not the source.**
+Every sprite in this project is written by a `tools/make_*_sprites.py`, so the
+instruction was to edit the generator and rerun it. It was followed, and the
+proof is not the report: the six generators were rerun here and **every PNG in
+`godot/assets/sprites/` came back byte for byte identical**. A hand-painted
+PNG cannot do that.
+
+| checked | result |
+|---|---|
+| protected paths | `godot/shaders/`, `scripts/run-test.sh`, `godot/assets/poses/`, `godot/assets/models/`, `teach/`, `godot/tests/` all clean under `git diff` |
+| the three `.glb` and `.godot/` | untouched, so no `uid://` moved and `menu.tscn`'s relic still loads |
+| full sweep | **4605 assertions, 33 suites, 0 failures** - the same number as before the art changed |
+| `check_claude_refs.py` | 64 assertions, 0 problems; `CLAUDE.md` 119 lines |
+| the clip partition | `test_player_clips.gd` 82 checks, unedited. `LegAnim` gained two `:texture` tracks on the two legs it already owned, and wrote nothing outside them |
+
+#### The one thing that drifted, and the only script that could see it
+
+`check_sword_reach.py` went from 0 mismatches to **2**. It measures the
+committed sheet by COLUMN DENSITY - the dense run is the torso, the ink
+bounding box is the scarf - and asserts `test_swing_clip.gd`'s constants still
+describe it. The redrawn figure's solid mass moved two pixels forward:
+
+```
+columns with >= 13 solid px run +5 .. +14
+TORSO_BACK   test says 3.0, the source says +5   MISMATCH
+TORSO_FRONT  test says 13.0, the source says +14  MISMATCH
+```
+
+**`test_swing_clip.gd` passed all 79 checks while this was true**, because its
+assertions are inequalities against those constants and the constants were
+internally consistent. It was asserting a swing against a body that was no
+longer there. That is the fault this script was written for, and its own
+header says the author caught the first version of it **twice, in play**: a
+pivot at +3 looked central on paper and sat on the character's back.
+
+#### The tenth dated exception, and it is the constants rather than the rule
+
+`TORSO_BACK` 3.0 -> **5.0** and `TORSO_FRONT` 13.0 -> **14.0**. Nothing else in
+that file moved, and the sentence it asserts is the one it always asserted.
+This is the shape 9.0.18 and 9.0.21 already used: a measured constant follows
+what it measures, and the rule above it does not move. `check_sword_reach.py`
+reports 0 mismatches; `test_swing_clip.gd` is 79 checks, `test_swing_edges.gd`
+67, both green and now about the right body. Tenth after 9.0.1, 9.0.7, 9.0.10,
+9.0.13, 9.0.18, 9.0.19, 9.0.21, 9.0.22 and 9.0.25.
+
+**`BLADE_PX` did not drift and that is worth saying.** The blade is 26 px in
+all three places it is written and `Blade.offset.y` is still `-LEN/2`, so the
+hilt is still ON the pivot. The sword still swings rather than spins; the
+frames were looked at before this was believed.
+
+#### Three things that are the author's and are not fixed here
+
+1. **The arm keys did not move with the body.** `animations/player.tres` was
+   not touched, so `COCK_POS.x` 3 and `STRIKE_POS.x` 13 now sit 2 px behind
+   the new back edge and 1 px inside the new front edge, where before each
+   landed exactly on an edge. Every assertion still holds with margin. Whether
+   the strike still READS as landing at the front of the body is a verdict,
+   in `TUNING.md`, in the author's own words.
+2. **The player against floor three.** A dark blue figure on a purple nave is
+   the one place the new scenery costs contrast. Nothing measures this.
+3. **Nothing. The third item this section first carried was wrong** and is
+   kept as a correction rather than deleted. It said floor four's arena had
+   never been photographed because `capture_boss_room.gd` "writes six frames
+   and stops at floor three". It writes **eight** and reaches floor four; the
+   six-frame run that produced that claim had been given
+   `--quit-after 900` and was cut off mid-script. That is the exact failure
+   `BUILD-PROMPT.md` names - *"a bound that is too low does not fail loudly;
+   the engine quits mid-take, the frames already written look normal"* - and
+   it was read as a property of the script instead of a property of the run.
+   At 1200 all eight frames land and the fallen bishop's arena was looked at:
+   a six-pip health row, candles along the lip, and the one floor where the
+   player's dark silhouette has the MOST contrast rather than the least.
+
+#### What this run did not do, and admits
+
+The floors were **not** made more complex, though the author asked. The
+guardrails for it exist - `unreachable_ledges()`, `blocking_ledges()`,
+`buried_traps()`, `ledges_in_the_arena()` and section J, which walks the
+player across all four floors - and they would catch the 2026-12-14 class of
+fault loudly. **They cannot catch a floor that is merely worse**, and 9.0.15
+is the record of what shipping unplayed floors costs. With the films unshot
+and the deadline a day away, the recommendation given was to defer it, and it
+was deferred.
+
+**`out/` was damaged and repaired in this session.** Twenty-three tracked
+evidence frames were deleted by an agent's `rm -rf out` before a capture run,
+and restored with `git checkout a10 -- out/`. They are regenerated against the
+new art rather than left showing the old.

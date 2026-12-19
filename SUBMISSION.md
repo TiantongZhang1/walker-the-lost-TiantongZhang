@@ -86,6 +86,23 @@ retains ownership, and it is **personal and non-commercial use only**
 
 **GDD film URL, filename, SHA-256:** **not made.**
 
+**Generative models used, and on what (labor separation):** three, and they
+are scored apart. **Claude Code (Opus 5)** wrote the GDScript, the tests, the
+tooling and the documentation prose across twenty-five specified runs.
+**Suno v6-mini** made the music bed and **GPT-6** the eight character poses,
+both in Assignments 5-7 and both carried forward unchanged. On **2026-12-19**,
+after the game was feature-complete, **OpenAI Codex (GPT-6)** redrew the
+game's art in two passes - the bosses, minions, Shrine residents, the four
+floors' scenery, the title screen, the HUD's health displays, and the
+player's own sheet. **It wrote Python and GDScript, not pictures:** every
+sprite here is the output of a `tools/make_*_sprites.py`, no image model was
+called, and no third-party art entered the repository. The claim is
+checkable - rerun the six generators and every PNG returns byte for byte
+identical. `SOURCES.md`'s *The A10 art pass*, `ATTRIBUTION.md` §1.6 and
+`CHANGE-BRIEF.md` §9.0.27 are the full record, including the one regression
+it caused and the tenth dated exception that fixed it. **I specified and
+judged; the models built.**
+
 **Summary of my work:**
 
 The game the design document describes is finished. Four themed floors,

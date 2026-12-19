@@ -112,8 +112,8 @@ fail loudly; their *property* names do not. **If unsure it exists, probe it**; `
 Do not touch: existing collision layers and shapes, `SPEED`, `JUMP_VELOCITY`, `GRAVITY`, the
 input bindings, the trap's state machine or its timings, the `.glb` files (probed 2026-11-15:
 `skins: 0`, no animations), `godot/shaders/`, every A6 effect scene, `godot/assets/poses/`, and
-any test's expectations except `test_input_map.gd`'s action count. **Nine dated exceptions, in
+any test's expectations except `test_input_map.gd`'s action count. **Ten dated exceptions, in
 `CHANGE-BRIEF.md` §9:** 9.0.1 the `Hitbox`; 9.0.7 the win moved to the door; 9.0.10 a cleared
 floor goes home; 9.0.13 three title buttons; 9.0.18 floor one's scene moved; 9.0.19 and 9.0.22
-`test_boss_room.gd` A became a rule and then ran out of bare floors; 9.0.21 floor one's arena ledge; 9.0.25 `test_upgrade.gd` C and F, one day old, when the service moved. **Presentation and AI read
+`test_boss_room.gd` A became a rule and then ran out of bare floors; 9.0.21 floor one's arena ledge; 9.0.25 `test_upgrade.gd` C and F, one day old, when the service moved; 9.0.27 `test_swing_clip.gd`'s two MEASURED torso constants, when the player was redrawn and `check_sword_reach.py` said so. **Presentation and AI read
 game state and never write it** — A7's exception: the `swing` clip writes `Hitbox.monitoring`.

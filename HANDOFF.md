@@ -5,6 +5,80 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 23 — a second model redrew the art · 2026-12-19
+
+*如果我让gpt帮我在咱们得作业上优化一下建模和画面，会影响你写报告吗* … *改完了，你看看行不行.*
+
+§9.0.27. **OpenAI Codex (GPT-6)** redrew the art in two passes; this run
+reviewed and accepted it, repaired what it broke, and wrote the disclosure.
+No agent authored art here.
+
+### What came back
+
+29 files over two passes. Pass one: four bosses, four minions, three Shrine
+residents, the four floors' scenery (`room_backdrop.gd`), a new
+`godot/game/sanctum_art.gd`, and player + boss health displays in the HUD.
+Pass two: `player_sheet.png`, `leg_front.png`, `leg_back.png`,
+`animations/legs.tres`.
+
+### The rule that made it cheap to accept
+
+**The PNG is not the source.** Every sprite is a `tools/make_*_sprites.py`
+output, so the brief to Codex was *edit the generator, rerun it*. Verified
+rather than believed: the six generators were rerun and every PNG in
+`godot/assets/sprites/` came back byte for byte identical.
+
+### What was checked
+
+**4605 assertions, 33 suites, 0 failures** — the same number as before the
+art changed. `check_claude_refs.py` 64/0, `CLAUDE.md` 119 lines,
+`check_reel_tracked.py` OK. `godot/shaders/`, `scripts/run-test.sh`,
+`godot/assets/poses/`, `godot/assets/models/`, `teach/` and `godot/tests/`
+all empty under `git diff`. The three `.glb` and `.godot/` untouched, so no
+`uid://` moved and `menu.tscn`'s relic still loads.
+
+### What it broke
+
+`check_sword_reach.py` 0 → **2 mismatches**. The redrawn torso moved two
+pixels forward; `test_swing_clip.gd` kept passing 79/79 against constants
+that no longer described the art. `TORSO_BACK` 3.0 → 5.0 and `TORSO_FRONT`
+13.0 → 14.0, the **tenth dated exception**, the constants and not the rule.
+Back to 0 mismatches.
+
+### Two mistakes of this run's own, both kept
+
+1. `rm -rf out` before a capture deleted **23 tracked evidence frames**.
+   Restored with `git checkout a10 -- out/`, then all 33 regenerated against
+   the new art.
+2. A `--quit-after 900` cut `capture_boss_room.gd` off at six frames and the
+   truncation was written up as *"the script stops at floor three"*. It
+   writes **eight**. At 1200 floor four's arena lands and was looked at.
+
+### Documents written
+
+`SOURCES.md` *The A10 art pass* — and the row that said **"No model
+generated anything in A10"**, which had become false. `ATTRIBUTION.md` §1.6:
+the shipped player sprite is **no longer derived from a generated image**,
+because `make_sprites.py` now paints the playable poses instead of cutting
+them, while `assert_lossless_cut()` still runs on the untouched GPT-6 poses.
+`SUBMISSION.md` labor separation. `TEST-REPORT.md` A10-14.
+
+### Left for the author
+
+The floors were **not** made more complex, though it was asked for —
+deferred past the films on this run's recommendation, because the guardrails
+catch an impossible floor and cannot catch a worse one (§9.0.15). The arm
+keys did not move with the body, so the strike's hilt lands 1 px inside the
+torso's front edge. The player's contrast is worst on floor three.
+`TUNING.md` still stops at 2026-11-23.
+
+### Next
+
+The two A10 films. The toolkit at `../brutalist.art-main` **is installed** —
+`skills/make/godot-waikthrough/` and `skills/make/godot-gdd/` — and an
+earlier claim in this repository that it was not was wrong. Scope is the open
+question: 80 built features against the a9 film's 18 in eleven minutes.
+
 ## Run 22 — the paperwork, and Assignment 3 reaches the build · 2026-12-19
 
 *按照要求可以补齐作业要求的东西了.*

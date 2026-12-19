@@ -1,5 +1,6 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
+[ext_resource type="Script" path="res://game/sanctum_art.gd" id="12_art"]
 [ext_resource type="Script" path="res://features/shrine/shrine.gd" id="1_shrine"]
 [ext_resource type="PackedScene" path="res://features/player/player.tscn" id="2_player"]
 [ext_resource type="Texture2D" path="res://assets/sprites/goddess.png" id="3_goddess"]
@@ -74,6 +75,9 @@ offset_top = 260.0
 offset_right = 640.0
 offset_bottom = 263.0
 color = Color(0.286, 0.216, 0.145, 1)
+
+[node name="SanctumArt" type="Node2D" parent="."]
+script = ExtResource("12_art")
 
 [node name="Doorway" type="ColorRect" parent="."]
 offset_left = 570.0
@@ -206,7 +210,7 @@ offset_left = 8.0
 offset_top = 8.0
 offset_right = 140.0
 offset_bottom = 24.0
-theme_override_colors/font_color = Color(0.878, 0.643, 0.298, 0.45)
+theme_override_colors/font_color = Color(0.878, 0.643, 0.298, 0.95)
 theme_override_font_sizes/font_size = 10
 text = "ESC  TITLE"
 

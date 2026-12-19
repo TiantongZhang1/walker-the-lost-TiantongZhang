@@ -51,8 +51,8 @@ const REST_DEG := -150.0
 ## asked again, making it 26. tools/make_sprites.py's SWORD_LEN is the
 ## source and check_sword_reach.py asserts they agree.
 const BLADE_PX := 26.0
-const TORSO_BACK := 3.0
-const TORSO_FRONT := 13.0
+const TORSO_BACK := 5.0
+const TORSO_FRONT := 14.0
 const REST_POS := Vector2(0, 2)
 const COCK_POS := Vector2(3, -5)
 const STRIKE_POS := Vector2(13, 1)

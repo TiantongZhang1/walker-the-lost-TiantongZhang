@@ -120,10 +120,18 @@ func _draw() -> void:
 		# A dead guard has no health to show. The end card says the rest.
 		return
 	var cap := _guard.max_health
-	draw_rect(row_rect(cap), FRAME, true)
+	var border := row_rect(cap)
+	draw_rect(border, FRAME, true)
+	if _guard.is_boss:
+		draw_rect(Rect2(border.position, Vector2(border.size.x, 1)), Color("c58954"))
+		for x in [border.position.x - 2, border.end.x]:
+			draw_rect(Rect2(x, border.position.y + 1, 2, 3), Color("f6c67b"))
 	var lit := _flash_left > 0.0
 	for i in range(pip_count(cap)):
 		var colour := EMPTY
 		if i < _guard.health:
 			colour = FLASH if lit else FULL
-		draw_rect(pip_rect(i, cap), colour, true)
+		var cell := pip_rect(i, cap)
+		draw_rect(cell, colour, true)
+		if i < _guard.health and not lit:
+			draw_rect(Rect2(cell.position, Vector2(PIP_W, 1)), Color("ffa078"))

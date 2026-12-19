@@ -43,7 +43,7 @@ from __future__ import annotations
 
 import pathlib
 
-from PIL import Image
+from PIL import Image, ImageColor
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "godot/assets/sprites"
@@ -102,72 +102,58 @@ def ink_bounds(img):
 	return min(xs), max(xs), min(ys), max(ys)
 
 
-def goddess() -> Image.Image:
-	"""Robed to the floor, so she has no gait and never will -- §5: "She
-	does not come down with you and does not fight." """
+def portrait(rows: list[str]) -> Image.Image:
+	"""One cell is one pixel. The hem or boots touch the common feet row."""
+	palette = {
+		"k": "#151325", "g": "#d9a554", "G": "#ffe7a1", "h": "#7b442b",
+		"w": "#fff2cd", "s": "#e09d72", "d": "#b66540", "b": "#48446e",
+		"p": "#80425c", "l": "#d1ad91", "m": "#7895bb", "t": "#42acb0",
+		"r": "#873d34", "a": "#444054", "i": "#9cb9ca", "c": "#23495b",
+	}
+	assert len(rows) == H and max(map(len, rows)) <= W
 	img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-	box(img, 5, 1, 10, 2, HALO)            # the mark, not a face
-	box(img, 6, 3, 9, 8, SKIN)
-	box(img, 6, 8, 9, 8, SKIN_DK)
-	box(img, 5, 3, 5, 9, HALO)             # hair falling either side
-	box(img, 10, 3, 10, 9, HALO)
-	box(img, 6, 9, 9, 9, SKIN_DK)          # neck
-
-	box(img, 4, 10, 11, FEET_ROW, ROBE)    # one fall of cloth, no legs
-	box(img, 4, 10, 11, 10, ROBE_DK)       # the shoulder line
-	box(img, 7, 12, 8, FEET_ROW, ROBE_DK)  # the centre fold
-	box(img, 3, 14, 3, 24, ROBE_DK)        # the hem widening
-	box(img, 12, 14, 12, 24, ROBE_DK)
-	box(img, 3, 25, 12, FEET_ROW, ROBE_DK)
-	box(img, 4, 12, 4, 18, SKIN_DK)        # hands, folded in front
-	box(img, 11, 12, 11, 18, SKIN)
+	for y, row in enumerate(rows):
+		for x, value in enumerate(row):
+			if value != ".":
+				img.putpixel((x, y), ImageColor.getrgb(palette[value]) + (255,))
 	return img
+
+
+def goddess() -> Image.Image:
+	return portrait([
+		"......GGGG", "....GG....GG", "...G...gg...G", "....GgGwwGgG",
+		"....gGwwGGGg", "....gGglssGg", "....gGsksskG", "....gGssssGg",
+		"....gGgddgGg", "...gGgwwwwgGg", "...GwggGGggwG", "..gwwlgtGglwwg",
+		"..GwlwlGGlwlwG", "..GwlwlgglwlwG", "..glswlwGlwslg", "..glslwGGwlslg",
+		"..gl.wlgglw.lg", "....gwGwwGwg", "....gwGwwGwg", "....lwGwwGwl",
+		"...gwlGwwGlwg", "...gwlGwwGlwg", "...wlwGwwGlww", "..gwlwgwwgwlwg",
+		"..gwlwgwwgwlwg", ".gwwlwgwwgwlwwg", ".gGGGGGGGGGGGGg", ".ghhhhhhhhhhhhg",
+	])
 
 
 def blacksmith() -> Image.Image:
-	"""Broad, aproned, one iron thing in hand. He spends gold (§5) and this
-	game has nothing to spend it on, which `shrine.gd` says out loud."""
-	img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-	box(img, 5, 2, 10, 8, SKIN)
-	box(img, 4, 1, 11, 3, HAIR)
-	box(img, 5, 8, 10, 9, SKIN_DK)         # beard and jaw
-	box(img, 4, 9, 11, 9, HAIR)
-
-	box(img, 3, 10, 12, 19, APRON)         # shoulders wider than anyone's
-	box(img, 3, 10, 12, 10, APRON_DK)
-	box(img, 6, 13, 9, 19, APRON_DK)       # the apron's bib
-	box(img, 2, 11, 2, 17, SKIN_DK)        # bare arms
-	box(img, 13, 11, 13, 17, SKIN)
-	box(img, 13, 16, 13, 19, IRON)         # the tongs he is holding
-
-	box(img, 4, 20, 7, 25, APRON_DK)
-	box(img, 8, 20, 11, 25, APRON)
-	box(img, 4, 26, 7, FEET_ROW, BOOT)
-	box(img, 8, 26, 11, FEET_ROW, BOOT)
-	return img
+	return portrait([
+		".....kkkkk", "....krdddrk", "...khrhhhrhk", "...khggggghk",
+		"...kkbiiibkk", "...ksksskssk", "...kssddsssk", "...khrrrrrhk",
+		"....krdddrk", "..kkkhrrrhkkk", ".kddhkhhhkhddk", "kdsshggkgghssdk",
+		"kssshhggghhsssk", "kdshhgrrrghhsdk", "khhkhrdddrhkhhk",
+		"kaakhrdddrhkaak", "ksskhrdddrhkssk", ".kkkhhhgghhkkk",
+		".iikgggGGgggk", "kiiihrhhhhhhk", "kaakhrdddrrhk", ".h.khrdddrrhk",
+		".h.khhhhhhhhk", ".h.kbbkkkkbbk", ".h.kaak..kaak", "...khhk..khhk",
+		"..krrrk..krrrk", "..kkkkk..kkkkk",
+	])
 
 
 def merchant() -> Image.Image:
-	"""Hooded, with the pack that is the shop. Narrow, so the three read as
-	three different people at 16 px."""
-	img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-	box(img, 5, 2, 10, 9, CLOAK)           # the hood, face in shadow
-	box(img, 6, 5, 9, 8, SKIN_DK)
-	box(img, 7, 6, 8, 6, HAIR)             # the one eye-line that reads
-	box(img, 5, 2, 10, 3, CLOAK_DK)
-
-	box(img, 5, 10, 10, 21, CLOAK)
-	box(img, 5, 10, 10, 10, CLOAK_DK)
-	box(img, 2, 11, 4, 17, PACK)           # the pack, behind the shoulder
-	box(img, 2, 11, 4, 11, CLOAK_DK)
-	box(img, 11, 12, 11, 18, SKIN)         # the hand out in front
-	box(img, 6, 13, 7, 21, CLOAK_DK)       # the cloak's fold
-
-	box(img, 5, 22, 7, 25, CLOAK_DK)
-	box(img, 8, 22, 10, 25, CLOAK)
-	box(img, 5, 26, 7, FEET_ROW, BOOT)
-	box(img, 8, 26, 10, FEET_ROW, BOOT)
-	return img
+	return portrait([
+		".......kk", "......ktmk", ".....ktccmk", "....ktccccmk",
+		"....kcckkkck", "...ktckkkkcck", "...kckkGkGkkk", "...kckkkkkkck",
+		"..kkctckkkcck", ".khkccctttcck", "kgrhktcGGcck", "krrhkcggggcck",
+		"khhhkctggccck", "kggrkccccgctk", "khrhktcccgctk", "khrhktcccgksk",
+		"kgggkcccggkkk", ".kkkgggggGgk", "...kthhccchhk", "...ktggccgggk",
+		"..kctcccccctck", "..kccctccctcck", "..ktccctttccck", "..kkkkkkkkkkkk",
+		"....khk..khk", "....khk..khk", "...krrk..krrk", "...kkkk..kkkk",
+	])
 
 
 def outline() -> Image.Image:

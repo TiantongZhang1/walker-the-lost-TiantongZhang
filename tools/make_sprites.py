@@ -155,16 +155,9 @@ def player() -> Image.Image:
 # ---------------------------------------------------------------------------
 # Assignment 7: the player sheet and the cutout legs.
 #
-# **Nothing here draws a character.** The five poses this project carried from
-# walker-ninja-TiantongZhang, plus the three it had left behind, are
-# generated pixel art with their provenance already in ATTRIBUTION.md. This
-# code CUTS them -- crops and composes -- and writes the result. Cutting is
-# not redrawing: assert_lossless_cut() below proves the three leg layers
-# recombine into the original run pose pixel for pixel.
-#
-# An earlier revision of this file drew its own silhouette instead. It was
-# rejected on sight, in the author's words: too crude beside the art the game
-# already had. FRICTIONAL.md records that.
+# The reference cut is still checked before drawing the playable poses.
+# The pose sources stay intact. Frame layout, leg pivot and sword stay fixed.
+# The death cell is carried over directly. See _body and _boot below.
 #
 # The sheet: 32 x 32 cells, hframes 4 x vframes 2.
 #
@@ -266,8 +259,7 @@ def cut_run_pose():
 def assert_lossless_cut(run, torso, back, front) -> None:
     """The three layers must recombine into the original, pixel for pixel.
 
-    This is what lets the brief say the GPT-6 art is UNCHANGED. A cut that
-    dropped or duplicated a pixel would be a redraw with extra steps.
+    Only the source cut is checked here. The final pose art is a redraw.
     """
     rebuilt = Image.new("RGBA", (CELL, CELL), CLEAR)
     rebuilt.alpha_composite(back)
@@ -279,16 +271,214 @@ def assert_lossless_cut(run, torso, back, front) -> None:
     print("  the cut is lossless: torso + trailing + planted == p2-run exactly")
 
 
+# Pose art is painted only after the original reference cut has passed its
+# lossless check. Coordinates below are pixels in the existing cells, not
+# animation keys. A dot leaves the layer underneath visible.
+_INKS = {
+    "k": "#090f22", "d": "#16233d", "n": "#1f3a6e", "b": "#35578c",
+    "i": "#627fae", "s": "#9aa7bd", "w": "#d8f7ff", "c": "#7fe3ff",
+    "t": "#238bab", "p": "#42287e", "v": "#6a3fbf", "l": "#a47ae9",
+    "h": "#a66246", "m": "#dfa15d", "g": "#ffe0a1",
+}
+_PAINT = {symbol: tuple(bytes.fromhex(value[1:])) + (255,)
+          for symbol, value in _INKS.items()}
+
+
+def _stamp(img, left, top, rows):
+    for dy, row in enumerate(rows):
+        for dx, symbol in enumerate(row):
+            if symbol != ".":
+                img.putpixel((left + dx, top + dy), _PAINT[symbol])
+
+
+# The leading rim of the cowl, the horizontal eye slit and the two gold
+# fasteners keep a consistent visual anchor when the shoulders rotate.
+_HOOD = (
+    "....sssss....",
+    "..ssibbbbik..",
+    ".sibnnnnbbbk.",
+    "sibbdnnbnnnbk",
+    ".ibndnbnnnnbk",
+    ".snddbnnnnbbk",
+    ".inddnnkkkkkk",
+    ".ibddnkctcccw",
+    "..ibddkkktcck",
+    "..sbnndkkkkk.",
+    "...dkbbnndk..",
+)
+_CHEST = (
+    "..innnbbk.",
+    ".innddnbbk",
+    "ibddnnbbik",
+    "bdddbnnddk",
+    "ddnddnnnbk",
+    ".nnibddkk.",
+    ".dhmmggmk.",
+    "kbnndddbk.",
+    "kvpddnnndk",
+)
+# The tails drag behind the neck while rising and fan upwards on descent.
+_SCARVES = {
+    "idle": (4, 10, (
+        ".......lll.........",
+        ".....llvvvl......lv",
+        "....lvvppvvl...lvvp",
+        "...lvpp..pvvllvvpp.",
+        "..lp.....ppvvvvpp..",
+        ".........lvvppp....",
+        ".......llvpp.......",
+        "......lpp..........",
+    )),
+    "run": (0, 7, (
+        "....llllll............",
+        "..llvvppvvl...........",
+        ".lvpp...pvvl.......llv",
+        ".p.......pvvllllllvvvp",
+        "....ll....ppvvvvvvvpp.",
+        "...lppvllllllppppp....",
+        "......ppvvpp..........",
+    )),
+    "up": (5, 11, (
+        ".............llv",
+        "...........llvvp",
+        "..........lvvpp.",
+        "........llvpp...",
+        ".......lvvp.....",
+        "......lvp.......",
+        "......lpp.......",
+        ".....lvvp.......",
+        "...llvppvp......",
+        "..lvpp..vp......",
+        ".lpp....p.......",
+        "p...............",
+    )),
+    "down": (3, 0, (
+        "..lll...........",
+        ".lpvvl..........",
+        "....lvl.........",
+        "....pvvpl.......",
+        ".....pvvvl......",
+        "......ppvvl.....",
+        "..ll....pvvl....",
+        "...vl....pvvl...",
+        "...pvll...pvvl..",
+        "....ppvll..pvvll",
+        "......ppvlllpvvv",
+        "........ppvvvvvp",
+        "..........pppppp",
+    )),
+    "coil": (3, 10, (
+        ".....lll...........",
+        "...llvvvl..........",
+        ".llvvppvvl.....llvv",
+        "lppp...pvvlllllvvp.",
+        "........ppvvvvvpp..",
+        ".....lllvvpppp.....",
+        "....lvvpp..........",
+        "...lp..............",
+    )),
+    "cut": (0, 6, (
+        "......llllll.........",
+        "..llllvvvpvvl........",
+        ".lvppppp..pvvl.......",
+        "............pvvllllll",
+        "....lllll....ppvvvvvv",
+        "...lvpppvllllllpppppp",
+        "..pp....ppvvvvpp.....",
+        "..........pppp.......",
+    )),
+}
+
+
+def _body(pose):
+    """Arm and scarf silhouettes for the two existing swing cells and run."""
+    img = Image.new("RGBA", (CELL, CELL), CLEAR)
+    x, y, rows = _SCARVES[pose]
+    _stamp(img, x, y, rows)
+    # The rear arm stays behind the tunic. The near elbow crosses its edge.
+    if pose == "run":
+        _stamp(img, 24, 12, ("..sik...", "..bnik..", "...idksk", "....ssik",
+                             "...kssbk", "...kddk."))
+    elif pose == "up":
+        _stamp(img, 24, 6, ("....ssk.", "...swik.", "...kibk.", "..sbdk..",
+                            "..ibdk..", ".ibdk...", "ibdk....", "bdk....."))
+    elif pose == "down":
+        _stamp(img, 23, 14, ("innk.....", ".bbdk....", "..isssk..",
+                             "...dbsisk", ".....kbik", "......kk."))
+    hip_x = {"idle": 19, "run": 20, "up": 18, "down": 17, "coil": 17, "cut": 20}[pose]
+    _stamp(img, hip_x, 11, _CHEST)
+    head_x, head_y = {"idle": (17, 1), "run": (19, 3), "up": (16, 1),
+                      "down": (16, 3), "coil": (15, 1), "cut": (19, 3)}[pose]
+    _stamp(img, head_x, head_y, _HOOD)
+    # Lean into the stride or cut. The lowered brow clears the moving grip.
+    if pose in ("run", "cut"):
+        _stamp(img, 19, 10, ("..inddnkkkkkk", "...ibdkttcccw", "....indkkktck"))
+    _stamp(img, hip_x-1, 11, ("..lvvpp....", ".lvvllllvvk",
+                               "..ppvvvvpp.", "...gmppp..."))
+    if pose == "idle":
+        _stamp(img, 16, 13, ("...ssik", "..sibnk", "..ibddk", "..kbdk.",
+                             ".ssik..", ".ibdk..", "ksibk..", "kdddk..", ".kkk..."))
+        _stamp(img, 18, 20, (".nbddnnbbk.", ".bdddkdnnk.", "ibbdk.kbbk.",
+                             "siik..ksik.", "ibdk..kbdk.", "kbbk..kbdk.",
+                             "kiik..kiik.", "kbik..kdbik", "kddik.kdbbisk", "kkkkk.kkkkkkk"))
+    elif pose == "run":
+        _stamp(img, 12, 13, (".......ssik", ".....ssibnk", "...bsnbbdk.",
+                             "..sibbddk..", ".simbkk....", "ksibk......", "kddk......."))
+    elif pose == "up":
+        _stamp(img, 13, 13, (".....ssik", "....sibnk", "....ibdk.", "...kbdk..",
+                             "...sik...", "..sbdk...", ".kibk....", ".kddk...."))
+        _stamp(img, 13, 19, (".....bnnddnnbbbik", "....ibbdkdnnnbsik", "...ibbdk.kddkibdk",
+                             "..ksidk......kbdk", "..ibdk......kibdk", ".kbbk......kddik.",
+                             ".siik......kkkkk.", ".ibdk............", "kbdk.............",
+                             "kbik.............", ".kkk............."))
+    elif pose == "down":
+        _stamp(img, 9, 13, ("........ssi", "......ssibk", "....bibbdk.",
+                            "...sibddk..", ".ksibkk....", "ksbdk......", ".kkk......."))
+        _stamp(img, 14, 19, ("...bnbddnnk.....", "..nbbkdnnnbk....", ".ibbdk.kdnnbk...",
+                            "ksidk...kdsik...", "kibk.....kibk...", ".kbdk....kbdk...",
+                            "..kbik...kbdk...", "...kkk...kiik...", ".........kdibk..",
+                            "..........kdbisk", "...........kkkkk"))
+    elif pose == "coil":
+        # Raised fist meets the existing backswing just behind the visor.
+        _stamp(img, 13, 8, ("....sskk...", "...swisk...", "...kbsikk..", "..ksbgikk..",
+                            ".kibdk.....", "ksbkk..ssi.", "kibbnnsibik", ".kibbibbdbk",
+                            "..kkdbddkk.", "....kkk...."))
+        _stamp(img, 21, 16, ("....bbk", "...bbik", ".mnnbik", "ibddbdk"))
+    else:
+        # A foreshortened gauntlet links shoulder and hilt at full extension.
+        _stamp(img, 14, 13, ("......ssik........", "....ssibbbisk.....",
+                             "...ibbdknbbbsissk.", "..ibdk..kdbbsiwisk",
+                             ".ksik....kkkibssbk", "ksbdk.......kdbbik", ".kkk.........kkkk."))
+    return img
+
+
+def _boot(lifted: bool) -> Image.Image:
+    """Two ink shapes hung from the same hip in the original 32 px cell."""
+    img = Image.new("RGBA", (CELL, CELL), CLEAR)
+    if lifted:
+        # Knee forward, heel tucked under the coat, toe pointed down.
+        _stamp(img, 20, LEG_TOP, (".....kbbbk..", ".....kdnbk..", "......knbisk",
+                                  "...ksiiibbik", "..kibddkkkk.", ".ksbdkk.....",
+                                  ".kibk.......", "..kbk.......", "...kk......."))
+    else:
+        _stamp(img, 25, LEG_TOP, ("kbbbk..", "kdnbk..", ".knibk.", ".kssik.",
+                                  ".kibdk.", "kbbdk..", "ksik...", "kbibk..",
+                                  "kdbbis.", "kkkkkk."))
+    return img
+
+
 def player_sheet(torsos: dict) -> Image.Image:
     sheet = Image.new("RGBA", (CELL * SHEET_H, CELL * SHEET_V), CLEAR)
-    cells = []
-    for name in SHEET_ORDER[:-1]:
-        cells.append(torsos[name] if name in TORSO_CELLS else _load(name))
-    cells.append(Image.new("RGBA", (CELL, CELL), CLEAR))     # 7, blank
-    for i, cell in enumerate(cells):
+    # The keys are the same cells the body library already selects.
+    poses = {"<run torso>": "run", "p1-idle": "idle", "p3-rising": "up",
+             "p4-falling": "down", "<windup torso>": "coil", "<live torso>": "cut"}
+    for i, name in enumerate(SHEET_ORDER[:-1]):
+        cell = _body(poses[name]) if name in poses else _load(name)
+        if name in torsos:
+            assert cell.size == torsos[name].size
+            assert cell.getbbox()[3] == LEG_TOP, name
         sheet.paste(cell, ((i % SHEET_H) * CELL, (i // SHEET_H) * CELL))
     return sheet
-
 
 
 def sword() -> Image.Image:
@@ -341,8 +531,8 @@ def main() -> None:
                  sum(1 for p in t.getdata() if p[3]),
                  sum(1 for p in legs.getdata() if p[3])))
     images["player_sheet.png"] = player_sheet(torsos)
-    images["leg_front.png"] = front
-    images["leg_back.png"] = back
+    images["leg_front.png"] = _boot(lifted=False)
+    images["leg_back.png"] = _boot(lifted=True)
     images["sword.png"] = sword()
     for name, img in images.items():
         img.save(OUT / name)
@@ -415,15 +605,12 @@ def main() -> None:
               % (leg_name, len(ink), top, min(cols), max(cols)))
         print("  %-14s HIP JOINT is texture (%.1f, %.0f); lowest row %d"
               % ("", hip[0], hip[1], foot_row))
-        if foot_row < FEET_ROW:
-            print("  %-14s ** this cut NEVER REACHES THE FLOOR (%d px short)."
-                  % ("", FEET_ROW - foot_row))
-            print("  %-14s ** It cannot plant, so it cannot take a step. The"
-                  % "")
-            print("  %-14s ** scene does not use it; player.tscn gives BOTH"
-                  % "")
-            print("  %-14s ** legs leg_front.png. Revision 7.0.7."
-                  % "")
+        assert hip == (27.0, float(LEG_TOP)), "hip registration changed"
+        if leg_name == "leg_back.png":
+            assert foot_row < FEET_ROW, "passing boot must clear the ground"
+            print("  lifted boot: swing phase only, never used for support")
+            continue
+        assert foot_row == FEET_ROW, "support boot must reach the ground"
         safe = []
         # +/-60, not +/-34. Revision 7.0.7's cycle swings to -52, and a
         # scan that stops at -34 would report a band that merely ends
@@ -470,16 +657,6 @@ def main() -> None:
               % ("", FEET_ROW, FEET_ROW + 1))
         if lo <= -SCAN and hi >= SCAN:
             print("  %-14s ** that is the whole SCAN, so it is a weak check."
-                  % "")
-            print("  %-14s ** This leg is 8.6 px long with its foot almost"
-                  % "")
-            print("  %-14s ** under the hip, so rotating it barely moves the"
-                  % "")
-            print("  %-14s ** foot: %+d..%+d degrees shifts it about 10 px"
-                  % ("", -SCAN, SCAN))
-            print("  %-14s ** against a 24 px step. The cycle ALTERNATES; it"
-                  % "")
-            print("  %-14s ** cannot STRIDE. CHANGE-BRIEF.md revision 7.0.7."
                   % "")
 
 if __name__ == "__main__":

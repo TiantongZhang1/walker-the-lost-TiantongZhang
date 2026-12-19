@@ -51,7 +51,7 @@ import hashlib
 import pathlib
 import sys
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "godot" / "assets" / "sprites"
 
@@ -114,107 +114,70 @@ def outline(img: Image.Image, x0: int, y0: int, x1: int, y1: int,
 
 
 def bishop() -> Image.Image:
-    """A mitred figure on a 46 x 48 canvas, facing right.
-
-    Facing right is the convention `make_guard_sprite.py` set and
-    `guard.gd::_face()` relies on: it flips `Sprite2D.flip_h` and
-    nothing else, so every monster in this game is drawn once, east.
-    """
     img = blank(BOSS_W, BOSS_H)
-    feet = BOSS_H - 1
-
-    # The cope, widening to the floor. Drawn first, so everything else
-    # sits on it; the hem is the feet row, because vestments to the
-    # ground is what makes a figure read as tall rather than as big.
-    for row in range(20, BOSS_H):
-        half = 6 + (row - 20) * 11 // (BOSS_H - 20)
-        box(img, 19 - half, row, 22 + half, row, CLOTH)
-        box(img, 19 - half, row, 20 - half, row, CLOTH_DARK)
-        box(img, 21 + half, row, 22 + half, row, CLOTH_DARK)
-    # The orphrey: the gold band down the front of a cope, tarnishing as
-    # it falls. The ROT is the whole of "fallen" that the silhouette can
-    # carry at this size.
-    for row in range(22, feet):
-        gone = row > 36
-        box(img, 22, row, 26, row, ROT if gone else GOLD_DEEP)
-        box(img, 23, row, 25, row, ROT if gone else GOLD)
-    box(img, 2, feet, 40, feet, CLOTH_DARK)
-
-    # Shoulders and the collar.
-    outline(img, 10, 18, 31, 24, LINEN, LINEN_SHADE, LINEN)
-    box(img, 12, 18, 29, 19, GOLD_DEEP)
-
-    # The mitre: two faces meeting at a point, which is the one shape
-    # nothing else in this game has.
-    for row in range(0, 14):
-        half = 2 + row * 7 // 13
-        box(img, 18 - half, row, 23 + half, row, LINEN)
-        box(img, 18 - half, row, 18 - half, row, LINEN_SHADE)
-        box(img, 23 + half, row, 23 + half, row, LINEN_SHADE)
-    box(img, 13, 10, 28, 11, GOLD_DEEP)
-    box(img, 20, 0, 21, 13, GOLD_DARK)
-    # Lappets, the two bands that hang off the back of a mitre.
-    box(img, 11, 13, 13, 26, LINEN_SHADE)
-    box(img, 11, 13, 11, 26, LINEN)
-
-    # The face, in the shade under the mitre. Nothing but the eyes.
-    outline(img, 15, 12, 26, 19, SKIN, SKIN_DARK, SKIN)
-    box(img, 16, 18, 25, 19, SKIN_DARK)
-    box(img, 18, 14, 20, 16, INK)
-    box(img, 22, 14, 24, 16, INK)
-    box(img, 19, 15, 20, 16, EYE)
-    box(img, 23, 15, 24, 16, EYE)
-
-    # The arm, out of the sleeve, holding the crozier.
-    box(img, 30, 24, 34, 30, CLOTH_DARK)
-    box(img, 31, 25, 33, 29, CLOTH_LIT)
-    box(img, 34, 26, 36, 29, SKIN)
-    box(img, 34, 27, 36, 28, SKIN_DARK)
-
-    # The crozier. Its crook closes on canvas row BOSS_MUZZLE_ROW, which
-    # is local y -6 once the sprite is aimed: `boss_volley_muzzle`.
-    box(img, 37, 22, 38, 44, GOLD_DARK)
-    box(img, 37, 22, 37, 44, GOLD_DEEP)
-    crook = BOSS_MUZZLE_ROW
-    box(img, 36, crook - 6, 43, crook - 5, GOLD_DEEP)
-    box(img, 42, crook - 5, 43, crook - 1, GOLD_DEEP)
-    box(img, 39, crook - 1, 43, crook, GOLD_DEEP)
-    box(img, 39, crook, 41, crook, GOLD)
-    # The light that gathers in the crook before a verse leaves it.
-    box(img, 38, crook - 4, 41, crook - 1, GOLD)
-    box(img, 39, crook - 3, 40, crook - 2, (0xFF, 0xFF, 0xF2, 255))
+    d = ImageDraw.Draw(img)
+    # The eclipsed disc behind the mitre. Thin radial shards catch its light.
+    d.ellipse((3,1,35,33),outline=GOLD_DEEP)
+    d.ellipse((6,4,32,30),outline=GOLD_DARK)
+    for x,y in [(3,4),(9,0),(29,0),(35,5),(0,13),(38,13)]:
+        d.line((19,17,x,y),GOLD_DARK)
+        d.line((x,y,x,y+2),GOLD)
+    for side in (-1,1):
+        for i in range(4):
+            x,y = 19+side*(19-i),14+5*i
+            d.polygon([(19,23),(x,y),(x-side*2,y+8),(19,32)],CLOTH_DARK,INK)
+            d.line((x,y+1,x-side*4,y+6),GOLD_DEEP)
+    d.polygon([(12,20),(27,20),(30,31),(38,47),(1,47),(9,32)],CLOTH_DARK,INK)
+    for x in (4,10,16,29,35):
+        d.polygon([(18,22),(x-2,46),(x+2,45)],CLOTH_LIT)
+        d.line((x-2,46,x+1,46),GOLD_DEEP)
+    d.polygon([(10,19),(25,18),(33,23),(26,30),(21,28),(12,31),(5,25)],
+              LINEN_SHADE,INK)
+    d.line([(6,24),(15,28),(22,25),(28,27),(32,23)],GOLD,2)
+    d.line([(10,21),(21,24),(28,21)],LINEN,2)
+    for x in (14,24):
+        d.polygon([(19,23),(x-3,42),(x,45),(x+2,41)],LINEN,GOLD_DEEP)
+        d.line((x,36,x,41),GOLD_DARK)
+        d.line((x-1,38,x+1,38),GOLD_DARK)
+    d.ellipse((18,23,23,28),CLOTH_LIT,GOLD_DEEP)
+    d.rectangle((20,24,21,26),"#ff7360")
+    d.ellipse((12,10,28,22),INK,LINEN_SHADE)
+    d.polygon([(14,15),(20,17),(23,21),(26,17),(27,14)],GOLD_DARK)
+    d.line((17,16,20,17),GOLD)
+    d.line((24,17,26,16),GOLD)
+    d.polygon([(10,15),(12,7),(20,0),(27,7),(30,15),(22,13)],LINEN,GOLD_DARK)
+    d.polygon([(11,14),(13,7),(19,2),(16,10),(18,13)],LINEN_SHADE)
+    d.line([(11,14),(21,12),(29,14)],GOLD_DEEP,2)
+    d.line((21,3,21,13),GOLD_DEEP,2)
+    d.line((17,8,25,8),GOLD_DEEP)
+    d.point((21,8),GOLD)
+    # Light at the outgoing hymn's height.
+    y = BOSS_MUZZLE_ROW
+    d.line((30,29,39,35),CLOTH_LIT,5)
+    d.line((38,47,41,25),GOLD_DARK,3)
+    d.line((39,46,42,25),GOLD)
+    d.ellipse((37,y-7,45,y+2),INK,GOLD_DEEP)
+    d.polygon([(41,y-6),(44,y-2),(42,y+1),(39,y-2)],GOLD)
+    d.point((43,y),GOLD)
+    d.line((37,36,40,36),LINEN,2)
     return img
 
 
 def pilgrim() -> Image.Image:
-    """A follower, 16 x 28, feet on row 27, holding an open book."""
     img = blank(PILGRIM_W)
-
-    # A plain travelling habit, hem to the floor.
-    for row in range(10, CANVAS_H):
-        half = 2 + (row - 10) * 4 // (CANVAS_H - 10)
-        box(img, 7 - half, row, 8 + half, row, CLOTH)
-        box(img, 7 - half, row, 7 - half, row, CLOTH_DARK)
-        box(img, 8 + half, row, 8 + half, row, CLOTH_DARK)
-    box(img, 2, 27, 13, 27, CLOTH_DARK)
-    # A rope belt, the only thing breaking the shape.
-    box(img, 4, 17, 11, 17, LINEN_SHADE)
-
-    # The hood, bowed forward over the book.
-    outline(img, 3, 2, 12, 12, CLOTH, CLOTH_DARK, CLOTH_LIT)
-    box(img, 6, 6, 12, 11, CLOTH_DARK)
-    box(img, 7, 7, 10, 10, SKIN_DARK)
-    box(img, 9, 8, 10, 9, EYE)
-
-    # The book, held out at the muzzle row. Pages lit, boards dark --
-    # it is the brightest thing on the sprite because it is the attack.
-    row = PILGRIM_MUZZLE_ROW
-    box(img, 10, row - 3, 15, row + 3, GOLD_DARK)
-    box(img, 11, row - 2, 14, row + 2, LINEN)
-    box(img, 12, row - 2, 12, row + 2, GOLD_DEEP)
-    box(img, 13, row - 1, 14, row + 1, GOLD)
-    # The hands under it.
-    box(img, 9, row + 3, 12, row + 4, SKIN)
+    d = ImageDraw.Draw(img)
+    d.polygon([(2,11),(2,5),(7,1),(12,6),(12,12),(10,15),(14,27),
+               (0,27),(4,15)],CLOTH_DARK,INK)
+    d.line([(3,9),(4,5),(7,2),(10,4)],CLOTH_LIT,2)
+    d.rectangle((6,6,11,10),INK)
+    d.line((8,8,10,8),GOLD)
+    d.line([(2,11),(7,14),(11,11)],LINEN_SHADE,2)
+    d.polygon([(6,14),(2,25),(9,25)],CLOTH_LIT)
+    d.line((7,15,8,24),GOLD_DEEP)
+    d.line((2,26,12,26),GOLD_DARK)
+    d.rectangle((10,10,15,17),GOLD_DARK,INK)
+    d.rectangle((11,PILGRIM_MUZZLE_ROW,14,15),GOLD)
+    d.line((11,16,13,16),LINEN_SHADE)
     return img
 
 

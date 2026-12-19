@@ -48,7 +48,7 @@ import hashlib
 import pathlib
 import sys
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "godot" / "assets" / "sprites"
 
@@ -101,83 +101,70 @@ def outline(img: Image.Image, x0: int, y0: int, x1: int, y1: int,
 
 
 def robot_boss() -> Image.Image:
-    """A heavy bipedal frame, facing right, on a 44 x 44 canvas.
-
-    Facing right is the convention `make_guard_sprite.py` set and
-    `guard.gd::_face()` relies on: it flips `Sprite2D.flip_h` and nothing
-    else, so every monster in this game is drawn once, looking east.
-
-    **It carries two weapons because it has two verbs**, and they are at
-    the two heights the code already names. The blade is high, at the
-    shoulder. The cannon is low, and its bore ends at x 42 -- which is
-    +20 from the centre of a 44-wide canvas, and `boss_volley_muzzle` is
-    `(20, 0)`. The wave leaves the picture from the hole it is drawn
-    leaving. A chest emitter would have been prettier and would have put
-    the muzzle 20 px from a ring drawn 6 px from the middle.
-    """
     img = blank(BOSS_W, BOSS_H)
-    cx = BOSS_W // 2
-    feet = BOSS_H - 1
+    d = ImageDraw.Draw(img)
+    ink, shadow, iron, edge = "#101323", "#27263a", "#4b5265", "#97b0ba"
+    copper, rust = "#bd6232", "#793a2b"
 
-    # Legs. Two of them, planted, with the feet ON the last row.
-    for hip_x in (7, 21):
-        outline(img, hip_x, 35, hip_x + 7, 40, STEEL, DARK, LIT)
-        box(img, hip_x - 1, 41, hip_x + 8, feet, DARK)
-        box(img, hip_x, 41, hip_x + 7, 41, STEEL)
+    def plate(x, y, w, h, fill):
+        d.polygon([(x,y+3),(x+3,y),(x+w-2,y),(x+w,y+2),(x+w,y+h-2),
+                   (x+w-2,y+h),(x+2,y+h),(x,y+h-2)], fill, ink)
+        d.line([(x+1,y+4),(x+4,y+1),(x+w-2,y+1)], edge)
+        d.line((x+2,y+h-2,x+w-2,y+h-2), shadow, 2)
 
-    # Chassis -- the widest thing in the picture. It stops at x 32 so the
-    # two arms below are OUTSIDE it: an arm drawn on top of the torso is
-    # a texture, not a weapon, and this boss's two reaches are what a
-    # player has to read before either of them is used.
-    outline(img, 1, 12, 32, 34, STEEL, DARK, LIT)
-
-    # Vents down the cold side.
-    for y in (17, 20, 23):
-        box(img, 4, y, 12, y, DARK)
-
-    # Head and visor.
-    outline(img, 13, 2, 26, 12, STEEL, DARK, EDGE)
-    box(img, 18, 5, 24, 7, EMBER)
-    box(img, 22, 5, 24, 6, GLARE)
-
-    # The blade arm, high and forward: the melee half, drawn at the reach
-    # the spec names -- `guard_strike_px` 26 against floor one's 16.
-    box(img, 30, 16, 35, 24, DARK)
-    box(img, 31, 17, 34, 23, STEEL)
-    box(img, 35, 19, BOSS_W - 1, 22, DARK)
-    box(img, 36, 20, BOSS_W - 1, 21, EDGE)
-    box(img, BOSS_W - 1, 19, BOSS_W - 1, 22, EDGE)
-
-    # The cannon, low and forward: the ranged half. Its bore is centred
-    # on row 30, which is the canvas row the body's own y = 0 lands on
-    # once `fit_sprite_to_texture()` has aimed the sprite -- so the wave
-    # is drawn leaving from where it actually leaves.
-    box(img, 32, 27, BOSS_W - 1, 33, DARK)
-    box(img, 33, 28, BOSS_W - 2, 32, STEEL)
-    box(img, 38, 29, BOSS_W - 1, 31, EMBER)
-    box(img, 41, 30, BOSS_W - 1, 30, GLARE)
+    # Pistons, toe plates, exhaust stacks, then the near arm over the torso.
+    for x in (8,24):
+        d.rectangle((x+1,29,x+9,40), ink)
+        for dx in (3,7):
+            d.line((x+dx,31,x+dx,39),copper,2)
+        plate(x,34,11,6,iron)
+        plate(x-1,38,14,5,shadow)
+        d.line((x+8,40,x+11,40),EMBER)
+    for x,y in ((5,5),(11,1)):
+        d.rectangle((x,y,x+5,20),ink)
+        d.rectangle((x+1,y+2,x+3,14),iron)
+        d.line((x+1,y+1,x+4,y+1),edge)
+        for j in (4,7):
+            d.line((x+1,y+j,x+3,y+j),EMBER)
+    plate(8,12,27,21,iron)
+    plate(16,3,15,13,iron)
+    d.rectangle((21,8,31,12),ink)
+    d.line((22,9,30,9),EMBER,2)
+    d.line((26,9,29,9),"#fff3ba")
+    for x in (22,25,28):
+        d.line((x,12,x,14),shadow)
+    plate(29,15,11,11,rust)
+    plate(31,25,12,10,iron)
+    d.rectangle((39,27,43,33),ink)
+    d.rectangle((40,28,42,32),EMBER)
+    d.line((42,29,42,31),GLARE)
+    for r,c in [(9,ink),(8,copper),(7,shadow),(6,ink),(5,"#b63820"),(4,EMBER),(2,GLARE),(1,"#fffad3")]:
+        d.ellipse((22-r,23-r,22+r,23+r), c)
+    for y in (20,23,26):
+        d.line((17,y,26,y),shadow if y != 23 else GLARE)
+    plate(1,11,15,13,iron)
+    d.polygon([(2,18),(6,13),(13,13),(10,17),(6,17),(3,21)],copper)
+    d.line((5,14,10,14),GLARE)
+    d.line((4,21,12,21),ink)
+    plate(0,24,13,11,shadow)
+    for x in (2,6,10):
+        d.rectangle((x,27,x+1,33),iron)
+        d.line((x,27,x+1,27),EMBER)
     return img
 
 
 def robot_crawler() -> Image.Image:
-    """Low, wide, six-legged. Ink starts at row 17 and not above it."""
     img = blank(CRAWLER_W)
-    cx = CRAWLER_W // 2
-
-    # Legs first, so the shell draws over their tops.
-    for leg_x in (2, 6, 10, 14, 17):
-        box(img, leg_x, 24, leg_x, FEET_ROW, DARK)
-        box(img, leg_x - 1, FEET_ROW, leg_x + 1, FEET_ROW, DARK)
-
-    # The shell.
-    outline(img, 1, 19, CRAWLER_W - 2, 25, STEEL, DARK, LIT)
-    # One eye, forward. The guard's single red eye at x 11 is the thing
-    # this is quoting; a crawler is the same idea with less of it.
-    box(img, CRAWLER_W - 5, 21, CRAWLER_W - 4, 22, EMBER)
-    # A stub antenna, the only thing that breaks row 19 -- and it stops at
-    # 17, which is the line this creature is not allowed above.
-    box(img, cx - 2, CRAWLER_TOP, cx - 2, 19, DARK)
-    box(img, cx - 2, CRAWLER_TOP, cx - 2, CRAWLER_TOP, EMBER)
+    d = ImageDraw.Draw(img)
+    d.polygon([(0,24),(4,18),(13,17),(19,22),(18,26),(1,26)],DARK)
+    d.line([(2,23),(5,19),(13,18),(16,21)],LIT,2)
+    d.rectangle((11,21,18,23),"#101425")
+    d.line((13,22,17,22),EMBER)
+    d.point((16,22),GLARE)
+    for x in (0,6,12):
+        d.line([(x,27),(x+2,24),(x+4,24),(x+6,27)],DARK,2)
+        d.line((x+1,26,x+3,24),EDGE)
+    d.rectangle((5,21,7,22),EMBER)
     return img
 
 

@@ -36,7 +36,7 @@ import math
 import pathlib
 import sys
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "godot" / "assets" / "sprites"
 
@@ -49,66 +49,59 @@ CANVAS_H = 28
 BOSS_W = 32
 MINION_W = 16
 
-# A cold-water green. Floor one is the flooded dungeon and its palette is
-# blue-grey, so the slime is the one warm-ish thing in the room -- which is
-# how a player finds it without a label, §8 being [decided] that there is
-# no label.
-RIM = (0x24, 0x5A, 0x38, 255)
-BODY = (0x3C, 0x86, 0x52, 255)
-LIT = (0x5F, 0xB8, 0x76, 255)
-SHEEN = (0xB8, 0xE8, 0xC4, 255)
-EYE = (0x10, 0x18, 0x14, 255)
-
-
 def dome(w: int, blob_h: int) -> Image.Image:
-    """A slime: flat on the floor, domed on top, lit from the upper left.
-
-    The silhouette is a quarter ellipse per row -- `half = max * sqrt(1 -
-    (1 - t)^2)` -- which widens fast near the top and flattens near the
-    base, the way something heavy and soft actually sits.
-    """
+    # Two pools of light: cold surface reflections and a captive amber eye.
     img = Image.new("RGBA", (w, CANVAS_H), CLEAR)
-    px = img.load()
-    bottom = FEET_ROW
-    top = bottom - blob_h + 1
-    # `(w - 1) / 2` for both, so the dome is symmetric about the canvas
-    # centre. `(w - 2) / 2` leaves an odd column over at even widths and
-    # the blob sits half a pixel left of the body box it is drawn on.
-    max_half = (w - 1) / 2.0
-    cx = (w - 1) / 2.0
-
-    for y in range(top, bottom + 1):
-        t = (y - top + 1) / float(blob_h)
-        half = max_half * math.sqrt(max(0.0, 1.0 - (1.0 - t) ** 2))
-        if half < 0.6:
-            continue
-        lo = int(math.floor(cx - half + 0.5))
-        hi = int(math.floor(cx + half + 0.5))
-        for x in range(lo, hi + 1):
-            if not (0 <= x < w):
-                continue
-            edge = x <= lo or x >= hi or y >= bottom
-            # Lit from the upper left, the way every sprite in this game is.
-            lean = (x - cx) / max(half, 1.0) + (y - top) / float(blob_h)
-            px[x, y] = RIM if edge else (LIT if lean < -0.35 else BODY)
-
-    # The sheen: a short highlight on the upper-left shoulder.
-    sheen_y = top + max(1, blob_h // 4)
-    sheen_x = int(cx - max_half * 0.45)
-    for dx in range(max(2, w // 8)):
-        for dy in range(max(1, blob_h // 9)):
-            x, y = sheen_x + dx, sheen_y + dy
-            if 0 <= x < w and 0 <= y <= bottom and px[x, y] != CLEAR:
-                px[x, y] = SHEEN
-
-    # Two eyes, set low and wide, which is what makes a blob a creature.
-    eye_y = bottom - max(2, blob_h // 3)
-    gap = max(2, int(max_half * 0.45))
-    for sx in (-gap, gap):
-        for dy in range(max(1, blob_h // 7)):
-            x, y = int(round(cx + sx)), eye_y + dy
-            if 0 <= x < w and px[x, y] != CLEAR:
-                px[x, y] = EYE
+    d = ImageDraw.Draw(img)
+    big = w == BOSS_W
+    y = CANVAS_H - blob_h
+    dark, blue, jade, mint = "#0b1629", "#154053", "#179478", "#55f4ae"
+    if big:
+        # The broken crown is a piece of the drowned guard's old armour.
+        d.polygon([(7,12),(5,3),(11,6),(14,0),(17,6),(24,2),(22,12)], dark)
+        d.polygon([(8,11),(6,5),(12,8),(14,2),(17,8),(23,4),(21,11)], "#ae6334")
+        d.line([(8,10),(6,5),(12,8),(14,2),(17,8),(23,4),(22,7)], "#ffe291")
+        d.rectangle((13,6,15,9), "#803944")
+        d.point((14,7), "#fff5be")
+    for j in range(blob_h):
+        t = j / (blob_h - 1)
+        half = int((w / 2 - 2) * math.sqrt(1 - (1 - t) ** 2)) + 1
+        lo = w // 2 - half
+        hi = w - lo - 1
+        if j == blob_h - 1:
+            lo, hi = 2, w-3
+        d.line((lo,y+j,hi,y+j),dark)
+        if 0 < j < blob_h - 1:
+            d.line((lo+1,y+j,hi-1,y+j),blue)
+            if t < .82:
+                d.line((lo+2,y+j,hi-2,y+j), jade if t < .49 else "#126163")
+            d.point((lo+1,y+j),mint if t < .65 else jade)
+            d.point((hi-1,y+j),"#37cca0" if t < .55 else "#1a7674")
+    if big:
+        d.polygon([(2,23),(5,16),(9,15),(10,20),(16,23),(24,21),
+                   (28,16),(30,24),(24,26),(18,24),(11,26)], "#167569")
+        d.ellipse((8,11,25,23), "#123448", "#3fb28d")
+        d.polygon([(10,14),(17,16),(24,13),(22,20),(17,22),(12,19)], dark)
+        for x,dy in [(13,0),(21,-1)]:
+            d.ellipse((x-2,16+dy,x+2,20+dy),"#dc6939")
+            d.rectangle((x-1,16+dy,x+1,18+dy),"#ffe066")
+            d.point((x,17+dy),"#fffde4")
+        for x,h in [(5,4),(9,2),(19,2),(26,5)]:
+            d.ellipse((x-3,25-h,x+2,26),"#158b77")
+            d.line((x-2,25-h,x,25-h),mint)
+        d.line([(5,15),(9,11),(13,10),(17,10)],mint,2)
+        d.line((8,12,10,11),"#f1fff1")
+        for x,h in [(3,11),(27,10),(29,5),(7,19),(24,13),(17,24)]:
+            d.ellipse((x-1,h-1,x+1,h+1),"#23b494")
+            d.point((x,h-1),"#bdffce")
+    else:
+        d.line([(2,21),(5,18),(9,17)],mint)
+        d.line((4,19,5,18),"#edffff")
+        for x in (6,11):
+            d.rectangle((x-1,21,x+1,24),dark)
+            d.line((x,22,x,23),"#ffcd65")
+        d.line((2,25,5,26),jade)
+        d.point((12,19),mint)
     return img
 
 

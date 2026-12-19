@@ -465,11 +465,59 @@ is now instanced by `godot/game/menu.tscn` as well as by the showcase scene.
 | **Python 3** | the sprite scripts, `check_claude_refs.py`, `check_sword_reach.py`, the film build chain |
 | **Git Bash** | `scripts/run-test.sh`, `scripts/run-gpu-cost.sh`, the mutation sweeps |
 | **Blender**, via MCP | Assignment 3 only. No Blender work in A10 |
-| **Suno v6-mini**, **GPT-6** | Assignment 5/6 only — the music bed and the character poses. No model generated anything in A10 |
+| **Suno v6-mini**, **GPT-6** | Assignment 5/6 — the music bed and the character poses |
+| **OpenAI Codex (GPT-6)** | A10, 2026-12-19, the art pass only. It wrote **Python and GDScript**, not pictures: no image model was called and no third-party art entered the repository. See *The A10 art pass* below |
 
 No addon, no plugin and no third-party GDScript is in this project.
 **LimboAI and Beehave were available and were not used**: the behaviour tree
 is `godot/features/enemy/bt/`, six files, written from scratch at `a9`.
+
+## The A10 art pass — what a second model did, and what it did not
+
+On 2026-12-19, after the game was feature-complete and tagged, the author had
+**OpenAI Codex (GPT-6)** redraw the game's art in two passes. This section
+exists because the three contributors in this project are scored apart, and
+a second model is a fourth thing that has to be named rather than folded into
+"Claude's".
+
+**It wrote code, not pictures.** Every sprite in this repository is the output
+of a `tools/make_*_sprites.py`, so the instruction was to edit the generator
+and rerun it. **No image model was called, and no third-party art was
+imported.** The claim is checkable and was checked: the six generators were
+rerun here and every PNG in `godot/assets/sprites/` came back byte for byte
+identical. A hand-painted PNG cannot survive that.
+
+| pass | what | files |
+|---|---|---|
+| one | four bosses, four minions and three Shrine residents redrawn; the four floors' scenery rebuilt in `room_backdrop.gd`; the title screen and hall dressed by a new `sanctum_art.gd`; player and boss health displays added to the HUD | 25 |
+| two | the player's own sheet and leg cycle | 4 |
+
+**The four boss titles shown in the HUD** — THE DROWNED KING, FURNACE WARDEN,
+THE BONE ORACLE, ECLIPSED BISHOP — are **Codex's words**, new fiction on top
+of the four predecessor names that were Claude's **[proposal]** at §9.0.11.
+Both sets are the author's to overwrite and both live in one array in one
+file. No title holds a digit, which §2 forbids; `test_dialogue.gd` section A
+still scans every speaker in all sixteen roster states and asserts it.
+
+**What Codex was told not to touch, and did not:** `godot/shaders/`,
+`scripts/run-test.sh`, `godot/assets/poses/`, `godot/assets/models/`,
+`teach/`, `godot/tests/`, and every gameplay number — collision layers and
+shapes, `SPEED`, `JUMP_VELOCITY`, `GRAVITY`, the input bindings and the trap
+timings. Verified clean under `git diff`. It was also told not to commit, tag
+or package, and did not.
+
+**What it broke, and how it was found.** Redrawing the player moved the solid
+torso two pixels forward in its 32 × 32 cell. `test_swing_clip.gd` went on
+passing all 79 checks against the old numbers, and only
+`tools/check_sword_reach.py` — which MEASURES the committed sheet instead of
+trusting it — could see it. `CHANGE-BRIEF.md` §9.0.27 is the record and the
+tenth dated exception.
+
+**The floors were not made more complex, though the author asked for that
+too.** The recommendation was to defer it until after the films were shot,
+because the guardrails catch a floor that is impossible and cannot catch one
+that is merely worse, and §9.0.15 is this project's record of what shipping
+unplayed floors costs. The author accepted the deferral.
 
 ## Labor separation — the stage actually reached
 

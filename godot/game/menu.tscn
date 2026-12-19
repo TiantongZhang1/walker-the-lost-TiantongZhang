@@ -1,5 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
+[ext_resource type="Script" path="res://game/sanctum_art.gd" id="12_art"]
 [ext_resource type="Script" path="res://game/menu.gd" id="1_menu"]
 [ext_resource type="Script" path="res://game/title_relic.gd" id="2_relic"]
 [ext_resource type="PackedScene" uid="uid://dc57m7u4ke1oi" path="res://assets/models/torch.glb" id="3_torch"]
@@ -28,6 +29,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.0862745, 0.0784314, 0.105882, 1)
+
+[node name="SanctumArt" type="Node2D" parent="."]
+script = ExtResource("12_art")
+title_screen = true
 
 [node name="Relic" type="SubViewportContainer" parent="."]
 layout_mode = 1
@@ -72,23 +77,23 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -100.0
-offset_top = -74.0
+offset_top = -96.0
 offset_right = 100.0
-offset_bottom = 74.0
+offset_bottom = 96.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="Rows"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 32
 text = "THE LOST"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Rows"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 9
-text = "floor one"
+text = "✦   ✦   ✦"
 horizontal_alignment = 1
 
 [node name="Best" type="Label" parent="Rows"]

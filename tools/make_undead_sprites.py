@@ -53,7 +53,7 @@ import hashlib
 import pathlib
 import sys
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 OUT = pathlib.Path(__file__).resolve().parent.parent / "godot" / "assets" / "sprites"
 
@@ -115,96 +115,67 @@ def outline(img: Image.Image, x0: int, y0: int, x1: int, y1: int,
 
 
 def necromancer() -> Image.Image:
-    """A hooded skeleton on a 40 x 44 canvas, facing right.
-
-    Facing right is the convention `make_guard_sprite.py` set and
-    `guard.gd::_face()` relies on: it flips `Sprite2D.flip_h` and nothing
-    else, so every monster in this game is drawn once, looking east.
-    """
     img = blank(BOSS_W, BOSS_H)
-    feet = BOSS_H - 1
-
-    # The robe, widening to the floor. Drawn first so everything else
-    # sits on top of it; the hem IS the feet row, because the thing never
-    # shows its legs and that is what makes it float rather than walk.
-    for row in range(16, BOSS_H):
-        half = 5 + (row - 16) * 10 // (BOSS_H - 16)
-        box(img, 18 - half, row, 21 + half, row, ROBE)
-        box(img, 18 - half, row, 18 - half + 1, row, ROBE_DARK)
-        box(img, 20 + half, row, 21 + half, row, ROBE_DARK)
-    # A lit fold down the front, where the witchlight falls.
-    for row in range(20, feet - 1):
-        box(img, 22, row, 24, row, ROBE_LIT)
-    box(img, 3, feet, 36, feet, ROBE_DARK)
-
-    # The hood: a cowl that frames the skull and leaves the face in shade.
-    outline(img, 11, 1, 29, 18, ROBE, ROBE_DARK, ROBE_LIT)
-    box(img, 15, 5, 29, 16, ROBE_DARK)
-
-    # The skull, set back inside the hood.
-    outline(img, 16, 6, 27, 15, BONE, BONE_DARK, BONE)
-    box(img, 17, 14, 26, 15, BONE_SHADE)
-    # Jaw line.
-    for x in range(18, 26, 2):
-        box(img, x, 14, x, 15, BONE_DARK)
-    # Two sockets, lit from inside. The room's own violet.
-    box(img, 18, 9, 20, 11, BONE_DARK)
-    box(img, 23, 9, 25, 11, BONE_DARK)
-    box(img, 19, 10, 20, 11, WITCH)
-    box(img, 24, 10, 25, 11, WITCH)
-
-    # The bony hand, out of the sleeve at chest height.
-    box(img, 28, 24, 31, 28, ROBE_DARK)
-    box(img, 29, 25, 30, 27, ROBE_LIT)
-    box(img, 31, 25, 33, 27, BONE_SHADE)
-    box(img, 31, 26, 33, 26, BONE)
-
-    # The staff, held forward. Its head is on canvas row 26, which is
-    # local y -4 once the sprite is aimed -- `boss_volley_muzzle`.
-    box(img, 34, 18, 35, 40, BONE_DARK)
-    box(img, 34, 18, 34, 40, BONE_SHADE)
-    # The gem the ice comes out of.
-    box(img, 32, 23, 38, 29, ICE)
-    box(img, 33, 24, 37, 28, ICE_CORE)
-    box(img, 31, 25, 31, 27, ICE)
-    box(img, 39, 25, 39, 27, ICE)
-    box(img, 34, 22, 36, 22, ICE)
-    box(img, 34, 30, 36, 30, ICE)
+    d = ImageDraw.Draw(img)
+    ink, amethyst = "#100e21", "#bd85ee"
+    # Split mantle, drifting toward the trailing arm.
+    d.polygon([(12,13),(25,15),(29,27),(32,42),(26,40),(27,43),(13,42),
+               (6,43),(8,38),(0,41),(5,34),(1,34),(7,26),(6,20)],ink)
+    for x,y in [(2,39),(5,33),(10,41),(16,42),(23,40),(30,41)]:
+        d.polygon([(17,17),(x-1,y),(x+4,y-5)],ROBE)
+        d.line((17,20,x,y-2),ROBE_LIT)
+    d.polygon([(15,18),(21,20),(26,38),(21,36),(20,42),(14,39)],ROBE_DARK)
+    d.line([(8,24),(18,29),(25,24)], GOLD)
+    d.line([(11,19),(18,25),(24,20)], BONE_SHADE,2)
+    # Pointed hood and ivory mask.
+    d.polygon([(6,17),(9,8),(7,5),(13,6),(16,0),(24,4),(28,15),
+               (24,20),(14,21)],ink)
+    d.polygon([(8,16),(14,7),(16,1),(23,5),(26,11),(21,7),(14,12),(13,18)],ROBE_LIT)
+    d.line([(10,16),(15,10),(21,6),(24,8)],amethyst)
+    d.polygon([(16,12),(21,9),(25,11),(25,15),(23,16),(23,19),(19,19),
+               (18,16),(16,15)],BONE_SHADE)
+    d.line((19,11,24,11),BONE,2)
+    for x in (18,23):
+        d.rectangle((x,13,x+1,15),ink)
+        d.line((x,14,x+1,14),ICE_CORE)
+        d.point((x-1,18),ink)
+    d.line((21,16,21,18),ink)
+    for x in (6,24):
+        d.polygon([(x,16),(x+9,20),(x+8,26),(x+3,22)],ROBE_LIT,ink)
+        d.line((x+1,18,x+6,21),amethyst)
+    d.ellipse((16,22,20,26),ICE,GOLD)
+    d.point((18,24),ICE_CORE)
+    # A crescent of ice centred on the existing projectile origin.
+    d.line((30,43,36,21),ink,3)
+    d.line((31,42,36,21),GOLD)
+    d.line([(31,21),(32,28),(36,31),(39,27),(39,21)],ICE)
+    d.polygon([(36,19),(39,25),(36,29),(33,25)],"#4199da",ICE)
+    d.line((37,22,38,26),ICE_CORE,2)
+    d.line((24,29,32,33),ROBE_LIT,4)
+    d.rectangle((31,31,34,33),BONE_SHADE)
+    for x,y in [(4,16),(29,7),(30,14),(2,29),(12,3)]:
+        d.line((x,y,x,y+1),ICE)
     return img
 
 
 def skeleton() -> Image.Image:
-    """A soldier, 16 x 28, feet on row 27, carrying a short blade."""
     img = blank(SKELETON_W)
-
-    # Legs.
-    for leg_x in (5, 9):
-        box(img, leg_x, 19, leg_x + 1, 26, BONE_SHADE)
-        box(img, leg_x, 19, leg_x, 26, BONE)
-    box(img, 4, 27, 7, 27, BONE_SHADE)
-    box(img, 8, 27, 11, 27, BONE_SHADE)
-
-    # Ribs: four bars with daylight between them, which is the whole
-    # read at this size.
-    box(img, 5, 11, 10, 18, ROBE_DARK)
-    for row in (12, 14, 16):
-        box(img, 5, row, 10, row, BONE)
-    box(img, 7, 11, 8, 18, BONE_SHADE)
-
-    # Skull.
-    outline(img, 4, 3, 11, 10, BONE, BONE_DARK, BONE)
-    box(img, 6, 6, 7, 7, ROBE_DARK)
-    box(img, 9, 6, 10, 7, ROBE_DARK)
-    box(img, 6, 6, 6, 6, WITCH)
-    box(img, 9, 6, 9, 6, WITCH)
-    box(img, 5, 9, 10, 9, BONE_DARK)
-
-    # Arm and a short blade, forward.
-    box(img, 11, 13, 12, 17, BONE_SHADE)
-    box(img, 12, 16, 13, 17, BONE)
-    box(img, 13, 10, 14, 17, BONE_DARK)
-    box(img, 13, 11, 13, 16, BONE)
-    box(img, 12, 14, 14, 14, GOLD)
+    d = ImageDraw.Draw(img)
+    d.ellipse((2,2,12,11),BONE,BONE_DARK)
+    d.rectangle((6,8,11,11),BONE_SHADE)
+    for x in (6,10):
+        d.rectangle((x,6,x+1,8),ROBE_DARK)
+        d.point((x,7),ICE)
+        d.line((x-1,23,x,26),BONE,2)
+        d.line((x-1,27,x+2,27),BONE_SHADE)
+    d.line((7,11,7,23),BONE_SHADE,2)
+    for y in (14,17,20):
+        d.line([(4,y-1),(7,y),(10,y-1)],BONE)
+    d.line([(4,13),(2,17),(3,21)],BONE_SHADE,2)
+    d.line([(10,13),(11,17),(13,17)],BONE,2)
+    d.line((13,19,15,8),ICE,2)
+    d.line((11,15,15,16),GOLD)
+    d.line([(11,12),(5,12),(0,15)],WITCH,2)
     return img
 
 

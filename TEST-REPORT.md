@@ -2831,6 +2831,66 @@ began with the author playing** and several that began with a number.
 | **`TUNING.md`** | holds the author's verdicts in their own words through **2026-11-23**. It has **not** been updated for runs 9 – 21, and saying so is cheaper than implying it has |
 | **OPEN** | one uninterrupted session from launch to the ending, written up in the author's own words. 5 points |
 
+## A10-14 · A second model redrew the art, and nothing moved
+
+**2026-12-19**, after `1b0b3fa`. **OpenAI Codex (GPT-6)** redrew the game's
+art in two passes - 25 files, then 4 more - by editing the sprite generators
+and the backdrop code rather than painting PNGs. What was run here, on the
+handed-back working tree:
+
+| check | before the art pass | after |
+|---|---|---|
+| full sweep, 60 fps | 2027 assertions, 33 suites | **2027, 33** |
+| plus 30 and 144 for the sixteen that move | 2578 | **2578** |
+| **total** | **4605, 0 failures** | **4605, 0 failures** |
+| `tools/check_claude_refs.py` | 64 assertions, 0 problems | **64, 0** |
+| `tools/check_reel_tracked.py` | OK | **OK** |
+| `CLAUDE.md` | 119 lines | **119** |
+| protected paths under `git diff` | empty | **empty** - `godot/shaders/`, `scripts/run-test.sh`, `godot/assets/poses/`, `godot/assets/models/`, `teach/`, `godot/tests/` |
+| the six generators rerun | - | **every PNG in `godot/assets/sprites/` byte for byte identical** |
+| `tools/check_sword_reach.py` | 0 mismatches | **2, then 0** - see below |
+
+**The generator rerun is the load-bearing line.** It is what separates "the
+art was regenerated" from "somebody pasted pictures in", and a hand-painted
+PNG cannot pass it.
+
+**The one regression, and the only thing that could see it.** The redrawn
+player's solid torso moved two pixels forward in its 32 × 32 cell.
+`test_swing_clip.gd` went on reporting **79 checks, 0 failures** the whole
+time, because its assertions are inequalities against constants that were
+internally consistent and had simply stopped describing the art.
+`check_sword_reach.py` measures the committed sheet by column density and
+caught it:
+
+```
+columns with >= 13 solid px run +5 .. +14
+TORSO_BACK   test says 3.0, the source says +5   MISMATCH
+TORSO_FRONT  test says 13.0, the source says +14  MISMATCH
+```
+
+Fixed by moving the two MEASURED constants to 5.0 and 14.0 -
+`CHANGE-BRIEF.md` §9.0.27, the tenth dated exception, the constants and not
+the rule. `BLADE_PX` 26 and `Blade.offset.y` `-LEN/2` did **not** drift, so
+the hilt is still on the pivot. Afterwards: 0 mismatches,
+`test_swing_clip.gd` 79, `test_swing_edges.gd` 67, `test_player_clips.gd` 82,
+all green and now about the right body.
+
+**What was looked at, not just run.** All 33 frames in `out/` were
+regenerated against the new art and the four arenas, the hall, the title
+screen and the swing were opened and inspected. Two findings that no check
+produces: the player's dark silhouette has its **worst** contrast on floor
+three's purple nave and its **best** on floor four's warm temple, and the
+arm keys in `animations/player.tres` did not move with the body, so the
+strike's hilt now lands 1 px inside the torso's front edge where it used to
+land on it. Both are verdicts for `TUNING.md` and neither is fixed here.
+
+**One claim in this report's own first draft was wrong and is kept.** It said
+floor four's arena had never been photographed, because `capture_boss_room.gd`
+"writes six frames and stops at floor three". It writes eight. The run behind
+that sentence had been given `--quit-after 900` and was cut off mid-script -
+the silent-truncation failure `BUILD-PROMPT.md` warns about, read as a
+property of the script instead of the run.
+
 ## A10-13 · What this report does not show
 
 Carried from every earlier report, because it is still true:
