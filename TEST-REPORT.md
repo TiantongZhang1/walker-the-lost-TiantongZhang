@@ -2573,7 +2573,7 @@ git status --short
 
 | | |
 |---|---|
-| Import | **zero errors, zero warnings of any kind** |
+| Import | **zero errors.** One warning, and it is the known one: `UID duplicate detected between res://previews/swing_preview.tscn and res://previews/swing_move_preview.tscn`. Both are A6 preview scenes, which `CLAUDE.md` puts out of scope for an agent, and both are excluded from the export. It is in `README.md`'s *Known limitations* rather than fixed |
 | `git status --short` | **empty.** Every generated file — all 91 `.uid` — is committed. `CHANGE-BRIEF.md` §6 predicted exactly this on 2026-11-28 |
 | Game suites in the clone | **4,605 assertions across 33 suites, 0 failures**, at 60 and at 30 and 144 for the sixteen that move something |
 | `check_assets_3d.gd` | **ALL CHECKS PASSED**, 12 measurements |
