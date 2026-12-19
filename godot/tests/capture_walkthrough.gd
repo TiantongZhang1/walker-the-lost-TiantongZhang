@@ -91,7 +91,12 @@ func _init() -> void:
 
 	_write_log(take)
 	if ok:
-		print("CAPTURE OK  take %s: %s" % [take, _note])
+		# The tick count is printed because `render_takes.py`'s `--quit-after`
+		# bound is set from it, and a bound that is too low does NOT fail
+		# loudly: the engine quits mid-take and the frames already written
+		# look perfectly normal. That is how `capture_boss_room.gd` lost
+		# two of its eight frames.
+		print("CAPTURE OK  take %s: %s  [%d ticks]" % [take, _note, int(_t * 60.0)])
 		quit(0)
 	else:
 		print("CAPTURE FAILED  take %s: %s" % [take, _note])
@@ -1210,11 +1215,27 @@ func _key(code: Key, pressed: bool) -> void:
 
 ## The input log is the film's evidence that the take was DRIVEN rather than
 ## described. `check_reel_tracked.py` wants it committed beside the frames.
+## Writes the take's input log. `coverage.json` names this file as the
+## capture's `input_log` and `verify_walkthrough.py` requires it to exist and
+## be non-empty, so where it lands is not cosmetic.
+##
+## **`WALKER_LOG_DIR` wins, and the first version ignored it.**
+## `render_takes.py` sets that variable to `<render-root>/logs` and
+## `encode_captures.py` copies the log from there to sit beside the MP4 it
+## describes. A driver that writes to `out/logs` regardless produces a 4K
+## render with no evidence attached to it, and nothing says so -- the render
+## succeeds, the frames are right, and the log is in the wrong folder.
 func _write_log(take: String) -> void:
-	var dir := "out/logs"
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(
-		"res://../" + dir))
-	var path := "res://../%s/take-%s-inputs.jsonl" % [dir, take]
+	var absolute := OS.get_environment("WALKER_LOG_DIR")
+	var path := ""
+	if absolute != "":
+		DirAccess.make_dir_recursive_absolute(absolute)
+		path = absolute.path_join("take-%s-inputs.jsonl" % take)
+	else:
+		var dir := "out/logs"
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(
+			"res://../" + dir))
+		path = "res://../%s/take-%s-inputs.jsonl" % [dir, take]
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		push_warning("could not write the input log to %s" % path)

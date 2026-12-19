@@ -79,6 +79,32 @@ GUARD_DRIVER = "res://tests/capture_guard.gd"
 QUIT_AFTER_GUARD = {"p": 1500, "c": 1800, "k": 1800, "d": 1200}
 
 
+# Assignment 10's walkthrough driver, twelve takes a..l.
+#
+# **It shares the default path, and that is not an oversight.** Assignment 1's
+# walkthrough was made in `walker-ninja-TiantongZhang` and its driver has never
+# existed in THIS repository -- `res://tests/capture_walkthrough.gd` was an
+# untracked path here until run 24 wrote A10's driver at it. So the four
+# entries in `QUIT_AFTER` above describe takes this project cannot render, and
+# keying this table by the same path replaces them rather than sitting beside
+# them. `QUIT_AFTER` is left as written because it is still the fallback for
+# any driver not named in the table below.
+#
+# Measured tick counts from the 640x360 dry runs, printed by the driver's own
+# `CAPTURE OK` line: a 412, b 610, c 893, d 1178, e 2889, f 709, g 577,
+# h 848, i 2062, j 2197, k 1963, l 1459. The bounds are roughly double,
+# because six of the twelve wait on a world condition rather than a clock --
+# a fight ends when a boss reaches zero health, not after N frames -- so their
+# length moves between runs. **A bound that is too low does not fail loudly**:
+# the engine quits mid-take, the frames already written look perfectly normal,
+# and the only symptom is a missing CAPTURE OK line.
+LOST_DRIVER = "res://tests/capture_walkthrough.gd"
+QUIT_AFTER_LOST = {
+    "a": 1000, "b": 1400, "c": 2000, "d": 2600,
+    "e": 6000, "f": 1600, "g": 1400, "h": 1900,
+    "i": 4500, "j": 4800, "k": 4500, "l": 3000,
+}
+
 # Assignment 2's film uses a second driver. The default stays Assignment 1's,
 # so that film remains reproducible from this script unchanged.
 DEFAULT_DRIVER = "res://tests/capture_walkthrough.gd"
@@ -95,6 +121,7 @@ def quit_after(take: str, driver: str) -> int:
         PARTICLES_DRIVER: QUIT_AFTER_PARTICLES,
         ANIMATION_DRIVER: QUIT_AFTER_ANIMATION,
         GUARD_DRIVER: QUIT_AFTER_GUARD,
+        LOST_DRIVER: QUIT_AFTER_LOST,
     }.get(driver, QUIT_AFTER)
     return table.get(take, 1800)
 

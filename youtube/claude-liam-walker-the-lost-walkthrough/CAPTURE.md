@@ -1,0 +1,113 @@
+# CAPTURE.md — how the twelve takes were recorded
+
+**Engine.** Godot **4.7.2.stable.official** `ed1daf0bf`, Forward+, Vulkan
+1.4.357, on an RTX 5080 Laptop under Windows 11. The banner every run prints
+is the source for that line, not this file.
+
+**Method.** Godot's Movie Maker, offline. **This is not evidence of real-time
+frame rate** and the film does not claim it is.
+
+```bash
+export GODOT="../Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64.exe"
+python -I scripts/render_takes.py a b c d e f g h i j k l \
+    --out "D:/Graduate/2026Fall/7270/lost-walkthrough-frames" \
+    --driver res://tests/capture_walkthrough.gd
+python -I scripts/encode_captures.py \
+    --frames "D:/Graduate/2026Fall/7270/lost-walkthrough-frames" --reel "$REEL"
+```
+
+`render_takes.py` writes a temporary `godot/override.cfg` and removes it
+again. Movie Maker fixes its output size from the window size at engine
+startup — before `--resolution` and before any script runs — so without the
+override the same command silently records 1280 × 720. The frames are written
+at **native 3840 × 2160**; nothing is upscaled into a 4K container. The game's
+own logical canvas is **640 × 360, nearest-filtered**, so the capture is that
+canvas at an integer 6×.
+
+**Input.** `godot/tests/capture_walkthrough.gd`. Every key goes through the
+project's own input map — the same actions `README.md` lists for a player.
+Nothing is teleported, no health is written, `has_key` is never set, no
+collision layer is disabled and no decision function is called.
+
+**The one thing the driver arranges is WHICH FLOOR, and it does it by writing
+a save.** The floor you are on is `rescued.size()` (`CHANGE-BRIEF.md`
+§9.0.14), so a take that wants floor three writes a save with two
+predecessors home and lets `FloorBuild` read it — the same file the player's
+own progress would have written, at a path that is never the real `user://`
+(§3 rule 5). That is set-up, not a shortcut.
+
+It is also the only way to get a floor at all. `main.gd:51` points
+`FloorBuild` at the player's **real** save and calls `apply(_choose())`, and
+`main.gd:61` equips from the same file, so a headless `main.tscn` is whatever
+floor the author last reached. The driver re-asks both questions against its
+own save, through those same two public calls. Take e spent an afternoon
+fighting floor two's robot while its note said floor one.
+
+**`method` is `scripted-input` in `coverage.json`, and that is not a human
+playtest.** Six of the twelve takes wait on a world condition rather than on a
+clock — a fight ends when a boss reaches zero health, not after N frames — so
+their length moves between runs. The author plays this game himself; what he
+has not done, and what this film does not claim he has done, is play it from
+launch to ending in one sitting with a stopwatch running. That gap is named
+in `TEST-REPORT.md` and in the Verdict beat.
+
+**Each take asserts its own outcome.** A completed render is not the claim;
+the `CAPTURE OK` line is, and `render_takes.py` treats its absence as a failed
+take even when the frames look normal. That is not a hypothetical: a
+`--quit-after` bound set too low cut `capture_boss_room.gd` off at six frames
+of eight, and the six already written looked perfectly normal.
+
+**The driver fights, waits and dodges, because a driver that only holds right
+is a recording of someone being mauled.** The first version walked the player
+east through floor one's three minions and three traps and arrived at the
+arena dead. What it does now, and why:
+
+| | |
+|---|---|
+| swings at anything within 46 px ahead | a player walks into a room and deals with what is in it |
+| waits out a spike trap's cycle at 46 px | the plate is 16 px wide and the body is 10, so a player 12 px from it is standing **on** it |
+| bounds that wait at 1.2 s | `DetectArea.body_entered` fires on a **crossing**, so a plate that returns to ARMED while the player is still inside its detector never warns again |
+| **jumps** a barrage rather than rolling it | §9.0.22 derived floor four's bound as airtime — and a jump keeps horizontal control, where a roll stops dead for 0.300 s and cannot be steered |
+| walks out of a fire pillar | it starts where the **player** is, so distance is not an answer and moving is |
+| jumps when it stops advancing | a ledge is a wall to anyone who does not jump; floor four's step at x 1120 pinned one take against its west face for a whole 45 s bound |
+
+## The twelve takes
+
+| Take | What it is | Ticks | Its own verdict |
+|---|---|---|---|
+| a | the title screen, by keyboard alone | 412 | the ring walked down, down, up; the relic turned 206.5°; focus kept |
+| b | the hall, and a conversation | 610 | a box opened and `ui_cancel` closed it |
+| c | the approach: run, jump, cut, and a trap that warns | 893 | 885 px east, 5 swings, 5/5 health |
+| d | the chest ejecting into the room | 1178 | gold +10 without a menu opening |
+| e | the arena, the roll, the purification, the key, the door | 2889 | boss 3 → 0, purified, key taken |
+| f | the blacksmith hands over the staff | 709 | the forge swapped sword → staff |
+| g | the staff's bolt, and the world stopping it | 577 | bolts in the air, 5/5 health |
+| h | the merchant's `!`, and a tier handed over | 848 | tier 0 → 1, nothing still waiting |
+| i | floor two: one tree, a second verb | 2062 | boss 4 → 0 purified, waves cast |
+| j | floor three: an attack aimed at where the player is | 2197 | boss 4 → 0 purified, 4 pillars |
+| k | floor four: a chain and a burst | 1963 | boss 6 → 0 purified, barrage fired |
+| l | four of four home, the sealed stair, the ascent | 1459 | last hall, stair sealed, the ascent began |
+
+**15,197 ticks is 253 seconds of gameplay at 60.** The film is longer than
+that because narration, bookends and labelled holds sit around it — never
+because the action was slowed.
+
+## What this film does NOT claim
+
+The GDD's §0.5 table has 122 rows and **80 of them are built**. This film
+shows twenty-two. **It is a guided tour, not a complete walkthrough**, and
+the words "complete walkthrough" appear nowhere in it. The author asked for
+that scope in those terms after being told the coverage size, which is the
+order the skill asks for: report the size before reducing "every feature" to
+a highlights reel.
+
+What is built and not shown is listed in `_qc/REPORT.md` and summarised in
+the Verdict beat. Nothing built has been relabelled `planned` to make a
+checker pass.
+
+## Audio
+
+The engine's own `frame.wav` is carried into each capture MP4, so the
+evidence stays faithful to what the run produced. Liam's narration is the
+finished film's primary audio; the game's loop sits under it. All gameplay
+audio stops before the regular outro.
