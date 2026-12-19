@@ -5,6 +5,68 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 22 — the paperwork, and Assignment 3 reaches the build · 2026-12-19
+
+*按照要求可以补齐作业要求的东西了.*
+
+§9.0.26. §4 and §7 of the brief had said *"at zero"* at the end of every
+revision since §9.0.14. They are not at zero.
+
+### New files
+
+`godot/export_presets.cfg` · `GDD.md` · `LICENSE` · `PERFORMANCE.md` ·
+`godot/game/title_relic.gd` · `godot/tests/cost_floors.gd` ·
+`design/images/` · `evidence/a10/`
+
+### The one decision
+
+**The export pack turned the A3 layer from an argument into a number.**
+`export_filter` is `all_resources`, so the three `.glb` ship whether or not
+a scene instances them, and the only scene that used them
+(`scenes/asset_showcase.tscn`) is excluded. Half a megabyte of 3D in the
+player's build that nothing in it could load.
+
+So the torch turns on the title screen, in its own `SubViewport`, from the
+first frame of every session. `focus_mode = FOCUS_NONE` and
+`mouse_filter = IGNORE`, so §9.0.13's keyboard-only three-button ring is
+unchanged. **Section F asks for provenance, not for a shape**: a check that
+said "there is a `Node3D` in the viewport" would pass on a cube, so it
+asserts `scene_file_path` ends in `torch.glb`. **45 → 55 checks.**
+
+### Two things that found their own bugs
+
+| | |
+|---|---|
+| `cost_floors.gd` | polled `find_children` inside the timed loop and read **35 % high** — an instrument measuring itself. Moved to the warm-up, the projectile column read `0` on every floor, because 60 frames is one second and floor four's bishop has not fired yet. It runs after the clock stops, over 240 untimed frames |
+| the clean clone | a clone imports clean and `git status --short` is empty — and then **all six teaching checks died with `Could not find type "Guard"`**. `teach/solution` and `teach/starter` are separate projects with their own `.godot/` caches. **A clean clone needs three imports and the README documented one.** Nothing in the repository was wrong; the instructions were |
+
+### Reruns before changing anything
+
+| | |
+|---|---|
+| touched and green | `test_menu.gd` **55 checks**, 0 failures (was 45) |
+| full sweep | **4,605 assertions, 33 suites, 0 failures** — 2,027 at 60, 2,578 more at 30 and 144 |
+| **the same, in a clean clone** | **4,605**, 0 failures, after `--import` of `godot/`; import prints zero errors and `git status --short` is **empty** |
+| teaching package, in the clone | solution **5 / 4 / 4**, 0 failures; starter **4 / 1 / 1** assertion failures. Every one disagrees |
+| main scene in the clone | `--quit-after 120`, exit 0, no error line |
+| guards | `git diff --stat godot/shaders/ scripts/run-test.sh godot/tests/test_guard_bt.gd godot/tests/test_health_pips.gd` prints nothing. `check_claude_refs.py` 64/0, `CLAUDE.md` 119 lines |
+| export | `--export-pack` 326 entries, 0 under any excluded directory. `--export-release` exit **1**, error kept |
+| cost | tree **0.0062 – 0.0072 ms**/agent/tick vs 0.1000; effects **0.024 ms** GPU whole frame vs 0.60; worst finished room **0.246 – 0.258 ms** CPU |
+| no dated exception | `test_menu.gd` gained a section and lost no expectation. The count stands at **nine** |
+
+### What is left
+
+**The two A10 films — 26 of the 150 implementation points — are not made.**
+The two course Brutalist workflows were not available in this session, and
+both turn on the author's own verdict about how the game plays.
+
+**No single launch-to-ending session is recorded**; `TUNING.md` stops at
+2026-11-23. 5 points under *Verification*.
+
+Floor two's sinking ground and §9's per-floor music: still not built.
+
+---
+
 ## Run 21 — the merchant hands it over · 2026-12-19
 
 *试玩完了,做一些更改：1.把两次剑的升级功能给商人，并且在能升级的时候在

@@ -449,11 +449,22 @@ and the hint experiment is `godot/scenes/hint_experiment.tscn`.
 ## Run the checks
 
 ```bash
-godot --headless --path godot --import     # once after cloning
+godot --headless --path godot --import            # once after cloning
+godot --headless --path teach/solution --import   # and these two, or
+godot --headless --path teach/starter  --import   # the teach checks will not parse
 ./scripts/run-test.sh test_materials.gd 60
 ./scripts/run-test.sh test_trap_warning.gd 30
 ./scripts/run-test.sh test_trap_shader_driver.gd 144
 ```
+
+> **A clean clone needs three imports, not one, and this line is new at
+> `a10`.** `teach/solution` and `teach/starter` are separate Godot projects
+> with their own `.godot/` caches, and `class_name` resolution comes out of
+> that cache. Without their own import the exercise checks fail with
+> `Could not find type "Guard"` — **a `SCRIPT ERROR`, not an assertion**,
+> which is the one way a starter check is allowed not to fail. It was found
+> by cloning this repository into an empty folder on 2026-12-19 and running
+> the documented steps, which is the only way it could have been found.
 
 **Always through the wrapper.** It is the only thing that fails on a
 `SHADER ERROR` or `SCRIPT ERROR` line, which Godot prints while still exiting
@@ -704,7 +715,7 @@ godot/            the Godot project
   tools/          in-engine capture and texture rigs
   export_presets.cfg   the Windows Desktop preset; excludes tests/ tools/ previews/ scenes/
 design/images/    the GDD's two figures
-logs/a10/         the kept --export-release error and every cost run
+evidence/a10/     the kept --export-release error, the inspected pack listing, every cost run
 captures/a5/      the windowed-run captures and their reports
 evidence/         the four deliberate breakages and what each one printed
 scripts/          film and evidence build chain      (see TOOLCHAIN.md)

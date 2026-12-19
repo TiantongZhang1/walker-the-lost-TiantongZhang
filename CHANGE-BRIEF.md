@@ -3481,3 +3481,178 @@ so gold is still the earning half of a loop whose other half is not built — §
 sentence, four runs older.
 
 **The paperwork §4 and §7 describe is at zero and due 2026-12-20: one day.**
+
+### 9.0.26 — 2026-12-19 · the paperwork, and the layer that was covered for two months and in the build for one day
+
+**The author's instruction, in full:** *按照要求可以补齐作业要求的东西了* — the
+game is done; now fill in what the assignment requires. §4 and §7 of this brief
+have said *"at zero"* at the end of every revision since §9.0.14. This is the
+revision where that stops being true.
+
+#### What was at zero, and what it is now
+
+| §4 / §7 asked for | Now |
+|---|---|
+| an `export_presets.cfg` excluding tests, carrying no credentials | `godot/export_presets.cfg`. `exclude_filter` drops `tests/ tools/ previews/ scenes/ *.md` |
+| `--export-pack`, **inspected** | 326 entries, 1,011,540 bytes, listing at `evidence/a10/export-pack-listing.txt`, and the inspection found something (below) |
+| `--export-release`, **and keep the error** | `evidence/a10/export-release.log`, exit 1, naming the missing `4.7.2.stable` templates |
+| `GDD.md` into the repository, every feature labelled, `:369`'s renderer row corrected | `GDD.md`, §0.5's **108 rows**, and the row corrected in place |
+| `LICENSE` | MIT, with the one file that is not mine |
+| `PERFORMANCE.md` | A6's and A9's figures re-measured, plus a third script because neither of them is the finished game |
+| A3's three `.glb` referenced 0 times | **one of them is on the title screen**; the other two are accounted for rather than claimed |
+
+#### The export pack turned an argument into a number
+
+Assignment 3's three Blender models have been in this repository since `a5`,
+measured by `check_assets_3d.gd` — twelve geometry assertions, green every
+run for two months — and instanced by exactly one scene,
+`scenes/asset_showcase.tscn`, **which no part of the game navigates to.**
+
+For two months *"the A3 layer is covered"* and *"the A3 layer is in the
+game"* were indistinguishable, because the check asked the right question of
+the **files** and no question at all of the **build**.
+
+`export_filter` is `all_resources`, so the three models ship whether or not
+a scene instances them, while the showcase that used them is excluded. The
+listing says so in one line: **about half a megabyte of 3D in the player's
+build that nothing in it could load.**
+
+**That is this project's own recurring fault at one more remove.** §9.0.16
+wrote *a number stored and not used looks exactly like a number used, to a
+test that reads the number*; §9.0.14 wrote *a property a test can read is not
+the same as a property the drawing actually uses*. Here it is: **an asset a
+check can load is not an asset the game loads.**
+
+#### So the torch is on the title screen, and what that cost
+
+`menu.tscn` gained a `SubViewportContainer` with its own `World3D`, a
+transparent background, a key light and the `torch.glb` turning once every
+twelve seconds. **It is decoration and it touches no game state** — no save,
+no run, no input.
+
+**The two things that could have gone wrong with a 3D viewport inside a
+keyboard-only menu are the two things section F asserts.** §9.0.13 made the
+title screen a three-button ring usable by keyboard alone; a `Control` that
+can take focus is a `Control` the ring can land on, so `focus_mode` is
+`FOCUS_NONE` and `mouse_filter` is `IGNORE`, set in the scene **and** again
+in `_ready`, and the ring is asserted to be three buttons still.
+
+**And the check asks for provenance rather than for a shape.** A section that
+asserted "there is a `Node3D` in the viewport" would pass on a cube. It
+asserts `scene_file_path` ends in `torch.glb` and that the subtree holds at
+least one `MeshInstance3D`. `test_menu.gd` **45 → 55 checks**, 0 failures.
+
+**The slime and the trap stay in the showcase scene**, and that is a decision
+with a reason: both have 2D counterparts the player meets in the dungeon, and
+a lit 3D copy of either beside the title would read as the same thing drawn
+twice.
+
+**It was looked at**, which §9.0.10 made a rule. `capture_menu.gd` is
+unedited and its two frames now carry the torch; the nearest-neighbour
+upscale makes it read as chunky pixels, which is the game's own look.
+
+#### A third cost script, because neither of the two the assignment names is the game
+
+A10 asks for *"the Assignment 6 particle cost script and the Assignment 9 AI
+cost script on the final build, against their `a6` and `a9` numbers"*. Both
+were re-run and both hold — the tree at **0.0062 – 0.0072 ms** per agent per
+decision tick against 0.1000 ms, the effects at **0.024 ms** of GPU for the
+whole frame against 0.60 ms.
+
+**Neither of them measures a floor.** `cost_behaviour_tree.gd` puts eight
+guards in a bare room and subtracts a control; `gpu_cost_effects.gd` holds
+three particle effects at a ceiling A6 set. **A floor as it ships — an
+approach with minions, an arch, an arena, a boss with up to three verbs and
+live projectiles — had never been measured at all**, and that is the room a
+frame rate would actually drop in.
+
+`cost_floors.gd` measures it: the worst room in the finished game is floor
+two's arena at **0.246 – 0.258 ms** of CPU, about **1.5 %** of a 60 fps
+frame, across three fresh processes.
+
+**Its first two versions were both wrong and the numbers said so.** The first
+polled `find_children` twice per frame **inside the timed loop** to count
+projectiles, and every row came out about **35 %** high — an instrument
+measuring itself. Moving the poll into the warm-up broke it the other way:
+60 warm-up frames is one second, floor four's bishop has not finished its
+first cooldown by then, and every row read `0`. It runs after the clock
+stops now, over 240 untimed frames.
+
+**A zero in an observation column looks exactly like a boss that never
+fires, to a window that ends before it does.** That is A6's own lesson —
+*a headless GPU reading is `0.000` for every condition, which looks like
+three free effects* — arriving in a third place.
+
+#### The clean clone found a defect in the instructions, not in the code
+
+A clone of this tag into an empty folder imports with **zero errors** and
+`git status --short` is **empty**, which is §6's prediction from 2026-11-28
+holding exactly. Then all six teaching-package checks died:
+
+```
+SCRIPT ERROR: Parse Error: Could not find type "Guard" in the current scope.
+ERROR: Failed to load script "res://tests/test_e1_composites.gd" with error "Parse error".
+```
+
+`teach/solution` and `teach/starter` are **separate Godot projects with
+their own `.godot/` caches**, and GDScript resolves `class_name` out of that
+cache. A clean clone needs **three** imports and `README.md` documented one.
+
+**That is the one way a starter check is not allowed to fail.** A9's rule is
+that every exercise check must fail **on an assertion** on the starter,
+because a starter that crashes teaches nothing about the exercise — and in a
+fresh clone every one of them was crashing instead. With the two extra
+imports: solution 5/4/4 all green, starter 4, 1 and 1 assertion failures.
+
+**Nothing in the repository was wrong. The instructions were**, and the only
+way to find it was to clone into an empty folder and follow them.
+
+#### §5's summary line could not add up §5's table
+
+The ledger's final state is **fifteen delivered, one changed, none dropped**,
+and row 7 is the interesting one: it was predicted **changed** — *"menu →
+room → menu only. Not floor to floor."* — and shipped in full, four floors
+and an ending.
+
+While counting the rows to write that, §5's own prose turned out not to match
+its own table. It reads *"Six delivered or changed, ten dropped"* over six
+delivered, two changed and eight dropped. **Eight and eight.**
+
+**That is the fourth thing in §5 found not to survive being read**, after row
+9's false reason (§9.0.8), row 13's backwards one (§9.0.9) and row 14's
+category error (§9.0.10). §5's header says *"the prediction is not the
+grade"*; nothing in this file is better evidence for that sentence, and the
+original line is left standing with the correction beside it rather than
+edited into agreement.
+
+#### What this did not touch
+
+`godot/shaders/` and `scripts/run-test.sh` both print nothing under
+`git diff --stat`, and so do `test_guard_bt.gd` and `test_health_pips.gd`.
+No collision layer or shape changed; no clip, animation library or input
+binding was touched; `test_input_map.gd` is still seven actions. **No dated
+exception was needed** — `test_menu.gd` gained a section and lost no
+expectation, so the count stands at **nine**. `check_claude_refs.py` 64
+assertions, 0 problems, `CLAUDE.md` at 119 lines.
+
+**Full sweep 4,605 assertions across 33 suites, 0 failures** — 2,027 at 60,
+and 2,578 more at 30 and 144 for the sixteen suites that move something, and
+the same figure reproduced in a clean clone.
+
+#### What is left, and it is not small
+
+**The two Assignment 10 films are not made**, and they are **26 of the 150
+implementation points**. The material for the `godot-gdd` film exists —
+`GDD.md` §0.5's 108 rows are its spine, the pitch ledger is its second act,
+and `FRICTIONAL.md`'s last section gives each of the five Supervisory
+Capacities a cited moment — but the two course workflows were not available
+in the session that wrote this, and both films turn on the author's verdict
+about how the game plays, which is not an agent's to narrate.
+
+**No single launch-to-ending session is recorded**, and `TUNING.md` holds the
+author's verdicts only through 2026-11-23. That is 5 points under
+*Verification*.
+
+Floor two's sinking ground (§7.4) and §9's per-floor music are still not
+built, for the eighth and seventh time. The merchant hands something over and
+still sells nothing.

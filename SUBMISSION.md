@@ -1,5 +1,151 @@
 # SUBMISSION.md
 
+> **Assignment 10 is the section immediately below. Assignment 9's answers
+> follow it, unchanged, under their own heading.**
+
+---
+
+# Assignment 10 — Final Project: From Brief to Export
+
+**Assignment:** Assignment 10 - Final Project: From Brief to Export
+
+**Student:** Tiantong Zhang · zhang.tiant@northeastern.edu · GitHub `TiantongZhang1`
+
+**Project name:** The Lost
+
+**GitHub repository URL:**
+<https://github.com/TiantongZhang1/walker-the-lost-TiantongZhang>
+
+**Tag `a10` commit SHA:** a commit cannot carry its own SHA. It is in the
+Canvas note and recoverable with `git rev-list -n 1 a10`.
+
+**Game-source revision shown in both films:** **no films were made.** See
+*Known limitations*. The game source at tag `a10` is the revision every
+figure in `TEST-REPORT.md` and `PERFORMANCE.md` was measured on.
+
+**Godot version, renderer, and operating system:** Godot
+**4.7.2.stable.official** `ed1daf0bf`, **Forward+** (Vulkan 1.4.357),
+Windows 11 Home China 10.0.26300, NVIDIA GeForce RTX 5080 Laptop GPU.
+Physics tick **60** — `physics_ticks_per_second` is unset, so the engine
+default.
+
+**Renderer changed for export (yes/no; if yes, from what):** **No.**
+Forward+ was decided in `pitch/PROJECT-BRIEF.md` §6 before this assignment
+existed and restated in `CHANGE-BRIEF.md` §4 with its cost. `GDD.md` §10
+said *GL Compatibility* from 2026-10-17 and was wrong; §0.4 corrects it.
+
+**Game-AI or systems element (from Assignment 9, or changed and why), in one
+sentence:** **Unchanged — the behaviour tree written from scratch at `a9`**
+(`godot/features/enemy/bt/`, six files), which now drives **four bosses and
+fifteen minions across four floors** with three verbs in three disjoint
+distance bands, while keeping one tree shape — `test_guard_bt.gd` is 53
+checks and **unedited** across the four runs that added a verb to it.
+
+**Persisted data and save rules (one line):** `user://the_lost_save.json`,
+JSON, `version` **1**, holding `best_guard_clear_s` plus three additive
+fields (`rescued`, `weapon`, `weapon_tier`) that are **absent from the file
+when empty** — read `version` first, never overwrite a newer file, validate
+the whole file before touching live state, warn and stay playable, write a
+temp file and rename, and **the path is injectable so no test touches the
+real `user://`**.
+
+**State claimed (source-ready or export-ready) and its evidence:**
+**SOURCE-READY.** `godot/export_presets.cfg` is committed and excludes
+`tests/ tools/ previews/ scenes/ *.md`; `--export-pack` **succeeded** (326
+entries, 1,011,540 bytes uncompressed, **zero** entries under any excluded
+directory — full listing at `evidence/a10/export-pack-listing.txt`);
+`--export-release` **failed with exit 1** naming the missing
+`4.7.2.stable` templates, and the error is kept verbatim at
+`evidence/a10/export-release.log`. `CHANGE-BRIEF.md` §4 predicted both
+outcomes on 2026-11-28.
+
+**Export target; templates installed (yes/no):** **Windows Desktop; no.**
+The 4.7.2 template file is about 1.3 GB; installing it is the author's call
+and `CHANGE-BRIEF.md` §8 has listed it as open since the brief was written.
+
+**Export package filename and SHA-256 (if built):** **no release package
+was built.** The inspected pack is `build/pack/game.zip`, which is a `.pck`
+in a zip and not a runnable build; `build/` is gitignored and it is not
+submitted. Its SHA-256 at the time of writing is recorded beside the
+listing in `evidence/a10/export-pack-listing.txt`.
+
+**Pitch ledger (delivered / changed / dropped counts):**
+**15 delivered / 1 changed / 0 dropped**, of Assignment 8's sixteen *will
+exist* items. The row-by-row table with evidence is in `README.md`.
+`CHANGE-BRIEF.md` §5 predicted *six delivered or changed, ten dropped* —
+and its own table was six delivered, two changed and eight dropped, so the
+prediction could not add up its own rows either.
+
+**License for my contributions:** **MIT** — `LICENSE`, and the row in
+`README.md`. One file is **not** mine and not MIT:
+`godot/assets/music-loop.ogg` was generated on Suno's free tier, Suno
+retains ownership, and it is **personal and non-commercial use only**
+(`ATTRIBUTION.md` §1.7). Removing it breaks only the music.
+
+**Walkthrough film URL, filename, SHA-256:** **not made.**
+
+**GDD film URL, filename, SHA-256:** **not made.**
+
+**Summary of my work:**
+
+The game the design document describes is finished. Four themed floors,
+four bosses who are the people you came to rescue, a hall that fills up as
+you bring them home, and an ending when all four are back. Around it, the
+three layers this project had never had: **persistence** under rules written
+before any save code existed, a **front door** usable by keyboard alone, and
+an **export preset with an inspected pack**.
+
+Twenty-five agent runs between `a4b450d` and the tag, each one specified in
+`CHANGE-BRIEF.md` before it started, each ending by writing `HANDOFF.md`,
+and each beginning by rerunning what the last one listed. **The author's
+instruction that started each run is quoted verbatim at the head of its
+revision**, so the specification and the record cannot drift apart.
+
+The suite is **4,605 assertions across 33 suites, 0 failures** at 60 fps,
+with sixteen of them also run at 30 and 144. A clean clone of this tag
+imports with **zero errors** and `git status --short` **empty**, and
+Assignment 9's teaching package still passes on `teach/solution` and fails
+**on an assertion** on `teach/starter`.
+
+The single most useful thing in the project is not in the test counts. It is
+that **five of the faults that mattered were found by playing and none of
+them by a check** — most sharply on 2026-12-14, when four floors shipped
+with 82 passing assertions about them and three of those floors contained
+ledges that were simply impossible to get past. What came out of it is
+`audit_jump_reach.gd`, which measures the jump instead of deriving it, and
+`test_floors.gd` section J, which walks the player across every floor for
+real.
+
+**Known limitations:**
+
+- **Neither Assignment 10 film was made.** 26 of the 150 implementation
+  points. The two course Brutalist workflows were not available in the
+  session that produced the rest of this submission, and both films turn on
+  the author's own verdict about how the game plays, which is not an agent's
+  to narrate. The three earlier films (`a5`, `a7`, `a9`) are in `youtube/`
+  with their build chains and their evidence ledgers.
+- **There is no exported build.** The claim is source-ready and the evidence
+  is a kept failure.
+- **Twenty-one of the design document's 108 features were never built.**
+  `GDD.md` §0.2 names the five that matter: the three-hit combo on hold, MP
+  and magic that costs it, the four signature weapons the predecessors were
+  meant to hand over, floor two's sinking ground, and the music that grows
+  with the hall. None is claimed at partial credit.
+- **Gold buys nothing.** It is earned, counted, zeroed on death and saved,
+  and no one in the hall takes it.
+- **No single launch-to-ending session is recorded**, and `TUNING.md` holds
+  the author's verdicts only through 2026-11-23.
+- **A screen reader was never tried**, and there is **no gamepad support**
+  although `GDD.md` §10 names one.
+- **`test_keyboard.gd` prints no check count** and has not since before this
+  assignment — it preloads a `walker-ninja` file that never existed here.
+- **`godot --headless --import` warns of a UID duplicate** between two A6
+  preview scenes, which are out of scope for an agent and excluded from the
+  export.
+---
+
+# Assignment 9 — Teach One Game-AI Technique
+
 **Assignment:** Assignment 9 - Teach One Game-AI Technique: Explain, Show, Try
 
 **Student:** Tiantong Zhang · zhang.tiant@northeastern.edu · GitHub `TiantongZhang1`

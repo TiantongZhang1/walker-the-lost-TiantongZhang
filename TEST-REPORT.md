@@ -2545,3 +2545,300 @@ it rather than the working tree asserting it.
 **What the clone cannot establish**, and is listed as open in §6: whether
 the tutorial works when a person follows it from here. That is the
 fresh-clone *walkthrough*, a HUMAN row, and it is not done.
+
+---
+
+# Assignment 10 — the finished game, the export, and the clean clone
+
+| | |
+|---|---|
+| Revision | `454533d` plus this commit. The game source is unchanged from the commit the figures below were measured on |
+| Engine | Godot **4.7.2.stable.official** `ed1daf0bf` |
+| Renderer | **Forward+**, Vulkan 1.4.357 |
+| Device | NVIDIA GeForce RTX 5080 Laptop GPU |
+| OS | Windows 11 Home China 10.0.26300 |
+| Date | **2026-12-19** |
+
+Every figure below was produced today, by running the thing it describes.
+Rows marked **OPEN** were not done and say so.
+
+## A10-1 · Clean clone
+
+```bash
+git clone --branch a10 <repo> ../a10-check
+cd ../a10-check
+godot --headless --path godot --import
+git status --short
+```
+
+| | |
+|---|---|
+| Import | **zero errors, zero warnings of any kind** |
+| `git status --short` | **empty.** Every generated file — all 91 `.uid` — is committed. `CHANGE-BRIEF.md` §6 predicted exactly this on 2026-11-28 |
+| Game suites in the clone | **4,605 assertions across 33 suites, 0 failures**, at 60 and at 30 and 144 for the sixteen that move something |
+| `check_assets_3d.gd` | **ALL CHECKS PASSED**, 12 measurements |
+| Main scene | `--quit-after 120`, **exit 0, no error line of any kind** |
+| Godot version string in the clone | `Godot Engine v4.7.2.stable.official.ed1daf0bf` |
+
+### What the clean clone found, which nothing else could have
+
+**A clean clone needs THREE imports and the README documented one.**
+
+`teach/solution` and `teach/starter` are separate Godot projects with their
+own `.godot/` caches, and GDScript resolves `class_name` out of that cache.
+In a fresh clone, with only `godot/` imported, all six exercise checks died
+like this:
+
+```
+SCRIPT ERROR: Parse Error: Could not find type "Guard" in the current scope.
+   at: GDScript::reload (res://tests/test_e1_composites.gd:81)
+ERROR: Failed to load script "res://tests/test_e1_composites.gd" with error "Parse error".
+```
+
+**That is the one way a starter check is not allowed to fail.** A9's own rule
+is that every exercise check must FAIL ON AN ASSERTION on the starter,
+because a starter that crashes teaches nothing about the exercise — and in a
+clean clone every one of them was crashing instead.
+
+Nothing in the repository was wrong. **The instructions were**, and the only
+way to find that was to clone into an empty folder and follow them. The
+README now says:
+
+```bash
+godot --headless --path godot --import
+godot --headless --path teach/solution --import
+godot --headless --path teach/starter  --import
+```
+
+## A10-2 · The teaching package, in the clone, after the three imports
+
+| Check | `teach/solution` | `teach/starter` | disagrees? |
+|---|---|---|---|
+| `test_e1_composites.gd` | **5 checks, 0 failures** | **5 checks, 4 failures** | yes |
+| `test_e2_condition.gd` | **4 checks, 0 failures** | **4 checks, 1 failure** | yes |
+| `test_e3_priority.gd` | **4 checks, 0 failures** | **4 checks, 1 failure** | yes |
+
+**Every starter failure is an assertion.** E2's reads
+*"TargetInSight on a target 71 px in front: SUCCESS"*, which is the bug the
+exercise is about, printed in the words the author wrote for it.
+
+> **One cosmetic finding.** Six files under `logs/` are committed as A9
+> evidence and are rewritten by running the teach checks, so `git status
+> --short` is empty after the import and shows six modified logs after step
+> A10-2. The `.uid` claim above is about the import, which is what the
+> assignment asks.
+
+## A10-3 · The renderer
+
+**Forward+, and it did not change.** `pitch/PROJECT-BRIEF.md` §6 decided it
+before this assignment existed and `CHANGE-BRIEF.md` §4 restated the cost: a
+reviewer downloads and runs an `.exe` instead of clicking a link.
+
+Because there was no switch, there is no re-run of every earlier suite and
+every earlier look check to report — **that row of the assignment's table is
+satisfied by the switch not happening**, and `project.godot:15` has said
+`Forward Plus` in every commit of this repository.
+
+`GDD.md` §10 said **GL Compatibility** from 2026-10-17 until today. That was
+the only document in the project that disagreed, and it was the only one not
+under version control here. §0.4 corrects it in place.
+
+## A10-4 · The game-AI element in the finished game
+
+| | |
+|---|---|
+| Where it works now | four bosses and fifteen minions across four floors, plus `test_guard_bt.gd`'s own hand-built room |
+| The tree | **one tree, unchanged in shape across all four floors.** `test_guard_bt.gd` is **53 checks and unedited** across the four runs that added `FireVolley`, `CastPillar`, the strike chain and the volley burst |
+| Three verbs, three **disjoint** bands | `away ≤ strike_px` · `strike_px < away ≤ volley_px` · `volley_px < away ≤ pillar_px`. The disjointness is the guarantee; the child order is how a person reads it |
+| Hysteresis | `SIGHT_PX` acquires, `+ SIGHT_BAND` releases. **12 px is derived**, from the 0.100 s decision tick and the player's 96 px/s, so it transfers to any radius — floor three's boss sees 280 px and uses the same band |
+| Read-only state the tests read | `bt_trace`, `bt_status`, `decisions`, `health`, `facing`, `global_position`. **No test calls a decision function**, which is the A5 trap this course names |
+| Time mode | `--fixed-fps 60`, decisions counted in physics frames. The four suites that move a projectile also run at **30 and 144** |
+| Cost | **0.0062 – 0.0072 ms per agent per decision tick**, three fresh processes, against a 0.1000 ms budget. `PERFORMANCE.md` §1 |
+
+### The audits — the cases the tests do not cover
+
+Three, all in the style of Module 14's `audit/` scripts: **they print numbers
+and assert nothing.**
+
+| Audit | What it found |
+|---|---|
+| `audit_sight_boundary.gd` | §6's prediction was **half wrong**. A player held *still* at the boundary produced **0 branch changes at all 51 distances** — a hard threshold fed a constant answers the same way every tick. Oscillating ±2 px at 4 Hz: **104** branch changes before the band, **7** after, and the 7 are one legitimate acquisition each |
+| `audit_jump_reach.gd` | step up **39 px**, level gap **58**, rising gap **44**, falling gap **70**. The arithmetic says the apex is 37.56 px; the body is a 10 × 28 box whose feet catch a lip. **Its own first version was broken and said so** — it pressed jump 24 frames into the run-up, landed back on the ledge it started from, and reported a 10 px gap for a jump that covers 58 |
+| `audit_swing_reach.gd` | the drawn blade tip goes to **+38.6 px** and the hitbox stops at **+35** — 3.6 px short, deliberately |
+
+**And one audit that is a test section, because the rule it checks has to
+fail a build.** `test_floors.gd` **J** stands the player west of each floor's
+ledges, holds right, jumps when x stops advancing, and asserts they come out
+the east side. It exists because four floors shipped that a player could not
+cross while 82 assertions passed.
+
+| | |
+|---|---|
+| **HUMAN CHECK — play against it** | **DONE, and it is the strongest evidence in this report.** The author played every one of the twenty-five runs as it shipped. **Five faults were found that way and none of them by a check**: the sword that only hit eastward, two bugs that existed only in a window, an opening conversation that explained nothing, **three floors nobody could walk across**, and a step standing on floor two's spikes. Each is in `FRICTIONAL.md` with its commit, and each instruction is quoted verbatim at the head of its `CHANGE-BRIEF.md` revision |
+| **OPEN** | standing at the exact edge of a boss's sight and reappearing while it searches — the scripted version of that is `audit_sight_boundary.gd`; the played version is not recorded |
+
+## A10-5 · Export
+
+| | |
+|---|---|
+| Target, renderer | **Windows Desktop, Forward+** |
+| Preset | `godot/export_presets.cfg`, committed. `exclude_filter = tests/*, tools/*, previews/*, scenes/*, *.md` |
+| Credentials | **none.** `.godot/export_credentials.cfg` is gitignored and does not exist; no field in the preset carries an identity, a certificate path or a password |
+| `--export-pack` | **succeeded.** `build/pack/game.zip`, 945,994 bytes on disk, **326 entries, 1,011,540 bytes uncompressed** |
+| `--export-release` | **failed, and the error is kept** at `evidence/a10/export-release.log` |
+| **State claimed** | **SOURCE-READY, not export-ready** |
+
+### The pack listing, inspected
+
+Full listing at `evidence/a10/export-pack-listing.txt`.
+
+**What must not ship, and does not:**
+
+| pattern | entries |
+|---|---|
+| `tests/` | **0** |
+| `tools/` | **0** |
+| `previews/` | **0** |
+| `scenes/` | **0** |
+| `*.md`, `*.py`, `export_presets`, anything matching `credential` | **0** each |
+
+**What must ship, and does:** every `.gdc`, every `.scn`/`.res` the game
+loads, the five `.gdshader` files, the music bed and all four sound effects,
+every sprite and texture, the four `FloorSpec` resources, the four weapon
+resources, `project.binary`.
+
+**What ships that a reader should know about.** `export_filter` is
+`all_resources`, so `assets/models/*.glb` ship **whether or not a scene
+instances them** — about half the pack's uncompressed bytes. `torch.glb` is
+loaded, by `menu.tscn`'s title relic. `slime.glb` and `spike_trap.glb` are
+**not loaded by anything in the shipped build**, because their only consumer
+is the excluded showcase scene. That is a known cost, written down rather
+than discovered by a reader.
+
+### The release error, verbatim
+
+```
+ERROR: Cannot export project with preset "Windows Desktop" due to configuration errors:
+在预期路径处未找到导出模板：
+C:/Users/Zztian/AppData/Roaming/Godot/export_templates/4.7.2.stable/windows_debug_x86_64.exe
+在预期路径处未找到导出模板：
+C:/Users/Zztian/AppData/Roaming/Godot/export_templates/4.7.2.stable/windows_release_x86_64.exe
+ERROR: Project export for preset "Windows Desktop" failed.
+```
+
+Exit code **1**, and `build/win/` is empty afterwards. §4 of
+`CHANGE-BRIEF.md`, written 2026-11-28, predicted both commands' outcomes
+exactly:
+
+> *"`--export-pack` … **succeeds** — a pack needs no templates. …
+> `--export-release` … **fails**, naming the missing `4.7.2.stable`
+> templates. The error is kept and quoted as the evidence for
+> *source-ready*."*
+
+| | |
+|---|---|
+| **OPEN** | there is **no exported build**, so nothing here shows the game runs outside the editor binary. Installing 1.3 GB of templates is the author's call and `CHANGE-BRIEF.md` §8 has listed it as the author's since 2026-11-28 |
+
+## A10-6 · Persistence
+
+| Case | Result | Where |
+|---|---|---|
+| Round trip | best clear, roster, weapon id and weapon tier all survive a write and a fresh read | `test_save_rules.gd`, `test_upgrade.gd` F |
+| Missing file | best = null, playable, the first clear writes it | `test_save_rules.gd` |
+| Corrupt file | warn, best = null, **not overwritten** until a new best is set | `test_save_rules.gd` |
+| **Newer `version`** | warn, best = null in memory, **never written**. `NEW GAME` on an older build erases nothing and says so | `test_save_rules.gd`, `test_menu.gd` E |
+| Unwritable | warn, keep playing, keep the in-memory best | `test_save_rules.gd` |
+| Temp file then rename | `…json.tmp` → `DirAccess.rename_absolute` | `save_file.gd` |
+| **The real `user://` is untouched by tests** | every suite injects its own path; `test_save_rules.gd` asserts the real save folder is unchanged | §3 rule 5 |
+| Additive fields at version 1 | `rescued`, `weapon`, `weapon_tier` are **absent from the file when empty**, so a file this build writes before any of them is set is byte-identical to one an older build would have written | `test_upgrade.gd` G reads the file's own text |
+
+**24 checks in `test_save_rules.gd`, 0 failures**, plus the save rules
+exercised by `test_menu.gd` (55), `test_shrine.gd` (84) and `test_upgrade.gd`
+(153).
+
+| | |
+|---|---|
+| **The Windows backstop** | `CHANGE-BRIEF.md` §3 said the course's `HOME` trick does nothing on Windows, that the equivalent is `APPDATA`, and that **the brief would not assume it works**. It was never verified, and the primary defence — the injectable path — carried the whole load instead. That is the design working as written, and the unverified backstop is recorded here rather than claimed |
+| **HUMAN CHECK — quit, relaunch, confirm** | **DONE.** On 2026-12-11 the author reported the hall already populated on launch and the dialogue on its second-visit branch. That was the save layer working: `the_lost_save.json` held `rescued: [0]` from a clear at 03:54 that morning. It is recorded as a non-defect in `CHANGE-BRIEF.md` §9.0.12, with the file's contents quoted |
+
+## A10-7 · The menu
+
+| | |
+|---|---|
+| Keyboard alone | **start, play, pause and quit**, no mouse. `test_menu.gd` A, B, C |
+| Focus set when the scene starts | **and which button is the save's answer, not a constant** — CONTINUE when there is something to continue, NEW GAME when the file is untouched. A title screen that opens with CONTINUE focused and nothing to continue teaches the wrong habit |
+| The focus ring both ways | asserted downward and upward, because a ring checked one way round is a chain |
+| Accessible names | all three buttons carry `accessibility_name`; `test_menu.gd` D |
+| The destructive button | NEW GAME asks once in place, backs out on **ESC and on arrowing away**, and `test_menu.gd` E asserts *the file is untouched by the first press* |
+| Pause | §6 predicted the guard would keep deciding through a pause. Section B is that prediction verbatim, including the unpause half |
+| **OPEN — a screen reader** | never tried. Godot's support is experimental and the assignment makes it optional. What a screen reader announces for these three buttons is unknown |
+
+## A10-8 · The whole game
+
+| Layer | Seen working | Where |
+|---|---|---|
+| Generated art and sound | yes | every sprite is written by a committed script; the music bed and four sfx play |
+| **Blender assets from A3** | **yes, as of today** — the torch turns on the title screen in its own `SubViewport`. `test_menu.gd` F asserts the model's `scene_file_path` ends in `torch.glb` | §A10-5 explains what the other two do |
+| A GDD, and A4's 3D interaction | `GDD.md` is in the repository with §0's status pass. **The 3D interaction is the showcase scene plus the title relic**, not a 3D gameplay mechanic — this is a 2D game and `GDD.md` §10 has said so since 2026-10-17 |
+| A shader and a material | `dungeon_surface`, `hint_bands`, `trap_warning` + two generated; `test_materials.gd` 48 |
+| Particle effects | step dust, hit burst, dungeon motes; 223 checks across five suites |
+| Animation wired to player actions | `run` is a 2D cutout rig, `swing` an 18-frame track; `test_player_clips.gd` 82 |
+| The game-AI technique | §A10-4 |
+| `teach/` still passes | §A10-2 |
+
+| | |
+|---|---|
+| **HUMAN CHECK — one full session, launch to ending** | **OPEN.** The author has played every floor, every boss and every mechanic, across twenty-five runs, and `TUNING.md` holds their verdicts through 2026-11-23. **A single uninterrupted launch-to-ending session is not recorded**, and the ending in particular has only been reached in `test_ending.gd`. This is worth 5 points under *Verification* and it is listed as not done rather than described as if it were |
+
+## A10-9 · Frame budget
+
+`PERFORMANCE.md`, in full. In one table:
+
+| | `a6`/`a9` | `a10` | budget |
+|---|---|---|---|
+| Behaviour tree, per agent per decision tick | 0.0070 – 0.0087 ms | **0.0062 – 0.0072 ms** | ≤ 0.1000 ms |
+| Three particle effects, whole frame, GPU | 0.022 ms | **0.024 ms** | 0.60 ms |
+| **The worst finished room, CPU** | *never measured* | **0.246 – 0.258 ms**, about **1.5 %** of a 60 fps frame | — |
+
+## A10-10 · Pitch ledger
+
+`README.md`, *The pitch ledger*. **Fifteen delivered, one changed, none
+dropped**, against a prediction of six delivered-or-changed and ten dropped.
+
+**The prediction's own count did not add up**: §5's prose says *"Six
+delivered or changed, ten dropped"* over a table of six delivered, two
+changed and eight dropped. Eight and eight. That is the fourth thing in §5
+found not to survive being read.
+
+## A10-11 · Inspect-and-revise, driven by an observation
+
+The assignment asks for at least one. This assignment produced **five that
+began with the author playing** and several that began with a number.
+
+| Observation | What changed |
+|---|---|
+| *"第二层直接卡住了"* — stuck on floor two in thirty seconds | `audit_jump_reach.gd` measured 39/58/44 px; `FloorSpec.unreachable_ledges()` and `blocking_ledges()`; `test_floors.gd` **I and J**. 82 → 97 checks. **And the first budget, 32 px, failed floor one — the one room with evidence behind it — so the budget is 36** |
+| *"有一个台阶把地刺挡住了"* — a step over the spikes | `buried_traps()`, which asks `blocking_ledges()`'s own question on the trap's behalf. The trap moved, not the ledge |
+| A boss "very large robot" that was 34 × 28 | `fit_sprite_to_texture()`; the robot is 44 × 44, **and the body box did not move**, which is what keeps every jump number valid |
+| The pack listing showing 0.5 MB of unreachable 3D | the torch on the title screen; `test_menu.gd` F |
+| `cost_floors.gd` reading 35 % high | the projectile poll moved out of the timed loop — an instrument that measured itself |
+
+## A10-12 · Human playtest
+
+| | |
+|---|---|
+| **Recorded** | twenty-five instructions from the author, each quoted verbatim at the head of its `CHANGE-BRIEF.md` revision and its `HANDOFF.md` entry; five faults found by playing, each with its commit |
+| **`TUNING.md`** | holds the author's verdicts in their own words through **2026-11-23**. It has **not** been updated for runs 9 – 21, and saying so is cheaper than implying it has |
+| **OPEN** | one uninterrupted session from launch to the ending, written up in the author's own words. 5 points |
+
+## A10-13 · What this report does not show
+
+Carried from every earlier report, because it is still true:
+
+- that the game is **fun**, or fair, or readable to play against;
+- that an **exported** build runs anywhere — there is no exported build;
+- that a **screen reader** can use the menu;
+- that the per-effect GPU figures in `PERFORMANCE.md` §2 are prices. They are
+  not, and the containment test in the script's own output says so;
+- that **4,605 passing assertions** mean the game is correct. Four floors
+  passed 82 of them while being impossible to walk across.

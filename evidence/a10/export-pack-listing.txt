@@ -4,6 +4,8 @@ godot --headless --path godot --export-pack "Windows Desktop" ../build/pack/game
 
 Godot 4.7.2.stable.official ed1daf0bf, Forward+, Windows 11.  2026-12-19.
 
+SHA-256 of build/pack/game.zip: 1d38cfc099d2593126698379eb574a71002f055ea7d987531b1740db1351089f
+
 entries: 326
 uncompressed: 1011540 bytes
 

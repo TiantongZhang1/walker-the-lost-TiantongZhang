@@ -1901,3 +1901,294 @@ already has the honest version either way.
 accident. Today's full run: **725 checks at 60 fps, 0 failures**, plus
 `check_assets_3d` (which prints `ALL CHECKS PASSED` rather than a tally)
 and `test_step_dust_state` at 30 and 144.
+
+---
+
+## 2026-12-19 — three things the paperwork found that the game had hidden
+
+Written on the last day, while bringing in the documents the assignment
+asks for. All three were found by producing evidence rather than by
+reading code.
+
+### The pitch ledger could not add up its own table
+
+`CHANGE-BRIEF.md` §5 lists Assignment 8's sixteen promised items with a
+prediction against each, and ends: **"Six delivered or changed, ten
+dropped."** The table above that line is six delivered, two changed and
+eight dropped. **Eight and eight.**
+
+I only noticed because the A10 README needed the final column and I had to
+count the rows to write it. Three of §5's rows had already been found to
+carry reasons that did not survive being read — row 9's was false, row
+13's was backwards, row 14's was a category error — and this makes the
+summary line a fourth. §5's own header says *"the prediction is not the
+grade"*; nothing in this project is better evidence for that sentence.
+
+**The final count is fifteen delivered, one changed, none dropped.**
+
+### The cost script measured itself, 35% high
+
+`cost_floors.gd` is new: neither of the two scripts the assignment asks me
+to re-run measures a finished floor, so I wrote one that does. Its first
+version counted live projectiles by calling `find_children` twice per
+frame **inside the timed loop**, and every row came out about a third
+high — 280 µs where the clean run reads 206.
+
+Moving the count into the warm-up broke it the other way: 60 warm-up
+frames is one second, and floor four's bishop has not finished its first
+cooldown by then, so every row read `0` and the column said nothing at
+all. It runs after the clock stops now, over 240 untimed frames.
+
+**A zero in an observation column looks exactly like a boss that never
+fires, to a window that ends before it does.** That is A6's own lesson —
+*a headless GPU reading is 0.000 for every condition, which looks like
+three free effects* — arriving in a third place.
+
+### The renderer row was wrong for two months and nothing in the repository disagreed with it
+
+`GDD.md` §10 said **GL Compatibility** from 2026-10-17 until today.
+`godot/project.godot:15` has said `Forward Plus` since the first commit
+here, every shader and every `GPUParticles2D` in this project was built
+under Forward+, and every number in `TEST-REPORT.md` was measured on it.
+The GDD was the only document that said otherwise, and **it was the only
+one not in the repository**, so nothing could ever be checked against it.
+
+`CHANGE-BRIEF.md` §4 promised on 2026-11-28 to correct that row rather
+than leave the contradiction for someone else to find. It is corrected in
+place, with the note visible in the table rather than in a changelog.
+
+
+---
+
+## 2026-12-19 — the five Supervisory Capacities, each with one cited moment
+
+The syllabus makes the final week the week of all five. These are not
+summaries of the entries above; each is one moment, with the commit it
+happened in, and in more detail than a film beat can carry.
+
+---
+
+### PA · Plausibility Auditing — *a wrong note I caught that seemed fine until I played it*
+
+**2026-12-14. `52912ff`, four floors from one scene. 82 checks, 0 failures,
+and floor two was unplayable.**
+
+I opened floor two and could not get past the first ledge. Thirty seconds.
+The message I sent was six words long: *第二层直接卡住了，第一个高台人物跳不过去.*
+
+It was worse than I reported. Three of floor two's five ledges were walls —
+44 px up against a jump that reaches 39, with an underside 20 px above a
+player who is 28 tall. Too high to climb, too low to pass under. Floor
+three had one. **Floor four's three platforms were all unreachable.**
+
+The thing I want on the record is not the bug. It is that
+`test_floors.gd` had eighty-two passing assertions about those floors —
+palette, light direction, ledge count, ledge height, trap position, boss
+health, posts, textures, the save mapping — and **not one of them asked
+whether a player could cross the room.** The suite asked what the room
+*is*. Nobody asked what it *does*.
+
+And the revision written the same day had already said the sentence, about
+something else: *"`test_floors.gd` asserts that each floor took its own
+light direction, which is not the same as asserting that a player can tell
+them apart."* It was written about the **light** and not applied to the
+**ground**.
+
+What came out of it is in `8c48c9c`: `audit_jump_reach.gd`, which drives
+the real player and prints **39 px / 58 px / 44 px** rather than deriving
+them — the arithmetic says the apex is 37.56 px, and the body is a 10 × 28
+box whose feet catch a lip, so the true answer is 1.44 px higher *in the
+direction that would have condemned a ledge the game can reach*. Then
+`test_floors.gd` section **J**, which walks the player across each floor
+for real and asserts they come out the other side.
+
+I set the first budget at 32 px and **floor one failed it** — its middle
+ledge has been 36 px up since run 5 and I have played it every run since.
+A rule that condemns the one room I have evidence about is a wrong rule.
+The budget is 36.
+
+**Four more faults in this project were found by playing and not by the
+suite** — the mirrored hitbox that reached 2 px to the left while sixty
+checks passed (`b5391dc`), two bugs that only existed in a window
+(`1df72c9`), the opening conversation that explained nothing (`b8f4c20`),
+and a step standing on floor two's spikes (`51a9aad`). **Every one of them
+was found the same way.** That is the pattern, and it is the reason I kept
+play-testing every run instead of reading the check counts.
+
+---
+
+### PF · Problem Formulation — *a task I defined before the agent saw it*
+
+**2026-11-28. `a4b450d` — "A10: the brief, committed before the first agent
+run."**
+
+`CHANGE-BRIEF.md` was written and committed as its own commit, before any
+A10 code existed, and `CLAUDE.md` imports it so the agent works to it. The
+part I care about is **§3, the save rules, written before there was a save
+file to write them about** — path, format, version field, and what happens
+for a missing file, a corrupt one, a newer one and an unwritable one.
+
+Three things in that brief turned out to matter more than the code they
+governed:
+
+1. **"Read `version` before any other field. A file whose `version` is
+   greater than the running game's is never overwritten."** Module 15's
+   agent checked `level` before `version` and overwrote a newer file. Mine
+   could not, because the rule was written first. It has since paid for
+   itself in a place I did not predict: when `rescued` was added as an
+   additive field at version **1** rather than bumping to 2, the argument
+   for not bumping was that **rule 1 would otherwise turn against this
+   game's own save** and make every older build refuse to write.
+
+2. **§6's three predicted failure cases.** One of them — *"the guard keeps
+   deciding while the game is paused; `process_mode` has never been set on
+   anything in this project"* — is now `test_menu.gd` section B, written
+   from the prediction verbatim, including the unpause half, because a
+   pause that never ends is not a pause.
+
+3. **§6's prediction about `SIGHT_PX` was half wrong, and the audit said
+   which half.** I predicted a player held at the sight boundary would
+   flicker once per decision tick. The audit held the player perfectly
+   still at 51 distances and found **0 branch changes at every one of
+   them** — a hard threshold fed a constant answers the same way every
+   time. The flicker needed a *moving* input: oscillating ±2 px at 4 Hz
+   gave **104 branch changes** before the band and **7** after (`3b5e09d`).
+
+**The design document is the older half of this.** `GDD.md` was written on
+2026-10-17, before this repository existed, and it is the thing the game
+was built against for twenty-five agent runs. §0.5 of it is now 108 rows
+of what happened to each feature in it.
+
+---
+
+### TO · Tool Orchestration — *an order of tasks, and the context each run got*
+
+**Twenty-five agent runs between `a4b450d` and `454533d`, every one of them
+ending by writing `HANDOFF.md` and every one of them starting by reading
+it and rerunning the tests it lists.**
+
+The context each run got was three files and a wrapper:
+
+| | |
+|---|---|
+| `CLAUDE.md` | 119 lines, hard-capped. Every fact in it carries the file it came from, and `tools/check_claude_refs.py` asserts all **64** claims by content **in both directions** — the line says what the file says, and the file still says it |
+| `CHANGE-BRIEF.md` | the specification, with dated revisions appended below the original rather than edited into it. It is 25 revisions long now, and the oldest one still reads as it did on 2026-11-28 |
+| `HANDOFF.md` | what the last run changed, the exact commands, the real results, and what is **unverified** |
+| `scripts/run-test.sh` | the gate. It is the only thing that fails a run on `SHADER ERROR`, `SCRIPT ERROR` or `Failed loading resource`, which Godot prints while exiting 0. **It has been changed twice ever, each time alone in its own commit**, and `git diff --stat scripts/run-test.sh` printing nothing is a condition of every run finishing |
+
+**The ordering decision I am most glad about** is the one in §9.0.11: the
+four floors were planned as **three runs** — 14, the floor becomes data;
+15, the other three floors; 16, the descent gate and the four faces — and
+each was written to be shippable alone *so that stopping early stopped
+somewhere whole*. They all landed in one run (`52912ff`). The estimate was
+three times the work, and I left the record of that rather than quietly
+letting the row go.
+
+**The ordering decision that cost me** is in the same place. Run 14 shipped
+three unplayed floors because the plan put *building* them before
+*crossing* them. The three-run plan had no row in it called "walk across
+each floor", and §9.0.15 is what that omission cost.
+
+**And one gate caught a thing no ordering would have.** Mutation M16 in run
+21 replaced `top_tier()` with a value one past the end of the array. The
+suite printed *143 checks, 0 failures* against an expected 146 — the index
+went out of range, **GDScript raised, and the section stopped**. The
+wrapper caught it, which is what the wrapper is for, but **no assertion
+did**, and a reader comparing 143 to 146 has to notice three missing
+numbers rather than read one red line. The rule that came out of it is one
+line: **the bound goes first.**
+
+---
+
+### IJ · Interpretive Judgment — *meaning I supplied that no check could detect*
+
+**2026-12-11. `366e0df`, the Shrine talks back.**
+
+§2 of the design document is mine and it is one sentence:
+
+> *"The game has two progress bars and only one of them is in the UI. The
+> visible one is floors cleared. The invisible one is **how many people are
+> standing in the room you come home to.**"*
+
+When the hall got dialogue, I had to say what that sentence forbids, and
+the answer is not obvious. It is **not** a label — run 12 had already kept
+it by refusing to add one. The way to break it with dialogue is the
+goddess saying *"three of them are still down there"*, which is the counter
+§2 forbids with extra steps and a voice.
+
+So the rule I wrote is: **a line may react to WHO is home. No line may
+report HOW MANY.**
+
+**No check could have produced that rule, and once it existed a check
+could enforce it completely.** `test_dialogue.gd` section A asks all seven
+speakers what they say in **all sixteen possible roster states** — 266
+lines — and fails if any one of them contains a digit. Section H repeats
+the scan over every `Label` in the hall with each conversation open.
+
+The distinction it rests on is finer than it looks, and I had to decide
+where the line was twice more:
+
+- **The goddess branches on the DEEPEST rescue, and that is legitimate.**
+  The flow chart gates every descent on the floor above, so the four
+  arrive in order and the deepest index *is* the most recent arrival.
+  Branching on who arrived last is not reporting a head count.
+- **"Four went down" is allowed**, because it is the story's premise and
+  never changes, so it reports no progress. That one sentence is the only
+  number any line in this game may say.
+
+**The other judgment of this kind is the one I made against my own
+document.** §10 of `GDD.md` says, as a **[proposal]**: *"If the schedule
+compresses, the correct cut is floor count, not floor quality — two
+finished floors tell the same story as four."* With nine days left I said
+do four. The reason is not in any check: **the hall showing "one of four"
+with three permanent ghosts in it is a different game from a hall that is
+full.** The room is the progress bar, and a progress bar that can never
+fill is not one.
+
+---
+
+### EI · Executive Integration — *how I held the semester's layers toward one game*
+
+**2026-12-19, `454533d` — and the honest version of this capacity is that
+one layer nearly did not make it.**
+
+Assignment 3's three Blender models have been in this repository since
+`a5`. They were measured by `check_assets_3d.gd` every run — twelve
+geometry assertions, all green, for two months. They were instanced by
+exactly one scene, `scenes/asset_showcase.tscn`, which **no part of the
+game navigates to.** For two months "the A3 layer is covered" and "the A3
+layer is in the game" looked identical, because the check I had asked the
+right question of the files and no question at all of the build.
+
+**The export pack is what turned that into a number.** `export_filter` is
+`all_resources`, so all three models ship whether or not a scene instances
+them, while the one scene that used them is excluded from the build. The
+player's build was carrying about half a megabyte of 3D that nothing in it
+could load. Not an argument any more — a line in a listing.
+
+So the torch is on the title screen now, turning in its own `SubViewport`
+from the first frame of every session, and `test_menu.gd` section F
+asserts that the model's `scene_file_path` **ends in `torch.glb`** rather
+than trusting that something 3D-shaped is in the box.
+
+**The two integration decisions I made earlier and would make again:**
+
+1. **One behaviour tree for four bosses.** A9's deliverable is the tree,
+   and four trees would have been four things to prove instead of one.
+   Four runs added a verb or a branch — the volley, the pillar, the chain,
+   the burst — and every one of them kept the shape. `test_guard_bt.gd` is
+   **53 checks and unedited across all four**, which is the evidence for
+   that sentence rather than the claim of it.
+2. **One scene and four resources, not four scenes.** `main.tscn` is not a
+   room; it is a room plus the run, the save, the overlay, the HUD, three
+   particle drivers, the hit stop and the capture rig. Copied four times,
+   every one of those becomes four places to fix. **Floor one's spec
+   reproduces the hand-built scene exactly**, and that is how the change is
+   *proved* harmless rather than argued harmless: eight suites that build
+   `main.tscn` still pass unedited.
+
+**What integration did not reach.** Gold is earned on all four floors,
+counted in the HUD, zeroed on death and written to the save — and buys
+nothing, because the merchant's shop was never built. That is half a loop,
+shipped saying so since `4c5061f`, and it is the clearest thing in this
+project that is *present at every layer and finished at none of them*.
