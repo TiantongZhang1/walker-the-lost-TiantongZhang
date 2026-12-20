@@ -30,7 +30,12 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 REEL = ROOT / "youtube/claude-liam-walker-the-lost-walkthrough"
-TITLE = "TheLostWalkthrough_TiantongZhang"
+# The outro card clips a title longer than about thirty characters: the
+# thirty-two-character version was Gate V's other edge-bleed BLOCKER, off
+# the right edge. The five reels that pass run 25 to 30. "Played" is also
+# the film's own claim about itself, where "Walkthrough" is the one word
+# CAPTURE.md says this film has no right to.
+TITLE = "TheLostPlayed_TiantongZhang"
 SLUG = "claude-liam-walker-the-lost-walkthrough"
 TOPIC = "WALKER - THE LOST, PLAYED"
 
@@ -117,20 +122,28 @@ ASK = (
     "defensive move is a roll."
 )
 
+# **Eight lines, and the number is a constraint, not a preference.** The
+# ClaudeVerdictArtifact card is a fixed height: thirteen lines overflowed it
+# top and bottom and Gate V called it an edge-bleed BLOCKER on the second
+# compile of this film. Every passing reel in this repository uses eight or
+# nine. Two claims in the thirteen-line version were also WRONG, and both
+# were the kind a longer list hides: "58 built features" not shown is 85 - 25
+# = **60**, and **MP is not built at all** - it is one of the twenty-one the
+# GDD proposes and the game never got, so it could not be a built feature the
+# film left out. The examples now come from `_qc/HUMAN-REPORT.md` section 2,
+# which counted that list rather than remembering it. The card numbers
+# every line, so a continuation line reads as a finding of its own and a
+# line much past 75 characters runs off the right edge: eight lines, each
+# whole, each short.
 VERDICT_LINES = [
-    "WORKS, FILMED   title / hall / dialogue / run / swing / trap / chest /",
-    "                weapons / upgrade / arena / roll / purification / key /",
-    "                three deeper bosses / pause / losing / the ending",
+    "WORKS, FILMED   25 features, every one driven through the real input map",
     "WORKS, HEADLESS 4,605 assertions across 33 suites, 0 failures",
-    "SHOWN           25 features. The design table has 108 rows, 85 built.",
-    "NOT SHOWN       58 built features - MP, the SFX cue list, the per-floor",
-    "                key art, the save written on every Shrine entry, and more",
-    "NOT A COMPLETE WALKTHROUGH. That claim is not made anywhere in this film.",
+    "SHOWN           25 of the 85 built. The design table has 108 rows.",
+    "NOT SHOWN       60 built rows - the save rules, the hit stop, the shaders",
     "DEFECT, LEFT    the arm keys sit 1-2 px off the redrawn torso",
-    "NOT BUILT       floor two's sinking ground; music is one loop, not four;",
-    "                the merchant upgrades a sword and sells nothing",
-    "UNTESTED        no launch-to-ending session with a stopwatch on it. The",
-    "                author plays this game; he has not played it end to end.",
+    "NOT BUILT       floor two's sinking ground; one loop of music, not four",
+    "UNTESTED        no launch-to-ending session with a stopwatch on it",
+    "NOT CLAIMED     a complete walkthrough. Those words are nowhere in it.",
 ]
 
 TURN = (
@@ -262,7 +275,10 @@ BEATS: list[dict] = [
         "text": "Chests open on interact and spit their contents into the "
                 "room as physical objects. There is no inventory screen, and "
                 "the absence is the feature: the gold counter moves because "
-                "the player walked over the coins.",
+                "the player walked over the coins. Opening takes two "
+                "hundred milliseconds - chosen, not derived: shorter than "
+                "the roll, so a chest is never a bigger commitment than "
+                "this game's one defensive move.",
         "marks": [("0.15", "the lid opens"),
                   ("0.35", "the coins arc out into the room"),
                   ("0.70", "the counter moves as they are walked over")],
@@ -295,7 +311,9 @@ BEATS: list[dict] = [
         "text": "The mark over the merchant's head means a sword upgrade "
                 "is owed. What the roster has earned and what he has handed "
                 "over are two different questions - one derived, one written "
-                "to the save - and the mark goes out when he hands it over.",
+                "to the save - and the mark goes out when he hands it over. "
+                "Three tier files all say sword, so the save holds the "
+                "line and never the id.",
         "marks": [("0.08", "the mark is up before anyone speaks"),
                   ("0.55", "the tier is handed over"),
                   ("0.90", "the mark is gone")],
@@ -308,7 +326,7 @@ BEATS: list[dict] = [
                 "pixels the room "
                 "has always had. The boss is scaled by widening its hurtbox "
                 "and nothing else; the body box stays ten by twenty-eight, "
-                "the box every jump number was measured against.",
+                "the box every jump number in this project was measured against.",
         "marks": [("0.15", "the arch, and the weeds past it"),
                   ("0.55", "the boss is the size of the thing it is")],
     },
@@ -329,7 +347,9 @@ BEATS: list[dict] = [
         "text": "At zero health the boss does not die. The monster "
                 "becomes the person, he turns to face you, and the music "
                 "stops on the frame the hit lands - not a fade, not a "
-                "stinger. The miasma corrupts rather than kills.",
+                "stinger. The miasma corrupts rather than kills. Nothing else "
+                "about the fight changes: one flag decides exactly two "
+                "things.",
         "marks": [("0.20", "the last pip goes out"),
                   ("0.40", "the monster becomes the man"),
                   ("0.60", "the music stops")],
@@ -366,7 +386,9 @@ BEATS: list[dict] = [
                 "make the wave a phase rather than a wall: it cannot shoot "
                 "further than it sees, the wave outruns you, and the "
                 "cooldown is longer than the band takes to cross - so "
-                "walking at it is always an answer.",
+                "walking at it is always an answer. The tree is the same on "
+                "all four floors - a floor that names no wave falls "
+                "straight through the branch.",
         "marks": [("0.20", "the wave leaves the cannon's own bore"),
                   ("0.50", "the player closes through the gap"),
                   ("0.85", "the robot becomes Vashti")],
@@ -378,7 +400,8 @@ BEATS: list[dict] = [
                 "raking light, and a boss who sees you from two hundred and "
                 "eighty pixels - most of a screen. Being noticed early is "
                 "the hazard here, and he pays for it with the slowest walk "
-                "in the game.",
+                "in the game. The light rakes in from the side - four "
+                "floors, four directions, and no number on screen.",
         "marks": [("0.20", "the climb, and the light across it"),
                   ("0.60", "the skeletons on the approach"),
                   ("0.90", "he has seen you from the far end")],
@@ -392,7 +415,10 @@ BEATS: list[dict] = [
                 "both of them start where the enemy is. The pillar starts "
                 "where the player is. Backing away does not answer it; moving "
                 "does, and half a second of warning is forty-eight pixels of "
-                "walking.",
+                "walking. A jump does not clear it either: the column is "
+                "forty-eight pixels against a measured apex of thirty-nine, "
+                "so the top of your jump is still nine pixels short of "
+                "clearing it.",
         "marks": [("0.25", "the floor lights under the player"),
                   ("0.45", "the player walks out of the column"),
                   ("0.70", "the fire comes up on empty ground")],
@@ -418,7 +444,8 @@ BEATS: list[dict] = [
                 "tree - so a chain cannot be walked out of. The answer to "
                 "the chain is the roll as a distance: thirty-three pixels of "
                 "travel against twenty-eight of reach. The answer to the "
-                "barrage is airtime.",
+                "barrage is airtime. A stagger breaks a chain and not a "
+                "burst, and a broken commitment starts its cooldown.",
         "marks": [("0.20", "two blows, two tenths apart"),
                   ("0.55", "three shots in a row"),
                   ("0.90", "the bishop becomes Isolde")],
@@ -440,7 +467,11 @@ BEATS: list[dict] = [
         "text": "And this is losing, with the sword down on purpose. "
                 "There is no game-over screen - the card sits over the room "
                 "you died in, and the gold is lost rather than dropped. The "
-                "two doors are not the two a cleared floor offers.",
+                "two doors are not the two a cleared floor offers. Gold is "
+                "the earning half of a loop whose other half is not built - "
+                "the merchant reforges free and sells nothing - so what "
+                "death takes has nothing to buy, and the gamble this "
+                "design names has no stake in it.",
         "marks": [("0.25", "health reaches zero"),
                   ("0.50", "THE LOST, over the room itself"),
                   ("0.80", "TRY AGAIN and TO THE SHRINE")],
@@ -452,7 +483,8 @@ BEATS: list[dict] = [
         "text": "Four of four. The stair seals - the builder would otherwise "
                 "send you back down to floor four - and the hall still prints "
                 "no count. It just has four people standing in it instead of "
-                "none.",
+                "none - and the four places were reserved from the first "
+                "launch.",
         "marks": [("0.10", "four coloured figures, no outlines left"),
                   ("0.55", "the stair reads NO WAY DOWN")],
     },
@@ -462,7 +494,8 @@ BEATS: list[dict] = [
         "text": "Everybody except the goddess goes up. She does not come down "
                 "and she does not fight; her protection is the in-fiction "
                 "reason you respawn, which is why the character who explains "
-                "dying is the one the design made responsible for it.",
+                "dying is the one the design made responsible for it. "
+                "Reading her last script to its end starts the ascent.",
         "marks": [("0.20", "the last script runs out"),
                   ("0.45", "the four rise"),
                   ("0.85", "the veil comes up and she stays")],
@@ -690,14 +723,29 @@ def main() -> int:
             "estimated_duration_s": estimate,
             "shot": shot,
         }
+        # **A beat with no words needs `audio_policy` to say so.** Without it
+        # the compositor goes looking for `mp3/beat-<id>.mp3`, does not find
+        # the file Kokoro had no reason to write, and REFUSES the whole film.
+        # It is the one key that distinguishes a silent card from a beat
+        # whose narration failed to render.
+        if not text.strip():
+            beat["audio_policy"] = "silence"
         # Carry the measured seconds forward for any beat whose words did not
         # change; drop the render stamp of any beat whose words did.
         was = old.get(bid)
         if was and was.get("narration_text") == text:
             if was.get("actual_duration_s"):
                 beat["actual_duration_s"] = was["actual_duration_s"]
-                beat["audio_file"] = was.get("audio_file", "mp3/beat-%s.mp3" % bid)
-                measured = True
+                # **The outro has no narration and must not claim an mp3.**
+                # Naming one for a beat with no words made the compositor
+                # refuse the whole film with `missing required audio or
+                # media: mp3/beat-B26.mp3` -- a file Kokoro had no reason to
+                # write, for a card OUTRO-LOCK.md says carries the jingle and
+                # nothing else.
+                if text.strip():
+                    beat["audio_file"] = was.get(
+                        "audio_file", "mp3/beat-%s.mp3" % bid)
+                    measured = True
             if was.get("render_duration_s"):
                 beat["render_duration_s"] = was["render_duration_s"]
         # **Carry a slate's render stamp, but only if its PROPS are identical.**

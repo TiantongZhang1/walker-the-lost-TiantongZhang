@@ -98,6 +98,19 @@ Frames are what the 4K render wrote; the verdict is each take's own
 of it and is longer than that only because narration, bookends and labelled
 holds sit around it — never because the action was slowed.
 
+**The film runs 7 min 31 s, and every gameplay beat is INSET rather than
+full-frame.** The capture is scaled into a 2440 × 1372 panel on a card that
+prints that beat's own take, window, clip and hold, the keys pressed inside
+the window, and the feature it is evidence for — every one of those read out
+of the take's own input log and `coverage.json` at build time, none of it
+typed. Nothing is cropped, brightened, retimed, composited or re-ordered;
+what is inset is the window, at its own pixel values. The reason is measured
+and is in `_qc/HUMAN-REPORT.md` §4: this game's floor differs from its sky by
+16 in its largest channel, Gate V's ink threshold is 28, so a full-frame
+capture of this game is not content as far as the checker is concerned and
+fails it on every beat. The alternative was to brighten the capture, which
+would misreport what the engine drew.
+
 **Take n exists because nobody had read the input logs.** Thirteen takes were
 rendered, encoded and filed as evidence before anyone counted the key presses
 in them, and there was **not one press of K in any of the thirteen**. The
@@ -115,7 +128,7 @@ that scope in those terms after being told the coverage size, which is the
 order the skill asks for: report the size before reducing "every feature" to
 a highlights reel.
 
-What is built and not shown is listed in `_qc/REPORT.md` and summarised in
+What is built and not shown is listed in `_qc/HUMAN-REPORT.md` and summarised in
 the Verdict beat. Nothing built has been relabelled `planned` to make a
 checker pass.
 

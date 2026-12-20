@@ -5,6 +5,7 @@ Everything runs from the repository root, `walker-the-lost-TiantongZhang`.
 ```bash
 export GODOT="../Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64.exe"
 export ART="../brutalist.art-main"
+export REPO="$PWD"
 export REEL="$PWD/youtube/claude-liam-walker-the-lost-walkthrough"
 export FRAMES="D:/Graduate/2026Fall/7270/lost-walkthrough-frames"
 ```
@@ -122,6 +123,9 @@ that is answered, one row per sentence.
 cd "$ART"
 python3 runtime/scripts/generate_audio_kokoro.py "$REEL"
 python3 runtime/scripts/remotion_scenes.py --help      # read it; the flags move
+cd "$REPO" && python -X utf8 scripts/build_media_clips.py "$REEL" --fps 30
+python -X utf8 scripts/frame_walkthrough_footage.py
+cd "$ART"
 ./art final "$REEL" --height 2160 --fps 30 --out "$REEL/exports/landscape"
 ./art godot-waikthrough --check "$REEL"
 ```
@@ -129,6 +133,35 @@ python3 runtime/scripts/remotion_scenes.py --help      # read it; the flags move
 `generate_audio_kokoro.py` writes measured durations back into the beat sheet,
 so **re-run the beat-sheet builder's second pass only** — never the window
 authoring — after it.
+
+**`build_media_clips.py` is the step a gameplay beat cannot ship without, and
+leaving it out does not fail — it compiles.** The compositor fills a footage
+beat from `media/<beat_id>.mp4`, which is the window cut out of the 4K master
+and nothing else; a beat whose file is absent compiles as an EMPTY SLATE, and
+`./art final` only refuses at the very end, after every beat has been built,
+with `clean master would carry 25 slate(s)`. The first run of this film did
+exactly that: thirty beats compiled, five of them real, and the twenty-five
+that carry the game were blank. **Its `--fps` must be the one `./art final`
+is given**, because the script reproduces `compile.py`'s own rounding —
+`ceil(narration x fps) / fps` — and a clip cut to a 60 fps grid does not land
+on a 30 fps one. It also writes `hold_s` and `clip_s` back, so it runs AFTER
+the beat-sheet builder and never before it.
+
+**`frame_walkthrough_footage.py` is the step after that one, and it is not
+decoration.** Gate V counts a pixel as content only when it differs from the
+background by more than 28 in some channel; this game's darkest floor is
+#16242B against a #17141B sky, a largest channel difference of **16**, so the
+floor is not content as far as the checker is concerned and a full-frame
+capture of this game measures underfilled and low-contrast however it is
+framed. The second compile of this film proved it: **54 BLOCKERs and 50 MAJORs
+across 60 sampled frames**, one pair per gameplay beat, on footage that is
+exactly what the engine drew. A5 and A6 hit the same wall and took the same
+way out, and the alternative — brightening the capture — would misreport what
+the engine drew, which is the one thing an evidence film may not do. The low
+contrast is a REQUIREMENT: `CHANGE-BRIEF.md` §6 puts the armed trap at 1.12:1
+against the floor so that a trap is not visible from across the room. Unlike
+A5 and A6 nothing here is cropped — their subject was a 24 px burst, this
+film's subject is the room. Re-running it does not put a card inside a card.
 
 **Do not run `scripts/finalise_beat_timing.py` or `scripts/fit_beat_panels.py`.**
 Both `chdir` into `walker-ninja-TiantongZhang` and rewrite that repository.

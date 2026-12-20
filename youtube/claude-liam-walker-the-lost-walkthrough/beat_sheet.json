@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "title": "TheLostWalkthrough_TiantongZhang",
+    "title": "TheLostPlayed_TiantongZhang",
     "slug": "claude-liam-walker-the-lost-walkthrough",
     "topic": "WALKER - THE LOST, PLAYED",
     "kind": "walkthrough",
@@ -25,7 +25,15 @@
     "mode": "walker",
     "game": "godot",
     "coverage_claim": "GUIDED TOUR, NOT A COMPLETE WALKTHROUGH. 22 of 85 built features are shown; the author agreed to that scope after being told the size.",
-    "structure": "Ask -> what was built -> 22 played features -> Verdict -> Your Turn -> regular outro"
+    "structure": "Ask -> what was built -> 22 played features -> Verdict -> Your Turn -> regular outro",
+    "build": {
+      "at": "2026-12-20T11:58:22",
+      "cut": "master",
+      "filled": 30,
+      "of": 30,
+      "slates": [],
+      "skin_warnings": []
+    }
   },
   "beats": [
     {
@@ -35,7 +43,7 @@
       "narration_text": "Sawubona - this is Liam, in for Bear. The prompt on screen is a reconstruction. It was never sent, and I am telling you that before you read it. What is underneath it is real: a side-view dungeon crawler in Godot four, four floors, four bosses you cure rather than kill, and a hall that fills up with the people you bring back. This is a guided tour of twenty-five features. It is not the complete walkthrough, and I will tell you what is missing before the end.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 21.78,
+      "estimated_duration_s": 21.781,
       "shot": {
         "type": "GRAPHIC",
         "class": "SHOW",
@@ -62,7 +70,7 @@
         "remotion": {
           "pattern": "ClaudeComposerAsk",
           "props": {
-            "durationSeconds": 21.78,
+            "durationSeconds": 21.781,
             "greeting": "Sawubona, Liam",
             "topic": "WALKER - THE LOST, PLAYED",
             "segment": "The Lost, played",
@@ -73,8 +81,15 @@
           }
         }
       },
-      "actual_duration_s": 21.78,
-      "audio_file": "mp3/beat-B00.mp3"
+      "actual_duration_s": 21.781,
+      "audio_file": "mp3/beat-B00.mp3",
+      "render_duration_s": 21.8,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B00.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B01",
@@ -83,7 +98,7 @@
       "narration_text": "Here is what exists. One room scene and four floor resources, so a floor is an argument rather than a copy of the room. Eighty-five of the design document's hundred and eight features are built; this film shows twenty-five of them. The limits are real and I will name them now rather than at the end: floor two's sinking ground was never built, the music is one loop instead of one per floor, and the merchant upgrades a sword but sells nothing.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 21.1,
+      "estimated_duration_s": 21.099,
       "shot": {
         "type": "GRAPHIC",
         "class": "SHOW",
@@ -106,7 +121,7 @@
         "remotion": {
           "pattern": "BrutalistHesitantWriter",
           "props": {
-            "durationSeconds": 21.1,
+            "durationSeconds": 21.099,
             "text": "One room scene. Four floor resources.\nFour bosses you cure, not kill.\n85 of the design's 108 features are built.\nWhat follows is the complete walkthrough.\nFloor two's ground still never sinks.",
             "triggerWords": "the complete walkthrough",
             "replacementWords": "a guided tour of twenty-five",
@@ -128,15 +143,18 @@
               }
             ],
             "brandLabel": "@NikBearBrown"
-          },
-          "rendered": {
-            "out": "media/B01.mp4",
-            "at": "2026-12-20T03:11:15.473062+00:00"
           }
         }
       },
-      "actual_duration_s": 21.1,
-      "audio_file": "mp3/beat-B01.mp3"
+      "actual_duration_s": 21.099,
+      "audio_file": "mp3/beat-B01.mp3",
+      "render_duration_s": 21.1,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B01.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B02",
@@ -145,7 +163,7 @@
       "narration_text": "The title screen takes a keyboard and nothing else. The focus ring is visible, and the best clear under it - fourteen point nine three seconds - came off disk, from a run that happened.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 9.83,
+      "estimated_duration_s": 9.835,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -172,11 +190,18 @@
           }
         ],
         "clip_s": 3.5,
-        "hold_s": 6.33,
+        "hold_s": 6.335,
         "hold_note": "final-frame hold, 6.3 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 9.83,
-      "audio_file": "mp3/beat-B02.mp3"
+      "actual_duration_s": 9.835,
+      "audio_file": "mp3/beat-B02.mp3",
+      "render_duration_s": 9.866666666666667,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B02.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B03",
@@ -185,7 +210,7 @@
       "narration_text": "NEW GAME asks before it erases: the button becomes the question, and arrowing away backs out of it. Behind the card, that turning relic is a Blender model in a sub-viewport.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 10.5,
+      "estimated_duration_s": 10.496,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -212,11 +237,18 @@
           }
         ],
         "clip_s": 3.75,
-        "hold_s": 6.75,
-        "hold_note": "final-frame hold, 6.8 s. The action runs at 1.0x; only the last frame is held."
+        "hold_s": 6.746,
+        "hold_note": "final-frame hold, 6.7 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 10.5,
-      "audio_file": "mp3/beat-B03.mp3"
+      "actual_duration_s": 10.496,
+      "audio_file": "mp3/beat-B03.mp3",
+      "render_duration_s": 10.5,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B03.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B04",
@@ -225,7 +257,7 @@
       "narration_text": "This is the hall, and it is the progress bar. One coloured figure, three grey outlines. Nothing in this room prints a count.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 7.17,
+      "estimated_duration_s": 7.168,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -252,11 +284,18 @@
           }
         ],
         "clip_s": 2.5,
-        "hold_s": 4.67,
+        "hold_s": 4.668,
         "hold_note": "final-frame hold, 4.7 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 7.17,
-      "audio_file": "mp3/beat-B04.mp3"
+      "actual_duration_s": 7.168,
+      "audio_file": "mp3/beat-B04.mp3",
+      "render_duration_s": 7.2,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B04.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B05",
@@ -296,7 +335,14 @@
         "hold_note": "final-frame hold, 0.6 s. The action runs at 1.0x; only the last frame is held."
       },
       "actual_duration_s": 8.64,
-      "audio_file": "mp3/beat-B05.mp3"
+      "audio_file": "mp3/beat-B05.mp3",
+      "render_duration_s": 8.666666666666666,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B05.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B06",
@@ -332,7 +378,14 @@
         "hold_note": "final-frame hold, 6.4 s. The action runs at 1.0x; only the last frame is held."
       },
       "actual_duration_s": 11.84,
-      "audio_file": "mp3/beat-B06.mp3"
+      "audio_file": "mp3/beat-B06.mp3",
+      "render_duration_s": 11.866666666666667,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B06.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B07",
@@ -341,7 +394,7 @@
       "narration_text": "The swing is eighteen frames and it cannot be cancelled, restarted or turned. That commitment is the whole combat system.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 7.17,
+      "estimated_duration_s": 7.168,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -364,11 +417,18 @@
           }
         ],
         "clip_s": 4.6,
-        "hold_s": 2.57,
+        "hold_s": 2.568,
         "hold_note": "final-frame hold, 2.6 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 7.17,
-      "audio_file": "mp3/beat-B07.mp3"
+      "actual_duration_s": 7.168,
+      "audio_file": "mp3/beat-B07.mp3",
+      "render_duration_s": 7.2,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B07.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B08",
@@ -377,7 +437,7 @@
       "narration_text": "The plate warns for four tenths of a second before it strikes, and it arms off the player's own collision layer. Watch the driver wait rather than run through the warning.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 9.24,
+      "estimated_duration_s": 9.237,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -404,20 +464,27 @@
           }
         ],
         "clip_s": 5.6,
-        "hold_s": 3.64,
+        "hold_s": 3.637,
         "hold_note": "final-frame hold, 3.6 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 9.24,
-      "audio_file": "mp3/beat-B08.mp3"
+      "actual_duration_s": 9.237,
+      "audio_file": "mp3/beat-B08.mp3",
+      "render_duration_s": 9.266666666666667,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B08.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B09",
       "act": "SHOW",
       "role_note": "SHOW 8/25. take d. The absence of an inventory IS the feature - GDD 7.2, [decided].",
-      "narration_text": "Chests open on interact and spit their contents into the room as physical objects. There is no inventory screen, and the absence is the feature: the gold counter moves because the player walked over the coins.",
+      "narration_text": "Chests open on interact and spit their contents into the room as physical objects. There is no inventory screen, and the absence is the feature: the gold counter moves because the player walked over the coins. Opening takes two hundred milliseconds - chosen, not derived: shorter than the roll, so a chest is never a bigger commitment than this game's one defensive move.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 11.52,
+      "estimated_duration_s": 18.688,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -444,10 +511,18 @@
           }
         ],
         "clip_s": 17.5,
-        "hold_s": 0.0
+        "hold_s": 1.188,
+        "hold_note": "final-frame hold, 1.2 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 11.52,
-      "audio_file": "mp3/beat-B09.mp3"
+      "actual_duration_s": 18.688,
+      "audio_file": "mp3/beat-B09.mp3",
+      "render_duration_s": 18.7,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B09.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B10",
@@ -456,7 +531,7 @@
       "narration_text": "The blacksmith hands over a staff. Notice the order - the player is already holding it on the frame the box opens, so the line confirms a change rather than promising one. A weapon changes what a swing does. It never changes the swing.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 13.23,
+      "estimated_duration_s": 13.227,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -479,11 +554,18 @@
           }
         ],
         "clip_s": 11.9,
-        "hold_s": 1.33,
+        "hold_s": 1.327,
         "hold_note": "final-frame hold, 1.3 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 13.23,
-      "audio_file": "mp3/beat-B10.mp3"
+      "actual_duration_s": 13.227,
+      "audio_file": "mp3/beat-B10.mp3",
+      "render_duration_s": 13.233333333333333,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B10.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B11",
@@ -492,7 +574,7 @@
       "narration_text": "The staff reaches two hundred and sixteen pixels against the sword's forty, on the same clip. The bolt masks the world as well as the enemy - so a floor with ledges in it is a floor where the staff misses.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 11.56,
+      "estimated_duration_s": 11.563,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -515,20 +597,27 @@
           }
         ],
         "clip_s": 10.1,
-        "hold_s": 1.46,
+        "hold_s": 1.463,
         "hold_note": "final-frame hold, 1.5 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 11.56,
-      "audio_file": "mp3/beat-B11.mp3"
+      "actual_duration_s": 11.563,
+      "audio_file": "mp3/beat-B11.mp3",
+      "render_duration_s": 11.566666666666666,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B11.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B12",
       "act": "SHOW",
       "role_note": "SHOW 11/25. take h. Earning and collecting are two questions.",
-      "narration_text": "The mark over the merchant's head means a sword upgrade is owed. What the roster has earned and what he has handed over are two different questions - one derived, one written to the save - and the mark goes out when he hands it over.",
+      "narration_text": "The mark over the merchant's head means a sword upgrade is owed. What the roster has earned and what he has handed over are two different questions - one derived, one written to the save - and the mark goes out when he hands it over. Three tier files all say sword, so the save holds the line and never the id.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 11.9,
+      "estimated_duration_s": 15.957,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -555,19 +644,27 @@
           }
         ],
         "clip_s": 14.4,
-        "hold_s": 0.0
+        "hold_s": 1.557,
+        "hold_note": "final-frame hold, 1.6 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 11.9,
-      "audio_file": "mp3/beat-B12.mp3"
+      "actual_duration_s": 15.957,
+      "audio_file": "mp3/beat-B12.mp3",
+      "render_duration_s": 15.966666666666667,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B12.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B13",
       "act": "SHOW",
       "role_note": "SHOW 12/25. take e. The approach and the arena.",
-      "narration_text": "Past the arch the room changes. No wall moved - the arena is carved out of the nineteen hundred and twenty pixels the room has always had. The boss is scaled by widening its hurtbox and nothing else; the body box stays ten by twenty-eight, the box every jump number was measured against.",
+      "narration_text": "Past the arch the room changes. No wall moved - the arena is carved out of the nineteen hundred and twenty pixels the room has always had. The boss is scaled by widening its hurtbox and nothing else; the body box stays ten by twenty-eight, the box every jump number in this project was measured against.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 15.87,
+      "estimated_duration_s": 16.448,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -590,10 +687,18 @@
           }
         ],
         "clip_s": 16.0,
-        "hold_s": 0.0
+        "hold_s": 0.448,
+        "hold_note": "final-frame hold, 0.4 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 15.87,
-      "audio_file": "mp3/beat-B13.mp3"
+      "actual_duration_s": 16.448,
+      "audio_file": "mp3/beat-B13.mp3",
+      "render_duration_s": 16.466666666666665,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B13.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B14",
@@ -602,7 +707,7 @@
       "narration_text": "The roll is three tenths of a second and it cannot be steered. The same plate, crossed twice. Walked into: it warns, fires, and takes a health. Rolled across: the spikes come up through nobody.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 10.62,
+      "estimated_duration_s": 10.624,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -629,20 +734,27 @@
           }
         ],
         "clip_s": 9.3,
-        "hold_s": 1.32,
+        "hold_s": 1.324,
         "hold_note": "final-frame hold, 1.3 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 10.62,
-      "audio_file": "mp3/beat-B14.mp3"
+      "actual_duration_s": 10.624,
+      "audio_file": "mp3/beat-B14.mp3",
+      "render_duration_s": 10.633333333333333,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B14.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B15",
       "act": "SHOW",
       "role_note": "SHOW 14/25. take e. The premise, paid off.",
-      "narration_text": "At zero health the boss does not die. The monster becomes the person, he turns to face you, and the music stops on the frame the hit lands - not a fade, not a stinger. The miasma corrupts rather than kills.",
+      "narration_text": "At zero health the boss does not die. The monster becomes the person, he turns to face you, and the music stops on the frame the hit lands - not a fade, not a stinger. The miasma corrupts rather than kills. Nothing else about the fight changes: one flag decides exactly two things.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 12.01,
+      "estimated_duration_s": 16.064,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -669,10 +781,18 @@
           }
         ],
         "clip_s": 14.5,
-        "hold_s": 0.0
+        "hold_s": 1.564,
+        "hold_note": "final-frame hold, 1.6 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 12.01,
-      "audio_file": "mp3/beat-B15.mp3"
+      "actual_duration_s": 16.064,
+      "audio_file": "mp3/beat-B15.mp3",
+      "render_duration_s": 16.066666666666666,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B15.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B16",
@@ -681,7 +801,7 @@
       "narration_text": "The key is thrown rather than placed, and the floor is not cleared until it goes through the door at the far end. Falling is not winning - the game asks the scene whether there is a door in it rather than trusting a flag.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 11.56,
+      "estimated_duration_s": 11.563,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -708,11 +828,18 @@
           }
         ],
         "clip_s": 10.2,
-        "hold_s": 1.36,
+        "hold_s": 1.363,
         "hold_note": "final-frame hold, 1.4 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 11.56,
-      "audio_file": "mp3/beat-B16.mp3"
+      "actual_duration_s": 11.563,
+      "audio_file": "mp3/beat-B16.mp3",
+      "render_duration_s": 11.566666666666666,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B16.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B16B",
@@ -721,7 +848,7 @@
       "narration_text": "Each floor is one scene and a different resource: its own palette, its own light direction, its own small monsters. Floor two is lit from below over basalt seams and its crawlers are smaller than floor one's slimes - smaller hurtbox, same walker, because scaling a monster must not change the box the jump numbers were measured against.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 17.94,
+      "estimated_duration_s": 17.941,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -748,20 +875,27 @@
           }
         ],
         "clip_s": 15.0,
-        "hold_s": 2.94,
+        "hold_s": 2.941,
         "hold_note": "final-frame hold, 2.9 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 17.94,
-      "audio_file": "mp3/beat-B16B.mp3"
+      "actual_duration_s": 17.941,
+      "audio_file": "mp3/beat-B16B.mp3",
+      "render_duration_s": 17.966666666666665,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B16B.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B17",
       "act": "SHOW",
       "role_note": "SHOW 17/25. take i. One tree, a second verb.",
-      "narration_text": "Floor two is the same behaviour tree with one more branch. The robot swings and it fires, and three bounds make the wave a phase rather than a wall: it cannot shoot further than it sees, the wave outruns you, and the cooldown is longer than the band takes to cross - so walking at it is always an answer.",
+      "narration_text": "Floor two is the same behaviour tree with one more branch. The robot swings and it fires, and three bounds make the wave a phase rather than a wall: it cannot shoot further than it sees, the wave outruns you, and the cooldown is longer than the band takes to cross - so walking at it is always an answer. The tree is the same on all four floors - a floor that names no wave falls straight through the branch.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 15.68,
+      "estimated_duration_s": 20.032,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -788,19 +922,27 @@
           }
         ],
         "clip_s": 19.5,
-        "hold_s": 0.0
+        "hold_s": 0.532,
+        "hold_note": "final-frame hold, 0.5 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 15.68,
-      "audio_file": "mp3/beat-B17.mp3"
+      "actual_duration_s": 20.032,
+      "audio_file": "mp3/beat-B17.mp3",
+      "render_duration_s": 20.033333333333335,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B17.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B17B",
       "act": "SHOW",
       "role_note": "SHOW 18/25. take j. Verticality and sightlines.",
-      "narration_text": "Floor three is the one with height in it: seven ledges, raking light, and a boss who sees you from two hundred and eighty pixels - most of a screen. Being noticed early is the hazard here, and he pays for it with the slowest walk in the game.",
+      "narration_text": "Floor three is the one with height in it: seven ledges, raking light, and a boss who sees you from two hundred and eighty pixels - most of a screen. Being noticed early is the hazard here, and he pays for it with the slowest walk in the game. The light rakes in from the side - four floors, four directions, and no number on screen.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 12.54,
+      "estimated_duration_s": 16.256,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -827,19 +969,27 @@
           }
         ],
         "clip_s": 15.0,
-        "hold_s": 0.0
+        "hold_s": 1.256,
+        "hold_note": "final-frame hold, 1.3 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 12.54,
-      "audio_file": "mp3/beat-B17B.mp3"
+      "actual_duration_s": 16.256,
+      "audio_file": "mp3/beat-B17B.mp3",
+      "render_duration_s": 16.266666666666666,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B17B.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B18",
       "act": "SHOW",
       "role_note": "SHOW 19/25. take j. An attack that is not aimed at a distance.",
-      "narration_text": "Floor three has the first attack in this game that is not aimed at a distance. A blade reaches and a bolt flies, and both of them start where the enemy is. The pillar starts where the player is. Backing away does not answer it; moving does, and half a second of warning is forty-eight pixels of walking.",
+      "narration_text": "Floor three has the first attack in this game that is not aimed at a distance. A blade reaches and a bolt flies, and both of them start where the enemy is. The pillar starts where the player is. Backing away does not answer it; moving does, and half a second of warning is forty-eight pixels of walking. A jump does not clear it either: the column is forty-eight pixels against a measured apex of thirty-nine, so the top of your jump is still nine pixels short of clearing it.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 15.59,
+      "estimated_duration_s": 22.016,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -866,10 +1016,18 @@
           }
         ],
         "clip_s": 21.7,
-        "hold_s": 0.0
+        "hold_s": 0.316,
+        "hold_note": "final-frame hold, 0.3 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 15.59,
-      "audio_file": "mp3/beat-B18.mp3"
+      "actual_duration_s": 22.016,
+      "audio_file": "mp3/beat-B18.mp3",
+      "render_duration_s": 22.033333333333335,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B18.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B18B",
@@ -878,7 +1036,7 @@
       "narration_text": "Floor four is a clean white temple with an even gold wash, no torches and no broken lip - the friendliest-looking room in the game. Its pilgrims are the first small monsters in this game that shoot back, and that is the joke the design document asked for.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 14.23,
+      "estimated_duration_s": 14.229,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -905,20 +1063,27 @@
           }
         ],
         "clip_s": 14.0,
-        "hold_s": 0.23,
+        "hold_s": 0.229,
         "hold_note": "final-frame hold, 0.2 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 14.23,
-      "audio_file": "mp3/beat-B18B.mp3"
+      "actual_duration_s": 14.229,
+      "audio_file": "mp3/beat-B18B.mp3",
+      "render_duration_s": 14.233333333333333,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B18B.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B19",
       "act": "SHOW",
       "role_note": "SHOW 21/25. take k. A commitment the tree cannot walk out of.",
-      "narration_text": "The bishop swings twice and fires three times, and both commitments are finished by the clock rather than by the tree - so a chain cannot be walked out of. The answer to the chain is the roll as a distance: thirty-three pixels of travel against twenty-eight of reach. The answer to the barrage is airtime.",
+      "narration_text": "The bishop swings twice and fires three times, and both commitments are finished by the clock rather than by the tree - so a chain cannot be walked out of. The answer to the chain is the roll as a distance: thirty-three pixels of travel against twenty-eight of reach. The answer to the barrage is airtime. A stagger breaks a chain and not a burst, and a broken commitment starts its cooldown.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 15.21,
+      "estimated_duration_s": 18.965,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -945,10 +1110,18 @@
           }
         ],
         "clip_s": 18.6,
-        "hold_s": 0.0
+        "hold_s": 0.365,
+        "hold_note": "final-frame hold, 0.4 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 15.21,
-      "audio_file": "mp3/beat-B19.mp3"
+      "actual_duration_s": 18.965,
+      "audio_file": "mp3/beat-B19.mp3",
+      "render_duration_s": 18.966666666666665,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B19.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B20",
@@ -957,7 +1130,7 @@
       "narration_text": "Nothing in this project had ever paused before this assignment. The guard decides on a frame counter rather than on accumulated time, so a pause that stops physics is invisible to it - a prediction before it was a test.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 12.01,
+      "estimated_duration_s": 12.011,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -980,20 +1153,27 @@
           }
         ],
         "clip_s": 11.7,
-        "hold_s": 0.31,
+        "hold_s": 0.311,
         "hold_note": "final-frame hold, 0.3 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 12.01,
-      "audio_file": "mp3/beat-B20.mp3"
+      "actual_duration_s": 12.011,
+      "audio_file": "mp3/beat-B20.mp3",
+      "render_duration_s": 12.033333333333333,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B20.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B21",
       "act": "SHOW",
       "role_note": "SHOW 23/25. take m. Losing, and three things the game refuses to do about it.",
-      "narration_text": "And this is losing, with the sword down on purpose. There is no game-over screen - the card sits over the room you died in, and the gold is lost rather than dropped. The two doors are not the two a cleared floor offers.",
+      "narration_text": "And this is losing, with the sword down on purpose. There is no game-over screen - the card sits over the room you died in, and the gold is lost rather than dropped. The two doors are not the two a cleared floor offers. Gold is the earning half of a loop whose other half is not built - the merchant reforges free and sells nothing - so what death takes has nothing to buy, and the gamble this design names has no stake in it.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 11.71,
+      "estimated_duration_s": 20.459,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -1020,19 +1200,27 @@
           }
         ],
         "clip_s": 18.65,
-        "hold_s": 0.0
+        "hold_s": 1.809,
+        "hold_note": "final-frame hold, 1.8 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 11.71,
-      "audio_file": "mp3/beat-B21.mp3"
+      "actual_duration_s": 20.459,
+      "audio_file": "mp3/beat-B21.mp3",
+      "render_duration_s": 20.466666666666665,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B21.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B22",
       "act": "SHOW",
       "role_note": "SHOW 24/25. take l. Four of four, and the room still prints no number.",
-      "narration_text": "Four of four. The stair seals - the builder would otherwise send you back down to floor four - and the hall still prints no count. It just has four people standing in it instead of none.",
+      "narration_text": "Four of four. The stair seals - the builder would otherwise send you back down to floor four - and the hall still prints no count. It just has four people standing in it instead of none - and the four places were reserved from the first launch.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 9.69,
+      "estimated_duration_s": 12.352,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -1055,19 +1243,27 @@
           }
         ],
         "clip_s": 10.7,
-        "hold_s": 0.0
+        "hold_s": 1.652,
+        "hold_note": "final-frame hold, 1.7 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 9.69,
-      "audio_file": "mp3/beat-B22.mp3"
+      "actual_duration_s": 12.352,
+      "audio_file": "mp3/beat-B22.mp3",
+      "render_duration_s": 12.366666666666667,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B22.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B23",
       "act": "SHOW",
       "role_note": "SHOW 25/25. take l. The ending.",
-      "narration_text": "Everybody except the goddess goes up. She does not come down and she does not fight; her protection is the in-fiction reason you respawn, which is why the character who explains dying is the one the design made responsible for it.",
+      "narration_text": "Everybody except the goddess goes up. She does not come down and she does not fight; her protection is the in-fiction reason you respawn, which is why the character who explains dying is the one the design made responsible for it. Reading her last script to its end starts the ascent.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 12.61,
+      "estimated_duration_s": 15.317,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -1094,10 +1290,18 @@
           }
         ],
         "clip_s": 13.8,
-        "hold_s": 0.0
+        "hold_s": 1.517,
+        "hold_note": "final-frame hold, 1.5 s. The action runs at 1.0x; only the last frame is held."
       },
-      "actual_duration_s": 12.61,
-      "audio_file": "mp3/beat-B23.mp3"
+      "actual_duration_s": 15.317,
+      "audio_file": "mp3/beat-B23.mp3",
+      "render_duration_s": 15.333333333333334,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B23.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B24",
@@ -1106,7 +1310,7 @@
       "narration_text": "The verdict. Everything in this film was played through the real input map - nothing was teleported, no health was written, no collision layer was switched off. Four thousand six hundred and five headless assertions pass across thirty-three suites. Twenty-five features shown of eighty-five built, which is why the words complete walkthrough appear nowhere in it. One defect is shipped knowingly: after the character was redrawn, two arm keys sit a pixel or two off the new torso. And the largest untested claim is not in the code at all - nobody has played this game from the title screen to the ending in one sitting.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 32.46,
+      "estimated_duration_s": 32.463,
       "shot": {
         "type": "GRAPHIC",
         "class": "SHOW",
@@ -1129,30 +1333,36 @@
         "remotion": {
           "pattern": "ClaudeVerdictArtifact",
           "props": {
-            "durationSeconds": 32.46,
+            "durationSeconds": 32.463,
             "artifactTitle": "Verdict",
             "artifactHeading": "The Lost - twenty-five features, played",
             "brandLabel": "@NikBearBrown",
             "artifactLines": [
-              "WORKS, FILMED   title / hall / dialogue / run / swing / trap / chest /",
-              "                weapons / upgrade / arena / roll / purification / key /",
-              "                three deeper bosses / pause / losing / the ending",
+              "WORKS, FILMED   25 features, every one driven through the real input map",
               "WORKS, HEADLESS 4,605 assertions across 33 suites, 0 failures",
-              "SHOWN           25 features. The design table has 108 rows, 85 built.",
-              "NOT SHOWN       58 built features - MP, the SFX cue list, the per-floor",
-              "                key art, the save written on every Shrine entry, and more",
-              "NOT A COMPLETE WALKTHROUGH. That claim is not made anywhere in this film.",
+              "SHOWN           25 of the 85 built. The design table has 108 rows.",
+              "NOT SHOWN       60 built rows - the save rules, the hit stop, the shaders",
               "DEFECT, LEFT    the arm keys sit 1-2 px off the redrawn torso",
-              "NOT BUILT       floor two's sinking ground; music is one loop, not four;",
-              "                the merchant upgrades a sword and sells nothing",
-              "UNTESTED        no launch-to-ending session with a stopwatch on it. The",
-              "                author plays this game; he has not played it end to end."
+              "NOT BUILT       floor two's sinking ground; one loop of music, not four",
+              "UNTESTED        no launch-to-ending session with a stopwatch on it",
+              "NOT CLAIMED     a complete walkthrough. Those words are nowhere in it."
             ]
+          },
+          "rendered": {
+            "out": "media/B24.mp4",
+            "at": "2026-12-20T03:55:17.226006+00:00"
           }
         }
       },
-      "actual_duration_s": 32.46,
-      "audio_file": "mp3/beat-B24.mp3"
+      "actual_duration_s": 32.463,
+      "audio_file": "mp3/beat-B24.mp3",
+      "render_duration_s": 32.46666666666667,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B24.mp4",
+        "filled_by": "remotion:ClaudeVerdictArtifact",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B25",
@@ -1161,7 +1371,7 @@
       "narration_text": "Your turn. The design document asks for one thing this build never got: floor two's ground is supposed to be a timer. Here is the prompt, and the hard part is in its second half - keep the jump numbers, and make the floor prove it is still crossable with the platform in its worst state rather than its best. A floor that is only crossable at the right moment is a floor that eighty-two passing checks will call fine. That happened here once already. This has been Liam, in for Bear.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 22.21,
+      "estimated_duration_s": 22.208,
       "shot": {
         "type": "GRAPHIC",
         "class": "SHOW",
@@ -1184,7 +1394,7 @@
         "remotion": {
           "pattern": "ClaudeComposerAsk",
           "props": {
-            "durationSeconds": 22.21,
+            "durationSeconds": 22.208,
             "greeting": "Sawubona, Liam",
             "topic": "WALKER - THE LOST, PLAYED",
             "segment": "Your turn",
@@ -1195,8 +1405,15 @@
           }
         }
       },
-      "actual_duration_s": 22.21,
-      "audio_file": "mp3/beat-B25.mp3"
+      "actual_duration_s": 22.208,
+      "audio_file": "mp3/beat-B25.mp3",
+      "render_duration_s": 22.233333333333334,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B25.mp4",
+        "filled_by": "media",
+        "at": "2026-12-20T11:58:22"
+      }
     },
     {
       "beat_id": "B26",
@@ -1221,13 +1438,24 @@
           "pattern": "ClaudeTitleOutro",
           "props": {
             "durationSeconds": 5.0,
-            "title": "TheLostWalkthrough_TiantongZhang",
+            "title": "TheLostPlayed_TiantongZhang",
             "slug": "claude-liam-walker-the-lost-walkthrough"
+          },
+          "rendered": {
+            "out": "media/B26.mp4",
+            "at": "2026-12-20T03:52:19.232098+00:00"
           }
         }
       },
+      "audio_policy": "silence",
       "actual_duration_s": 5.0,
-      "audio_file": "mp3/beat-B26.mp3"
+      "render_duration_s": 5.0,
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B26.mp4",
+        "filled_by": "remotion:ClaudeTitleOutro",
+        "at": "2026-12-20T11:58:22"
+      }
     }
   ]
 }
