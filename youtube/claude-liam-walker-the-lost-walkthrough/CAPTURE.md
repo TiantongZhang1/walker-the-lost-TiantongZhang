@@ -72,26 +72,39 @@ arena dead. What it does now, and why:
 | **rolls only in take n, on purpose** | the roll is a 0.300 s commitment that cannot be steered, so a driver that rolls in a fight stops swinging; take n is the one place the key is pressed, and it is timed against the trap's own `warning_remaining()` rather than a hold |
 | jumps when it stops advancing | a ledge is a wall to anyone who does not jump; floor four's step at x 1120 pinned one take against its west face for a whole 45 s bound |
 
-## The twelve takes
+## The fourteen takes
 
-| Take | What it is | Ticks | Its own verdict |
+Frames are what the 4K render wrote; the verdict is each take's own
+`CAPTURE OK` line, which is the claim a completed render is not.
+
+| Take | What it is | Frames | Its own verdict |
 |---|---|---|---|
-| a | the title screen, by keyboard alone | 412 | the ring walked down, down, up; the relic turned 206.5°; focus kept |
-| b | the hall, and a conversation | 610 | a box opened and `ui_cancel` closed it |
-| c | the approach: run, jump, cut, and a trap that warns | 893 | 885 px east, 5 swings, 5/5 health |
-| d | the chest ejecting into the room | 1178 | gold +10 without a menu opening |
-| e | the arena, the roll, the purification, the key, the door | 2889 | boss 3 → 0, purified, key taken |
-| f | the blacksmith hands over the staff | 709 | the forge swapped sword → staff |
-| g | the staff's bolt, and the world stopping it | 577 | bolts in the air, 5/5 health |
-| h | the merchant's `!`, and a tier handed over | 848 | tier 0 → 1, nothing still waiting |
-| i | floor two: one tree, a second verb | 2062 | boss 4 → 0 purified, waves cast |
-| j | floor three: an attack aimed at where the player is | 2197 | boss 4 → 0 purified, 4 pillars |
-| k | floor four: a chain and a burst | 1963 | boss 6 → 0 purified, barrage fired |
-| l | four of four home, the sealed stair, the ascent | 1459 | last hall, stair sealed, the ascent began |
+| a | the title screen, by keyboard alone | 443 | the ring walked down, down, up; the relic turned 206.5°; focus kept |
+| b | the hall, and a conversation | 640 | a box opened and `ui_cancel` closed it |
+| c | the approach: run, jump, cut, and a trap that warns | 951 | 885 px east, 5 swings, 5/5 health |
+| d | the chest ejecting into the room | 1233 | gold +10 without a menu opening |
+| e | the arena, the purification, the key, the door | 2924 | boss 3 → 0, purified, key taken, door opened |
+| f | the blacksmith hands over the staff | 744 | the forge swapped sword → staff |
+| g | the staff's bolt, and the world stopping it | 637 | bolts in the air, 5/5 health |
+| h | the merchant's `!`, and a tier handed over | 883 | tier 0 → 1, nothing still waiting |
+| i | floor two: its own place, then a second verb | 2199 | boss 4 → 0 purified, waves cast |
+| j | floor three: an attack aimed at where the player is | 2333 | boss 4 → 0 purified, pillars cast |
+| k | floor four: a chain and a burst | 2088 | boss 6 → 0 purified, barrage fired |
+| l | four of four home, the sealed stair, the ascent | 1495 | last hall, stair sealed, the ascent began |
+| m | pausing, resuming, and losing on purpose | 2384 | paused, resumed, carried 10 gold, lost; the card read THE LOST and offered TRY AGAIN / TO THE SHRINE |
+| n | the roll, and the same plate twice | 582 | walked onto the plate: hit 1, health 5 → 4; rolled across it: hit 0, health 4; 4 rolls, 2 firings |
 
-**15,197 ticks is 253 seconds of gameplay at 60.** The film is longer than
-that because narration, bookends and labelled holds sit around it — never
-because the action was slowed.
+**19,536 frames is 325.6 seconds of gameplay at 60.** The film uses 295.9 s
+of it and is longer than that only because narration, bookends and labelled
+holds sit around it — never because the action was slowed.
+
+**Take n exists because nobody had read the input logs.** Thirteen takes were
+rendered, encoded and filed as evidence before anyone counted the key presses
+in them, and there was **not one press of K in any of the thirteen**. The
+driver's `_fight` rolls only when the boss's `Attack` is already monitoring
+and the player is inside it — a 0.100 s window it spends backing away from —
+so the beat claiming the roll had no footage of a roll under it. A feature
+the film claims and the footage does not show is a claim, not evidence.
 
 ## What this film does NOT claim
 
@@ -105,6 +118,34 @@ a highlights reel.
 What is built and not shown is listed in `_qc/REPORT.md` and summarised in
 the Verdict beat. Nothing built has been relabelled `planned` to make a
 checker pass.
+
+## The build id, and the one take rendered after it
+
+`build_source_snapshot.py` hashes `project.godot`, every `.gd` and `.tscn`
+under `godot/`, and `godot/assets/*` — **the capture driver included, on
+purpose**: it decides which inputs the footage contains, so by that script's
+own rule a change to it invalidates the captures it produced.
+
+Take n was written after takes a–m were rendered, which means a–m came out of
+a driver one commit older than the snapshot. **That is stated here rather
+than papered over, and it is checkable in one command:**
+
+```bash
+git diff --numstat 4acfa72 HEAD -- godot/tests/capture_walkthrough.gd
+#   118  1   godot/tests/capture_walkthrough.gd
+git diff 4acfa72 HEAD -- godot/tests/capture_walkthrough.gd | grep -E '^-[^-]'
+#   -const TAKES := ["a", ... "m"]
+```
+
+**118 additions and one deleted line**, and that line is the `TAKES`
+constant, which exists only to validate the `WALKER_TAKE` environment
+variable. `_take_the_roll()` and its `match` arm are reachable from no other
+take. Nothing in any of the thirteen takes' code paths changed, so the
+footage a–m would produce from the newer driver is the footage that is here.
+
+A full re-render was started and stopped once that diff was read: it would
+have cost an hour of GPU to reproduce fourteen files byte-for-byte and would
+have proved less than the two commands above, which a reviewer can run.
 
 ## The masters are not in the repository
 
