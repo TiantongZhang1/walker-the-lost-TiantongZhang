@@ -174,7 +174,7 @@ BEATS: list[dict] = [
                 "floor two's sinking ground was never built, the music is one "
                 "loop instead of one per floor, and the merchant upgrades a "
                 "sword but sells nothing.",
-        "shot": ("graphic", "ClaudeHesitantWriter", "type-on", [
+        "shot": ("graphic", "BrutalistHesitantWriter", "type-on", [
             ("0.08", "the overview types on"),
             ("0.52", "the correction lands"),
             ("0.86", "the context card holds"),
@@ -635,17 +635,37 @@ def main() -> int:
                     "modelLabel": "Claude Opus 5",
                     "effortLabel": "High",
                 })
-            elif pattern == "ClaudeHesitantWriter":
+            elif pattern == "BrutalistHesitantWriter":
+                # **The card is not the narration.** `text` here is what is
+                # TYPED on screen, and the first version passed the whole
+                # narration string, which is a wall of words nobody reads
+                # while Liam is already saying them. Short lines, and the
+                # one correction the pattern exists for is the film's own
+                # thesis: it types "the complete walkthrough" and takes it
+                # back. `triggerWords` and `replacementWords` are STRINGS --
+                # arrays render as nothing and fail silently.
                 props.update({
-                    "text": text,
-                    "triggerWords": ["eighty"],
-                    "replacementWords": ["eighty-five of one hundred and eight"],
-                    "charMs": 18,
-                    "face": "thinking",
-                    "contextTitle": "The slice",
+                    "text": "One room scene. Four floor resources.\n"
+                            "Four bosses you cure, not kill.\n"
+                            "85 of the design's 108 features are built.\n"
+                            "What follows is the complete walkthrough.\n"
+                            "Floor two's ground still never sinks.",
+                    "triggerWords": "the complete walkthrough",
+                    "replacementWords": "a guided tour of twenty-five",
+                    "charMs": 16,
+                    "face": "serif",
+                    "fontSize": 62,
+                    "lineSpacing": 1.35,
+                    "align": "left",
+                    "yOffset": -70,
+                    "contextTitle": "What was built",
                     "contextItems": [
-                        "4 floors, 1 room scene",
-                        "85 built, 25 filmed",
+                        {"label": "By hand",
+                         "detail": "The design, every tuning verdict, "
+                                   "and the game actually played."},
+                        {"label": "By Claude",
+                         "detail": "The code, the tests, the captures, "
+                                   "this film."},
                     ],
                     "brandLabel": "@NikBearBrown",
                 })
@@ -680,6 +700,20 @@ def main() -> int:
                 measured = True
             if was.get("render_duration_s"):
                 beat["render_duration_s"] = was["render_duration_s"]
+        # **Carry a slate's render stamp, but only if its PROPS are identical.**
+        # `remotion_scenes.py` writes `shot.remotion.rendered` and this builder
+        # was dropping it on every rebuild, so four already-rendered cards
+        # looked unrendered while their MP4s sat in `media/`. Comparing the
+        # narration alone is not enough: B01's card text lives in its props and
+        # changed without a word of narration moving, and a stamp carried over
+        # that change would point at a picture of the old card.
+        if was:
+            old_rem = ((was.get("shot") or {}).get("remotion") or {})
+            new_rem = (beat["shot"].get("remotion") or {})
+            if (old_rem.get("rendered") and new_rem
+                    and old_rem.get("pattern") == new_rem.get("pattern")
+                    and old_rem.get("props") == new_rem.get("props")):
+                new_rem["rendered"] = old_rem["rendered"]
             if was.get("build"):
                 beat["build"] = was["build"]
         beats.append(beat)

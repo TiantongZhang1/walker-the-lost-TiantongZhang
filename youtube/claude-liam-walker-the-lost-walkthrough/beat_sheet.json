@@ -104,24 +104,34 @@
           }
         ],
         "remotion": {
-          "pattern": "ClaudeHesitantWriter",
+          "pattern": "BrutalistHesitantWriter",
           "props": {
             "durationSeconds": 21.1,
-            "text": "Here is what exists. One room scene and four floor resources, so a floor is an argument rather than a copy of the room. Eighty-five of the design document's hundred and eight features are built; this film shows twenty-five of them. The limits are real and I will name them now rather than at the end: floor two's sinking ground was never built, the music is one loop instead of one per floor, and the merchant upgrades a sword but sells nothing.",
-            "triggerWords": [
-              "eighty"
-            ],
-            "replacementWords": [
-              "eighty-five of one hundred and eight"
-            ],
-            "charMs": 18,
-            "face": "thinking",
-            "contextTitle": "The slice",
+            "text": "One room scene. Four floor resources.\nFour bosses you cure, not kill.\n85 of the design's 108 features are built.\nWhat follows is the complete walkthrough.\nFloor two's ground still never sinks.",
+            "triggerWords": "the complete walkthrough",
+            "replacementWords": "a guided tour of twenty-five",
+            "charMs": 16,
+            "face": "serif",
+            "fontSize": 62,
+            "lineSpacing": 1.35,
+            "align": "left",
+            "yOffset": -70,
+            "contextTitle": "What was built",
             "contextItems": [
-              "4 floors, 1 room scene",
-              "85 built, 25 filmed"
+              {
+                "label": "By hand",
+                "detail": "The design, every tuning verdict, and the game actually played."
+              },
+              {
+                "label": "By Claude",
+                "detail": "The code, the tests, the captures, this film."
+              }
             ],
             "brandLabel": "@NikBearBrown"
+          },
+          "rendered": {
+            "out": "media/B01.mp4",
+            "at": "2026-12-20T03:11:15.473062+00:00"
           }
         }
       },
