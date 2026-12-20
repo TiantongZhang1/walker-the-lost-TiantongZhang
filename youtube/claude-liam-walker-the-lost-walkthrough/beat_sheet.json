@@ -1,0 +1,1056 @@
+{
+  "metadata": {
+    "title": "TheLostWalkthrough_TiantongZhang",
+    "slug": "claude-liam-walker-the-lost-walkthrough",
+    "topic": "WALKER - THE LOST, PLAYED",
+    "kind": "walkthrough",
+    "playlist": "Brutalist",
+    "brand": "claude-liam",
+    "audience": "Course reviewers, and a Godot programmer deciding whether a design document survived contact with a build",
+    "register": "Teach",
+    "engine": "kokoro",
+    "voice": "am_onyx",
+    "voice_kokoro": "am_onyx",
+    "palette": "claude",
+    "style_preset": "claude",
+    "ground": "#FAF9F5",
+    "aspect_ratio": "16:9",
+    "fit": "contain",
+    "captions": false,
+    "channel_title": "@NikBearBrown",
+    "channel": "@NikBearBrown",
+    "folderLabel": "@NikBearBrown",
+    "greeting": "Sawubona, Liam",
+    "greeting_note": "hello lexicon: Sawubona (Zulu), one word. Wagwan is Bear's alone.",
+    "mode": "walker",
+    "game": "godot",
+    "coverage_claim": "GUIDED TOUR, NOT A COMPLETE WALKTHROUGH. 22 of 80 built features are shown; the author agreed to that scope after being told the size.",
+    "structure": "Ask -> what was built -> 22 played features -> Verdict -> Your Turn -> regular outro"
+  },
+  "beats": [
+    {
+      "beat_id": "B00",
+      "act": "ASK",
+      "role_note": "WALKER BOOKEND 1/4 - ClaudeComposerAsk. The prompt is a reconstruction and is said aloud to be one.",
+      "narration_text": "Sawubona - this is Liam, in for Bear. The prompt on screen is a reconstruction. It was never sent, and I am telling you that before you read it. What is underneath it is real: a side-view dungeon crawler in Godot four, four floors, four bosses you cure rather than kill, and a hall that fills up with the people you bring back. This is a guided tour of twenty-two features. It is not the complete walkthrough, and I will tell you what is missing before the end.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 33.85,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "type-on",
+        "show": [
+          {
+            "at": "0.03",
+            "event": "composer card fades in"
+          },
+          {
+            "at": "0.14",
+            "event": "greeting lands"
+          },
+          {
+            "at": "0.34",
+            "event": "the Walker prompt types on"
+          },
+          {
+            "at": "0.84",
+            "event": "RECONSTRUCTION label holds"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeComposerAsk",
+          "props": {
+            "durationSeconds": 33.85,
+            "greeting": "Sawubona, Liam",
+            "topic": "WALKER - THE LOST, PLAYED",
+            "segment": "The Lost, played",
+            "command": "Please use Walker to convert my game design document about The Lost - a side-view dungeon crawler where four adventurers went down before you and the miasma corrupted rather than killed them - into a playable Godot project. Four themed floors, a boss on each one who is a person underneath, and a hall upstairs that fills with the people you bring back. Every hazard announces itself before it can hurt you, and the one defensive move is a roll.",
+            "runningText": "RECONSTRUCTION - this prompt was never sent",
+            "modelLabel": "Claude Opus 5",
+            "effortLabel": "High"
+          }
+        }
+      }
+    },
+    {
+      "beat_id": "B01",
+      "act": "RESULT",
+      "role_note": "WALKER BOOKEND 2/4 - what was actually built, with the slice's limits rather than the document's promises.",
+      "narration_text": "Here is what exists. One room scene and four floor resources, so a floor is an argument rather than a copy of the room. Eighty of the design document's features are built and tested; this film shows twenty-two of them. The limits are real and I will name them now rather than at the end: floor two's sinking ground was never built, the music is one loop instead of one per floor, and the merchant upgrades a sword but sells nothing.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 31.15,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "type-on",
+        "show": [
+          {
+            "at": "0.08",
+            "event": "the overview types on"
+          },
+          {
+            "at": "0.52",
+            "event": "the correction lands"
+          },
+          {
+            "at": "0.86",
+            "event": "the context card holds"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeHesitantWriter",
+          "props": {
+            "durationSeconds": 31.15,
+            "text": "Here is what exists. One room scene and four floor resources, so a floor is an argument rather than a copy of the room. Eighty of the design document's features are built and tested; this film shows twenty-two of them. The limits are real and I will name them now rather than at the end: floor two's sinking ground was never built, the music is one loop instead of one per floor, and the merchant upgrades a sword but sells nothing.",
+            "triggerWords": [
+              "eighty"
+            ],
+            "replacementWords": [
+              "eighty of one hundred and twenty-two"
+            ],
+            "charMs": 18,
+            "face": "thinking",
+            "contextTitle": "The slice",
+            "contextItems": [
+              "4 floors, 1 room scene",
+              "80 built, 22 filmed"
+            ],
+            "brandLabel": "@NikBearBrown"
+          }
+        }
+      }
+    },
+    {
+      "beat_id": "B02",
+      "act": "SHOW",
+      "role_note": "SHOW 1/22. take a. The title screen, by keyboard alone.",
+      "narration_text": "The title screen takes a keyboard and nothing else. The focus ring is visible, DOWN and UP walk it, and the best clear time under the title came off disk - fourteen point nine three seconds, written by a run that actually happened.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 16.54,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-a",
+        "evidence_media": "capture/take-a.mp4",
+        "window_s": [
+          0.2,
+          3.6
+        ],
+        "show": [
+          {
+            "at": "0.05",
+            "event": "the focus ring sits on CONTINUE"
+          },
+          {
+            "at": "0.35",
+            "event": "DOWN moves it to NEW GAME"
+          },
+          {
+            "at": "0.75",
+            "event": "DOWN again, to QUIT"
+          }
+        ],
+        "clip_s": 3.4,
+        "hold_s": 13.14,
+        "hold_note": "final-frame hold, 13.1 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B03",
+      "act": "SHOW",
+      "role_note": "SHOW 2/22. take a. The destructive button asks first, and the A3 Blender asset turns behind it.",
+      "narration_text": "NEW GAME asks before it erases. The button becomes the question, and arrowing away backs out of it as well as ESC does. Behind the card, that turning relic is a Blender model in a sub-viewport - the one place in the shipped build a three-D asset is loaded.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 18.85,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-a",
+        "evidence_media": "capture/take-a.mp4",
+        "window_s": [
+          3.6,
+          7.3
+        ],
+        "show": [
+          {
+            "at": "0.10",
+            "event": "UP returns the ring to NEW GAME"
+          },
+          {
+            "at": "0.36",
+            "event": "the button becomes ERASE THE HALL?"
+          },
+          {
+            "at": "0.72",
+            "event": "ESC backs out and the hall is untouched"
+          }
+        ],
+        "clip_s": 3.7,
+        "hold_s": 15.15,
+        "hold_note": "final-frame hold, 15.2 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B04",
+      "act": "SHOW",
+      "role_note": "SHOW 3/22. take b. The hall IS the progress bar - GDD 2, [decided] twice.",
+      "narration_text": "This is the hall, and it is the progress bar. One coloured figure, three grey outlines. Nothing in this room prints a count - the way you know how far you have got is that the room has more people standing in it.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 16.54,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-b",
+        "evidence_media": "capture/take-b.mp4",
+        "window_s": [
+          0.2,
+          3.0
+        ],
+        "show": [
+          {
+            "at": "0.08",
+            "event": "one coloured figure among three outlines"
+          },
+          {
+            "at": "0.50",
+            "event": "the player walks past all four places"
+          },
+          {
+            "at": "0.88",
+            "event": "no number appears anywhere"
+          }
+        ],
+        "clip_s": 2.8,
+        "hold_s": 13.74,
+        "hold_note": "final-frame hold, 13.7 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B05",
+      "act": "SHOW",
+      "role_note": "SHOW 4/22. take b. One key, three meanings, and the room decides the order.",
+      "narration_text": "E talks. An open box swallows that same key to advance the line, so one key does two jobs without the two ever meeting, and ESC closes the box rather than quitting to the title. A line may notice who is home. No line is allowed to say how many.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 19.23,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-b",
+        "evidence_media": "capture/take-b.mp4",
+        "window_s": [
+          3.0,
+          10.4
+        ],
+        "show": [
+          {
+            "at": "0.08",
+            "event": "E opens the box"
+          },
+          {
+            "at": "0.42",
+            "event": "E again advances the script"
+          },
+          {
+            "at": "0.78",
+            "event": "ESC closes the box, not the game"
+          }
+        ],
+        "clip_s": 7.4,
+        "hold_s": 11.83,
+        "hold_note": "final-frame hold, 11.8 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B06",
+      "act": "SHOW",
+      "role_note": "SHOW 5/22. take c. Movement, measured rather than derived.",
+      "narration_text": "Down on floor one. Ninety-six pixels a second, and a jump that lands on thirty-nine pixels of step - measured by driving the real player. The formula says thirty-seven and a half; the body is a box whose feet catch a lip, and that pixel and a half decides whether a ledge is reachable.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 20.77,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-c",
+        "evidence_media": "capture/take-c.mp4",
+        "window_s": [
+          0.3,
+          5.0
+        ],
+        "show": [
+          {
+            "at": "0.10",
+            "event": "the player accelerates east"
+          },
+          {
+            "at": "0.55",
+            "event": "a jump clears the first ledge"
+          }
+        ],
+        "clip_s": 4.7,
+        "hold_s": 16.07,
+        "hold_note": "final-frame hold, 16.1 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B07",
+      "act": "SHOW",
+      "role_note": "SHOW 6/22. take c. The swing is a commitment.",
+      "narration_text": "The swing is eighteen frames at thirty, and it cannot be cancelled, restarted or turned. The hitbox is open for a third of a second in the middle of it. That commitment is the whole combat system - everything else in this game is an answer to having already swung.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 19.23,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-c",
+        "evidence_media": "capture/take-c.mp4",
+        "window_s": [
+          5.0,
+          9.5
+        ],
+        "show": [
+          {
+            "at": "0.15",
+            "event": "the first minion is cut down"
+          },
+          {
+            "at": "0.60",
+            "event": "the swing plays to its end before anything else"
+          }
+        ],
+        "clip_s": 4.5,
+        "hold_s": 14.73,
+        "hold_note": "final-frame hold, 14.7 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B08",
+      "act": "SHOW",
+      "role_note": "SHOW 7/22. take c. The hazard announces itself - the pitch's own promise.",
+      "narration_text": "The spike plate warns for four tenths of a second before it strikes, and it arms off the player's own collision layer. Watch the driver stop and wait rather than run through the warning - forty-six pixels back, because a player twelve pixels from the plate is standing on it.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 19.23,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-c",
+        "evidence_media": "capture/take-c.mp4",
+        "window_s": [
+          9.5,
+          15.7
+        ],
+        "show": [
+          {
+            "at": "0.20",
+            "event": "the plate lights and the bands run"
+          },
+          {
+            "at": "0.50",
+            "event": "the spikes come up on empty ground"
+          },
+          {
+            "at": "0.80",
+            "event": "the player crosses during the cooldown"
+          }
+        ],
+        "clip_s": 6.2,
+        "hold_s": 13.03,
+        "hold_note": "final-frame hold, 13.0 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B09",
+      "act": "SHOW",
+      "role_note": "SHOW 8/22. take d. The absence of an inventory IS the feature - GDD 7.2, [decided].",
+      "narration_text": "Chests open on interact and spit their contents into the room as physical objects. There is no inventory screen, and the absence is the feature: the gold counter moves because the player walked over the coins.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 13.85,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-d",
+        "evidence_media": "capture/take-d.mp4",
+        "window_s": [
+          8.0,
+          20.0
+        ],
+        "show": [
+          {
+            "at": "0.15",
+            "event": "the lid opens"
+          },
+          {
+            "at": "0.35",
+            "event": "the coins arc out into the room"
+          },
+          {
+            "at": "0.70",
+            "event": "the counter moves as they are walked over"
+          }
+        ],
+        "clip_s": 12.0,
+        "hold_s": 1.85,
+        "hold_note": "final-frame hold, 1.9 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B10",
+      "act": "SHOW",
+      "role_note": "SHOW 9/22. take f. A weapon changes what a swing DOES.",
+      "narration_text": "The blacksmith hands over a staff. Notice the order - the player is already holding it on the frame the box opens, so the line confirms a change rather than promising one. A weapon changes what a swing does. It never changes the swing.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 16.92,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-f",
+        "evidence_media": "capture/take-f.mp4",
+        "window_s": [
+          2.0,
+          11.8
+        ],
+        "show": [
+          {
+            "at": "0.25",
+            "event": "the box opens on the forge, not on the gift"
+          },
+          {
+            "at": "0.60",
+            "event": "the blade on the player's back has already gone"
+          }
+        ],
+        "clip_s": 9.8,
+        "hold_s": 7.12,
+        "hold_note": "final-frame hold, 7.1 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B11",
+      "act": "SHOW",
+      "role_note": "SHOW 10/22. take g. Neither weapon is the upgrade.",
+      "narration_text": "The staff reaches two hundred and sixteen pixels against the sword's forty, on the same clip in the same window. What makes it a trade and not a tier: the bolt masks the world as well as the enemy, so a floor with ledges in it is a floor where the staff misses.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 20.38,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-g",
+        "evidence_media": "capture/take-g.mp4",
+        "window_s": [
+          2.0,
+          9.5
+        ],
+        "show": [
+          {
+            "at": "0.20",
+            "event": "the bolt leaves on the swing's own frame"
+          },
+          {
+            "at": "0.65",
+            "event": "it travels far past the sword's reach"
+          }
+        ],
+        "clip_s": 7.5,
+        "hold_s": 12.88,
+        "hold_note": "final-frame hold, 12.9 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B12",
+      "act": "SHOW",
+      "role_note": "SHOW 11/22. take h. Earning and collecting are two questions.",
+      "narration_text": "The mark over the merchant's head means a sword upgrade is owed. What the roster has earned and what he has handed over are two different questions - one derived, one written to the save - and the mark goes out when he hands it over.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 17.69,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-h",
+        "evidence_media": "capture/take-h.mp4",
+        "window_s": [
+          0.3,
+          13.8
+        ],
+        "show": [
+          {
+            "at": "0.08",
+            "event": "the mark is up before anyone speaks"
+          },
+          {
+            "at": "0.55",
+            "event": "the tier is handed over"
+          },
+          {
+            "at": "0.90",
+            "event": "the mark is gone"
+          }
+        ],
+        "clip_s": 13.5,
+        "hold_s": 4.19,
+        "hold_note": "final-frame hold, 4.2 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B13",
+      "act": "SHOW",
+      "role_note": "SHOW 12/22. take e. The approach and the arena.",
+      "narration_text": "Past the arch the room changes. No wall moved - the arena is carved out of the nineteen hundred pixels the room has always had. The boss is scaled by widening its hurtbox and nothing else; the body box stays ten by twenty-eight, the box every jump number was measured against.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 19.62,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-e",
+        "evidence_media": "capture/take-e.mp4",
+        "window_s": [
+          16.0,
+          24.0
+        ],
+        "show": [
+          {
+            "at": "0.15",
+            "event": "the arch, and the weeds past it"
+          },
+          {
+            "at": "0.55",
+            "event": "the boss is the size of the thing it is"
+          }
+        ],
+        "clip_s": 8.0,
+        "hold_s": 11.62,
+        "hold_note": "final-frame hold, 11.6 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B14",
+      "act": "SHOW",
+      "role_note": "SHOW 13/22. take e. One property on one node.",
+      "narration_text": "The roll is three tenths of a second and it cannot be steered. Its invulnerability is not a flag that anything checks - the player leaves their collision layer for a fifth of a second, so every attacker misses without knowing the roll exists. Including attackers written afterwards.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 18.46,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-e",
+        "evidence_media": "capture/take-e.mp4",
+        "window_s": [
+          24.0,
+          32.0
+        ],
+        "show": [
+          {
+            "at": "0.25",
+            "event": "the boss commits"
+          },
+          {
+            "at": "0.45",
+            "event": "the roll passes through the strike"
+          }
+        ],
+        "clip_s": 8.0,
+        "hold_s": 10.46,
+        "hold_note": "final-frame hold, 10.5 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B15",
+      "act": "SHOW",
+      "role_note": "SHOW 14/22. take e. The premise, paid off.",
+      "narration_text": "At zero health the boss does not die. The monster becomes the person, he turns to face you, and the music stops on the frame the hit lands - not a fade, not a stinger. The miasma corrupts rather than kills.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 15.77,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-e",
+        "evidence_media": "capture/take-e.mp4",
+        "window_s": [
+          32.0,
+          38.0
+        ],
+        "show": [
+          {
+            "at": "0.20",
+            "event": "the last pip goes out"
+          },
+          {
+            "at": "0.40",
+            "event": "the monster becomes the man"
+          },
+          {
+            "at": "0.60",
+            "event": "the music stops"
+          }
+        ],
+        "clip_s": 6.0,
+        "hold_s": 9.77,
+        "hold_note": "final-frame hold, 9.8 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B16",
+      "act": "SHOW",
+      "role_note": "SHOW 15/22. take e. Falling is not winning.",
+      "narration_text": "The key is thrown rather than placed, and the floor is not cleared until it goes through the door at the far end. Falling is not winning - the game asks the scene whether there is a door in it rather than trusting a flag.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 17.31,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-e",
+        "evidence_media": "capture/take-e.mp4",
+        "window_s": [
+          38.0,
+          49.0
+        ],
+        "show": [
+          {
+            "at": "0.10",
+            "event": "the key is thrown and lands"
+          },
+          {
+            "at": "0.40",
+            "event": "the player walks onto it"
+          },
+          {
+            "at": "0.85",
+            "event": "the door takes it"
+          }
+        ],
+        "clip_s": 11.0,
+        "hold_s": 6.31,
+        "hold_note": "final-frame hold, 6.3 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B17",
+      "act": "SHOW",
+      "role_note": "SHOW 16/22. take i. One tree, a second verb.",
+      "narration_text": "Floor two is the same behaviour tree with one more branch. The robot swings and it fires, and three bounds make the wave a phase rather than a wall: it cannot shoot further than it sees, the wave outruns you, and the cooldown is longer than the band takes to cross - so walking at it is always an answer.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 23.08,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-i",
+        "evidence_media": "capture/take-i.mp4",
+        "window_s": [
+          14.0,
+          33.0
+        ],
+        "show": [
+          {
+            "at": "0.20",
+            "event": "the wave leaves the cannon's own bore"
+          },
+          {
+            "at": "0.50",
+            "event": "the player closes through the gap"
+          },
+          {
+            "at": "0.85",
+            "event": "the robot becomes Vashti"
+          }
+        ],
+        "clip_s": 19.0,
+        "hold_s": 4.08,
+        "hold_note": "final-frame hold, 4.1 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B18",
+      "act": "SHOW",
+      "role_note": "SHOW 17/22. take j. An attack that is not aimed at a distance.",
+      "narration_text": "Floor three has the first attack in this game that is not aimed at a distance. A blade reaches and a bolt flies, and both of them start where the enemy is. The pillar starts where the player is. Backing away does not answer it; moving does, and half a second of warning is forty-eight pixels of walking.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 22.31,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-j",
+        "evidence_media": "capture/take-j.mp4",
+        "window_s": [
+          14.0,
+          36.0
+        ],
+        "show": [
+          {
+            "at": "0.25",
+            "event": "the floor lights under the player"
+          },
+          {
+            "at": "0.45",
+            "event": "the player walks out of the column"
+          },
+          {
+            "at": "0.70",
+            "event": "the fire comes up on empty ground"
+          }
+        ],
+        "clip_s": 22.0,
+        "hold_s": 0.31,
+        "hold_note": "final-frame hold, 0.3 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B19",
+      "act": "SHOW",
+      "role_note": "SHOW 18/22. take k. A commitment the tree cannot walk out of.",
+      "narration_text": "The bishop swings twice and fires three times, and both commitments are finished by the clock rather than by the tree - so a chain cannot be walked out of. The answer to the chain is the roll as a distance: thirty-three pixels of travel against twenty-eight of reach. The answer to the barrage is airtime.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 21.54,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-k",
+        "evidence_media": "capture/take-k.mp4",
+        "window_s": [
+          14.0,
+          32.0
+        ],
+        "show": [
+          {
+            "at": "0.20",
+            "event": "two blows, two tenths apart"
+          },
+          {
+            "at": "0.55",
+            "event": "three shots in a row"
+          },
+          {
+            "at": "0.90",
+            "event": "the bishop becomes Isolde"
+          }
+        ],
+        "clip_s": 18.0,
+        "hold_s": 3.54,
+        "hold_note": "final-frame hold, 3.5 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B20",
+      "act": "SHOW",
+      "role_note": "SHOW 19/22. take m. Nothing in this project had ever paused.",
+      "narration_text": "Nothing in this project had ever paused before this assignment. The guard decides on a frame counter rather than on accumulated time, so a pause that stops physics is invisible to it - a prediction before it was a test.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 15.38,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-m",
+        "evidence_media": "capture/take-m.mp4",
+        "window_s": [
+          1.0,
+          8.0
+        ],
+        "show": [
+          {
+            "at": "0.25",
+            "event": "ESC stops the room"
+          },
+          {
+            "at": "0.75",
+            "event": "ESC again, and it resumes where it was"
+          }
+        ],
+        "clip_s": 7.0,
+        "hold_s": 8.38,
+        "hold_note": "final-frame hold, 8.4 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B21",
+      "act": "SHOW",
+      "role_note": "SHOW 20/22. take m. Losing, and three things the game refuses to do about it.",
+      "narration_text": "And this is losing, with the sword down on purpose. There is no game-over screen - the card sits over the room you died in, and the gold is lost rather than dropped. The two doors are not the two a cleared floor offers.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 16.92,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-m",
+        "evidence_media": "capture/take-m.mp4",
+        "window_s": [
+          28.0,
+          38.0
+        ],
+        "show": [
+          {
+            "at": "0.25",
+            "event": "health reaches zero"
+          },
+          {
+            "at": "0.50",
+            "event": "THE LOST, over the room itself"
+          },
+          {
+            "at": "0.80",
+            "event": "TRY AGAIN and TO THE SHRINE"
+          }
+        ],
+        "clip_s": 10.0,
+        "hold_s": 6.92,
+        "hold_note": "final-frame hold, 6.9 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B22",
+      "act": "SHOW",
+      "role_note": "SHOW 21/22. take l. Four of four, and the room still prints no number.",
+      "narration_text": "Four of four. The stair seals - the builder would otherwise send you back down to floor four - and the hall still prints no count. It just has four people standing in it instead of none.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 14.23,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-l",
+        "evidence_media": "capture/take-l.mp4",
+        "window_s": [
+          0.3,
+          9.0
+        ],
+        "show": [
+          {
+            "at": "0.10",
+            "event": "four coloured figures, no outlines left"
+          },
+          {
+            "at": "0.55",
+            "event": "the stair reads NO WAY DOWN"
+          }
+        ],
+        "clip_s": 8.7,
+        "hold_s": 5.53,
+        "hold_note": "final-frame hold, 5.5 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B23",
+      "act": "SHOW",
+      "role_note": "SHOW 22/22. take l. The ending.",
+      "narration_text": "Everybody except the goddess goes up. She does not come down and she does not fight; her protection is the in-fiction reason you respawn, which is why the character who explains dying is the one the design made responsible for it.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 15.77,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-l",
+        "evidence_media": "capture/take-l.mp4",
+        "window_s": [
+          9.0,
+          23.0
+        ],
+        "show": [
+          {
+            "at": "0.20",
+            "event": "the last script runs out"
+          },
+          {
+            "at": "0.45",
+            "event": "the four rise"
+          },
+          {
+            "at": "0.85",
+            "event": "the veil comes up and she stays"
+          }
+        ],
+        "clip_s": 14.0,
+        "hold_s": 1.77,
+        "hold_note": "final-frame hold, 1.8 s. The action runs at 1.0x; only the last frame is held."
+      }
+    },
+    {
+      "beat_id": "B24",
+      "act": "VERDICT",
+      "role_note": "WALKER BOOKEND 3/4 - Verdict. Observed working features are separated from defects, untested claims and planned work.",
+      "narration_text": "The verdict. Everything in this film was played through the real input map - nothing was teleported, no health was written, no collision layer was switched off. Four thousand six hundred and five headless assertions pass across thirty-three suites. Twenty-two features shown of eighty built, which is why the words complete walkthrough appear nowhere in it. One defect is shipped knowingly: after the character was redrawn, two arm keys sit a pixel or two off the new torso. And the largest untested claim is not in the code at all - nobody has played this game from the title screen to the ending in one sitting.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 40.77,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "artifact-reveal",
+        "show": [
+          {
+            "at": "0.06",
+            "event": "the artifact card opens"
+          },
+          {
+            "at": "0.40",
+            "event": "the NOT SHOWN rows land"
+          },
+          {
+            "at": "0.80",
+            "event": "the UNTESTED row holds alone"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeVerdictArtifact",
+          "props": {
+            "durationSeconds": 40.77,
+            "artifactTitle": "Verdict",
+            "artifactHeading": "The Lost - twenty-two features, played",
+            "brandLabel": "@NikBearBrown",
+            "artifactLines": [
+              "WORKS, FILMED   title / hall / dialogue / run / swing / trap / chest /",
+              "                weapons / upgrade / arena / roll / purification / key /",
+              "                three deeper bosses / pause / losing / the ending",
+              "WORKS, HEADLESS 4,605 assertions across 33 suites, 0 failures",
+              "SHOWN           22 features. The design table has 122 rows, 80 built.",
+              "NOT SHOWN       58 built features - MP, the SFX cue list, the per-floor",
+              "                key art, the save written on every Shrine entry, and more",
+              "NOT A COMPLETE WALKTHROUGH. That claim is not made anywhere in this film.",
+              "DEFECT, LEFT    the arm keys sit 1-2 px off the redrawn torso",
+              "NOT BUILT       floor two's sinking ground; music is one loop, not four;",
+              "                the merchant upgrades a sword and sells nothing",
+              "UNTESTED        no launch-to-ending session with a stopwatch on it. The",
+              "                author plays this game; he has not played it end to end."
+            ]
+          }
+        }
+      }
+    },
+    {
+      "beat_id": "B25",
+      "act": "TURN",
+      "role_note": "WALKER BOOKEND 4/4 - Your Turn. One concrete experiment, from this repository's own unbuilt list. Liam signs off here, before the final card.",
+      "narration_text": "Your turn. The design document asks for one thing this build never got: floor two's ground is supposed to be a timer. Here is the prompt, and the hard part is in its second half - keep the jump numbers, and make the floor prove it is still crossable with the platform in its worst state rather than its best. A floor that is only crossable at the right moment is a floor that eighty-two passing checks will call fine. That happened here once already. This has been Liam, in for Bear.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 35.38,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "type-on",
+        "show": [
+          {
+            "at": "0.05",
+            "event": "the composer card returns"
+          },
+          {
+            "at": "0.30",
+            "event": "the prompt types on"
+          },
+          {
+            "at": "0.82",
+            "event": "the sign-off lands"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeComposerAsk",
+          "props": {
+            "durationSeconds": 35.38,
+            "greeting": "Sawubona, Liam",
+            "topic": "WALKER - THE LOST, PLAYED",
+            "segment": "Your turn",
+            "command": "Please add floor two's sinking ground to The Lost: a platform that holds for a count and then drops, so that the ground is a timer rather than a place. Keep the existing jump numbers - 39 px of step, 58 px of level gap - and make the floor assert it is still crossable with the platform in its worst state, not its best.",
+            "runningText": "YOUR TURN",
+            "modelLabel": "Claude Opus 5",
+            "effortLabel": "High"
+          }
+        }
+      }
+    },
+    {
+      "beat_id": "B26",
+      "act": "OUTRO",
+      "role_note": "Regular outro, OUTRO-LOCK.md. No narration, no gameplay audio, the existing slug-seeded jingle only.",
+      "narration_text": "",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 5.0,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "hold",
+        "show": [
+          {
+            "at": "0.10",
+            "event": "the locked card holds, jingle only"
+          }
+        ],
+        "remotion": {
+          "pattern": "ClaudeTitleOutro",
+          "props": {
+            "durationSeconds": 5.0,
+            "title": "TheLostWalkthrough_TiantongZhang",
+            "slug": "claude-liam-walker-the-lost-walkthrough"
+          }
+        }
+      }
+    }
+  ]
+}

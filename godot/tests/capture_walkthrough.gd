@@ -34,7 +34,7 @@ const MENU := "res://game/menu.tscn"
 const SHRINE := "res://features/shrine/shrine.tscn"
 const MAIN := "res://game/main.tscn"
 
-const TAKES := ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]
+const TAKES := ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m"]
 
 ## Where a take's own save lives. Never the player's real `user://` -- §3
 ## rule 5, and the reason every save path in this project is injectable.
@@ -88,6 +88,8 @@ func _init() -> void:
 			ok = await _take_floor_four()
 		"l":
 			ok = await _take_the_ending()
+		"m":
+			ok = await _take_losing()
 
 	_write_log(take)
 	if ok:
@@ -649,6 +651,98 @@ func _take_the_ending() -> bool:
 	return last and not can and home == 4 and running
 
 
+## ---------------------------------------------------------------- take m ---
+## [b]LOSING, AND THE THING THE GAME DOES NOT DO ABOUT IT.[/b]
+##
+## A walkthrough that only ever wins is a trailer. §7.5 is [decided] on four
+## points and three of them are refusals: **no game-over screen** -- the card
+## sits over the room you died in -- **no run counter**, all gold lost rather
+## than dropped, and purified bosses stay purified. The two doors are not the
+## same two the cleared card offers: §9.0.10 moved them apart, because a
+## cleared floor offering TRY AGAIN is the card arguing with the game.
+##
+## Pause is in here for the same reason. Nothing in this project had ever
+## paused before A10, and `process_mode` had never been set on anything.
+func _take_losing() -> bool:
+	var room := await _floor_room(0)
+	var player := _find(room, "Player") as Player
+	var run := _find(room, "Run")
+	if player == null or run == null:
+		_note = "no Player or no Run"
+		return false
+
+	# Pause, hold on the panel, and resume. `ui_cancel` is read by
+	# `_unhandled_input`, which `Input.parse_input_event` does not reach
+	# from a `SceneTree` script -- §9.0.13 found that and the note is in
+	# `test_menu.gd`. So it goes in as an action.
+	await _hold(0.8)
+	await _advance_east(player, 240.0, 8.0)
+	await _hold(0.5)
+	await _action("ui_cancel")
+	await _hold(2.2)
+	var paused := _card_title(room) == "PAUSED"
+	await _action("ui_cancel")
+	await _hold(1.2)
+	var resumed := not _card_up(room)
+
+	# Earn something, so that losing it means something.
+	await _advance_east(player, 1105.0, 16.0)
+	await _hold(0.5)
+	await _tap(KEY_E)
+	await _hold(1.6)
+	await _sweep_the_loot(player, room, 5.0)
+	var gold := int(run.get("gold"))
+
+	# Then east with the sword down, into the arena, and stand there. Not
+	# a scripted death: the same keys, with the fighting left out, which
+	# is what being out of your depth looks like.
+	await _walk_unarmed(player, 1460.0, 22.0)
+	var spent := 0.0
+	var step := 1.0 / 60.0
+	while spent < 22.0 and player.health > 0:
+		await physics_frame
+		spent += step
+		_t += step
+	await _hold(2.6)
+
+	var lost := int(run.get("state")) == 2          # Run.State.LOST
+	var title := _card_title(room)
+	var doors := _card_doors(room)
+	# Walk the two doors, so the film shows both rather than claiming them.
+	await _tap(KEY_DOWN)
+	await _hold(1.6)
+	await _tap(KEY_UP)
+	await _hold(1.4)
+
+	_note = "paused %s, resumed %s, carried %d gold, lost %s, card \"%s\" offering %s" \
+		% [paused, resumed, gold, lost, title, doors]
+	return paused and resumed and gold > 0 and lost and title == "THE LOST" \
+		and doors == "TRY AGAIN / TO THE SHRINE"
+
+
+func _card_up(room: Node) -> bool:
+	var panel := room.get_node_or_null(^"Overlay/Panel") as CanvasItem
+	return panel != null and panel.visible
+
+
+func _card_title(room: Node) -> String:
+	var label := room.get_node_or_null(^"Overlay/Panel/Rows/Title") as Label
+	if label == null or not _card_up(room):
+		return ""
+	return label.text
+
+
+func _card_doors(room: Node) -> String:
+	var a := room.get_node_or_null(^"Overlay/Panel/Rows/Primary") as Button
+	var b := room.get_node_or_null(^"Overlay/Panel/Rows/Secondary") as Button
+	# **Only while the panel is up.** A hidden panel still holds whatever
+	# it last said, so a take that reads these labels after resuming reads
+	# RESUME / QUIT TO MENU and believes it is looking at the death card.
+	if a == null or b == null or not _card_up(room):
+		return ""
+	return "%s / %s" % [a.text, b.text]
+
+
 ## -------------------------------------------------------------- fixtures ---
 
 
@@ -869,6 +963,35 @@ func _advance(player: Player, to_x: float, bound_s: float) -> void:
 			_blocked = 0.0
 
 		_press(KEY_D, true)
+		var x := player.global_position.x
+		if absf(x - last_x) < 0.4:
+			stuck += step
+			if stuck > 0.18 and player.is_on_floor():
+				await _tap_held(KEY_SPACE)
+				stuck = 0.0
+		else:
+			stuck = 0.0
+		last_x = x
+	_press(KEY_D, false)
+	await _frames(4)
+
+
+## Holds right to `to_x` and jumps when it stops advancing, and does
+## NOTHING else -- no swing, no roll, no waiting out a trap. It is the
+## route take m needs, because a driver that fights its way east does not
+## die, and the film has to show losing.
+func _walk_unarmed(player: Player, to_x: float, bound_s: float) -> void:
+	var spent := 0.0
+	var last_x := player.global_position.x
+	var stuck := 0.0
+	var step := 1.0 / 60.0
+	while player.global_position.x < to_x and spent < bound_s:
+		if player.health <= 0:
+			break
+		_press(KEY_D, true)
+		await physics_frame
+		spent += step
+		_t += step
 		var x := player.global_position.x
 		if absf(x - last_x) < 0.4:
 			stuck += step

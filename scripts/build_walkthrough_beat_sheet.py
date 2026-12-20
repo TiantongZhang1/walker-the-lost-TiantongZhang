@@ -1,0 +1,706 @@
+#!/usr/bin/env python3
+"""Write the Assignment 10 WALKTHROUGH film's beat_sheet.json.
+
+    python -X utf8 scripts/build_walkthrough_beat_sheet.py
+
+Same two-pass rule as Assignment 7's and Assignment 9's builders. The first
+pass writes the sheet with estimated durations so `generate_audio_kokoro.py`
+has narration to measure; that script writes `actual_duration_s` and
+`audio_file` back. Running this again carries the measured seconds forward.
+**Run it twice, and not a third time.**
+
+**`scripts/finalise_beat_timing.py` and `scripts/fit_beat_panels.py` must NOT
+be run** -- both are carried-over scripts that `chdir` into
+walker-ninja-TiantongZhang.
+
+**Every gameplay window is CHECKED against the capture it names.** A beat
+declares `window_s` into a take's MP4; this script probes that MP4's real
+duration, refuses a window that runs past the end of it, and prints the keys
+the driver actually pressed inside the window, read out of that take's own
+input log. A window is a claim about footage, and a claim nobody checked is
+how a beat comes to describe a take that was re-rendered shorter.
+"""
+from __future__ import annotations
+
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent.parent
+REEL = ROOT / "youtube/claude-liam-walker-the-lost-walkthrough"
+TITLE = "TheLostWalkthrough_TiantongZhang"
+SLUG = "claude-liam-walker-the-lost-walkthrough"
+TOPIC = "WALKER - THE LOST, PLAYED"
+
+# Kokoro's measured rate on this project's last three films, used only until
+# the real audio exists: about 2.6 words a second at am_onyx.
+WORDS_PER_SECOND = 2.6
+
+
+def seconds_for(text: str) -> float:
+    return round(max(3.0, len(text.split()) / WORDS_PER_SECOND), 2)
+
+
+def footage(take: str, window: list[float], marks: list[tuple[str, str]]) -> dict:
+    return {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-%s" % take,
+        "evidence_media": "capture/take-%s.mp4" % take,
+        "window_s": window,
+        "show": [{"at": at, "event": event} for at, event in marks],
+    }
+
+
+def graphic(pattern: str, props: dict, motion: str,
+            marks: list[tuple[str, str]]) -> dict:
+    return {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": motion,
+        "show": [{"at": at, "event": event} for at, event in marks],
+        "remotion": {"pattern": pattern, "props": props},
+    }
+
+
+# ---------------------------------------------------------------------------
+# The gameplay windows, in seconds into each take's own MP4.
+#
+# **Authored against the input logs, not guessed.** `--windows` prints every
+# key the driver pressed in each take with its tick time, which is what these
+# were read off; `main()` refuses a window that runs past the real file.
+WINDOWS: dict[str, tuple[str, list[float]]] = {
+    "B02": ("a", [0.20, 3.60]),
+    "B03": ("a", [3.60, 7.30]),
+    "B04": ("b", [0.20, 3.00]),
+    "B05": ("b", [3.00, 10.40]),
+    "B06": ("c", [0.30, 5.00]),
+    "B07": ("c", [5.00, 9.50]),
+    "B08": ("c", [9.50, 15.70]),
+    "B09": ("d", [8.00, 20.00]),
+    "B10": ("f", [2.00, 11.80]),
+    "B11": ("g", [2.00, 9.50]),
+    "B12": ("h", [0.30, 13.80]),
+    "B13": ("e", [16.00, 24.00]),
+    "B14": ("e", [24.00, 32.00]),
+    "B15": ("e", [32.00, 38.00]),
+    "B16": ("e", [38.00, 49.00]),
+    "B17": ("i", [14.00, 33.00]),
+    "B18": ("j", [14.00, 36.00]),
+    "B19": ("k", [14.00, 32.00]),
+    "B20": ("m", [1.00, 8.00]),
+    "B21": ("m", [28.00, 38.00]),
+    "B22": ("l", [0.30, 9.00]),
+    "B23": ("l", [9.00, 23.00]),
+}
+
+ASK = (
+    "Please use Walker to convert my game design document about The Lost - a "
+    "side-view dungeon crawler where four adventurers went down before you and "
+    "the miasma corrupted rather than killed them - into a playable Godot "
+    "project. Four themed floors, a boss on each one who is a person "
+    "underneath, and a hall upstairs that fills with the people you bring "
+    "back. Every hazard announces itself before it can hurt you, and the one "
+    "defensive move is a roll."
+)
+
+VERDICT_LINES = [
+    "WORKS, FILMED   title / hall / dialogue / run / swing / trap / chest /",
+    "                weapons / upgrade / arena / roll / purification / key /",
+    "                three deeper bosses / pause / losing / the ending",
+    "WORKS, HEADLESS 4,605 assertions across 33 suites, 0 failures",
+    "SHOWN           22 features. The design table has 122 rows, 80 built.",
+    "NOT SHOWN       58 built features - MP, the SFX cue list, the per-floor",
+    "                key art, the save written on every Shrine entry, and more",
+    "NOT A COMPLETE WALKTHROUGH. That claim is not made anywhere in this film.",
+    "DEFECT, LEFT    the arm keys sit 1-2 px off the redrawn torso",
+    "NOT BUILT       floor two's sinking ground; music is one loop, not four;",
+    "                the merchant upgrades a sword and sells nothing",
+    "UNTESTED        no launch-to-ending session with a stopwatch on it. The",
+    "                author plays this game; he has not played it end to end.",
+]
+
+TURN = (
+    "Please add floor two's sinking ground to The Lost: a platform that holds "
+    "for a count and then drops, so that the ground is a timer rather than a "
+    "place. Keep the existing jump numbers - 39 px of step, 58 px of level gap "
+    "- and make the floor assert it is still crossable with the platform in "
+    "its worst state, not its best."
+)
+
+BEATS: list[dict] = [
+    {
+        "id": "B00", "act": "ASK",
+        "note": "WALKER BOOKEND 1/4 - ClaudeComposerAsk. The prompt is a "
+                "reconstruction and is said aloud to be one.",
+        "text": "Sawubona - this is Liam, in for Bear. The prompt on screen "
+                "is a reconstruction. It was never sent, and I am telling you "
+                "that before you read it. What is underneath it is real: a "
+                "side-view dungeon crawler in Godot four, four floors, four "
+                "bosses you cure rather than kill, and a hall that fills up "
+                "with the people you bring back. This is a guided tour of "
+                "twenty-two features. It is not the complete walkthrough, and "
+                "I will tell you what is missing before the end.",
+        "shot": ("graphic", "ClaudeComposerAsk", "type-on", [
+            ("0.03", "composer card fades in"),
+            ("0.14", "greeting lands"),
+            ("0.34", "the Walker prompt types on"),
+            ("0.84", "RECONSTRUCTION label holds"),
+        ]),
+    },
+    {
+        "id": "B01", "act": "RESULT",
+        "note": "WALKER BOOKEND 2/4 - what was actually built, with the "
+                "slice's limits rather than the document's promises.",
+        "text": "Here is what exists. One room scene and four floor "
+                "resources, so a floor is an argument rather than a copy of "
+                "the room. Eighty of the design document's features are built "
+                "and tested; this film shows twenty-two of them. The limits "
+                "are real and I will name them now rather than at the end: "
+                "floor two's sinking ground was never built, the music is one "
+                "loop instead of one per floor, and the merchant upgrades a "
+                "sword but sells nothing.",
+        "shot": ("graphic", "ClaudeHesitantWriter", "type-on", [
+            ("0.08", "the overview types on"),
+            ("0.52", "the correction lands"),
+            ("0.86", "the context card holds"),
+        ]),
+    },
+    {
+        "id": "B02", "act": "SHOW", "take": "a",
+        "note": "SHOW 1/22. take a. The title screen, by keyboard alone.",
+        "text": "The title screen takes a keyboard and nothing else. The "
+                "focus ring is visible, DOWN and UP walk it, and the best "
+                "clear time under the title came off disk - fourteen point "
+                "nine three seconds, written by a run that actually happened.",
+        "marks": [("0.05", "the focus ring sits on CONTINUE"),
+                  ("0.35", "DOWN moves it to NEW GAME"),
+                  ("0.75", "DOWN again, to QUIT")],
+    },
+    {
+        "id": "B03", "act": "SHOW", "take": "a",
+        "note": "SHOW 2/22. take a. The destructive button asks first, and "
+                "the A3 Blender asset turns behind it.",
+        "text": "NEW GAME asks before it erases. The button becomes the "
+                "question, and arrowing away backs out of it as well as ESC "
+                "does. Behind the card, that turning relic is a Blender "
+                "model in a sub-viewport - the one place in the shipped "
+                "build a three-D asset is loaded.",
+        "marks": [("0.10", "UP returns the ring to NEW GAME"),
+                  ("0.36", "the button becomes ERASE THE HALL?"),
+                  ("0.72", "ESC backs out and the hall is untouched")],
+    },
+    {
+        "id": "B04", "act": "SHOW", "take": "b",
+        "note": "SHOW 3/22. take b. The hall IS the progress bar - GDD 2, "
+                "[decided] twice.",
+        "text": "This is the hall, and it is the progress bar. One "
+                "coloured figure, three grey outlines. Nothing in this room "
+                "prints a count - the way you know how far you have got is "
+                "that the room has more people standing in it.",
+        "marks": [("0.08", "one coloured figure among three outlines"),
+                  ("0.50", "the player walks past all four places"),
+                  ("0.88", "no number appears anywhere")],
+    },
+    {
+        "id": "B05", "act": "SHOW", "take": "b",
+        "note": "SHOW 4/22. take b. One key, three meanings, and the room "
+                "decides the order.",
+        "text": "E talks. An open box swallows that same key to advance the "
+                "line, so one key does two jobs without the two ever meeting, "
+                "and ESC closes the box rather than quitting to the title. A "
+                "line may notice who is home. No line is allowed to say how "
+                "many.",
+        "marks": [("0.08", "E opens the box"),
+                  ("0.42", "E again advances the script"),
+                  ("0.78", "ESC closes the box, not the game")],
+    },
+    {
+        "id": "B06", "act": "SHOW", "take": "c",
+        "note": "SHOW 5/22. take c. Movement, measured rather than derived.",
+        "text": "Down on floor one. Ninety-six pixels a second, and a "
+                "jump that lands on thirty-nine pixels of step - measured by "
+                "driving the real player. The formula says thirty-seven and "
+                "a half; the body is a box whose feet catch a lip, and that "
+                "pixel and a half decides whether a ledge is reachable.",
+        "marks": [("0.10", "the player accelerates east"),
+                  ("0.55", "a jump clears the first ledge")],
+    },
+    {
+        "id": "B07", "act": "SHOW", "take": "c",
+        "note": "SHOW 6/22. take c. The swing is a commitment.",
+        "text": "The swing is eighteen frames at thirty, and it cannot be "
+                "cancelled, restarted or turned. The hitbox is open for a "
+                "third of a second in the middle of it. That commitment is "
+                "the whole combat system - everything else in this game is an "
+                "answer to having already swung.",
+        "marks": [("0.15", "the first minion is cut down"),
+                  ("0.60", "the swing plays to its end before anything else")],
+    },
+    {
+        "id": "B08", "act": "SHOW", "take": "c",
+        "note": "SHOW 7/22. take c. The hazard announces itself - the pitch's "
+                "own promise.",
+        "text": "The spike plate warns for four tenths of a second before "
+                "it strikes, and it arms off the player's own collision "
+                "layer. Watch the driver stop and wait rather than run "
+                "through the warning - forty-six pixels back, because a "
+                "player twelve pixels from the plate is standing on it.",
+        "marks": [("0.20", "the plate lights and the bands run"),
+                  ("0.50", "the spikes come up on empty ground"),
+                  ("0.80", "the player crosses during the cooldown")],
+    },
+    {
+        "id": "B09", "act": "SHOW", "take": "d",
+        "note": "SHOW 8/22. take d. The absence of an inventory IS the "
+                "feature - GDD 7.2, [decided].",
+        "text": "Chests open on interact and spit their contents into the "
+                "room as physical objects. There is no inventory screen, and "
+                "the absence is the feature: the gold counter moves because "
+                "the player walked over the coins.",
+        "marks": [("0.15", "the lid opens"),
+                  ("0.35", "the coins arc out into the room"),
+                  ("0.70", "the counter moves as they are walked over")],
+    },
+    {
+        "id": "B10", "act": "SHOW", "take": "f",
+        "note": "SHOW 9/22. take f. A weapon changes what a swing DOES.",
+        "text": "The blacksmith hands over a staff. Notice the order - "
+                "the player is already holding it on the frame the box "
+                "opens, so the line confirms a change rather than promising "
+                "one. A weapon changes what a swing does. It never changes "
+                "the swing.",
+        "marks": [("0.25", "the box opens on the forge, not on the gift"),
+                  ("0.60", "the blade on the player's back has already gone")],
+    },
+    {
+        "id": "B11", "act": "SHOW", "take": "g",
+        "note": "SHOW 10/22. take g. Neither weapon is the upgrade.",
+        "text": "The staff reaches two hundred and sixteen pixels against "
+                "the sword's forty, on the same clip in the same window. "
+                "What makes it a trade and not a tier: the bolt masks the "
+                "world as well as the enemy, so a floor with ledges in it is "
+                "a floor where the staff misses.",
+        "marks": [("0.20", "the bolt leaves on the swing's own frame"),
+                  ("0.65", "it travels far past the sword's reach")],
+    },
+    {
+        "id": "B12", "act": "SHOW", "take": "h",
+        "note": "SHOW 11/22. take h. Earning and collecting are two "
+                "questions.",
+        "text": "The mark over the merchant's head means a sword upgrade "
+                "is owed. What the roster has earned and what he has handed "
+                "over are two different questions - one derived, one written "
+                "to the save - and the mark goes out when he hands it over.",
+        "marks": [("0.08", "the mark is up before anyone speaks"),
+                  ("0.55", "the tier is handed over"),
+                  ("0.90", "the mark is gone")],
+    },
+    {
+        "id": "B13", "act": "SHOW", "take": "e",
+        "note": "SHOW 12/22. take e. The approach and the arena.",
+        "text": "Past the arch the room changes. No wall moved - the "
+                "arena is carved out of the nineteen hundred pixels the room "
+                "has always had. The boss is scaled by widening its hurtbox "
+                "and nothing else; the body box stays ten by twenty-eight, "
+                "the box every jump number was measured against.",
+        "marks": [("0.15", "the arch, and the weeds past it"),
+                  ("0.55", "the boss is the size of the thing it is")],
+    },
+    {
+        "id": "B14", "act": "SHOW", "take": "e",
+        "note": "SHOW 13/22. take e. One property on one node.",
+        "text": "The roll is three tenths of a second and it cannot be "
+                "steered. Its invulnerability is not a flag that anything "
+                "checks - the player leaves their collision layer for a fifth "
+                "of a second, so every attacker misses without knowing the "
+                "roll exists. Including attackers written afterwards.",
+        "marks": [("0.25", "the boss commits"),
+                  ("0.45", "the roll passes through the strike")],
+    },
+    {
+        "id": "B15", "act": "SHOW", "take": "e",
+        "note": "SHOW 14/22. take e. The premise, paid off.",
+        "text": "At zero health the boss does not die. The monster "
+                "becomes the person, he turns to face you, and the music "
+                "stops on the frame the hit lands - not a fade, not a "
+                "stinger. The miasma corrupts rather than kills.",
+        "marks": [("0.20", "the last pip goes out"),
+                  ("0.40", "the monster becomes the man"),
+                  ("0.60", "the music stops")],
+    },
+    {
+        "id": "B16", "act": "SHOW", "take": "e",
+        "note": "SHOW 15/22. take e. Falling is not winning.",
+        "text": "The key is thrown rather than placed, and the floor is "
+                "not cleared until it goes through the door at the far end. "
+                "Falling is not winning - the game asks the scene whether "
+                "there is a door in it rather than trusting a flag.",
+        "marks": [("0.10", "the key is thrown and lands"),
+                  ("0.40", "the player walks onto it"),
+                  ("0.85", "the door takes it")],
+    },
+    {
+        "id": "B17", "act": "SHOW", "take": "i",
+        "note": "SHOW 16/22. take i. One tree, a second verb.",
+        "text": "Floor two is the same behaviour tree with one more "
+                "branch. The robot swings and it fires, and three bounds "
+                "make the wave a phase rather than a wall: it cannot shoot "
+                "further than it sees, the wave outruns you, and the "
+                "cooldown is longer than the band takes to cross - so "
+                "walking at it is always an answer.",
+        "marks": [("0.20", "the wave leaves the cannon's own bore"),
+                  ("0.50", "the player closes through the gap"),
+                  ("0.85", "the robot becomes Vashti")],
+    },
+    {
+        "id": "B18", "act": "SHOW", "take": "j",
+        "note": "SHOW 17/22. take j. An attack that is not aimed at a "
+                "distance.",
+        "text": "Floor three has the first attack in this game that is not "
+                "aimed at a distance. A blade reaches and a bolt flies, and "
+                "both of them start where the enemy is. The pillar starts "
+                "where the player is. Backing away does not answer it; moving "
+                "does, and half a second of warning is forty-eight pixels of "
+                "walking.",
+        "marks": [("0.25", "the floor lights under the player"),
+                  ("0.45", "the player walks out of the column"),
+                  ("0.70", "the fire comes up on empty ground")],
+    },
+    {
+        "id": "B19", "act": "SHOW", "take": "k",
+        "note": "SHOW 18/22. take k. A commitment the tree cannot walk out "
+                "of.",
+        "text": "The bishop swings twice and fires three times, and both "
+                "commitments are finished by the clock rather than by the "
+                "tree - so a chain cannot be walked out of. The answer to "
+                "the chain is the roll as a distance: thirty-three pixels of "
+                "travel against twenty-eight of reach. The answer to the "
+                "barrage is airtime.",
+        "marks": [("0.20", "two blows, two tenths apart"),
+                  ("0.55", "three shots in a row"),
+                  ("0.90", "the bishop becomes Isolde")],
+    },
+    {
+        "id": "B20", "act": "SHOW", "take": "m",
+        "note": "SHOW 19/22. take m. Nothing in this project had ever paused.",
+        "text": "Nothing in this project had ever paused before this "
+                "assignment. The guard decides on a frame counter rather "
+                "than on accumulated time, so a pause that stops physics is "
+                "invisible to it - a prediction before it was a test.",
+        "marks": [("0.25", "ESC stops the room"),
+                  ("0.75", "ESC again, and it resumes where it was")],
+    },
+    {
+        "id": "B21", "act": "SHOW", "take": "m",
+        "note": "SHOW 20/22. take m. Losing, and three things the game "
+                "refuses to do about it.",
+        "text": "And this is losing, with the sword down on purpose. "
+                "There is no game-over screen - the card sits over the room "
+                "you died in, and the gold is lost rather than dropped. The "
+                "two doors are not the two a cleared floor offers.",
+        "marks": [("0.25", "health reaches zero"),
+                  ("0.50", "THE LOST, over the room itself"),
+                  ("0.80", "TRY AGAIN and TO THE SHRINE")],
+    },
+    {
+        "id": "B22", "act": "SHOW", "take": "l",
+        "note": "SHOW 21/22. take l. Four of four, and the room still prints "
+                "no number.",
+        "text": "Four of four. The stair seals - the builder would otherwise "
+                "send you back down to floor four - and the hall still prints "
+                "no count. It just has four people standing in it instead of "
+                "none.",
+        "marks": [("0.10", "four coloured figures, no outlines left"),
+                  ("0.55", "the stair reads NO WAY DOWN")],
+    },
+    {
+        "id": "B23", "act": "SHOW", "take": "l",
+        "note": "SHOW 22/22. take l. The ending.",
+        "text": "Everybody except the goddess goes up. She does not come down "
+                "and she does not fight; her protection is the in-fiction "
+                "reason you respawn, which is why the character who explains "
+                "dying is the one the design made responsible for it.",
+        "marks": [("0.20", "the last script runs out"),
+                  ("0.45", "the four rise"),
+                  ("0.85", "the veil comes up and she stays")],
+    },
+    {
+        "id": "B24", "act": "VERDICT",
+        "note": "WALKER BOOKEND 3/4 - Verdict. Observed working features are "
+                "separated from defects, untested claims and planned work.",
+        "text": "The verdict. Everything in this film was played through the "
+                "real input map - nothing was teleported, no health was "
+                "written, no collision layer was switched off. Four thousand "
+                "six hundred and five headless assertions pass across "
+                "thirty-three suites. Twenty-two features shown of eighty "
+                "built, which is why the words complete walkthrough appear "
+                "nowhere in it. One defect is shipped knowingly: after the "
+                "character was redrawn, two arm keys sit a pixel or two off "
+                "the new torso. And the largest untested claim is not in the "
+                "code at all - nobody has played this game from the title "
+                "screen to the ending in one sitting.",
+        "shot": ("graphic", "ClaudeVerdictArtifact", "artifact-reveal", [
+            ("0.06", "the artifact card opens"),
+            ("0.40", "the NOT SHOWN rows land"),
+            ("0.80", "the UNTESTED row holds alone"),
+        ]),
+    },
+    {
+        "id": "B25", "act": "TURN",
+        "note": "WALKER BOOKEND 4/4 - Your Turn. One concrete experiment, "
+                "from this repository's own unbuilt list. Liam signs off "
+                "here, before the final card.",
+        "text": "Your turn. The design document asks for one thing this build "
+                "never got: floor two's ground is supposed to be a timer. "
+                "Here is the prompt, and the hard part is in its second half "
+                "- keep the jump numbers, and make the floor prove it is "
+                "still crossable with the platform in its worst state rather "
+                "than its best. A floor that is only crossable at the right "
+                "moment is a floor that eighty-two passing checks will call "
+                "fine. That happened here once already. This has been Liam, "
+                "in for Bear.",
+        "shot": ("graphic", "ClaudeComposerAsk", "type-on", [
+            ("0.05", "the composer card returns"),
+            ("0.30", "the prompt types on"),
+            ("0.82", "the sign-off lands")],
+        ),
+    },
+    {
+        "id": "B26", "act": "OUTRO",
+        "note": "Regular outro, OUTRO-LOCK.md. No narration, no gameplay "
+                "audio, the existing slug-seeded jingle only.",
+        "text": "",
+        "shot": ("graphic", "ClaudeTitleOutro", "hold", [
+            ("0.10", "the locked card holds, jingle only")]),
+    },
+]
+
+
+def probe_seconds(path: Path) -> float:
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "default=nw=1:nk=1", str(path)],
+        capture_output=True, text=True)
+    if out.returncode != 0 or not out.stdout.strip():
+        raise SystemExit("ffprobe could not read %s" % path)
+    return float(out.stdout.strip())
+
+
+def log_rows(take: str) -> list[dict]:
+    path = REEL / "capture" / ("take-%s-inputs.jsonl" % take)
+    if not path.is_file():
+        return []
+    rows = []
+    for line in io.open(path, encoding="utf-8"):
+        line = line.strip()
+        if line:
+            rows.append(json.loads(line))
+    return rows
+
+
+def print_windows() -> int:
+    """Print every input the driver pressed, per take, so the windows above
+    can be authored against the footage instead of against a guess."""
+    for take in sorted({t for t, _ in WINDOWS.values()}):
+        rows = log_rows(take)
+        print("--- take %s: %d inputs ---" % (take, len(rows)))
+        for row in rows:
+            print("   %7.3f  %-6s %s" % (row["t"], row["key"],
+                                         "down" if row["down"] else "up"))
+    return 0
+
+
+def main() -> int:
+    if "--windows" in sys.argv:
+        return print_windows()
+
+    old = {}
+    sheet_path = REEL / "beat_sheet.json"
+    if sheet_path.is_file():
+        for beat in json.load(io.open(sheet_path, encoding="utf-8"))["beats"]:
+            old[beat["beat_id"]] = beat
+
+    beats = []
+    measured = False
+    problems = []
+    for spec in BEATS:
+        bid = spec["id"]
+        text = spec["text"]
+        estimate = seconds_for(text) if text else 5.0
+
+        if "take" in spec:
+            take, window = WINDOWS[bid]
+            if take != spec["take"]:
+                problems.append("%s: WINDOWS says take %s, the beat says %s"
+                                % (bid, take, spec["take"]))
+            clip = REEL / "capture" / ("take-%s.mp4" % take)
+            if clip.is_file():
+                real = probe_seconds(clip)
+                if window[1] > real + 0.001:
+                    problems.append(
+                        "%s: window ends at %.2f s but take %s is %.2f s long"
+                        % (bid, window[1], take, real))
+            else:
+                problems.append("%s: capture/take-%s.mp4 is not there yet"
+                                % (bid, take))
+            shot = footage(take, window, spec["marks"])
+            shot["clip_s"] = round(window[1] - window[0], 6)
+            # **A labelled hold on the final frame, never a slower clip.**
+            # The capture contract is explicit: keep the real precondition ->
+            # input -> result interval at normal simulation speed, and if the
+            # narration needs more time, extend a labelled hold rather than
+            # the action. The stock compiler's ordinary footage path will
+            # centre-cut and SLOW video to fit a longer narration window,
+            # which on gameplay evidence is a retime of the thing being
+            # claimed. So the hold is authored here and the ratio is the
+            # beat's own.
+            hold = round(max(0.0, estimate - shot["clip_s"]), 6)
+            shot["hold_s"] = hold
+            if hold > 0.0:
+                shot["hold_note"] = (
+                    "final-frame hold, %.1f s. The action runs at 1.0x; only "
+                    "the last frame is held." % hold)
+        else:
+            kind, pattern, motion, marks = spec["shot"]
+            props = {"durationSeconds": estimate}
+            if pattern == "ClaudeComposerAsk":
+                props.update({
+                    "greeting": "Sawubona, Liam",
+                    "topic": TOPIC,
+                    "segment": ("The Lost, played" if bid == "B00"
+                                else "Your turn"),
+                    "command": ASK if bid == "B00" else TURN,
+                    "runningText": ("RECONSTRUCTION - this prompt was never sent"
+                                    if bid == "B00" else "YOUR TURN"),
+                    "modelLabel": "Claude Opus 5",
+                    "effortLabel": "High",
+                })
+            elif pattern == "ClaudeHesitantWriter":
+                props.update({
+                    "text": text,
+                    "triggerWords": ["eighty"],
+                    "replacementWords": ["eighty of one hundred and twenty-two"],
+                    "charMs": 18,
+                    "face": "thinking",
+                    "contextTitle": "The slice",
+                    "contextItems": [
+                        "4 floors, 1 room scene",
+                        "80 built, 22 filmed",
+                    ],
+                    "brandLabel": "@NikBearBrown",
+                })
+            elif pattern == "ClaudeVerdictArtifact":
+                props.update({
+                    "artifactTitle": "Verdict",
+                    "artifactHeading": "The Lost - twenty-two features, played",
+                    "brandLabel": "@NikBearBrown",
+                    "artifactLines": VERDICT_LINES,
+                })
+            elif pattern == "ClaudeTitleOutro":
+                props.update({"title": TITLE, "slug": SLUG})
+            shot = graphic(pattern, props, motion, marks)
+
+        beat = {
+            "beat_id": bid,
+            "act": spec["act"],
+            "role_note": spec["note"],
+            "narration_text": text,
+            "voice": "am_onyx",
+            "engine": "kokoro",
+            "estimated_duration_s": estimate,
+            "shot": shot,
+        }
+        # Carry the measured seconds forward for any beat whose words did not
+        # change; drop the render stamp of any beat whose words did.
+        was = old.get(bid)
+        if was and was.get("narration_text") == text:
+            if was.get("actual_duration_s"):
+                beat["actual_duration_s"] = was["actual_duration_s"]
+                beat["audio_file"] = was.get("audio_file", "mp3/beat-%s.mp3" % bid)
+                measured = True
+            if was.get("render_duration_s"):
+                beat["render_duration_s"] = was["render_duration_s"]
+            if was.get("build"):
+                beat["build"] = was["build"]
+        beats.append(beat)
+
+    sheet = {
+        "metadata": {
+            "title": TITLE,
+            "slug": SLUG,
+            "topic": TOPIC,
+            "kind": "walkthrough",
+            "playlist": "Brutalist",
+            "brand": "claude-liam",
+            "audience": "Course reviewers, and a Godot programmer deciding "
+                        "whether a design document survived contact with a "
+                        "build",
+            "register": "Teach",
+            "engine": "kokoro",
+            "voice": "am_onyx",
+            "voice_kokoro": "am_onyx",
+            "palette": "claude",
+            "style_preset": "claude",
+            "ground": "#FAF9F5",
+            "aspect_ratio": "16:9",
+            "fit": "contain",
+            "captions": False,
+            "channel_title": "@NikBearBrown",
+            "channel": "@NikBearBrown",
+            "folderLabel": "@NikBearBrown",
+            "greeting": "Sawubona, Liam",
+            "greeting_note": "hello lexicon: Sawubona (Zulu), one word. "
+                             "Wagwan is Bear's alone.",
+            "mode": "walker",
+            "game": "godot",
+            "coverage_claim": "GUIDED TOUR, NOT A COMPLETE WALKTHROUGH. 22 of "
+                              "80 built features are shown; the author agreed "
+                              "to that scope after being told the size.",
+            "structure": "Ask -> what was built -> 22 played features -> "
+                         "Verdict -> Your Turn -> regular outro",
+        },
+        "beats": beats,
+    }
+    REEL.mkdir(parents=True, exist_ok=True)
+    io.open(sheet_path, "w", encoding="utf-8", newline="\n").write(
+        json.dumps(sheet, ensure_ascii=False, indent=2) + "\n")
+
+    total = sum(float(b.get("actual_duration_s") or b["estimated_duration_s"])
+                for b in beats)
+    gameplay = sum(b["shot"]["clip_s"] for b in beats
+                   if b["shot"]["type"] == "FOOTAGE")
+    print("wrote %s" % sheet_path)
+    print("  %d beats, %s %.1f s (%d:%02d)"
+          % (len(beats), "measured" if measured else "estimated",
+             total, total // 60, total % 60))
+    print("  %d gameplay beats, %.1f s of footage" % (
+        sum(1 for b in beats if b["shot"]["type"] == "FOOTAGE"), gameplay))
+    if total > 900:
+        print("  OVER 15 MINUTES - the assignment's ceiling. Cut narration.")
+    holds = [(b["beat_id"], b["shot"]["hold_s"], b["shot"]["clip_s"])
+             for b in beats
+             if b["shot"]["type"] == "FOOTAGE" and b["shot"]["hold_s"] > 0.05]
+    if holds:
+        held = sum(h for _, h, _ in holds)
+        print("  %d beats hold a final frame, %.1f s in total (%.0f%% of the "
+              "film):" % (len(holds), held, 100.0 * held / total))
+        for bid, hold, clip in sorted(holds, key=lambda r: -r[1]):
+            flag = "  <-- TRIM THE WORDS" if hold > clip else ""
+            print("    %-4s %5.1f s held on %5.1f s of footage%s"
+                  % (bid, hold, clip, flag))
+    if problems:
+        print("  WINDOW PROBLEMS:")
+        for line in problems:
+            print("    " + line)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
