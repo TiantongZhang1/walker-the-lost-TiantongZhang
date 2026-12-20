@@ -89,10 +89,11 @@ retains ownership, and it is **personal and non-commercial use only**
 `TheLostPlayed_TiantongZhang.mp4`, **451.07 s (7:31)**,
 3840 x 2160 at 30 fps, 166,433,071 bytes.
 SHA-256 `e9f0997ef7a30f4539ab1842dd7f197565dac2416ecb80e5c1f8e9310faddd1f`.
-**URL:** Northeastern OneDrive, **the same folder that carries Assignments 5
-through 9's films** -- its link is in the Assignment 9 section below, and
-`CHECKSUM-a10.txt` sits beside the two files there. **Download to verify the
-checksum; do not hash the web preview**, which OneDrive re-encodes. The file
+**URL:** Northeastern OneDrive, **an Assignment 10 folder of its own** that
+carries both films and `CHECKSUM-a10.txt`:
+<https://northeastern-my.sharepoint.com/:f:/g/personal/zhang_tiant_northeastern_edu/IgCWFNpU13HsQLAiE5jhMvDaAQ_GaR8yqjCFIprk4rgHnoI?e=RjdVAW>
+Microsoft sign-in required. **Download each file to verify its checksum; do
+not hash the web preview**, which OneDrive re-encodes. The file
 is 159 MB and `.gitignore` keeps masters out of GitHub. In the repository it
 is
 `youtube/claude-liam-walker-the-lost-walkthrough/exports/landscape/claude-liam-walker-the-lost-walkthrough.mp4`;
@@ -107,7 +108,7 @@ the uploaded names are `TheLostPlayed_TiantongZhang.mp4` and
 `TheLostDesign_TiantongZhang.mp4`, **839.70 s (13:59.7)**, 3840 x 2160 at
 30 fps, 135,640,427 bytes.
 SHA-256 `ccdeaa107e401e4ee0f08d6cb09a36b53868e33505c61f3f55d978bc76e47a80`.
-**URL:** the same Northeastern OneDrive folder as above. In the repository
+**URL:** the same Assignment 10 OneDrive folder as above. In the repository
 it is
 `youtube/claude-liam-walker-the-lost-gdd/exports/landscape/claude-liam-walker-the-lost-gdd.mp4`;
 the reel, its beat sheet, its evidence ledger, its fact-check and its build

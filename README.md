@@ -612,6 +612,12 @@ themselves go to Canvas with their SHA-256 in
 | Its ledger | `coverage.json` — one feature, its evidence interval, its take | `gdd-evidence.json` — every heading, every excerpt's line range, every file hashed |
 | Its checker | `./art godot-waikthrough --check` | `./art godot-gdd --check --gdd GDD.md` |
 
+**Both films:** <https://northeastern-my.sharepoint.com/:f:/g/personal/zhang_tiant_northeastern_edu/IgCWFNpU13HsQLAiE5jhMvDaAQ_GaR8yqjCFIprk4rgHnoI?e=RjdVAW>
+— Northeastern OneDrive, Microsoft sign-in required. `CHECKSUM-a10.txt` is
+in the same folder. **Download each file to verify its checksum; do not hash
+the web preview**, which OneDrive re-encodes. The masters are 159 MB and
+129 MB and `.gitignore` keeps them out of GitHub.
+
 **The GDD film's last three additions are the assignment's questions, not the
 document's.** The brief asks Film 2 for four things and the first cut answered
 one of them well; B22, B23 and B25 were written and rendered afterwards, which
