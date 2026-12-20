@@ -35,6 +35,26 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
+# --- The one documented exception, and why it is a list and not a flag ---
+#
+# Assignment 10's walkthrough reel captures fourteen takes as NATIVE 4K
+# masters: 290 MB in all, one of them 52 MB. They cannot be committed -- this
+# project keeps MP4s and anything over 25 MB out of GitHub -- and they cannot
+# be shrunk either, because `verify_walkthrough.py` requires the capture it
+# hashes to be at least 2160p. The two rules have no overlap for this film.
+#
+# So the exception is written down, per file, and PRINTED on every run rather
+# than passed over in silence. Anything ignored and NOT on this list is still
+# a failure, which is the whole point of the script: the accident this check
+# exists to catch is a file nobody decided about.
+EXEMPT = {
+    "claude-liam-walker-the-lost-walkthrough": (
+        {"capture/take-%s.mp4" % letter for letter in "abcdefghijklmn"},
+        "4K master, 0.7-52 MB; re-render with BUILD-PROMPT.md section 2",
+    ),
+}
+
+
 def referenced(ledger: dict, sheet: dict) -> list[str]:
     """Every reel-relative media path the ledger hashes OR the sheet needs.
 
@@ -119,7 +139,8 @@ def check(reel: pathlib.Path) -> int:
     extra += [p.relative_to(reel).as_posix()
               for p in sorted((reel / "capture" / "logs").glob("*.jsonl"))]
 
-    bad, missing = [], []
+    allowed, why = EXEMPT.get(reel.name, (set(), ""))
+    bad, missing, waived = [], [], []
     for rel in paths + extra:
         f = reel / rel
         if not f.is_file():
@@ -129,7 +150,7 @@ def check(reel: pathlib.Path) -> int:
                             str(f.relative_to(ROOT).as_posix())],
                            cwd=ROOT)
         if r.returncode == 0:
-            bad.append(rel)
+            (waived if rel in allowed else bad).append(rel)
 
     print("  %s: %d referenced + %d supporting file(s)"
           % (reel.name, len(paths), len(extra)))
@@ -138,8 +159,13 @@ def check(reel: pathlib.Path) -> int:
     for rel in bad:
         print("    IGNORED   %s   <-- the ledger needs it; a clone will not have it"
               % rel)
+    if waived:
+        print("    NOT TRACKED BY DECISION, %d file(s): %s" % (len(waived), why))
+        for rel in waived:
+            print("      %s" % rel)
     if not bad and not missing:
-        print("    all tracked")
+        print("    all tracked" if not waived
+              else "    everything else tracked")
     return 1 if (bad or missing) else 0
 
 

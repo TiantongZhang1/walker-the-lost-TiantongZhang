@@ -34,7 +34,8 @@ const MENU := "res://game/menu.tscn"
 const SHRINE := "res://features/shrine/shrine.tscn"
 const MAIN := "res://game/main.tscn"
 
-const TAKES := ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m"]
+const TAKES := ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
+	"n"]
 
 ## Where a take's own save lives. Never the player's real `user://` -- §3
 ## rule 5, and the reason every save path in this project is injectable.
@@ -90,6 +91,8 @@ func _init() -> void:
 			ok = await _take_the_ending()
 		"m":
 			ok = await _take_losing()
+		"n":
+			ok = await _take_the_roll()
 
 	_write_log(take)
 	if ok:
@@ -741,6 +744,120 @@ func _card_doors(room: Node) -> String:
 	if a == null or b == null or not _card_up(room):
 		return ""
 	return "%s / %s" % [a.text, b.text]
+
+
+## ---------------------------------------------------------------- take n ---
+## [b]THE ROLL, AND THE SAME TRAP TWICE.[/b]
+##
+## Thirteen takes were rendered before anyone read the input logs, and not one
+## of them contains a single press of K. `_fight` rolls only when the boss's
+## `Attack` is already monitoring and the player is inside it, which is a
+## window of 0.100 s the driver spends backing away from. **A feature the film
+## claims and the footage does not show is a claim, not evidence** -- so this
+## take exists for no other reason than to press the key.
+##
+## It is the same plate, crossed twice. Walking: the trap sees the player on
+## layer 2, warns for 0.40 s, fires, and takes a health. Rolling: `invulnerable`
+## is `collision_layer = 0` -- the player leaves layer 2 for 0.050 s .. 0.250 s
+## -- so the spikes come up through nobody. §9.0.8 measured that window at
+## exactly twice `Guard.STRIKE_ACTIVE`, and the trap does not know the roll
+## exists; it masks layer 2 like every attacker in this game.
+##
+## **The control is half the take.** A roll that comes out unhurt proves
+## nothing on its own, because an unarmed plate would look the same. The first
+## crossing is what makes the second one evidence.
+func _take_the_roll() -> bool:
+	var room := await _floor_room(0)
+	var player := _find(room, "Player") as Player
+	if player == null:
+		_note = "no Player in the room"
+		return false
+
+	# The first plate east of the spawn, found rather than typed: floor one's
+	# traps have moved twice in this assignment (§9.0.18, §9.0.20).
+	var trap: SpikeTrap = null
+	for node in _all(room):
+		if node is SpikeTrap and node.global_position.x > player.global_position.x:
+			if trap == null or node.global_position.x < trap.global_position.x:
+				trap = node
+	if trap == null:
+		_note = "no SpikeTrap east of the player"
+		return false
+
+	# A lambda captures a local BY VALUE and a Dictionary by reference --
+	# §9.0.21 lost a whole check to the first half of that sentence.
+	var tally := {"warned": 0, "fired": 0, "hit": 0}
+	trap.warning_started.connect(func() -> void: tally["warned"] += 1)
+	trap.fired.connect(func() -> void: tally["fired"] += 1)
+	trap.player_hit.connect(func() -> void: tally["hit"] += 1)
+
+	var health_from := player.health
+
+	# ---- the control: walk onto it and stand there -------------------------
+	await _hold(0.7)
+	_press(KEY_D, true)
+	var spent := 0.0
+	while spent < 4.0 and trap.state != SpikeTrap.State.WARNING:
+		await physics_frame
+		spent += 1.0 / 60.0
+		_t += 1.0 / 60.0
+	# The detector is a band the player's own speed sizes, so the warning
+	# starts WEST of the spikes: keep walking into them, then stand.
+	await _hold(0.30)
+	_press(KEY_D, false)
+	await _hold(1.4)
+
+	var walked_hit := int(tally["hit"])
+	var health_mid := player.health
+
+	# ---- back off and wait for the plate to come back up -------------------
+	await _leg(KEY_A, 0.9)
+	await _hold(0.4)
+	spent = 0.0
+	while spent < 3.0 and trap.state != SpikeTrap.State.ARMED:
+		await physics_frame
+		spent += 1.0 / 60.0
+		_t += 1.0 / 60.0
+
+	# ---- the roll: same approach, and K instead of standing still ----------
+	var rolls_from := player.roll_count
+	var fired_from := int(tally["fired"])
+	_press(KEY_D, true)
+	spent = 0.0
+	while spent < 4.0 and trap.state != SpikeTrap.State.WARNING:
+		await physics_frame
+		spent += 1.0 / 60.0
+		_t += 1.0 / 60.0
+	# **The roll is timed against the TRAP's own clock, not against a hold.**
+	# The first version of this take counted 0.35 s from the frame the warning
+	# was noticed, which put `IFRAME_FROM` 0.030 s LATE -- the spikes came up
+	# through a player who was three frames from being invulnerable, and the
+	# take failed with `rolled across it: hit 1`.
+	spent = 0.0
+	while spent < 1.0 and trap.warning_remaining() > 0.14:
+		await physics_frame
+		spent += 1.0 / 60.0
+		_t += 1.0 / 60.0
+	_press(KEY_D, false)
+	await _tap(KEY_K)
+	await _hold(1.2)
+
+	var rolled_hit := int(tally["hit"]) - walked_hit
+	var health_end := player.health
+
+	# ---- three more, on open ground, for the camera ------------------------
+	for _i in 3:
+		_press(KEY_D, true)
+		await _tap(KEY_K)
+		await _hold(0.55)
+	_press(KEY_D, false)
+	await _hold(0.8)
+
+	var rolls := player.roll_count - rolls_from
+	_note = ("walked onto the plate: hit %d, health %d -> %d; "
+		+ "rolled across it: hit %d, health %d; %d rolls, %d firings") 		% [walked_hit, health_from, health_mid,
+			rolled_hit, health_end, rolls, int(tally["fired"])]
+	return walked_hit >= 1 and health_mid < health_from 		and rolled_hit == 0 and health_end == health_mid 		and int(tally["fired"]) > fired_from and rolls >= 4
 
 
 ## -------------------------------------------------------------- fixtures ---

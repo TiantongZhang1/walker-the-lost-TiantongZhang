@@ -102,7 +102,7 @@ LOST_DRIVER = "res://tests/capture_walkthrough.gd"
 QUIT_AFTER_LOST = {
     "a": 1000, "b": 1400, "c": 2000, "d": 2600,
     "e": 6000, "f": 1600, "g": 1400, "h": 1900,
-    "i": 4500, "j": 4800, "k": 4500, "l": 3000, "m": 5000,
+    "i": 4500, "j": 4800, "k": 4500, "l": 3000, "m": 5000, "n": 900,
 }
 
 # Assignment 2's film uses a second driver. The default stays Assignment 1's,

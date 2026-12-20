@@ -75,28 +75,33 @@ def graphic(pattern: str, props: dict, motion: str,
 # key the driver pressed in each take with its tick time, which is what these
 # were read off; `main()` refuses a window that runs past the real file.
 WINDOWS: dict[str, tuple[str, list[float]]] = {
-    "B02": ("a", [0.20, 3.60]),
-    "B03": ("a", [3.60, 7.30]),
-    "B04": ("b", [0.20, 3.00]),
-    "B05": ("b", [3.00, 10.40]),
-    "B06": ("c", [0.30, 5.00]),
-    "B07": ("c", [5.00, 9.50]),
-    "B08": ("c", [9.50, 15.70]),
-    "B09": ("d", [8.00, 20.00]),
-    "B10": ("f", [2.00, 11.80]),
-    "B11": ("g", [2.00, 9.50]),
-    "B12": ("h", [0.30, 13.80]),
-    "B13": ("e", [16.00, 24.00]),
-    "B14": ("e", [24.00, 32.00]),
-    "B15": ("e", [32.00, 38.00]),
-    "B16": ("e", [38.00, 49.00]),
-    "B17": ("i", [14.00, 33.00]),
-    "B18": ("j", [14.00, 36.00]),
-    "B19": ("k", [14.00, 32.00]),
-    "B20": ("m", [1.00, 8.00]),
-    "B21": ("m", [28.00, 38.00]),
-    "B22": ("l", [0.30, 9.00]),
-    "B23": ("l", [9.00, 23.00]),
+    # **Authored against the input logs, not against a guess.**
+    # `--windows` prints every key the driver pressed with the second it was
+    # pressed at, and every bound below sits on one of those numbers. The
+    # first table in this file was guessed before the takes were rendered and
+    # it held a final frame for 43% of the film.
+    "B02": ("a", [0.10, 3.60]),    # two DOWNs: 1.2 s, 2.1 s
+    "B03": ("a", [3.60, 7.35]),    # UP 3.1 s, ENTER 4.0 s, ESC 5.7 s
+    "B04": ("b", [0.10, 2.60]),    # the hall before anyone is spoken to
+    "B05": ("b", [2.60, 10.60]),   # E 2.4 s, E 4.7 s, ESC 6.5 s
+    "B06": ("c", [0.15, 5.60]),    # first swing 2.9 s, first jump 4.8 s
+    "B07": ("c", [5.60, 10.20]),   # four swings, 6.7 .. 9.3 s
+    "B08": ("c", [10.20, 15.80]),  # the trap, and the jump at 11.5 s
+    "B09": ("d", [3.00, 20.50]),   # E on the chest at 14.2 s
+    "B10": ("f", [0.40, 12.30]),   # six E, 1.7 .. 9.5 s
+    "B11": ("g", [0.40, 10.50]),   # four bolts, 3.0 .. 5.7 s
+    "B12": ("h", [0.20, 14.60]),   # seven E, 2.7 .. 11.4 s
+    "B13": ("e", [8.00, 24.00]),  # the arch, then the arena
+    "B14": ("n", [0.30, 9.60]),    # walked in 0.7 s, rolled across it 5.08 s
+    "B15": ("e", [24.00, 38.50]),  # the fight to zero, and the purification
+    "B16": ("e", [38.50, 48.70]),  # the key walked onto, then the door
+    "B17": ("i", [2.00, 36.50]),   # floor two, chest at 16.0 s, boss from 27.9
+    "B18": ("j", [2.00, 38.70]),   # floor three, the pillar and the bolt
+    "B19": ("k", [2.00, 34.60]),   # floor four, the chain and the barrage
+    "B20": ("m", [0.30, 12.00]),    # ESC 3.7 s, ESC 6.0 s -- paused, resumed
+    "B21": ("m", [21.00, 39.65]),  # the death, and the LOST card at 35.5 s
+    "B22": ("l", [0.30, 11.00]),   # four home, the stair sealed
+    "B23": ("l", [11.00, 24.80]),  # the last script, and the ascent
 }
 
 ASK = (
@@ -159,8 +164,9 @@ BEATS: list[dict] = [
                 "slice's limits rather than the document's promises.",
         "text": "Here is what exists. One room scene and four floor "
                 "resources, so a floor is an argument rather than a copy of "
-                "the room. Eighty of the design document's features are built "
-                "and tested; this film shows twenty-two of them. The limits "
+                "the room. Eighty of the design document's hundred and "
+                "twenty-two features are built; this film shows twenty-two "
+                "of them. The limits "
                 "are real and I will name them now rather than at the end: "
                 "floor two's sinking ground was never built, the music is one "
                 "loop instead of one per floor, and the merchant upgrades a "
@@ -175,9 +181,9 @@ BEATS: list[dict] = [
         "id": "B02", "act": "SHOW", "take": "a",
         "note": "SHOW 1/22. take a. The title screen, by keyboard alone.",
         "text": "The title screen takes a keyboard and nothing else. The "
-                "focus ring is visible, DOWN and UP walk it, and the best "
-                "clear time under the title came off disk - fourteen point "
-                "nine three seconds, written by a run that actually happened.",
+                "focus ring is visible, and the best clear under it - "
+                "fourteen point nine three seconds - came off disk, from a "
+                "run that happened.",
         "marks": [("0.05", "the focus ring sits on CONTINUE"),
                   ("0.35", "DOWN moves it to NEW GAME"),
                   ("0.75", "DOWN again, to QUIT")],
@@ -186,11 +192,10 @@ BEATS: list[dict] = [
         "id": "B03", "act": "SHOW", "take": "a",
         "note": "SHOW 2/22. take a. The destructive button asks first, and "
                 "the A3 Blender asset turns behind it.",
-        "text": "NEW GAME asks before it erases. The button becomes the "
-                "question, and arrowing away backs out of it as well as ESC "
-                "does. Behind the card, that turning relic is a Blender "
-                "model in a sub-viewport - the one place in the shipped "
-                "build a three-D asset is loaded.",
+        "text": "NEW GAME asks before it erases: the button becomes the "
+                "question, and arrowing away backs out of it. Behind the "
+                "card, that turning relic is a Blender model in a "
+                "sub-viewport.",
         "marks": [("0.10", "UP returns the ring to NEW GAME"),
                   ("0.36", "the button becomes ERASE THE HALL?"),
                   ("0.72", "ESC backs out and the hall is untouched")],
@@ -199,10 +204,9 @@ BEATS: list[dict] = [
         "id": "B04", "act": "SHOW", "take": "b",
         "note": "SHOW 3/22. take b. The hall IS the progress bar - GDD 2, "
                 "[decided] twice.",
-        "text": "This is the hall, and it is the progress bar. One "
-                "coloured figure, three grey outlines. Nothing in this room "
-                "prints a count - the way you know how far you have got is "
-                "that the room has more people standing in it.",
+        "text": "This is the hall, and it is the progress bar. One coloured "
+                "figure, three grey outlines. Nothing in this room prints a "
+                "count.",
         "marks": [("0.08", "one coloured figure among three outlines"),
                   ("0.50", "the player walks past all four places"),
                   ("0.88", "no number appears anywhere")],
@@ -211,11 +215,9 @@ BEATS: list[dict] = [
         "id": "B05", "act": "SHOW", "take": "b",
         "note": "SHOW 4/22. take b. One key, three meanings, and the room "
                 "decides the order.",
-        "text": "E talks. An open box swallows that same key to advance the "
-                "line, so one key does two jobs without the two ever meeting, "
-                "and ESC closes the box rather than quitting to the title. A "
-                "line may notice who is home. No line is allowed to say how "
-                "many.",
+        "text": "E talks, and an open box swallows that same key to advance "
+                "the line. A line may notice who is home. No line is "
+                "allowed to say how many.",
         "marks": [("0.08", "E opens the box"),
                   ("0.42", "E again advances the script"),
                   ("0.78", "ESC closes the box, not the game")],
@@ -223,22 +225,19 @@ BEATS: list[dict] = [
     {
         "id": "B06", "act": "SHOW", "take": "c",
         "note": "SHOW 5/22. take c. Movement, measured rather than derived.",
-        "text": "Down on floor one. Ninety-six pixels a second, and a "
-                "jump that lands on thirty-nine pixels of step - measured by "
-                "driving the real player. The formula says thirty-seven and "
-                "a half; the body is a box whose feet catch a lip, and that "
-                "pixel and a half decides whether a ledge is reachable.",
+        "text": "Floor one. The jump lands on thirty-nine pixels of step - "
+                "measured by driving the real player, not derived. The "
+                "formula says thirty-seven and a half, and that pixel and a "
+                "half decides whether a ledge is reachable.",
         "marks": [("0.10", "the player accelerates east"),
                   ("0.55", "a jump clears the first ledge")],
     },
     {
         "id": "B07", "act": "SHOW", "take": "c",
         "note": "SHOW 6/22. take c. The swing is a commitment.",
-        "text": "The swing is eighteen frames at thirty, and it cannot be "
-                "cancelled, restarted or turned. The hitbox is open for a "
-                "third of a second in the middle of it. That commitment is "
-                "the whole combat system - everything else in this game is an "
-                "answer to having already swung.",
+        "text": "The swing is eighteen frames and it cannot be cancelled, "
+                "restarted or turned. That commitment is the whole combat "
+                "system.",
         "marks": [("0.15", "the first minion is cut down"),
                   ("0.60", "the swing plays to its end before anything else")],
     },
@@ -246,11 +245,9 @@ BEATS: list[dict] = [
         "id": "B08", "act": "SHOW", "take": "c",
         "note": "SHOW 7/22. take c. The hazard announces itself - the pitch's "
                 "own promise.",
-        "text": "The spike plate warns for four tenths of a second before "
-                "it strikes, and it arms off the player's own collision "
-                "layer. Watch the driver stop and wait rather than run "
-                "through the warning - forty-six pixels back, because a "
-                "player twelve pixels from the plate is standing on it.",
+        "text": "The plate warns for four tenths of a second before it "
+                "strikes, and it arms off the player's own collision layer. "
+                "Watch the driver wait rather than run through the warning.",
         "marks": [("0.20", "the plate lights and the bands run"),
                   ("0.50", "the spikes come up on empty ground"),
                   ("0.80", "the player crosses during the cooldown")],
@@ -282,10 +279,9 @@ BEATS: list[dict] = [
         "id": "B11", "act": "SHOW", "take": "g",
         "note": "SHOW 10/22. take g. Neither weapon is the upgrade.",
         "text": "The staff reaches two hundred and sixteen pixels against "
-                "the sword's forty, on the same clip in the same window. "
-                "What makes it a trade and not a tier: the bolt masks the "
-                "world as well as the enemy, so a floor with ledges in it is "
-                "a floor where the staff misses.",
+                "the sword's forty, on the same clip. The bolt masks the "
+                "world as well as the enemy - so a floor with ledges in it "
+                "is a floor where the staff misses.",
         "marks": [("0.20", "the bolt leaves on the swing's own frame"),
                   ("0.65", "it travels far past the sword's reach")],
     },
@@ -305,7 +301,8 @@ BEATS: list[dict] = [
         "id": "B13", "act": "SHOW", "take": "e",
         "note": "SHOW 12/22. take e. The approach and the arena.",
         "text": "Past the arch the room changes. No wall moved - the "
-                "arena is carved out of the nineteen hundred pixels the room "
+                "arena is carved out of the nineteen hundred and twenty "
+                "pixels the room "
                 "has always had. The boss is scaled by widening its hurtbox "
                 "and nothing else; the body box stays ten by twenty-eight, "
                 "the box every jump number was measured against.",
@@ -313,15 +310,15 @@ BEATS: list[dict] = [
                   ("0.55", "the boss is the size of the thing it is")],
     },
     {
-        "id": "B14", "act": "SHOW", "take": "e",
-        "note": "SHOW 13/22. take e. One property on one node.",
+        "id": "B14", "act": "SHOW", "take": "n",
+        "note": "SHOW 13/22. take n. One property on one node.",
         "text": "The roll is three tenths of a second and it cannot be "
-                "steered. Its invulnerability is not a flag that anything "
-                "checks - the player leaves their collision layer for a fifth "
-                "of a second, so every attacker misses without knowing the "
-                "roll exists. Including attackers written afterwards.",
-        "marks": [("0.25", "the boss commits"),
-                  ("0.45", "the roll passes through the strike")],
+                "steered. The same plate, crossed twice. Walked into: it "
+                "warns, fires, and takes a health. Rolled across: the "
+                "spikes come up through nobody.",
+        "marks": [("0.16", "walked into it: a health gone"),
+                  ("0.51", "rolled across it: untouched"),
+                  ("0.77", "three more, on open ground")],
     },
     {
         "id": "B15", "act": "SHOW", "take": "e",
@@ -511,8 +508,13 @@ def print_windows() -> int:
         rows = log_rows(take)
         print("--- take %s: %d inputs ---" % (take, len(rows)))
         for row in rows:
-            print("   %7.3f  %-6s %s" % (row["t"], row["key"],
-                                         "down" if row["down"] else "up"))
+            # `ui_cancel` cannot be delivered as a keycode from a SceneTree
+            # script, so the pause is logged under its ACTION name and the
+            # row has no "key" at all. The first version of this loop raised
+            # KeyError on take m and printed nothing for any take after it.
+            name = row.get("key") or ("@" + str(row.get("action", "?")))
+            print("   %7.3f  %-10s %s" % (row["t"], name,
+                                          "down" if row["down"] else "up"))
     return 0
 
 
@@ -671,8 +673,19 @@ def main() -> int:
     io.open(sheet_path, "w", encoding="utf-8", newline="\n").write(
         json.dumps(sheet, ensure_ascii=False, indent=2) + "\n")
 
-    total = sum(float(b.get("actual_duration_s") or b["estimated_duration_s"])
-                for b in beats)
+    # **The film is longer than the narration.** A gameplay beat runs for as
+    # long as its window, even when the words run out first -- four of them do
+    # -- so summing `estimated_duration_s` alone under-reports the film and
+    # under-reports it exactly where the footage is richest. Length is
+    # clip + hold where there is footage, and the narration where there is not.
+    def beat_seconds(b: dict) -> float:
+        words = float(b.get("actual_duration_s") or b["estimated_duration_s"])
+        shot = b.get("shot") or {}
+        if shot.get("type") == "FOOTAGE":
+            return float(shot["clip_s"]) + float(shot["hold_s"])
+        return words
+
+    total = sum(beat_seconds(b) for b in beats)
     gameplay = sum(b["shot"]["clip_s"] for b in beats
                    if b["shot"]["type"] == "FOOTAGE")
     print("wrote %s" % sheet_path)

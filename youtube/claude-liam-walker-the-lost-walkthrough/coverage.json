@@ -1,0 +1,457 @@
+{
+  "schema_version": 1,
+  "game": {
+    "name": "walker-the-lost-TiantongZhang",
+    "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103"
+  },
+  "captures": {
+    "take-a": {
+      "path": "capture/take-a.mp4",
+      "sha256": "e2b0801de87e2b72f651407fd59d349c12481fd07a93cfa4d20e40d55aa21cb1",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-a-inputs.jsonl"
+    },
+    "take-b": {
+      "path": "capture/take-b.mp4",
+      "sha256": "d220f1d8d5da7c2f0eb63eba024f1cd6f5ddf410d50cf07f1f1648ed1042181e",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-b-inputs.jsonl"
+    },
+    "take-c": {
+      "path": "capture/take-c.mp4",
+      "sha256": "83de36286145ae31fb5a5b65106582476e4dfd109ffd2be138becfdc491a6427",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-c-inputs.jsonl"
+    },
+    "take-d": {
+      "path": "capture/take-d.mp4",
+      "sha256": "a5bf71a472a9223b3f9793a52d0f85f75aeef662b5631c846db9016ec5a988f8",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-d-inputs.jsonl"
+    },
+    "take-e": {
+      "path": "capture/take-e.mp4",
+      "sha256": "54f91487d2aa4e6e86d2bb0b87b0523553f9bdb2d7ac671702353b0b7d745b24",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-e-inputs.jsonl"
+    },
+    "take-f": {
+      "path": "capture/take-f.mp4",
+      "sha256": "dce464586a1a5b4c5114c094377106016dda67e30e3aa44b8c482afe9aa868cd",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-f-inputs.jsonl"
+    },
+    "take-g": {
+      "path": "capture/take-g.mp4",
+      "sha256": "b5c78769a4c42a723ff8adfe5113d72945cb11b08f1b6f812163386e4b85fa16",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-g-inputs.jsonl"
+    },
+    "take-h": {
+      "path": "capture/take-h.mp4",
+      "sha256": "08538ec470c6a01d38e10c474ce076fa4ae30edd72a1d853042278d4bb291e15",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-h-inputs.jsonl"
+    },
+    "take-i": {
+      "path": "capture/take-i.mp4",
+      "sha256": "4a457ab6fdad6cd62da722e370a7089f23a0e2027bea0e307ddb6bbefe9e5730",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-i-inputs.jsonl"
+    },
+    "take-j": {
+      "path": "capture/take-j.mp4",
+      "sha256": "10e4f2eeeb666e46086f016feb0c235aed5160ddbeab75eadc06b26ef5e61157",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-j-inputs.jsonl"
+    },
+    "take-k": {
+      "path": "capture/take-k.mp4",
+      "sha256": "53a91632cadd4f92e039549ebcf9e3198eeec5450d208f8f26e5a4efc2bc3848",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-k-inputs.jsonl"
+    },
+    "take-l": {
+      "path": "capture/take-l.mp4",
+      "sha256": "8b41b988a144c5c1af996316378431a9fc4714cea0d62e527c968a9b3d29e764",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-l-inputs.jsonl"
+    },
+    "take-m": {
+      "path": "capture/take-m.mp4",
+      "sha256": "b5249b06e5ee42f02f607c37a6bb9ae3c2106093e8f18d8a4bf07afd298918c4",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-m-inputs.jsonl"
+    },
+    "take-n": {
+      "path": "capture/take-n.mp4",
+      "sha256": "01266cdfaef6c414bfccd92878b4b4470957d443a58c124f74c3e4615e97f33a",
+      "build_id": "7d68c70fe11d06b86d135dda70001e90e17fa2dc62556ece64f9340ee1688103",
+      "method": "scripted-input",
+      "input_log": "capture/take-n-inputs.jsonl"
+    }
+  },
+  "features": [
+    {
+      "id": "title-screen-driven-by-keyboard",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-a",
+          "beat_id": "B02",
+          "start_s": 0.4,
+          "action_s": 1.2,
+          "end_s": 3.4,
+          "observation": "DOWN at 1.20 s and again at 2.13 s walk the focus ring CONTINUE -> NEW GAME -> QUIT, and the best clear under the title reads 14.93 s, which came off the save file rather than out of the scene.",
+          "riff": "Which button starts focused is the save's answer and not a constant: with nothing to continue the ring opens on NEW GAME. A title screen that opens on CONTINUE with nothing to continue teaches you that the top button is the one to press, and that is the wrong thing to have learned the first time you come back to a save you care about."
+        }
+      ]
+    },
+    {
+      "id": "new-game-asks-before-it-erases",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-a",
+          "beat_id": "B03",
+          "start_s": 3.6,
+          "action_s": 4.0,
+          "end_s": 7.2,
+          "observation": "ENTER at 4.00 s does not erase anything: the button becomes ERASE THE HALL? and waits. ESC at 5.65 s backs out, and the roster on disk is untouched.",
+          "riff": "The confirmation backs out two ways -- ESC, and simply arrowing off the button, because `focus_exited` is wired to the same disarm. A player who changes their mind should not have to know that ESC was the way to."
+        }
+      ]
+    },
+    {
+      "id": "the-hall-is-the-progress-bar",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-b",
+          "beat_id": "B04",
+          "start_s": 0.3,
+          "action_s": 1.2,
+          "end_s": 2.55,
+          "observation": "One coloured figure and three grey outlines, four reserved places, and no number anywhere in the room. The camera is fixed at (320, 180) in a 640 x 360 viewport and there is no CanvasLayer in the scene at all.",
+          "riff": "The game has two progress bars and only one of them is in the UI. The visible one is floors cleared; the invisible one is how many people are standing in the room you come home to -- and the room being the readout is why a label here would have been a second place for the truth to live."
+        }
+      ]
+    },
+    {
+      "id": "dialogue-notices-who-never-how-many",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-b",
+          "beat_id": "B05",
+          "start_s": 2.7,
+          "action_s": 4.667,
+          "end_s": 10.5,
+          "observation": "E at 2.42 s opens the box and E at 4.67 s advances the line -- one key doing two jobs, because an open box swallows it. ESC at 6.52 s closes the box instead of quitting to the title.",
+          "riff": "A line may react to who is home and no line may report how many: the test asks all seven speakers in all sixteen roster states, 266 lines, and fails if any of them contains a digit. The way to break that rule was never a label -- it was the goddess saying 'three of them are still down there', which is the counter with extra steps and a voice."
+        }
+      ]
+    },
+    {
+      "id": "run-jump-and-a-measured-reach",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-c",
+          "beat_id": "B06",
+          "start_s": 0.3,
+          "action_s": 4.85,
+          "end_s": 5.5,
+          "observation": "96 px/s on the ground, and the jump at 4.85 s lands on a step the floor's own spec is allowed to be 36 px high, against the 39 px the audit measured by driving the real player.",
+          "riff": "The arithmetic says 37.56 px. The measured answer is 39, because the body is a 10 x 28 box whose feet catch a lip, and the first budget written from the arithmetic condemned a ledge in the one room this project has evidence about. The threshold is a decision made after seeing the number."
+        }
+      ]
+    },
+    {
+      "id": "minions-are-the-same-guard-with-one-flag-off",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-c",
+          "beat_id": "B07",
+          "start_s": 5.7,
+          "action_s": 6.667,
+          "end_s": 10.1,
+          "observation": "Four swings between 6.67 s and 9.33 s put down the approach's minions; each falls and leaves the room rather than turning into a person.",
+          "riff": "`is_boss` decides exactly two things: what happens at zero health, and who the run and the key watch. A minion is a Guard with that flag off -- one class, one behaviour tree, one decision tick, because a separate Minion type would have been a second thing to prove in order to deliver a smaller monster."
+        }
+      ]
+    },
+    {
+      "id": "the-spike-plate-warns-before-it-strikes",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-c",
+          "beat_id": "B08",
+          "start_s": 10.3,
+          "action_s": 11.483,
+          "end_s": 15.75,
+          "observation": "The plate's detector is a band sized by the player's own speed, so the warning starts west of the spikes and ramps for 0.40 s before they come up. The driver waits it out rather than running through it.",
+          "riff": "The driver's reach for a hot plate is 46 px and not 32, because the plate is 16 px wide and the player's body is 10: a route that stops 12 px short is a route that stops standing on it. That number was found by watching a take take damage, not by reading the scene."
+        }
+      ]
+    },
+    {
+      "id": "the-chest-ejects-into-the-room",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-d",
+          "beat_id": "B09",
+          "start_s": 3.2,
+          "action_s": 14.217,
+          "end_s": 20.45,
+          "observation": "E at 14.22 s opens the lid and the contents arc out as physical objects. The player walks over them and Run.gold counts up; nothing interrupts the run.",
+          "riff": "There is no inventory and that is the design, not a gap. The absence is the feature: the chest ejects into the room because a menu that stops a run to show you two numbers is a worse answer than two things on the floor."
+        }
+      ]
+    },
+    {
+      "id": "the-blacksmith-swaps-the-weapon",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-f",
+          "beat_id": "B10",
+          "start_s": 0.6,
+          "action_s": 5.483,
+          "end_s": 12.2,
+          "observation": "The sword becomes the staff on the frame the box opens -- blade sprite, HUD icon and the weapon id written to the save -- and the smith's line confirms a change that has already happened.",
+          "riff": "A weapon changes what a swing does and never the swing. The staff uses the same eighteen-frame clip and the same active window; what it changes is that a BOLT weapon zeroes the hitbox's mask, which kills both of this game's damage paths with one assignment and without a single `if weapon ==` written into any enemy."
+        }
+      ]
+    },
+    {
+      "id": "the-staff-fires-a-bolt",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-g",
+          "beat_id": "B11",
+          "start_s": 0.6,
+          "action_s": 3.0,
+          "end_s": 10.4,
+          "observation": "Four swings between 3.00 s and 5.70 s each put exactly one bolt in the room, on the rising edge of the clip's own hitbox window. The bolt flies 180 px/s for 1.2 s.",
+          "riff": "The trade is the last row of the table, not the first: the bolt masks the world as well as the enemy, so a floor with ledges in it is a floor where the staff misses. Neither weapon is the upgrade, which is the only reason the swap can be free."
+        }
+      ]
+    },
+    {
+      "id": "the-merchant-upgrades-the-sword",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-h",
+          "beat_id": "B12",
+          "start_s": 0.4,
+          "action_s": 6.067,
+          "end_s": 14.5,
+          "observation": "The exclamation mark is up before anyone speaks, the conversation hands over the longer blade, and the mark goes out in the same conversation. The HUD icon changes with it.",
+          "riff": "Earning and collecting are two different questions. What the roster has earned is derived and no field holds it; what he has actually handed over is a tier in the save -- because 'has the player been to see him' is derivable from nothing."
+        }
+      ]
+    },
+    {
+      "id": "the-arch-and-the-arena",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-e",
+          "beat_id": "B13",
+          "start_s": 8.2,
+          "action_s": 16.75,
+          "end_s": 23.8,
+          "observation": "Past the arch the room changes -- palette, dressing and light -- and the boss is visibly larger than anything on the approach. No wall moved: the arena is carved out of the 1920 px the room has always been.",
+          "riff": "`bulk` scales the hurtbox only. The body box stays 10 x 28, which is the box every jump number in this game was measured against -- a boss whose body doubled would be a boss who could not fit where the room says he stands."
+        }
+      ]
+    },
+    {
+      "id": "the-roll-and-its-i-frames",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-n",
+          "beat_id": "B14",
+          "start_s": 0.4,
+          "action_s": 5.083,
+          "end_s": 9.55,
+          "observation": "The same plate twice. Walked into at 0.70 s it warns, fires and takes a health, 5 -> 4. Rolled across at 5.08 s the spikes come up through nobody and the health stays at 4; the trap fired both times.",
+          "riff": "The invulnerability is not a flag anything checks -- the player leaves their collision layer for 0.200 s, exactly twice the guard's strike window, so the trap misses without knowing the roll exists. The same property is why a rolling player cannot open a chest: they are in no Area2D's overlap list at all."
+        }
+      ]
+    },
+    {
+      "id": "purification-is-not-death",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-e",
+          "beat_id": "B15",
+          "start_s": 24.2,
+          "action_s": 36.0,
+          "end_s": 38.4,
+          "observation": "At zero health the boss does not fall. The monster sprite becomes the predecessor, the hurtbox stops monitoring, he turns to face the player, and the music stops on the frame the hit lands.",
+          "riff": "The miasma corrupts rather than kills, and that premise is load-bearing rather than decorative: it is why the thing you have been fighting is a person you came to rescue, and why the hall fills up instead of a counter going up."
+        }
+      ]
+    },
+    {
+      "id": "the-key-is-thrown-and-the-door-checks",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-e",
+          "beat_id": "B16",
+          "start_s": 38.5,
+          "action_s": 46.067,
+          "end_s": 48.6,
+          "observation": "The key is thrown rather than placed, the player walks onto it, and the floor is not cleared until E at 46.07 s takes it through the door at the far end.",
+          "riff": "Falling is not winning. The guard reaching zero clears a floor only when that floor has no door in it, and the game asks the scene that question rather than trusting a flag -- which is what lets every hand-built test world stay a one-room world."
+        }
+      ]
+    },
+    {
+      "id": "the-second-verb-a-ranged-volley",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-i",
+          "beat_id": "B17",
+          "start_s": 2.2,
+          "action_s": 29.65,
+          "end_s": 36.4,
+          "observation": "Floor two's crawlers, its chest at 15.98 s, and then a boss that both swings and fires. The jumps at 27.88 s, 29.65 s and 31.42 s are the player answering waves that the walk cannot outrun.",
+          "riff": "One tree, still. The volley is a third child of the same selector and it answers FAILURE on every floor that names no wave, so the three unarmed floors fall through to exactly the tree they had before. Its three bounds are the design: it cannot shoot further than it can see, you cannot outwalk the wave, and the cooldown is longer than the time it takes to walk at it."
+        }
+      ]
+    },
+    {
+      "id": "a-hazard-that-starts-where-you-are",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-j",
+          "beat_id": "B18",
+          "start_s": 2.2,
+          "action_s": 32.883,
+          "end_s": 38.6,
+          "observation": "Floor three's skeletons, and a boss with three verbs in three bands: a blade, an ice bolt, and a pillar of fire that comes up out of the floor where the player is standing.",
+          "riff": "A blade reaches and a bolt flies, and the answer to both is a fact about the distance between two bodies. The pillar starts where the PLAYER is, so backing away is not an answer to it -- moving is. Its 0.50 s warning is 48 px of walking against the 15 px that separate you from the column's edge."
+        }
+      ]
+    },
+    {
+      "id": "a-commitment-the-clock-finishes",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-k",
+          "beat_id": "B19",
+          "start_s": 2.2,
+          "action_s": 26.85,
+          "end_s": 34.5,
+          "observation": "Floor four's pilgrims are the first armed minions in the game. The bishop swings twice and fires three, and the jumps at 26.85 s and 27.60 s are the player clearing a barrage rather than rolling it.",
+          "riff": "A chain and a burst are one idea -- N beats, spacing S, continued by the clock in `_physics_process` and never by the tree -- so a commitment cannot be walked out of. The roll's bound here is displacement, not invulnerability: 0.200 s of i-frames cannot cover a 0.300 s chain however it is spaced, and what saves you is being 33 px away."
+        }
+      ]
+    },
+    {
+      "id": "pause-and-resume",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-m",
+          "beat_id": "B20",
+          "start_s": 0.4,
+          "action_s": 3.717,
+          "end_s": 11.9,
+          "observation": "ESC at 3.72 s puts up a card offering RESUME and QUIT TO MENU; ESC at 5.97 s takes it down and the run goes on. Nothing in this game had ever paused before this assignment.",
+          "riff": "The guard decides on a frame counter rather than on accumulated delta, so a pause that stops `_physics_process` is invisible to it -- but `process_mode` had never been set on anything in this project, and the default is inherited. That was written down as a predicted failure case before it was checked."
+        }
+      ]
+    },
+    {
+      "id": "losing-is-a-card-and-the-gold-goes",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-m",
+          "beat_id": "B21",
+          "start_s": 21.2,
+          "action_s": 35.55,
+          "end_s": 39.6,
+          "observation": "The player walks unarmed into floor one's monsters, having carried 10 gold, and dies. The card reads THE LOST and offers TRY AGAIN and TO THE SHRINE; DOWN at 35.55 s walks its focus ring.",
+          "riff": "A cleared floor and a lost run get different cards, because a cleared floor offering a retry is the card arguing with the game. The death handler zeroes gold and keeps everything else -- the hall is progress, the record is not, and gold was never either."
+        }
+      ]
+    },
+    {
+      "id": "four-home-and-the-stair-seals",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-l",
+          "beat_id": "B22",
+          "start_s": 0.5,
+          "action_s": 4.083,
+          "end_s": 10.9,
+          "observation": "Four coloured figures and no outlines. The stair at the right-hand end is sealed: there is no fifth floor to send the player down to, and the way down stops being a way down.",
+          "riff": "Without the seal `floor_build` would read a roster of four and send the player back to floor four forever. The room is the progress bar right to the end -- four of four is not a number on screen, it is that nobody is missing."
+        }
+      ]
+    },
+    {
+      "id": "the-ending",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-l",
+          "beat_id": "B23",
+          "start_s": 11.1,
+          "action_s": 13.0,
+          "end_s": 24.7,
+          "observation": "Reading the goddess's last line to its end starts the ascent: the four rise and she stays. The ending is a scene the hall starts, not a screen the game cuts to.",
+          "riff": "Four of four is the ending and the hall is where it happens, which is the same decision as the sealed stair arriving at its conclusion -- the room that counted for you is the room that finishes."
+        }
+      ]
+    },
+    {
+      "id": "floor-two-sinking-ground",
+      "status": "planned",
+      "reason": "The design document gives floor two 'the ground is a timer' -- platforms that sink under the player -- as its defining hazard. It was named as unbuilt in four successive change-brief revisions and it is still unbuilt. Floor two is a harder arrangement of floor one's hazards plus a ranged boss, which is not the same thing.",
+      "evidence": []
+    },
+    {
+      "id": "per-floor-music",
+      "status": "planned",
+      "reason": "Section 9 of the design document asks for music that gains a voice per rescue and a palette per floor. There is one loop, and it stops on the frame a purification lands. The stopping is built; the gaining is not.",
+      "evidence": []
+    },
+    {
+      "id": "the-merchant-sells-things",
+      "status": "planned",
+      "reason": "Gold is earned in the dungeon and the design document says it is spent in the Shrine. The merchant upgrades the sword for free and sells nothing, so the earning half of that loop is built and the spending half is not. The shop being empty is said out loud by the people in the room rather than hidden.",
+      "evidence": []
+    }
+  ]
+}

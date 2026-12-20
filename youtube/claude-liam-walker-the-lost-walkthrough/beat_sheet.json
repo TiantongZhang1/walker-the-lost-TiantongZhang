@@ -78,10 +78,10 @@
       "beat_id": "B01",
       "act": "RESULT",
       "role_note": "WALKER BOOKEND 2/4 - what was actually built, with the slice's limits rather than the document's promises.",
-      "narration_text": "Here is what exists. One room scene and four floor resources, so a floor is an argument rather than a copy of the room. Eighty of the design document's features are built and tested; this film shows twenty-two of them. The limits are real and I will name them now rather than at the end: floor two's sinking ground was never built, the music is one loop instead of one per floor, and the merchant upgrades a sword but sells nothing.",
+      "narration_text": "Here is what exists. One room scene and four floor resources, so a floor is an argument rather than a copy of the room. Eighty of the design document's hundred and twenty-two features are built; this film shows twenty-two of them. The limits are real and I will name them now rather than at the end: floor two's sinking ground was never built, the music is one loop instead of one per floor, and the merchant upgrades a sword but sells nothing.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 31.15,
+      "estimated_duration_s": 31.54,
       "shot": {
         "type": "GRAPHIC",
         "class": "SHOW",
@@ -104,8 +104,8 @@
         "remotion": {
           "pattern": "ClaudeHesitantWriter",
           "props": {
-            "durationSeconds": 31.15,
-            "text": "Here is what exists. One room scene and four floor resources, so a floor is an argument rather than a copy of the room. Eighty of the design document's features are built and tested; this film shows twenty-two of them. The limits are real and I will name them now rather than at the end: floor two's sinking ground was never built, the music is one loop instead of one per floor, and the merchant upgrades a sword but sells nothing.",
+            "durationSeconds": 31.54,
+            "text": "Here is what exists. One room scene and four floor resources, so a floor is an argument rather than a copy of the room. Eighty of the design document's hundred and twenty-two features are built; this film shows twenty-two of them. The limits are real and I will name them now rather than at the end: floor two's sinking ground was never built, the music is one loop instead of one per floor, and the merchant upgrades a sword but sells nothing.",
             "triggerWords": [
               "eighty"
             ],
@@ -128,10 +128,10 @@
       "beat_id": "B02",
       "act": "SHOW",
       "role_note": "SHOW 1/22. take a. The title screen, by keyboard alone.",
-      "narration_text": "The title screen takes a keyboard and nothing else. The focus ring is visible, DOWN and UP walk it, and the best clear time under the title came off disk - fourteen point nine three seconds, written by a run that actually happened.",
+      "narration_text": "The title screen takes a keyboard and nothing else. The focus ring is visible, and the best clear under it - fourteen point nine three seconds - came off disk, from a run that happened.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 16.54,
+      "estimated_duration_s": 13.46,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -140,7 +140,7 @@
         "capture": "take-a",
         "evidence_media": "capture/take-a.mp4",
         "window_s": [
-          0.2,
+          0.1,
           3.6
         ],
         "show": [
@@ -157,19 +157,19 @@
             "event": "DOWN again, to QUIT"
           }
         ],
-        "clip_s": 3.4,
-        "hold_s": 13.14,
-        "hold_note": "final-frame hold, 13.1 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 3.5,
+        "hold_s": 9.96,
+        "hold_note": "final-frame hold, 10.0 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
       "beat_id": "B03",
       "act": "SHOW",
       "role_note": "SHOW 2/22. take a. The destructive button asks first, and the A3 Blender asset turns behind it.",
-      "narration_text": "NEW GAME asks before it erases. The button becomes the question, and arrowing away backs out of it as well as ESC does. Behind the card, that turning relic is a Blender model in a sub-viewport - the one place in the shipped build a three-D asset is loaded.",
+      "narration_text": "NEW GAME asks before it erases: the button becomes the question, and arrowing away backs out of it. Behind the card, that turning relic is a Blender model in a sub-viewport.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 18.85,
+      "estimated_duration_s": 11.92,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -179,7 +179,7 @@
         "evidence_media": "capture/take-a.mp4",
         "window_s": [
           3.6,
-          7.3
+          7.35
         ],
         "show": [
           {
@@ -195,19 +195,19 @@
             "event": "ESC backs out and the hall is untouched"
           }
         ],
-        "clip_s": 3.7,
-        "hold_s": 15.15,
-        "hold_note": "final-frame hold, 15.2 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 3.75,
+        "hold_s": 8.17,
+        "hold_note": "final-frame hold, 8.2 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
       "beat_id": "B04",
       "act": "SHOW",
       "role_note": "SHOW 3/22. take b. The hall IS the progress bar - GDD 2, [decided] twice.",
-      "narration_text": "This is the hall, and it is the progress bar. One coloured figure, three grey outlines. Nothing in this room prints a count - the way you know how far you have got is that the room has more people standing in it.",
+      "narration_text": "This is the hall, and it is the progress bar. One coloured figure, three grey outlines. Nothing in this room prints a count.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 16.54,
+      "estimated_duration_s": 8.85,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -216,8 +216,8 @@
         "capture": "take-b",
         "evidence_media": "capture/take-b.mp4",
         "window_s": [
-          0.2,
-          3.0
+          0.1,
+          2.6
         ],
         "show": [
           {
@@ -233,19 +233,19 @@
             "event": "no number appears anywhere"
           }
         ],
-        "clip_s": 2.8,
-        "hold_s": 13.74,
-        "hold_note": "final-frame hold, 13.7 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 2.5,
+        "hold_s": 6.35,
+        "hold_note": "final-frame hold, 6.3 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
       "beat_id": "B05",
       "act": "SHOW",
       "role_note": "SHOW 4/22. take b. One key, three meanings, and the room decides the order.",
-      "narration_text": "E talks. An open box swallows that same key to advance the line, so one key does two jobs without the two ever meeting, and ESC closes the box rather than quitting to the title. A line may notice who is home. No line is allowed to say how many.",
+      "narration_text": "E talks, and an open box swallows that same key to advance the line. A line may notice who is home. No line is allowed to say how many.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 19.23,
+      "estimated_duration_s": 11.15,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -254,8 +254,8 @@
         "capture": "take-b",
         "evidence_media": "capture/take-b.mp4",
         "window_s": [
-          3.0,
-          10.4
+          2.6,
+          10.6
         ],
         "show": [
           {
@@ -271,19 +271,19 @@
             "event": "ESC closes the box, not the game"
           }
         ],
-        "clip_s": 7.4,
-        "hold_s": 11.83,
-        "hold_note": "final-frame hold, 11.8 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 8.0,
+        "hold_s": 3.15,
+        "hold_note": "final-frame hold, 3.1 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
       "beat_id": "B06",
       "act": "SHOW",
       "role_note": "SHOW 5/22. take c. Movement, measured rather than derived.",
-      "narration_text": "Down on floor one. Ninety-six pixels a second, and a jump that lands on thirty-nine pixels of step - measured by driving the real player. The formula says thirty-seven and a half; the body is a box whose feet catch a lip, and that pixel and a half decides whether a ledge is reachable.",
+      "narration_text": "Floor one. The jump lands on thirty-nine pixels of step - measured by driving the real player, not derived. The formula says thirty-seven and a half, and that pixel and a half decides whether a ledge is reachable.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 20.77,
+      "estimated_duration_s": 14.62,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -292,8 +292,8 @@
         "capture": "take-c",
         "evidence_media": "capture/take-c.mp4",
         "window_s": [
-          0.3,
-          5.0
+          0.15,
+          5.6
         ],
         "show": [
           {
@@ -305,19 +305,19 @@
             "event": "a jump clears the first ledge"
           }
         ],
-        "clip_s": 4.7,
-        "hold_s": 16.07,
-        "hold_note": "final-frame hold, 16.1 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 5.45,
+        "hold_s": 9.17,
+        "hold_note": "final-frame hold, 9.2 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
       "beat_id": "B07",
       "act": "SHOW",
       "role_note": "SHOW 6/22. take c. The swing is a commitment.",
-      "narration_text": "The swing is eighteen frames at thirty, and it cannot be cancelled, restarted or turned. The hitbox is open for a third of a second in the middle of it. That commitment is the whole combat system - everything else in this game is an answer to having already swung.",
+      "narration_text": "The swing is eighteen frames and it cannot be cancelled, restarted or turned. That commitment is the whole combat system.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 19.23,
+      "estimated_duration_s": 7.69,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -326,8 +326,8 @@
         "capture": "take-c",
         "evidence_media": "capture/take-c.mp4",
         "window_s": [
-          5.0,
-          9.5
+          5.6,
+          10.2
         ],
         "show": [
           {
@@ -339,19 +339,19 @@
             "event": "the swing plays to its end before anything else"
           }
         ],
-        "clip_s": 4.5,
-        "hold_s": 14.73,
-        "hold_note": "final-frame hold, 14.7 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 4.6,
+        "hold_s": 3.09,
+        "hold_note": "final-frame hold, 3.1 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
       "beat_id": "B08",
       "act": "SHOW",
       "role_note": "SHOW 7/22. take c. The hazard announces itself - the pitch's own promise.",
-      "narration_text": "The spike plate warns for four tenths of a second before it strikes, and it arms off the player's own collision layer. Watch the driver stop and wait rather than run through the warning - forty-six pixels back, because a player twelve pixels from the plate is standing on it.",
+      "narration_text": "The plate warns for four tenths of a second before it strikes, and it arms off the player's own collision layer. Watch the driver wait rather than run through the warning.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 19.23,
+      "estimated_duration_s": 11.92,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -360,8 +360,8 @@
         "capture": "take-c",
         "evidence_media": "capture/take-c.mp4",
         "window_s": [
-          9.5,
-          15.7
+          10.2,
+          15.8
         ],
         "show": [
           {
@@ -377,9 +377,9 @@
             "event": "the player crosses during the cooldown"
           }
         ],
-        "clip_s": 6.2,
-        "hold_s": 13.03,
-        "hold_note": "final-frame hold, 13.0 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 5.6,
+        "hold_s": 6.32,
+        "hold_note": "final-frame hold, 6.3 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
@@ -398,8 +398,8 @@
         "capture": "take-d",
         "evidence_media": "capture/take-d.mp4",
         "window_s": [
-          8.0,
-          20.0
+          3.0,
+          20.5
         ],
         "show": [
           {
@@ -415,9 +415,8 @@
             "event": "the counter moves as they are walked over"
           }
         ],
-        "clip_s": 12.0,
-        "hold_s": 1.85,
-        "hold_note": "final-frame hold, 1.9 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 17.5,
+        "hold_s": 0.0
       }
     },
     {
@@ -436,8 +435,8 @@
         "capture": "take-f",
         "evidence_media": "capture/take-f.mp4",
         "window_s": [
-          2.0,
-          11.8
+          0.4,
+          12.3
         ],
         "show": [
           {
@@ -449,19 +448,19 @@
             "event": "the blade on the player's back has already gone"
           }
         ],
-        "clip_s": 9.8,
-        "hold_s": 7.12,
-        "hold_note": "final-frame hold, 7.1 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 11.9,
+        "hold_s": 5.02,
+        "hold_note": "final-frame hold, 5.0 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
       "beat_id": "B11",
       "act": "SHOW",
       "role_note": "SHOW 10/22. take g. Neither weapon is the upgrade.",
-      "narration_text": "The staff reaches two hundred and sixteen pixels against the sword's forty, on the same clip in the same window. What makes it a trade and not a tier: the bolt masks the world as well as the enemy, so a floor with ledges in it is a floor where the staff misses.",
+      "narration_text": "The staff reaches two hundred and sixteen pixels against the sword's forty, on the same clip. The bolt masks the world as well as the enemy - so a floor with ledges in it is a floor where the staff misses.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 20.38,
+      "estimated_duration_s": 15.77,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -470,8 +469,8 @@
         "capture": "take-g",
         "evidence_media": "capture/take-g.mp4",
         "window_s": [
-          2.0,
-          9.5
+          0.4,
+          10.5
         ],
         "show": [
           {
@@ -483,9 +482,9 @@
             "event": "it travels far past the sword's reach"
           }
         ],
-        "clip_s": 7.5,
-        "hold_s": 12.88,
-        "hold_note": "final-frame hold, 12.9 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 10.1,
+        "hold_s": 5.67,
+        "hold_note": "final-frame hold, 5.7 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
@@ -504,8 +503,8 @@
         "capture": "take-h",
         "evidence_media": "capture/take-h.mp4",
         "window_s": [
-          0.3,
-          13.8
+          0.2,
+          14.6
         ],
         "show": [
           {
@@ -521,19 +520,19 @@
             "event": "the mark is gone"
           }
         ],
-        "clip_s": 13.5,
-        "hold_s": 4.19,
-        "hold_note": "final-frame hold, 4.2 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 14.4,
+        "hold_s": 3.29,
+        "hold_note": "final-frame hold, 3.3 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
       "beat_id": "B13",
       "act": "SHOW",
       "role_note": "SHOW 12/22. take e. The approach and the arena.",
-      "narration_text": "Past the arch the room changes. No wall moved - the arena is carved out of the nineteen hundred pixels the room has always had. The boss is scaled by widening its hurtbox and nothing else; the body box stays ten by twenty-eight, the box every jump number was measured against.",
+      "narration_text": "Past the arch the room changes. No wall moved - the arena is carved out of the nineteen hundred and twenty pixels the room has always had. The boss is scaled by widening its hurtbox and nothing else; the body box stays ten by twenty-eight, the box every jump number was measured against.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 19.62,
+      "estimated_duration_s": 20.38,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
@@ -542,7 +541,7 @@
         "capture": "take-e",
         "evidence_media": "capture/take-e.mp4",
         "window_s": [
-          16.0,
+          8.0,
           24.0
         ],
         "show": [
@@ -555,43 +554,47 @@
             "event": "the boss is the size of the thing it is"
           }
         ],
-        "clip_s": 8.0,
-        "hold_s": 11.62,
-        "hold_note": "final-frame hold, 11.6 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 16.0,
+        "hold_s": 4.38,
+        "hold_note": "final-frame hold, 4.4 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
       "beat_id": "B14",
       "act": "SHOW",
-      "role_note": "SHOW 13/22. take e. One property on one node.",
-      "narration_text": "The roll is three tenths of a second and it cannot be steered. Its invulnerability is not a flag that anything checks - the player leaves their collision layer for a fifth of a second, so every attacker misses without knowing the roll exists. Including attackers written afterwards.",
+      "role_note": "SHOW 13/22. take n. One property on one node.",
+      "narration_text": "The roll is three tenths of a second and it cannot be steered. The same plate, crossed twice. Walked into: it warns, fires, and takes a health. Rolled across: the spikes come up through nobody.",
       "voice": "am_onyx",
       "engine": "kokoro",
-      "estimated_duration_s": 18.46,
+      "estimated_duration_s": 13.46,
       "shot": {
         "type": "FOOTAGE",
         "class": "SHOW",
         "source": "capture",
         "motion": "gameplay",
-        "capture": "take-e",
-        "evidence_media": "capture/take-e.mp4",
+        "capture": "take-n",
+        "evidence_media": "capture/take-n.mp4",
         "window_s": [
-          24.0,
-          32.0
+          0.3,
+          9.6
         ],
         "show": [
           {
-            "at": "0.25",
-            "event": "the boss commits"
+            "at": "0.16",
+            "event": "walked into it: a health gone"
           },
           {
-            "at": "0.45",
-            "event": "the roll passes through the strike"
+            "at": "0.51",
+            "event": "rolled across it: untouched"
+          },
+          {
+            "at": "0.77",
+            "event": "three more, on open ground"
           }
         ],
-        "clip_s": 8.0,
-        "hold_s": 10.46,
-        "hold_note": "final-frame hold, 10.5 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 9.3,
+        "hold_s": 4.16,
+        "hold_note": "final-frame hold, 4.2 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
@@ -610,8 +613,8 @@
         "capture": "take-e",
         "evidence_media": "capture/take-e.mp4",
         "window_s": [
-          32.0,
-          38.0
+          24.0,
+          38.5
         ],
         "show": [
           {
@@ -627,9 +630,9 @@
             "event": "the music stops"
           }
         ],
-        "clip_s": 6.0,
-        "hold_s": 9.77,
-        "hold_note": "final-frame hold, 9.8 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 14.5,
+        "hold_s": 1.27,
+        "hold_note": "final-frame hold, 1.3 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
@@ -648,8 +651,8 @@
         "capture": "take-e",
         "evidence_media": "capture/take-e.mp4",
         "window_s": [
-          38.0,
-          49.0
+          38.5,
+          48.7
         ],
         "show": [
           {
@@ -665,9 +668,9 @@
             "event": "the door takes it"
           }
         ],
-        "clip_s": 11.0,
-        "hold_s": 6.31,
-        "hold_note": "final-frame hold, 6.3 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 10.2,
+        "hold_s": 7.11,
+        "hold_note": "final-frame hold, 7.1 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
@@ -686,8 +689,8 @@
         "capture": "take-i",
         "evidence_media": "capture/take-i.mp4",
         "window_s": [
-          14.0,
-          33.0
+          2.0,
+          36.5
         ],
         "show": [
           {
@@ -703,9 +706,8 @@
             "event": "the robot becomes Vashti"
           }
         ],
-        "clip_s": 19.0,
-        "hold_s": 4.08,
-        "hold_note": "final-frame hold, 4.1 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 34.5,
+        "hold_s": 0.0
       }
     },
     {
@@ -724,8 +726,8 @@
         "capture": "take-j",
         "evidence_media": "capture/take-j.mp4",
         "window_s": [
-          14.0,
-          36.0
+          2.0,
+          38.7
         ],
         "show": [
           {
@@ -741,9 +743,8 @@
             "event": "the fire comes up on empty ground"
           }
         ],
-        "clip_s": 22.0,
-        "hold_s": 0.31,
-        "hold_note": "final-frame hold, 0.3 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 36.7,
+        "hold_s": 0.0
       }
     },
     {
@@ -762,8 +763,8 @@
         "capture": "take-k",
         "evidence_media": "capture/take-k.mp4",
         "window_s": [
-          14.0,
-          32.0
+          2.0,
+          34.6
         ],
         "show": [
           {
@@ -779,9 +780,8 @@
             "event": "the bishop becomes Isolde"
           }
         ],
-        "clip_s": 18.0,
-        "hold_s": 3.54,
-        "hold_note": "final-frame hold, 3.5 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 32.6,
+        "hold_s": 0.0
       }
     },
     {
@@ -800,8 +800,8 @@
         "capture": "take-m",
         "evidence_media": "capture/take-m.mp4",
         "window_s": [
-          1.0,
-          8.0
+          0.3,
+          12.0
         ],
         "show": [
           {
@@ -813,9 +813,9 @@
             "event": "ESC again, and it resumes where it was"
           }
         ],
-        "clip_s": 7.0,
-        "hold_s": 8.38,
-        "hold_note": "final-frame hold, 8.4 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 11.7,
+        "hold_s": 3.68,
+        "hold_note": "final-frame hold, 3.7 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
@@ -834,8 +834,8 @@
         "capture": "take-m",
         "evidence_media": "capture/take-m.mp4",
         "window_s": [
-          28.0,
-          38.0
+          21.0,
+          39.65
         ],
         "show": [
           {
@@ -851,9 +851,8 @@
             "event": "TRY AGAIN and TO THE SHRINE"
           }
         ],
-        "clip_s": 10.0,
-        "hold_s": 6.92,
-        "hold_note": "final-frame hold, 6.9 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 18.65,
+        "hold_s": 0.0
       }
     },
     {
@@ -873,7 +872,7 @@
         "evidence_media": "capture/take-l.mp4",
         "window_s": [
           0.3,
-          9.0
+          11.0
         ],
         "show": [
           {
@@ -885,9 +884,9 @@
             "event": "the stair reads NO WAY DOWN"
           }
         ],
-        "clip_s": 8.7,
-        "hold_s": 5.53,
-        "hold_note": "final-frame hold, 5.5 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 10.7,
+        "hold_s": 3.53,
+        "hold_note": "final-frame hold, 3.5 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {
@@ -906,8 +905,8 @@
         "capture": "take-l",
         "evidence_media": "capture/take-l.mp4",
         "window_s": [
-          9.0,
-          23.0
+          11.0,
+          24.8
         ],
         "show": [
           {
@@ -923,9 +922,9 @@
             "event": "the veil comes up and she stays"
           }
         ],
-        "clip_s": 14.0,
-        "hold_s": 1.77,
-        "hold_note": "final-frame hold, 1.8 s. The action runs at 1.0x; only the last frame is held."
+        "clip_s": 13.8,
+        "hold_s": 1.97,
+        "hold_note": "final-frame hold, 2.0 s. The action runs at 1.0x; only the last frame is held."
       }
     },
     {

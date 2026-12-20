@@ -224,3 +224,24 @@ godot/override.cfg
 # assignment asks for "cited logs for both the starter and the solution" --
 # the six above -- and these two are cited as figures in TEST-REPORT.md
 # instead, which is where a reader looks anyway.
+
+# --- Assignment 10's film, claude-liam-walker-the-lost-walkthrough ---
+#
+# This reel's fourteen takes are NATIVE 4K MASTERS: 0.7 MB to 52 MB each,
+# 290 MB in all. Every earlier `!youtube/*/capture/take-<letter>.mp4` line
+# above is a per-FILENAME glob across every reel, so takes c, d, k and m of
+# this film were already un-excluded by Assignments 6, 7 and 9 -- which is
+# the take-w.mp4 accident of 2026-10-28 running the other way: not a file
+# the ledger needs and git hides, but four files git would happily commit
+# that have no business in a repository.
+#
+# A later pattern wins, so this one line re-excludes all fourteen. The input
+# logs beside them are NOT .mp4 and stay tracked, which is what lets a
+# reviewer read every key this film's driver pressed.
+#
+# The cost is stated rather than hidden: a fresh clone cannot run
+# `./art godot-waikthrough --check` until it re-renders the captures, because
+# that check hashes them. BUILD-PROMPT.md section 2 is that command, the
+# driver asserts its own outcome, and CAPTURE.md says so where a reviewer
+# will look first.
+youtube/claude-liam-walker-the-lost-walkthrough/capture/*.mp4
