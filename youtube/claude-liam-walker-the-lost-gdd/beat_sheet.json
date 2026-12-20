@@ -1,0 +1,1702 @@
+{
+  "metadata": {
+    "title": "TheLostDesign_TiantongZhang",
+    "slug": "claude-liam-walker-the-lost-gdd",
+    "topic": "WALKER - THE LOST, THE DESIGN",
+    "kind": "gdd",
+    "playlist": "Brutalist",
+    "brand": "claude-liam",
+    "audience": "Course reviewers, and a designer asking what a design document is worth once the game exists",
+    "register": "Teach",
+    "engine": "kokoro",
+    "voice": "am_onyx",
+    "voice_kokoro": "am_onyx",
+    "palette": "claude",
+    "style_preset": "claude",
+    "ground": "#FAF9F5",
+    "aspect_ratio": "16:9",
+    "fit": "contain",
+    "captions": false,
+    "channel_title": "@NikBearBrown",
+    "channel": "@NikBearBrown",
+    "folderLabel": "@NikBearBrown",
+    "greeting": "Sawubona, Liam",
+    "greeting_note": "hello lexicon: Sawubona (Zulu), one word. Wagwan is Bear's alone.",
+    "mode": "walker",
+    "game": "godot",
+    "coverage_claim": "ALL 11 top-level sections of GDD.md are covered by a narrated beat; 9 passages are quoted exactly, read from the file at build time. It is not a reading of the whole document.",
+    "structure": "Ask -> BLUF -> the document section by section against the build -> Verdict -> Your Turn -> regular outro",
+    "build": {
+      "at": "2026-12-21T00:27:48",
+      "cut": "master",
+      "filled": 28,
+      "of": 28,
+      "slates": [],
+      "skin_warnings": []
+    }
+  },
+  "beats": [
+    {
+      "beat_id": "B00",
+      "act": "ASK",
+      "role_note": "WALKER BOOKEND 1/4. The composer card, explicitly reconstructed.",
+      "narration_text": "Sawubona - this is Liam, in for Bear. The prompt on screen is a reconstruction. It was never sent, and it is labelled for the whole time it is up. This is the design document for The Lost, and the game built from it. The document is dated the seventeenth of October. The game was finished yesterday. What follows is the document, section by section, against what actually shipped.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 19.051,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "type-on",
+        "remotion": {
+          "pattern": "ClaudeComposerAsk",
+          "props": {
+            "durationSeconds": 19.051,
+            "greeting": "Sawubona, Liam",
+            "topic": "WALKER - THE LOST, THE DESIGN",
+            "segment": "The Lost, by the document",
+            "command": "Please use Walker to explain my game design document for The Lost - a side-view dungeon crawler where four adventurers went down before you, the miasma corrupted them rather than killing them, and you cure the boss instead of killing it. Walk the document itself: what it asked for, what the game kept, what it quietly dropped, and which sentences in it are still only proposals.",
+            "modelLabel": "Claude Opus 5",
+            "effortLabel": "High"
+          }
+        }
+      },
+      "actual_duration_s": 19.051,
+      "render_duration_s": 19.066666666666666,
+      "audio_file": "mp3/beat-B00.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B00.mp4",
+        "filled_by": "media",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B01",
+      "act": "BLUF",
+      "role_note": "WALKER BOOKEND 2/4. What exists, what is still proposed.",
+      "narration_text": "Here is the shape of it. The document has a hundred and eight numbered features and eighty-five of them are built. Twenty-one were never built at all, and the document names five of those itself rather than leaving them to be found. One sentence in it was overruled by the author, in writing, and the game went the other way. One row in it was simply wrong for two months. This film is the document read back to itself.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 20.03,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "type-on",
+        "remotion": {
+          "pattern": "BrutalistHesitantWriter",
+          "props": {
+            "durationSeconds": 20.03,
+            "text": "The document asks for 108 features.\n85 of them are built.\n21 were never built at all.\nEvery section of it is read back here.\nOne sentence in it was overruled.",
+            "triggerWords": "Every section of it is read back here.",
+            "replacementWords": "Every section, against what shipped.",
+            "charMs": 16,
+            "face": "serif",
+            "fontSize": 62,
+            "lineSpacing": 1.35,
+            "align": "left",
+            "yOffset": -70,
+            "contextTitle": "The document, and the game",
+            "contextItems": [
+              {
+                "label": "Written",
+                "detail": "2026-10-17. The design, and every [decided] tag in it."
+              },
+              {
+                "label": "Built",
+                "detail": "2026-11-28 to 2026-12-19. The code, the tests, this film."
+              }
+            ],
+            "brandLabel": "@NikBearBrown"
+          }
+        }
+      },
+      "actual_duration_s": 20.03,
+      "render_duration_s": 20.033333333333335,
+      "audio_file": "mp3/beat-B01.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B01.mp4",
+        "filled_by": "media",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B02",
+      "act": "BODY",
+      "role_note": "GDD 0.1. Two tag systems answering different questions.",
+      "narration_text": "The document carries two tag systems and they answer different questions. Decided or proposal says who chose it - the author, or Claude, and a proposal can be overruled. The status labels say what became of it. A hundred and eight rows. Twenty-one were never built at all, one is a proposal the author overruled, and one is the correction of a row that was simply wrong - which leaves eighty-five built: fifty-six covered by named checks, seventeen built differently from what the document describes, eight with no check on that particular sentence, and five left to a verdict only the author can give. Those four add to eighty-six, because one row is counted twice - tested as a mechanic and human as a skill. The numbers are counted off the table, not remembered: an earlier cut of this project's other film said eighty of a hundred and twenty-two, and both halves were wrong.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 46.17,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "card-reveal-with-highlight",
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "durationSeconds": 46.17,
+            "title": "Two tag systems, not one",
+            "section": "§0.1 · how to read the labels",
+            "source": "Exact excerpt, GDD.md lines 20-23",
+            "status": "COMPARISON · who chose it, against what happened to it",
+            "visualLabel": "The count, taken off the table rather than remembered",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "[decided] / [proposal]",
+                "text": "WHO chose it. The author's, or Claude's and overrulable."
+              },
+              {
+                "label": "TESTED 56 · CHANGED 17 · IMPLEMENTED 8",
+                "text": "WHAT happened to it. 85 of the 108 rows are built."
+              },
+              {
+                "label": "PROPOSED 21",
+                "text": "Never built. The document names five of them in §0.2."
+              },
+              {
+                "label": "HUMAN 5",
+                "text": "Built, and whether it is any good is the author's call."
+              }
+            ],
+            "cues": [
+              {
+                "at": 9.23,
+                "card": 0
+              },
+              {
+                "at": 20.99,
+                "card": 1
+              },
+              {
+                "at": 12.59,
+                "card": 2
+              },
+              {
+                "at": 36.28,
+                "card": 3
+              }
+            ],
+            "excerpt": "The original document tags every decision **[decided]** (the author's) or\n**[proposal]** (Claude's, derived, overrulable). **Those tags say who chose\nit. The labels below say what happened to it.** Both are kept because they\nanswer different questions."
+          },
+          "rendered": {
+            "out": "media/B02.mp4",
+            "at": "2026-12-20T15:09:26.152712+00:00"
+          }
+        }
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 46.17,
+      "render_duration_s": 46.2,
+      "audio_file": "mp3/beat-B02.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B02.mp4",
+        "filled_by": "remotion:GodotDesignBoard",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B03",
+      "act": "BODY",
+      "role_note": "GDD 1 and 2. The one non-generic idea, paid off on screen.",
+      "narration_text": "The title names the bosses and not the player, and section two says why: you cure them, you do not kill them. That is the one idea in this document that is not generic, and it is the one the game had to get right. At zero health the boss does not die. The monster becomes the person, he turns to face you, and the music stops on the frame the hit lands. Section six calls the miasma something that corrupts rather than kills. This is that sentence, as a state machine.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 22.315,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-e",
+        "evidence_media": "capture/take-e.mp4",
+        "window_s": [
+          24.0,
+          38.5
+        ],
+        "show": [
+          {
+            "at": "0.15",
+            "event": "the last pip goes out"
+          },
+          {
+            "at": "0.45",
+            "event": "the monster becomes the man"
+          },
+          {
+            "at": "0.80",
+            "event": "he turns to face you"
+          }
+        ],
+        "clip_s": 14.5,
+        "hold_s": 7.815
+      },
+      "design_status": "implemented",
+      "actual_duration_s": 22.315,
+      "render_duration_s": 22.333333333333332,
+      "audio_file": "mp3/beat-B03.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B03.mp4",
+        "filled_by": "media",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B04",
+      "act": "BODY",
+      "role_note": "GDD 2. Two progress bars; only the invisible one is in the room.",
+      "narration_text": "Section two says the game has two progress bars and only one of them is in the interface. The visible one is floors cleared. The invisible one is how many people are standing in the room you come home to. Four places are reserved from the first launch, and the room is the readout: nothing in it prints a count. That is decided twice in the document, and it is held by a test that asks all seven speakers what they say in all sixteen roster states - two hundred and sixty-six lines - and fails if any of them contains a digit.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 28.389,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-b",
+        "evidence_media": "capture/take-b.mp4",
+        "window_s": [
+          0.1,
+          10.5
+        ],
+        "show": [
+          {
+            "at": "0.10",
+            "event": "one coloured figure, three grey outlines"
+          },
+          {
+            "at": "0.40",
+            "event": "the goddess carries the premise"
+          },
+          {
+            "at": "0.85",
+            "event": "nothing in the room prints a number"
+          }
+        ],
+        "clip_s": 10.4,
+        "hold_s": 17.989
+      },
+      "design_status": "implemented",
+      "actual_duration_s": 28.389,
+      "render_duration_s": 28.4,
+      "audio_file": "mp3/beat-B04.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B04.mp4",
+        "filled_by": "media",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B05",
+      "act": "BODY",
+      "role_note": "GDD 3. The loop, and the one line in it nobody has measured.",
+      "narration_text": "The flow chart is four boxes and the game is those four boxes. Three of its rows were built differently, and the document's own status table says so. The descent gate is the roster rather than a key you hold. The locked boss door is an unlocked arch - the key is what the floor's exit wants. And the purified boss does not walk out, because there is nowhere yet for him to walk to. The last line is the interesting one. Fifteen to twenty-five minutes a floor is a human verdict and nobody has ever measured it. The one number this game saves times a boss fight, not a floor.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 30.778,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "card-reveal-with-highlight",
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "durationSeconds": 30.778,
+            "title": "The loop, and the line with no measurement",
+            "section": "§3 · game flow",
+            "source": "Exact excerpt, GDD.md lines 340-341",
+            "status": "COMPARISON · three rows built differently, one never measured",
+            "visualLabel": "What the chart says, against what the game does",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "title → hall → floor → hall",
+                "text": "BUILT. One arrow out of a purification and it goes home."
+              },
+              {
+                "label": "\"requires the key from the floor above\"",
+                "text": "CHANGED. The gate is the roster, not a held key."
+              },
+              {
+                "label": "\"locked boss door\"",
+                "text": "CHANGED. An unlocked arch. The key is the floor EXIT's."
+              },
+              {
+                "label": "\"15-25 minutes\"",
+                "text": "NEVER MEASURED. The save times a boss fight, not a floor."
+              }
+            ],
+            "cues": [
+              {
+                "at": 0.55,
+                "card": 0
+              },
+              {
+                "at": 9.15,
+                "card": 1
+              },
+              {
+                "at": 13.03,
+                "card": 2
+              },
+              {
+                "at": 22.74,
+                "card": 3
+              }
+            ],
+            "excerpt": "The loop is deliberately short: a floor should be clearable in 15–25 minutes by\na player who knows it, so a death costs a session, not an evening. **[proposal]**"
+          },
+          "rendered": {
+            "out": "media/B05.mp4",
+            "at": "2026-12-20T15:12:03.912660+00:00"
+          }
+        }
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 30.778,
+      "render_duration_s": 30.8,
+      "audio_file": "mp3/beat-B05.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B05.mp4",
+        "filled_by": "remotion:GodotDesignBoard",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B06",
+      "act": "BODY",
+      "role_note": "GDD 3. The arch with no lock, and the chest on the approach.",
+      "narration_text": "Here is that change on screen. A floor is an approach with small monsters on it, then an arch, then the arena. The arch has no lock. Nothing is spent to pass it and nothing refuses you. No wall moved to make the arena either: it is carved out of the nineteen hundred and twenty pixels the room has always been, and a single float on the floor's resource decides where it starts. The three floors that leave that float at zero get no arch, no arena and no minions at all.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 26.383,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-e",
+        "evidence_media": "capture/take-e.mp4",
+        "window_s": [
+          8.0,
+          24.0
+        ],
+        "show": [
+          {
+            "at": "0.20",
+            "event": "the approach, with small monsters on it"
+          },
+          {
+            "at": "0.55",
+            "event": "the arch - no lock, no key, no prompt"
+          },
+          {
+            "at": "0.85",
+            "event": "the arena behind it"
+          }
+        ],
+        "clip_s": 16.0,
+        "hold_s": 10.383
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 26.383,
+      "render_duration_s": 26.4,
+      "audio_file": "mp3/beat-B06.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B06.mp4",
+        "filled_by": "media",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B07",
+      "act": "BODY",
+      "role_note": "GDD 4. The build list, and the five rows that did not ship.",
+      "narration_text": "Section four calls itself a build list and not a wish list, and most of it shipped. The chest is there and its contents eject into the room, which the document decides twice: the player never opens a menu to take them. The keys are there, one per floor. What is not there is MP - no flask, no bar, no equipped magic - and there is no MP anywhere in this project except three comments explaining its absence. The four tilesets are not tilesets either. There is no tile map in this game at all. There are four palettes and four directions of light, drawn in code.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 30.266,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "card-reveal-with-highlight",
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "durationSeconds": 30.266,
+            "title": "A build list, not a wish list",
+            "section": "§4 · game elements and assets",
+            "source": "Exact excerpt, GDD.md lines 362-368",
+            "status": "COMPARISON · most of it shipped; five rows did not",
+            "visualLabel": "Row by row, against the repository",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "Chest, contents eject, no menu",
+                "text": "BUILT, and the absence of an inventory is the feature."
+              },
+              {
+                "label": "Floor key, distinct per floor",
+                "text": "BUILT. Four keys, four floors."
+              },
+              {
+                "label": "MP flask · MP bar · equipped magic",
+                "text": "NOT BUILT. There is no MP anywhere in the project."
+              },
+              {
+                "label": "\"4 tilesets, one per floor\"",
+                "text": "CHANGED. No TileMap exists. Four palettes, four light directions."
+              }
+            ],
+            "cues": [
+              {
+                "at": 5.04,
+                "card": 0
+              },
+              {
+                "at": 12.05,
+                "card": 1
+              },
+              {
+                "at": 15.97,
+                "card": 2
+              },
+              {
+                "at": 22.7,
+                "card": 3
+              }
+            ],
+            "excerpt": "- Chest (closed / opening / open). Contents **eject automatically** on open —\n  the player never opens a menu to take them. **[decided]**\n- Floor key — one per boss, visually distinct per floor. **[decided]**\n- Pickups: gold, health flask, MP flask. **[proposal]**\n\n**UI**\n- HP bar, MP bar, equipped weapon, equipped magic, gold counter, key icons. **[proposal]**"
+          },
+          "rendered": {
+            "out": "media/B07.mp4",
+            "at": "2026-12-20T15:14:37.889937+00:00"
+          }
+        }
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 30.266,
+      "render_duration_s": 30.266666666666666,
+      "audio_file": "mp3/beat-B07.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B07.mp4",
+        "filled_by": "remotion:GodotDesignBoard",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B08",
+      "act": "BODY",
+      "role_note": "GDD 5. The strongest sentence in the document, and it did not happen.",
+      "narration_text": "This is the strongest sentence in the document and it did not happen. Each purified predecessor was to hand you the weapon or the magic that was theirs, so that you end the game fighting with four other people's signature techniques. That is the mechanical version of the story's point, it is marked decided, and none of it was built. What exists instead is one weapon line: the smith's sword, a staff that swaps with it for free, and two reforges. One more thing belongs here. The four predecessors have names in the game and the document names nobody. Oren, Vashti, Calder and Isolde are Claude's invention, flagged as such, and the author's to overwrite by editing one array.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 35.834,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "card-reveal-with-highlight",
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "durationSeconds": 35.834,
+            "title": "The sentence that did not happen",
+            "section": "§5 · main characters",
+            "source": "Exact excerpt, GDD.md lines 391-394",
+            "status": "PROPOSED · decided in the document, never built",
+            "visualLabel": "What a weapon line actually is",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "Four signature techniques",
+                "text": "PROPOSED. One per predecessor. None exists."
+              },
+              {
+                "label": "The smith's sword, and a staff",
+                "text": "BUILT. A free swap, either direction, at the forge."
+              },
+              {
+                "label": "Two reforges",
+                "text": "BUILT, and the MERCHANT hands them over, not the smith."
+              },
+              {
+                "label": "OREN · VASHTI · CALDER · ISOLDE",
+                "text": "The document names nobody. These four are Claude's, and the author's to overwrite."
+              }
+            ],
+            "cues": [
+              {
+                "at": 12.05,
+                "card": 0
+              },
+              {
+                "at": 21.38,
+                "card": 1
+              },
+              {
+                "at": 24.09,
+                "card": 2
+              },
+              {
+                "at": 27.1,
+                "card": 3
+              }
+            ],
+            "excerpt": "Each is the boss of the floor they fell on, and each, once purified, joins the\nShrine and hands you **the weapon or the magic that was theirs.** **[decided]**\nYou end the game fighting with four other people's signature techniques — which\nis the mechanical version of the story's point."
+          },
+          "rendered": {
+            "out": "media/B08.mp4",
+            "at": "2026-12-20T15:17:36.581048+00:00"
+          }
+        }
+      },
+      "design_status": "proposed",
+      "actual_duration_s": 35.834,
+      "render_duration_s": 35.86666666666667,
+      "audio_file": "mp3/beat-B08.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B08.mp4",
+        "filled_by": "remotion:GodotDesignBoard",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B09",
+      "act": "BODY",
+      "role_note": "GDD 6. The clean white temple, and the ending the document left open.",
+      "narration_text": "Section six says the fourth floor is a clean white temple and that this is the problem with it. It is the friendliest-looking room in the game: an even gold wash, no torches, and the only floor of the four whose lit lip is not broken by its own traps. Its small monsters are the first in the game that shoot back. Section seven point four puts it in the hazard column in four words - looks safe, and is not - and that is the whole design of the floor. The ending the document deliberately left open was written: everybody except the goddess goes up.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 30.095,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-k",
+        "evidence_media": "capture/take-k.mp4",
+        "window_s": [
+          2.0,
+          30.0
+        ],
+        "show": [
+          {
+            "at": "0.15",
+            "event": "gold light, no torches, no broken lip"
+          },
+          {
+            "at": "0.55",
+            "event": "the pilgrims, who shoot back"
+          },
+          {
+            "at": "0.85",
+            "event": "it looks safe and it is not"
+          }
+        ],
+        "clip_s": 28.0,
+        "hold_s": 2.095
+      },
+      "design_status": "implemented",
+      "actual_duration_s": 30.095,
+      "render_duration_s": 30.1,
+      "audio_file": "mp3/beat-B09.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B09.mp4",
+        "filled_by": "media",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B10",
+      "act": "BODY",
+      "role_note": "GDD 7.2. Six of seven inputs are real; two decided rows are not.",
+      "narration_text": "Six of the seven inputs in this table are real. The two that are not are both marked decided, which is the author's own tag. Holding attack was to chain the basic attacks automatically; what was built instead is one committed swing - eighteen frames, no loop, and it cannot be cancelled, restarted or turned. That single clip is what every reach number in this project is measured against, so a combo would not have been an addition, it would have been a different game. Magic costs MP in this table and MP does not exist, so the staff costs nothing. Three resources became two.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 30.991,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "card-reveal-with-highlight",
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "durationSeconds": 30.991,
+            "title": "Six inputs of seven",
+            "section": "§7.2 · game mechanics",
+            "source": "Exact excerpt, GDD.md lines 451-452",
+            "status": "COMPARISON · both missing rows are marked [decided]",
+            "visualLabel": "The input table against the input map",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "Run · Jump · Attack · Roll · Interact",
+                "text": "BUILT. Seven actions in the project's input map."
+              },
+              {
+                "label": "Hold Attack → combo",
+                "text": "NOT BUILT. One committed swing: 18 frames, LOOP_NONE, uncancellable."
+              },
+              {
+                "label": "Magic, costs MP",
+                "text": "NOT BUILT. The staff exists and costs nothing."
+              },
+              {
+                "label": "Three resources: HP, MP, gold",
+                "text": "CHANGED to two. Gold is earned and buys nothing."
+              }
+            ],
+            "cues": [
+              {
+                "at": 1.18,
+                "card": 0
+              },
+              {
+                "at": 20.96,
+                "card": 1
+              },
+              {
+                "at": 25.09,
+                "card": 2
+              },
+              {
+                "at": 30.11,
+                "card": 3
+              }
+            ],
+            "excerpt": "| **Hold Attack** | **Normal combo** — holding the attack key chains the basic attacks automatically **[decided]** |\n| Magic | Cast equipped spell, **costs MP** **[decided]** |"
+          },
+          "rendered": {
+            "out": "media/B10.mp4",
+            "at": "2026-12-20T15:19:55.483892+00:00"
+          }
+        }
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 30.991,
+      "render_duration_s": 31.0,
+      "audio_file": "mp3/beat-B10.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B10.mp4",
+        "filled_by": "remotion:GodotDesignBoard",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B11",
+      "act": "BODY",
+      "role_note": "GDD 7.2. The one defensive verb, and its window is measured.",
+      "narration_text": "The roll is the whole defensive game in this document - no block, no parry, one verb - and its numbers are measured rather than argued. Three hundred milliseconds committed, invulnerable from fifty to two hundred and fifty, which is exactly twice a guard's strike window: a roll begun on the worst possible frame still clears one whole attack. And the invulnerability is not a flag anything checks. The player leaves the collision layer, so every attacker in the game misses without knowing the roll exists. Here it is against a trap, twice: walked onto, then rolled across.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 30.373,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-n",
+        "evidence_media": "capture/take-n.mp4",
+        "window_s": [
+          0.3,
+          9.6
+        ],
+        "show": [
+          {
+            "at": "0.20",
+            "event": "walked onto the plate: hit, five to four"
+          },
+          {
+            "at": "0.55",
+            "event": "armed again, and rolled across it"
+          },
+          {
+            "at": "0.85",
+            "event": "no hit, health unchanged"
+          }
+        ],
+        "clip_s": 9.3,
+        "hold_s": 21.073
+      },
+      "design_status": "observed",
+      "actual_duration_s": 30.373,
+      "render_duration_s": 30.4,
+      "audio_file": "mp3/beat-B11.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B11.mp4",
+        "filled_by": "media",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B12",
+      "act": "BODY",
+      "role_note": "GDD 7.2. The chest, and the half of the loop that is not built.",
+      "narration_text": "The chest is the clearest case in the document of an absence being a feature rather than a gap. Contents eject automatically; the player never opens a menu to take them; no inventory screen interrupts a run. All of that is decided, twice, and all of it shipped - there is no array of held items anywhere in the chest's code. What the player ends up with is gold and health, two numbers that already existed. But section seven point five calls carrying four thousand gold down an uncleared floor the real gamble, and gold buys nothing. This is the earning half of a loop whose other half was never built.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 32.314,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-d",
+        "evidence_media": "capture/take-d.mp4",
+        "window_s": [
+          3.0,
+          20.5
+        ],
+        "show": [
+          {
+            "at": "0.15",
+            "event": "E opens the lid"
+          },
+          {
+            "at": "0.45",
+            "event": "the contents arc into the room"
+          },
+          {
+            "at": "0.80",
+            "event": "the counter moves because they were walked over"
+          }
+        ],
+        "clip_s": 17.5,
+        "hold_s": 14.814
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 32.314,
+      "render_duration_s": 32.333333333333336,
+      "audio_file": "mp3/beat-B12.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B12.mp4",
+        "filled_by": "media",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B13",
+      "act": "BODY",
+      "role_note": "GDD 7.3. What a power-up turned out to be.",
+      "narration_text": "Section seven point three says the blacksmith upgrades weapon damage for gold and the merchant sells flasks. Neither is true now, and the change is the author's. The smith swaps the sword and the staff for free. The merchant hands over two reforges, also free - longer after the first floor, a thrown cut after the third - and wears a mark over his head when one is waiting. He sells nothing. Underneath, two questions the code keeps apart: what the roster has EARNED is derived and no field holds it, while what he has HANDED OVER is written to the save.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 29.434,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-h",
+        "evidence_media": "capture/take-h.mp4",
+        "window_s": [
+          0.2,
+          14.6
+        ],
+        "show": [
+          {
+            "at": "0.10",
+            "event": "the mark over his head"
+          },
+          {
+            "at": "0.50",
+            "event": "the tier is handed over"
+          },
+          {
+            "at": "0.85",
+            "event": "the mark goes out"
+          }
+        ],
+        "clip_s": 14.4,
+        "hold_s": 15.034
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 29.434,
+      "render_duration_s": 29.466666666666665,
+      "audio_file": "mp3/beat-B13.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B13.mp4",
+        "filled_by": "media",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B14",
+      "act": "BODY",
+      "role_note": "GDD 7.4. Four hazards that were to define four floors.",
+      "narration_text": "Four floors, and each was to be defined by one hazard. Two of the four are real. Floor three is verticality and sightlines, and its boss sees you from two hundred and eighty pixels, most of a screen. Floor four looks safe and is not. Floor one's water is drawn and slows nothing. And floor two's sinking ground - the ground is a timer - was never built. That one is named as absent in nine separate dated revisions of this project's change brief, which is the honest record: floor two is a harder arrangement of floor one's hazards, plus a boss with a second verb.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 30.48,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "card-reveal-with-highlight",
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "durationSeconds": 30.48,
+            "title": "The hazard that defines the floor",
+            "section": "§7.4 · levels and challenges",
+            "source": "Exact excerpt, GDD.md lines 512-515",
+            "status": "COMPARISON · two of four are real, one is drawn, one is absent",
+            "visualLabel": "Four floors, four defining hazards",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "1 · water slows the roll",
+                "text": "DRAWN, NOT BUILT. The water is visible and slows nothing."
+              },
+              {
+                "label": "2 · the ground is a timer",
+                "text": "NOT BUILT. Named as absent in eight dated revisions."
+              },
+              {
+                "label": "3 · verticality and sightlines",
+                "text": "BUILT. Seven ledges, and a boss who sees 280 px."
+              },
+              {
+                "label": "4 · looks safe, and is not",
+                "text": "BUILT. A chain, a barrage, and minions that shoot."
+              }
+            ],
+            "cues": [
+              {
+                "at": 13.51,
+                "card": 0
+              },
+              {
+                "at": 18.12,
+                "card": 1
+              },
+              {
+                "at": 6.33,
+                "card": 2
+              },
+              {
+                "at": 11.79,
+                "card": 3
+              }
+            ],
+            "excerpt": "**Challenge curve.** Floor 1 teaches the roll. Floor 2 punishes standing still.\nFloor 3 punishes bad positioning. Floor 4 takes away the grime the player has\nbeen reading the world by, makes everything bright and legible, and puts the\ndifficulty entirely into the fight. **[proposal]**"
+          },
+          "rendered": {
+            "out": "media/B14.mp4",
+            "at": "2026-12-20T15:22:28.257481+00:00"
+          }
+        }
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 30.48,
+      "render_duration_s": 30.5,
+      "audio_file": "mp3/beat-B14.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B14.mp4",
+        "filled_by": "remotion:GodotDesignBoard",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B15",
+      "act": "BODY",
+      "role_note": "The rule the document never asked for, found by playing.",
+      "narration_text": "This is the rule the document never asked for, and the author found it in thirty seconds by playing. Floor two shipped with three ledges that were walls - too high to jump onto and too low to walk under - and eighty-two passing checks had nothing to say about it, because every one of them asked what a room IS and none asked whether a player can get across it. The numbers were then measured rather than derived: thirty-nine pixels of step, fifty-eight of level gap. The arithmetic alone gives thirty-seven and a half, and would have condemned a ledge the game can reach.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 29.263,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "card-reveal-with-highlight",
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "durationSeconds": 29.263,
+            "title": "The rule the document never asked for",
+            "section": "not in the GDD · found by playing",
+            "source": "Measured by godot/tests/audit_jump_reach.gd, driving the real player",
+            "status": "OBSERVED · measured, then budgeted below the measurement",
+            "visualLabel": "A floor must be crossable",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "Step up 39 px · gap 58 · rising gap 44",
+                "text": "MEASURED. The arithmetic alone says 37.56; the body is a box whose feet catch a lip."
+              },
+              {
+                "label": "Budget 36 / 48 / 40",
+                "text": "Chosen BELOW the measurement, after seeing it."
+              },
+              {
+                "label": "A wall is a ledge too high to climb and too low to pass under",
+                "text": "Run 14 shipped three of them."
+              },
+              {
+                "label": "82 passing checks said nothing",
+                "text": "They asked what a room IS, never whether a player can cross it."
+              }
+            ],
+            "cues": [
+              {
+                "at": 20.9,
+                "card": 0
+              },
+              {
+                "at": 11.71,
+                "card": 1
+              },
+              {
+                "at": 7.52,
+                "card": 2
+              },
+              {
+                "at": 12.26,
+                "card": 3
+              }
+            ],
+            "excerpt": ""
+          },
+          "rendered": {
+            "out": "media/B15.mp4",
+            "at": "2026-12-20T16:18:25.373227+00:00"
+          }
+        }
+      },
+      "design_status": "observed",
+      "actual_duration_s": 29.263,
+      "render_duration_s": 29.266666666666666,
+      "audio_file": "mp3/beat-B15.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B15.mp4",
+        "filled_by": "remotion:GodotDesignBoard",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B16",
+      "act": "BODY",
+      "role_note": "GDD 7.5. Losing, and the pressure with no stake in it.",
+      "narration_text": "Section seven point five says death takes the gold and nothing else - weapons kept, keys kept, purified bosses stay purified, nobody is rescued twice. That is exactly what happens. It also says there is no game-over screen and no run counter. There is a card, and it sits over the room you died in rather than loading anything, and it leads with the retry. The two doors it offers are not the two a cleared floor offers. What is missing is the stake: the economic pressure this section describes has nothing to buy.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 28.517,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-m",
+        "evidence_media": "capture/take-m.mp4",
+        "window_s": [
+          21.0,
+          39.6
+        ],
+        "show": [
+          {
+            "at": "0.20",
+            "event": "health reaches zero"
+          },
+          {
+            "at": "0.50",
+            "event": "THE LOST, over the room itself"
+          },
+          {
+            "at": "0.80",
+            "event": "TRY AGAIN and TO THE SHRINE"
+          }
+        ],
+        "clip_s": 18.6,
+        "hold_s": 9.917
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 28.517,
+      "render_duration_s": 28.533333333333335,
+      "audio_file": "mp3/beat-B16.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B16.mp4",
+        "filled_by": "media",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B17",
+      "act": "BODY",
+      "role_note": "GDD 7.6. Five derived skills; three cannot be exercised.",
+      "narration_text": "Section seven point six derives five player skills from the mechanics above it, and marks all five as proposals offered for correction. That honesty is worth something, because three of the five cannot be practised. Knowing when to stop a combo needs a combo. Budgeting MP needs MP. Spending before you descend needs something to spend on. Two survive - rolling on the attack rather than the wind-up, and reading a room fast - and whether a player actually learns either is a question no test in this project asks. It is the kind of claim a document can make and a suite cannot close.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 32.485,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "card-reveal-with-highlight",
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "durationSeconds": 32.485,
+            "title": "Five skills, and three of them cannot be practised",
+            "section": "§7.6 · player skills",
+            "source": "Exact excerpt, GDD.md lines 538-539",
+            "status": "PENDING · all five are [proposal]; no per-skill verdict exists",
+            "visualLabel": "Derived from the mechanics - including the ones that do not exist",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "1 · Roll timing",
+                "text": "EXERCISABLE. The roll is built and measured."
+              },
+              {
+                "label": "2 · Knowing when to stop a combo",
+                "text": "CANNOT. There is no combo."
+              },
+              {
+                "label": "3 · MP budgeting",
+                "text": "CANNOT. There is no MP."
+              },
+              {
+                "label": "5 · Reading a room fast",
+                "text": "EXERCISABLE. A hazard that starts where you are."
+              }
+            ],
+            "cues": [
+              {
+                "at": 6.5,
+                "card": 0
+              },
+              {
+                "at": 12.38,
+                "card": 1
+              },
+              {
+                "at": 13.61,
+                "card": 2
+              },
+              {
+                "at": 21.97,
+                "card": 3
+              }
+            ],
+            "excerpt": "Derived from the mechanics above rather than invented; all **[proposal]** and\noffered for correction."
+          },
+          "rendered": {
+            "out": "media/B17.mp4",
+            "at": "2026-12-20T15:27:38.885959+00:00"
+          }
+        }
+      },
+      "design_status": "pending",
+      "actual_duration_s": 32.485,
+      "render_duration_s": 32.5,
+      "audio_file": "mp3/beat-B17.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B17.mp4",
+        "filled_by": "remotion:GodotDesignBoard",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B18",
+      "act": "BODY",
+      "role_note": "GDD 8. Light direction is the rule that holds the four together.",
+      "narration_text": "Section eight gives the art one rule that does real work: light direction. Cold from above on the flooded floor, orange from below on the lava, raking in from the side here, an even gold wash in the temple. Four floors, four directions, and the document is explicit that no floor number appears on screen - the light tells you. That is held: the hall runs on a fixed camera with no canvas layer at all, and a test counts them and expects zero. What a test cannot assert is whether a player can tell the four apart, and that one is the author's to answer.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 30.245,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-j",
+        "evidence_media": "capture/take-j.mp4",
+        "window_s": [
+          2.0,
+          30.0
+        ],
+        "show": [
+          {
+            "at": "0.20",
+            "event": "the light rakes in from the side"
+          },
+          {
+            "at": "0.55",
+            "event": "seven ledges, and the climb"
+          },
+          {
+            "at": "0.85",
+            "event": "no number anywhere on screen"
+          }
+        ],
+        "clip_s": 28.0,
+        "hold_s": 2.245
+      },
+      "design_status": "implemented",
+      "actual_duration_s": 30.245,
+      "render_duration_s": 30.266666666666666,
+      "audio_file": "mp3/beat-B18.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B18.mp4",
+        "filled_by": "media",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B19",
+      "act": "BODY",
+      "role_note": "GDD 9. Four of six ideas unbuilt; the one that shipped carries the theme.",
+      "narration_text": "Section nine asks for a shrine melody that gains a voice per rescue, ambience made from each floor's own material, separate boss music, and about sixteen sound cues. What shipped is one music loop for the whole game and four cues. But the one idea in section nine that was built is the one that carries the theme: the boss music stops on the frame the hit lands. Not a fade, not a sting. What you are hearing now is that silence - the room, after. No suite covers the audio, so that claim rests on the footage and on reading one file.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 29.647,
+      "shot": {
+        "type": "FOOTAGE",
+        "class": "SHOW",
+        "source": "capture",
+        "motion": "gameplay",
+        "capture": "take-e",
+        "evidence_media": "capture/take-e.mp4",
+        "window_s": [
+          38.5,
+          48.7
+        ],
+        "show": [
+          {
+            "at": "0.15",
+            "event": "the room, after the hit"
+          },
+          {
+            "at": "0.50",
+            "event": "the key is thrown"
+          },
+          {
+            "at": "0.85",
+            "event": "no music under any of it"
+          }
+        ],
+        "clip_s": 10.2,
+        "hold_s": 19.447
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 29.647,
+      "render_duration_s": 29.666666666666668,
+      "audio_file": "mp3/beat-B19.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B19.mp4",
+        "filled_by": "media",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B20",
+      "act": "BODY",
+      "role_note": "GDD 10. The block nobody corrected, beside the row that was.",
+      "narration_text": "Section ten is where a design document ages fastest, and this one shows it twice. The renderer row said GL Compatibility from the day it was written and the project has said Forward Plus since its first commit - wrong for two months, and corrected in place with a note rather than quietly. The scene block beside it was not corrected. It still names three autoloads, and there is no autoload section in this project at all - deliberately, because the save path has to be injectable and an autoload is a global nothing can inject into. It names an interface with MP and magic and key icons, and none of those exist.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 34.469,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "card-reveal-with-highlight",
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "durationSeconds": 34.469,
+            "title": "The block nobody corrected",
+            "section": "§10 · technical description",
+            "source": "Exact excerpt, GDD.md lines 645-653",
+            "status": "COMPARISON · one row was corrected in place; this block was not",
+            "visualLabel": "Checked against the project, line by line",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "Autoloads: GameState, AudioBus, SaveSystem",
+                "text": "THERE ARE NONE. project.godot has no [autoload] section at all."
+              },
+              {
+                "label": "UI.tscn - HP, MP, gold, magic, keys",
+                "text": "No such scene. No MP, no equipped magic, no key icons."
+              },
+              {
+                "label": "Renderer: GL Compatibility",
+                "text": "WRONG FOR TWO MONTHS. Corrected in place, with a visible note."
+              },
+              {
+                "label": "Keyboard and gamepad",
+                "text": "No joypad event is bound to any action."
+              }
+            ],
+            "cues": [
+              {
+                "at": 19.83,
+                "card": 0
+              },
+              {
+                "at": 30.5,
+                "card": 1
+              },
+              {
+                "at": 4.88,
+                "card": 2
+              },
+              {
+                "at": 27.58,
+                "card": 3
+              }
+            ],
+            "excerpt": "Main  (autoloads: GameState, AudioBus, SaveSystem)\n├─ Shrine.tscn            — hub; NPC slots filled from GameState\n├─ Floor01.tscn … Floor04.tscn\n│    └─ Room*.tscn        — hand-built rooms, instanced\n├─ Player.tscn            — CharacterBody2D + state machine\n│    ├─ Hitbox / Hurtbox  — Area2D on separate collision layers\n│    └─ i-frame timer     — drives the roll's invulnerability window\n├─ Enemy*.tscn / Boss*.tscn\n└─ UI.tscn                — HP, MP, gold, equipped weapon/magic, keys"
+          },
+          "rendered": {
+            "out": "media/B20.mp4",
+            "at": "2026-12-20T15:30:32.383303+00:00"
+          }
+        }
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 34.469,
+      "render_duration_s": 34.5,
+      "audio_file": "mp3/beat-B20.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B20.mp4",
+        "filled_by": "remotion:GodotDesignBoard",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B21",
+      "act": "BODY",
+      "role_note": "GDD 0.3. The sentence the author overruled, and what it bought.",
+      "narration_text": "This is the one sentence in the document that was formally overruled, and the convention is worth stating. A proposal is Claude's and the author may overrule it. This proposal said that if the schedule compressed, the correct cut was floor count and not floor quality - two finished floors telling the same story as four. On the eleventh of December the author said otherwise, in his own words, and four floors shipped from one scene and four resources. What it cost is on the record too: floor two's own hazard, music per floor, and a merchant with anything to sell.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 29.797,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "card-reveal-with-highlight",
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "durationSeconds": 29.797,
+            "title": "The sentence the author overruled",
+            "section": "§0.3 · the override, dated",
+            "source": "Exact excerpt, GDD.md lines 66-68",
+            "status": "COMPARISON · a [proposal] is Claude's, and the author may overrule it",
+            "visualLabel": "What four floors cost, and what two would have cost",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "The proposal",
+                "text": "Cut floor COUNT, not floor QUALITY. Two finished floors tell the same story."
+              },
+              {
+                "label": "The override, 2026-12-11",
+                "text": "The author's own words, quoted in CHANGE-BRIEF.md §9.0.11."
+              },
+              {
+                "label": "What shipped",
+                "text": "Four floors, four bosses, four light directions, one scene."
+              },
+              {
+                "label": "What it cost",
+                "text": "Floor two's hazard, per-floor music, and a shop with stock."
+              }
+            ],
+            "cues": [
+              {
+                "at": 5.61,
+                "card": 0
+              },
+              {
+                "at": 3.25,
+                "card": 1
+              },
+              {
+                "at": 16.23,
+                "card": 2
+              },
+              {
+                "at": 23.9,
+                "card": 3
+              }
+            ],
+            "excerpt": "> §10, **[proposal]**: *\"If the schedule compresses, the correct cut is floor\n> count, not floor quality — two finished floors with two rescued\n> predecessors tell the same story as four.\"*"
+          },
+          "rendered": {
+            "out": "media/B21.mp4",
+            "at": "2026-12-20T15:33:00.132744+00:00"
+          }
+        }
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 29.797,
+      "render_duration_s": 29.8,
+      "audio_file": "mp3/beat-B21.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B21.mp4",
+        "filled_by": "remotion:GodotDesignBoard",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B22",
+      "act": "BODY",
+      "role_note": "not in the GDD. The Assignment 8 pitch ledger, row counts from README.md.",
+      "narration_text": "Assignment eight's pitch ended with sixteen things that would exist, under the line: nothing in this list has been started. The brief for this assignment predicted six of them delivered or changed and ten dropped. What actually happened is fifteen delivered, one changed, and none dropped. The interesting part is not the score. Four of those ten dropped reasons did not survive being read back - the roll's reason was false, the chest's was backwards, the shrine's was a category error, and the summary line could not add up its own table.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 28.3,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "card-reveal-with-highlight",
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "durationSeconds": 28.3,
+            "title": "The pitch, against what happened",
+            "section": "Assignment 8 · pitch/PROJECT-BRIEF.md §B",
+            "source": "pitch/PROJECT-BRIEF.md §B; the row-by-row table is in README.md",
+            "status": "COMPARISON · sixteen promises, none of them started when it was written",
+            "visualLabel": "Fifteen delivered, one changed, none dropped",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "The promise",
+                "text": "Sixteen items under 'will exist'. 'Nothing in this list has been started.'"
+              },
+              {
+                "label": "The prediction, 2026-11-28",
+                "text": "Six delivered or changed, ten dropped."
+              },
+              {
+                "label": "What happened",
+                "text": "Fifteen delivered, one changed, none dropped."
+              },
+              {
+                "label": "The useful part",
+                "text": "Four of the ten dropped reasons did not survive being read."
+              }
+            ],
+            "cues": [
+              {
+                "at": 1.54,
+                "card": 0
+              },
+              {
+                "at": 10.15,
+                "card": 1
+              },
+              {
+                "at": 12.0,
+                "card": 2
+              },
+              {
+                "at": 17.84,
+                "card": 3
+              }
+            ],
+            "excerpt": ""
+          },
+          "rendered": {
+            "out": "media/B22.mp4",
+            "at": "2026-12-20T16:20:24.301123+00:00"
+          }
+        }
+      },
+      "design_status": "comparison",
+      "actual_duration_s": 28.3,
+      "render_duration_s": 28.3,
+      "audio_file": "mp3/beat-B22.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B22.mp4",
+        "filled_by": "remotion:GodotDesignBoard",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B23",
+      "act": "BODY",
+      "role_note": "not in the GDD. The technique, the save rules and the export state.",
+      "narration_text": "Three things this assignment's brief specified before any of them existed. The technique is Assignment nine's behaviour tree, and it now drives four bosses and fifteen minions with three verbs in three distance bands that do not overlap - one tree shape, and its own suite is fifty-three checks, unedited across all four runs that added a verb to it. The save rules were committed a month before there was a save file to write them about: read version first, never overwrite a newer file, validate the whole file before touching live state. And the state claimed is source-ready. The pack exports, three hundred and twenty-six entries. The release does not, because the templates are not installed, and that failure is kept as the evidence rather than described.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 38.5,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "card-reveal-with-highlight",
+        "remotion": {
+          "pattern": "GodotDesignBoard",
+          "props": {
+            "durationSeconds": 38.5,
+            "title": "The technique, the save rules, the state claimed",
+            "section": "CHANGE-BRIEF.md §§3-4, committed before the code",
+            "source": "CHANGE-BRIEF.md §3 and §4, committed 2026-11-28 at a4b450d",
+            "status": "IMPLEMENTED · each rule was written before the thing it governs",
+            "visualLabel": "Source-ready, and the evidence for it is a kept failure",
+            "layout": "cards",
+            "cards": [
+              {
+                "label": "The technique",
+                "text": "A9's behaviour tree. Four bosses, 15 minions, three verbs in three disjoint bands."
+              },
+              {
+                "label": "One tree",
+                "text": "test_guard_bt.gd is 53 checks and UNEDITED across the four runs that added a verb."
+              },
+              {
+                "label": "The save rules",
+                "text": "Version read first. A newer file is never overwritten. Validate, then assign."
+              },
+              {
+                "label": "The export",
+                "text": "Pack succeeds: 326 entries. Release fails: no templates. The error is kept."
+              }
+            ],
+            "cues": [
+              {
+                "at": 5.11,
+                "card": 0
+              },
+              {
+                "at": 14.74,
+                "card": 1
+              },
+              {
+                "at": 23.46,
+                "card": 2
+              },
+              {
+                "at": 33.99,
+                "card": 3
+              }
+            ],
+            "excerpt": ""
+          },
+          "rendered": {
+            "out": "media/B23.mp4",
+            "at": "2026-12-20T16:23:05.942455+00:00"
+          }
+        }
+      },
+      "design_status": "implemented",
+      "actual_duration_s": 38.5,
+      "render_duration_s": 38.5,
+      "audio_file": "mp3/beat-B23.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B23.mp4",
+        "filled_by": "remotion:GodotDesignBoard",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B24",
+      "act": "VERDICT",
+      "role_note": "WALKER BOOKEND 3/4 - Verdict. The author's own play-through verdict is recorded here because he gave it; it is not inferred from a render succeeding.",
+      "narration_text": "The verdict. Claude organised a hundred and eight rows, traced each one to a file, and ran four thousand six hundred and five headless assertions across thirty-three suites. Every section of this document is covered by a narrated beat, and every quotation you saw was read out of the file at build time rather than typed. The author has played the finished game from launch to ending and says it holds up - that is his verdict and this film does not write it for him. What it still does not settle is the measured part: nobody has timed a floor against the document's fifteen to twenty-five minutes, no screen reader has ever been tried, and there is no gamepad. Those are open, and saying so is the point.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 35.94,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "type-on",
+        "remotion": {
+          "pattern": "ClaudeVerdictArtifact",
+          "props": {
+            "durationSeconds": 35.94,
+            "artifactTitle": "Verdict",
+            "artifactHeading": "The Lost - the document, against the game",
+            "brandLabel": "@NikBearBrown",
+            "artifactLines": [
+              "COVERED         11 of 11 top-level sections, each by a narrated beat",
+              "QUOTED          9 exact excerpts, read from GDD.md at build time",
+              "WORKS, HEADLESS 4,605 assertions across 33 suites, 0 failures",
+              "BUILT           85 of the document's 108 rows",
+              "NOT BUILT       21 rows. The document names five of them itself.",
+              "OVERRULED       1 sentence, by the author, in writing, dated",
+              "CORRECTED       1 row that was wrong for two months",
+              "PLAYED          launch to ending, by the author, 2026-12-20"
+            ]
+          },
+          "rendered": {
+            "out": "media/B24.mp4",
+            "at": "2026-12-20T15:57:21.077553+00:00"
+          }
+        }
+      },
+      "actual_duration_s": 35.94,
+      "render_duration_s": 35.96666666666667,
+      "audio_file": "mp3/beat-B24.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B24.mp4",
+        "filled_by": "remotion:ClaudeVerdictArtifact",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B25",
+      "act": "VERDICT",
+      "role_note": "The five Supervisory Capacities, each with one cited moment. The assignment asks Film 2's Verdict for these by name. Every moment and every commit here is read off FRICTIONAL.md's own section, which is the author's writing; this beat quotes it and adds nothing to it.",
+      "narration_text": "The five supervisory capacities, each with one moment and the commit it happened in. Plausibility auditing: eighty-two passing checks about four floors, and three of those floors could not be crossed - found in thirty seconds of play and by no suite. Problem formulation: the save rules, written and committed before any save code existed. Tool orchestration: twenty-five agent runs, each ending by writing the handoff file and each starting by rerunning what it listed. Interpretive judgment: a line of dialogue may react to who is home and may never report how many - no check could have produced that rule, and once it existed a check enforced it completely. Executive integration: one tree for four bosses, one scene for four floors, and the Blender layer that a green check covered for two months while no scene the game reaches had it in. The author specified and judged. The models built.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 44.28,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "type-on",
+        "remotion": {
+          "pattern": "ClaudeVerdictArtifact",
+          "props": {
+            "durationSeconds": 44.28,
+            "artifactTitle": "Verdict",
+            "artifactHeading": "The five Supervisory Capacities, each with its commit",
+            "brandLabel": "@NikBearBrown",
+            "artifactLines": [
+              "PA  82 green checks, and a floor nobody could cross    52912ff",
+              "PF  the save rules, committed before any save code     a4b450d",
+              "TO  25 runs, each ending and starting in HANDOFF.md",
+              "IJ  a line may say WHO is home, never HOW MANY         366e0df",
+              "EI  one tree, four bosses; the A3 layer shipped late   454533d"
+            ]
+          },
+          "rendered": {
+            "out": "media/B25.mp4",
+            "at": "2026-12-20T16:00:19.507335+00:00"
+          }
+        }
+      },
+      "actual_duration_s": 44.28,
+      "render_duration_s": 44.3,
+      "audio_file": "mp3/beat-B25.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B25.mp4",
+        "filled_by": "remotion:ClaudeVerdictArtifact",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B26",
+      "act": "YOUR-TURN",
+      "role_note": "WALKER BOOKEND 4/4 - Your Turn. A bounded prompt against 7.6.",
+      "narration_text": "Your turn, and it is a bounded one. Section seven point six is five hypotheses about what a good player does, all five marked proposal, and three of them rest on systems that do not exist. Take one of the two that survive. Say what doing it well actually looks like, and name the measurement that would show it - not a test that the roll has i-frames, which this project already has, but something that would tell you a player learned to use them. That is the kind of claim a document can make and a suite cannot close. I'm Liam, in for Bear. Thanks for watching.",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 29.92,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "type-on",
+        "remotion": {
+          "pattern": "ClaudeComposerAsk",
+          "props": {
+            "durationSeconds": 29.92,
+            "greeting": "Sawubona, Liam",
+            "topic": "WALKER - THE LOST, THE DESIGN",
+            "segment": "Your turn",
+            "command": "Please revise one hypothesis in section 7.6 of The Lost's design document and specify the test that would settle it. Section 7.6 derives five player skills from the mechanics and marks all five [proposal]; three of them - knowing when to stop a combo, budgeting MP, and spending before descending - rest on systems that were never built. Pick one of the two that survive, say what a player doing it well looks like, and name the measurement that would show it.",
+            "modelLabel": "Claude Opus 5",
+            "effortLabel": "High",
+            "runningText": "YOUR TURN"
+          },
+          "rendered": {
+            "out": "media/B26.mp4",
+            "at": "2026-12-20T16:02:30.048785+00:00"
+          }
+        }
+      },
+      "actual_duration_s": 29.92,
+      "render_duration_s": 29.933333333333334,
+      "audio_file": "mp3/beat-B26.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B26.mp4",
+        "filled_by": "remotion:ClaudeComposerAsk",
+        "at": "2026-12-21T00:27:48"
+      }
+    },
+    {
+      "beat_id": "B27",
+      "act": "OUTRO",
+      "role_note": "Locked outro. Jingle only, no narration and no game audio.",
+      "narration_text": "",
+      "voice": "am_onyx",
+      "engine": "kokoro",
+      "estimated_duration_s": 5.0,
+      "shot": {
+        "type": "GRAPHIC",
+        "class": "SHOW",
+        "source": "remotion",
+        "motion": "type-on",
+        "remotion": {
+          "pattern": "ClaudeTitleOutro",
+          "props": {
+            "durationSeconds": 5.0,
+            "title": "TheLostDesign_TiantongZhang",
+            "slug": "claude-liam-walker-the-lost-gdd"
+          },
+          "rendered": {
+            "out": "media/B27.mp4",
+            "at": "2026-12-20T16:02:58.659590+00:00"
+          }
+        }
+      },
+      "audio_policy": "silence",
+      "actual_duration_s": 5.0,
+      "render_duration_s": 5.0,
+      "audio_file": "mp3/beat-B27.mp3",
+      "build": {
+        "status": "VIDEO",
+        "src": "media\\B27.mp4",
+        "filled_by": "remotion:ClaudeTitleOutro",
+        "at": "2026-12-21T00:27:48"
+      }
+    }
+  ]
+}

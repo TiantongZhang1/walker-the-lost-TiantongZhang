@@ -19,9 +19,12 @@
 **Tag `a10` commit SHA:** a commit cannot carry its own SHA. It is in the
 Canvas note and recoverable with `git rev-list -n 1 a10`.
 
-**Game-source revision shown in both films:** **no films were made.** See
-*Known limitations*. The game source at tag `a10` is the revision every
-figure in `TEST-REPORT.md` and `PERFORMANCE.md` was measured on.
+**Game-source revision shown in both films:** the **`a10` line, 2026-12-20**,
+which is the revision every figure in `TEST-REPORT.md` and `PERFORMANCE.md`
+was measured on. Both films are cut from the **same fourteen 4K takes**,
+rendered once by `godot/tests/capture_walkthrough.gd`; the GDD film
+hardlinks them rather than re-recording, so the two reels show two
+readings of one run and not two runs.
 
 **Godot version, renderer, and operating system:** Godot
 **4.7.2.stable.official** `ed1daf0bf`, **Forward+** (Vulkan 1.4.357),
@@ -82,9 +85,42 @@ prediction could not add up its own rows either.
 retains ownership, and it is **personal and non-commercial use only**
 (`ATTRIBUTION.md` §1.7). Removing it breaks only the music.
 
-**Walkthrough film URL, filename, SHA-256:** **not made.**
+**Walkthrough film URL, filename, SHA-256:**
+`TheLostPlayed_TiantongZhang.mp4`, **451.07 s (7:31)**,
+3840 x 2160 at 30 fps, 166,433,071 bytes.
+SHA-256 `e9f0997ef7a30f4539ab1842dd7f197565dac2416ecb80e5c1f8e9310faddd1f`.
+**URL:** Northeastern OneDrive, **the same folder that carries Assignments 5
+through 9's films** -- its link is in the Assignment 9 section below, and
+`CHECKSUM-a10.txt` sits beside the two files there. **Download to verify the
+checksum; do not hash the web preview**, which OneDrive re-encodes. The file
+is 159 MB and `.gitignore` keeps masters out of GitHub. In the repository it
+is
+`youtube/claude-liam-walker-the-lost-walkthrough/exports/landscape/claude-liam-walker-the-lost-walkthrough.mp4`;
+the reel, its beat sheet, its ledger and its build chain are at
+`youtube/claude-liam-walker-the-lost-walkthrough/`.
 
-**GDD film URL, filename, SHA-256:** **not made.**
+**Both films print their own filename on their closing card**, which is why
+the uploaded names are `TheLostPlayed_TiantongZhang.mp4` and
+`TheLostDesign_TiantongZhang.mp4` rather than the reel slugs.
+
+**GDD film URL, filename, SHA-256:**
+`TheLostDesign_TiantongZhang.mp4`, **839.70 s (13:59.7)**, 3840 x 2160 at
+30 fps, 135,640,427 bytes.
+SHA-256 `ccdeaa107e401e4ee0f08d6cb09a36b53868e33505c61f3f55d978bc76e47a80`.
+**URL:** the same Northeastern OneDrive folder as above. In the repository
+it is
+`youtube/claude-liam-walker-the-lost-gdd/exports/landscape/claude-liam-walker-the-lost-gdd.mp4`;
+the reel, its beat sheet, its evidence ledger, its fact-check and its build
+chain are at `youtube/claude-liam-walker-the-lost-gdd/`.
+
+**28 beats.** Eleven of eleven `GDD.md` sections, each by a narrated beat,
+with **nine passages quoted exactly** and re-read from the file at build time
+by `./art godot-gdd --check`. Three of the beats answer the assignment rather
+than the document: **B22** walks the Assignment 8 pitch ledger, **B23** states
+the technique, the save rules and the export state with their evidence, and
+**B25 is the Verdict beat that names the five Supervisory Capacities**, each
+with one moment and the commit it happened in, quoted from `FRICTIONAL.md`
+rather than composed for the film.
 
 **Generative models used, and on what (labor separation):** three, and they
 are scored apart. **Claude Code (Opus 5)** wrote the GDScript, the tests, the
@@ -135,12 +171,24 @@ real.
 
 **Known limitations:**
 
-- **Neither Assignment 10 film was made.** 26 of the 150 implementation
-  points. The two course Brutalist workflows were not available in the
-  session that produced the rest of this submission, and both films turn on
-  the author's own verdict about how the game plays, which is not an agent's
-  to narrate. The three earlier films (`a5`, `a7`, `a9`) are in `youtube/`
-  with their build chains and their evidence ledgers.
+- **Neither film is a complete walkthrough, and the first one says so on
+  screen.** The walkthrough shows 25 of the game's 85 built features; the
+  author was told the full set would run well over half an hour and chose
+  the scope. The GDD film covers all eleven sections of the design document
+  and quotes nine passages exactly, but it is not a reading of the whole
+  document.
+- **Neither film contains a human playtest.** Every frame of gameplay in
+  both is driven by `godot/tests/capture_walkthrough.gd` through the
+  project's own input map. The author's own launch-to-ending session is
+  recorded in `TEST-REPORT.md` in his words and stated as his in the GDD
+  film's verdict; it is not footage.
+- **Every gameplay beat in both films is inset in a card rather than
+  full-frame.** This game's darkest floor differs from its sky by 16 in the
+  largest channel, against the quality gate's threshold of 28, so a
+  full-frame capture measures underfilled however it is framed. The two
+  honest options were to brighten the capture, which would misreport what
+  the engine drew, or to frame it. Nothing is cropped, brightened, retimed
+  or re-ordered.
 - **There is no exported build.** The claim is source-ready and the evidence
   is a kept failure.
 - **Twenty-one of the design document's 108 features were never built.**

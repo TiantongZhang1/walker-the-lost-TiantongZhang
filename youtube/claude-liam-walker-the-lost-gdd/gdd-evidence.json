@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "note": "Structural evidence only. It cannot certify that an explanation is true, and it has no opinion on whether the design is good.",
+  "document": {
+    "path": "GDD.md",
+    "sha256": "a40c4c4bc5afe7e13128f323f900fb8b44f46417bc1cf75dbabd1172403a75bd",
+    "captured_at": "2026-12-20T16:15:43.200331+00:00",
+    "version_note": "Brought into the repository for A10 with one factual correction (the renderer row) and a status pass; the design prose is the 2026-10-17 document unchanged."
+  },
+  "game_source_revision": "a10 line, 2026-12-20",
+  "sections": [
+    {
+      "heading": "0. Status, 2026-12-19",
+      "beat_ids": [
+        "B02",
+        "B21"
+      ],
+      "coverage": "The two tag systems and the count (0.1), and the overruled sentence (0.3)."
+    },
+    {
+      "heading": "1. Name",
+      "beat_ids": [
+        "B03"
+      ],
+      "coverage": "The title names the bosses, and why that is the premise."
+    },
+    {
+      "heading": "2. Concept",
+      "beat_ids": [
+        "B03",
+        "B04"
+      ],
+      "coverage": "Cure rather than kill; two progress bars, one of them the room."
+    },
+    {
+      "heading": "3. Game Flow",
+      "beat_ids": [
+        "B05",
+        "B06"
+      ],
+      "coverage": "The loop, the three rows built differently, the unmeasured line."
+    },
+    {
+      "heading": "4. Game Elements / Assets",
+      "beat_ids": [
+        "B07"
+      ],
+      "coverage": "The build list row by row against the repository."
+    },
+    {
+      "heading": "5. Main Characters",
+      "beat_ids": [
+        "B08"
+      ],
+      "coverage": "The four predecessors, and the weapon line that was not built."
+    },
+    {
+      "heading": "6. Story",
+      "beat_ids": [
+        "B09"
+      ],
+      "coverage": "The miasma, the clean white temple, and the ending."
+    },
+    {
+      "heading": "7. Gameplay",
+      "beat_ids": [
+        "B10",
+        "B11",
+        "B12",
+        "B13",
+        "B14",
+        "B15",
+        "B16",
+        "B17"
+      ],
+      "coverage": "Inputs, the roll, the chest, services, hazards, crossability, losing, player skills."
+    },
+    {
+      "heading": "8. Graphics and Styling",
+      "beat_ids": [
+        "B18"
+      ],
+      "coverage": "Light direction as the rule, and no number on screen."
+    },
+    {
+      "heading": "9. Music and Sound Effects",
+      "beat_ids": [
+        "B19"
+      ],
+      "coverage": "Four of six ideas unbuilt; the one that shipped."
+    },
+    {
+      "heading": "10. Technical Description",
+      "beat_ids": [
+        "B20"
+      ],
+      "coverage": "The corrected row and the uncorrected block."
+    }
+  ],
+  "excerpts": [
+    {
+      "beat_id": "B02",
+      "start_line": 20,
+      "end_line": 23,
+      "text": "The original document tags every decision **[decided]** (the author's) or\n**[proposal]** (Claude's, derived, overrulable). **Those tags say who chose\nit. The labels below say what happened to it.** Both are kept because they\nanswer different questions."
+    },
+    {
+      "beat_id": "B05",
+      "start_line": 340,
+      "end_line": 341,
+      "text": "The loop is deliberately short: a floor should be clearable in 15–25 minutes by\na player who knows it, so a death costs a session, not an evening. **[proposal]**"
+    },
+    {
+      "beat_id": "B07",
+      "start_line": 362,
+      "end_line": 368,
+      "text": "- Chest (closed / opening / open). Contents **eject automatically** on open —\n  the player never opens a menu to take them. **[decided]**\n- Floor key — one per boss, visually distinct per floor. **[decided]**\n- Pickups: gold, health flask, MP flask. **[proposal]**\n\n**UI**\n- HP bar, MP bar, equipped weapon, equipped magic, gold counter, key icons. **[proposal]**"
+    },
+    {
+      "beat_id": "B08",
+      "start_line": 391,
+      "end_line": 394,
+      "text": "Each is the boss of the floor they fell on, and each, once purified, joins the\nShrine and hands you **the weapon or the magic that was theirs.** **[decided]**\nYou end the game fighting with four other people's signature techniques — which\nis the mechanical version of the story's point."
+    },
+    {
+      "beat_id": "B10",
+      "start_line": 451,
+      "end_line": 452,
+      "text": "| **Hold Attack** | **Normal combo** — holding the attack key chains the basic attacks automatically **[decided]** |\n| Magic | Cast equipped spell, **costs MP** **[decided]** |"
+    },
+    {
+      "beat_id": "B14",
+      "start_line": 512,
+      "end_line": 515,
+      "text": "**Challenge curve.** Floor 1 teaches the roll. Floor 2 punishes standing still.\nFloor 3 punishes bad positioning. Floor 4 takes away the grime the player has\nbeen reading the world by, makes everything bright and legible, and puts the\ndifficulty entirely into the fight. **[proposal]**"
+    },
+    {
+      "beat_id": "B17",
+      "start_line": 538,
+      "end_line": 539,
+      "text": "Derived from the mechanics above rather than invented; all **[proposal]** and\noffered for correction."
+    },
+    {
+      "beat_id": "B20",
+      "start_line": 645,
+      "end_line": 653,
+      "text": "Main  (autoloads: GameState, AudioBus, SaveSystem)\n├─ Shrine.tscn            — hub; NPC slots filled from GameState\n├─ Floor01.tscn … Floor04.tscn\n│    └─ Room*.tscn        — hand-built rooms, instanced\n├─ Player.tscn            — CharacterBody2D + state machine\n│    ├─ Hitbox / Hurtbox  — Area2D on separate collision layers\n│    └─ i-frame timer     — drives the roll's invulnerability window\n├─ Enemy*.tscn / Boss*.tscn\n└─ UI.tscn                — HP, MP, gold, equipped weapon/magic, keys"
+    },
+    {
+      "beat_id": "B21",
+      "start_line": 66,
+      "end_line": 68,
+      "text": "> §10, **[proposal]**: *\"If the schedule compresses, the correct cut is floor\n> count, not floor quality — two finished floors with two rescued\n> predecessors tell the same story as four.\"*"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "capture/take-b.mp4",
+      "sha256": "d220f1d8d5da7c2f0eb63eba024f1cd6f5ddf410d50cf07f1f1648ed1042181e",
+      "method": "Godot Movie Maker at 3840x2160, driven by godot/tests/capture_walkthrough.gd. Hardlinked from the walkthrough reel; the same bytes, hashed here.",
+      "supports": "The footage and the input record for take-b, used by this film's beats."
+    },
+    {
+      "path": "capture/take-b-inputs.jsonl",
+      "sha256": "04889d08e597b0a651c85ede0f528ff6910fea42cf6b838e5d688a8ed049c2da",
+      "method": "Key-down and key-up events written by the same driver through the project's own input map. Every window in this film was authored against it.",
+      "supports": "The footage and the input record for take-b, used by this film's beats."
+    },
+    {
+      "path": "capture/take-d.mp4",
+      "sha256": "a5bf71a472a9223b3f9793a52d0f85f75aeef662b5631c846db9016ec5a988f8",
+      "method": "Godot Movie Maker at 3840x2160, driven by godot/tests/capture_walkthrough.gd. Hardlinked from the walkthrough reel; the same bytes, hashed here.",
+      "supports": "The footage and the input record for take-d, used by this film's beats."
+    },
+    {
+      "path": "capture/take-d-inputs.jsonl",
+      "sha256": "0bb64f405b12552a1be0710a175977c94d5ff7f66b423aa7c71f2babac5a65b1",
+      "method": "Key-down and key-up events written by the same driver through the project's own input map. Every window in this film was authored against it.",
+      "supports": "The footage and the input record for take-d, used by this film's beats."
+    },
+    {
+      "path": "capture/take-e.mp4",
+      "sha256": "54f91487d2aa4e6e86d2bb0b87b0523553f9bdb2d7ac671702353b0b7d745b24",
+      "method": "Godot Movie Maker at 3840x2160, driven by godot/tests/capture_walkthrough.gd. Hardlinked from the walkthrough reel; the same bytes, hashed here.",
+      "supports": "The footage and the input record for take-e, used by this film's beats."
+    },
+    {
+      "path": "capture/take-e-inputs.jsonl",
+      "sha256": "df79c9e279911fc508fd42fc6c020d757e7cb3f304e9cd561935c854d1b3ad8e",
+      "method": "Key-down and key-up events written by the same driver through the project's own input map. Every window in this film was authored against it.",
+      "supports": "The footage and the input record for take-e, used by this film's beats."
+    },
+    {
+      "path": "capture/take-h.mp4",
+      "sha256": "08538ec470c6a01d38e10c474ce076fa4ae30edd72a1d853042278d4bb291e15",
+      "method": "Godot Movie Maker at 3840x2160, driven by godot/tests/capture_walkthrough.gd. Hardlinked from the walkthrough reel; the same bytes, hashed here.",
+      "supports": "The footage and the input record for take-h, used by this film's beats."
+    },
+    {
+      "path": "capture/take-h-inputs.jsonl",
+      "sha256": "654632a836824a90ce59e7a6f3e689660093a6661f7ae526a3035ea70cf1a21c",
+      "method": "Key-down and key-up events written by the same driver through the project's own input map. Every window in this film was authored against it.",
+      "supports": "The footage and the input record for take-h, used by this film's beats."
+    },
+    {
+      "path": "capture/take-j.mp4",
+      "sha256": "10e4f2eeeb666e46086f016feb0c235aed5160ddbeab75eadc06b26ef5e61157",
+      "method": "Godot Movie Maker at 3840x2160, driven by godot/tests/capture_walkthrough.gd. Hardlinked from the walkthrough reel; the same bytes, hashed here.",
+      "supports": "The footage and the input record for take-j, used by this film's beats."
+    },
+    {
+      "path": "capture/take-j-inputs.jsonl",
+      "sha256": "dd8b6a236180fb91a08d9695820b9979dc25468ff551b2f8a6ea0315824b76d8",
+      "method": "Key-down and key-up events written by the same driver through the project's own input map. Every window in this film was authored against it.",
+      "supports": "The footage and the input record for take-j, used by this film's beats."
+    },
+    {
+      "path": "capture/take-k.mp4",
+      "sha256": "53a91632cadd4f92e039549ebcf9e3198eeec5450d208f8f26e5a4efc2bc3848",
+      "method": "Godot Movie Maker at 3840x2160, driven by godot/tests/capture_walkthrough.gd. Hardlinked from the walkthrough reel; the same bytes, hashed here.",
+      "supports": "The footage and the input record for take-k, used by this film's beats."
+    },
+    {
+      "path": "capture/take-k-inputs.jsonl",
+      "sha256": "b493439ae92be989cd895a74b3c0f122de38dac52ec616699b70523acff60a62",
+      "method": "Key-down and key-up events written by the same driver through the project's own input map. Every window in this film was authored against it.",
+      "supports": "The footage and the input record for take-k, used by this film's beats."
+    },
+    {
+      "path": "capture/take-m.mp4",
+      "sha256": "b5249b06e5ee42f02f607c37a6bb9ae3c2106093e8f18d8a4bf07afd298918c4",
+      "method": "Godot Movie Maker at 3840x2160, driven by godot/tests/capture_walkthrough.gd. Hardlinked from the walkthrough reel; the same bytes, hashed here.",
+      "supports": "The footage and the input record for take-m, used by this film's beats."
+    },
+    {
+      "path": "capture/take-m-inputs.jsonl",
+      "sha256": "287207c88f957f493298d064e6d150bf3e08d9c3fe67f0454af06310c2fe95ca",
+      "method": "Key-down and key-up events written by the same driver through the project's own input map. Every window in this film was authored against it.",
+      "supports": "The footage and the input record for take-m, used by this film's beats."
+    },
+    {
+      "path": "capture/take-n.mp4",
+      "sha256": "01266cdfaef6c414bfccd92878b4b4470957d443a58c124f74c3e4615e97f33a",
+      "method": "Godot Movie Maker at 3840x2160, driven by godot/tests/capture_walkthrough.gd. Hardlinked from the walkthrough reel; the same bytes, hashed here.",
+      "supports": "The footage and the input record for take-n, used by this film's beats."
+    },
+    {
+      "path": "capture/take-n-inputs.jsonl",
+      "sha256": "1d71e80f03fba15c661c041535f8af91fb503277c34ac09f8697798d8369fc4e",
+      "method": "Key-down and key-up events written by the same driver through the project's own input map. Every window in this film was authored against it.",
+      "supports": "The footage and the input record for take-n, used by this film's beats."
+    }
+  ]
+}

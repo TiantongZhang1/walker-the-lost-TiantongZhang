@@ -5,6 +5,215 @@ reruns every test listed here** before changing anything.
 
 ---
 
+## Run 25 — three beats the brief asked for, an audit, and a placeholder on screen · 2026-12-21
+
+*你可以把所有除了提交外的东西一次性做完吗* … *这是frictional工具，你可以安装然后跑一下.*
+
+**No game code was touched this run either.** `godot/` is byte-identical to
+run 24. Everything here is the GDD film, the course audit tool, and the
+documents.
+
+### 1. The GDD film went from 25 beats to 28
+
+Run 24 shipped a complete 25-beat master. **It was then read against the
+assignment brief with the finished film in front of it**, which is a
+different act from reading the brief before planning, and three of the
+brief's four Film 2 requirements turned out to be missing. Written up in
+`FRICTIONAL.md`'s 2026-12-20 entry.
+
+| New beat | What it is |
+|---|---|
+| **B22** | Assignment 8's pitch ledger: sixteen promises, the 2026-11-28 prediction, what happened, and the four dropped reasons that did not survive being read |
+| **B23** | The technique, the save rules and the export state, each with its evidence |
+| **B25** | The five Supervisory Capacities, each with its commit, quoted from `FRICTIONAL.md` |
+
+**The three were APPENDED, not inserted.** B00–B21 keep their ids, their
+audio and their rendered media; only the three bookends moved (B22→B24,
+B23→B26, B24→B27). Inserting mid-list would have invalidated every
+already-rendered `B##.mp4` and `beat-B##.mp3` in the reel.
+
+**Master: 839.70 s (13:59.7), 28 of 28 beats filled.**
+
+### 2. A template placeholder was on screen in three beats
+
+B15, B22 and B23 printed **"Supply an exact document excerpt."** — the
+toolkit's own instruction — in the quotation panel, for their whole
+duration. Remotion merges a composition's `defaultProps` into anything a
+prop file omits.
+
+**Both checkers were green on it.** `./art godot-gdd --check` asks whether a
+*displayed* excerpt has a source record and cannot see one it was never
+handed; Gate V measures fill, contrast and safe area and does not read text.
+**It was found by looking at the contact sheet.** Full write-up in
+`TEST-REPORT.md` A10-16 and `FRICTIONAL.md`'s 2026-12-21 entry.
+
+Fixed in `scripts/build_gdd_beat_sheet.py`: a board with no `GDD.md` line
+range now gets `excerpt: ""`. An empty string is the only legal value —
+`verify_gdd.py` refuses any excerpt prop that is not a ledger line range.
+
+### 3. The course Frictional audit was run
+
+<https://github.com/nikbearbrown/frictional> at `ad1df6f`. Report kept at
+`evidence/a10/frictional/`.
+
+**It has to run on Linux.** `frictional_reporting.py` writes through
+`os.O_DIRECTORY` / `O_NOFOLLOW` / `dir_fd=`, none of which exists on
+Windows, and `process_evidence.py::directory()` raises *"POSIX safe-open
+flags unavailable"* outright — which blocks **every** process dimension.
+Giving it a GitHub URL does not help; it clones to a temp folder and walks
+it the same way. It was run in a `python:3.12-slim` container with this
+repository mounted read-only, and **only that run is quoted anywhere.**
+
+Five next steps, all P2, no P0 or P1. One was a real gap and is fixed:
+`README.md` now has an **Install** section. `PREDICTIONS.md` was considered
+and **deliberately not created** — no numeric confidence was ever recorded
+against this project's predictions, so a calibration figure cannot be
+computed and inventing confidences now would be fabrication.
+
+### Rerun these before changing anything
+
+```bash
+python tools/check_reel_tracked.py                       # OK
+python tools/check_claude_refs.py                        # 64 assertions, 0 problems
+PYTHONUTF8=1 ../brutalist.art-main/art godot-waikthrough --check \
+    youtube/claude-liam-walker-the-lost-walkthrough      # PASS, 25 implemented
+PYTHONUTF8=1 ../brutalist.art-main/art godot-gdd --check \
+    youtube/claude-liam-walker-the-lost-gdd --gdd GDD.md # PASS, 11 sections, 9 excerpts
+python -X utf8 scripts/build_gdd_beat_sheet.py           # 28 beats, measured 839.7 s
+git diff --stat godot/shaders/ scripts/run-test.sh       # must print nothing
+wc -l CLAUDE.md                                          # 119, cap is 120
+```
+
+### Two traps for the next run
+
+1. **Gate V globs the reel ROOT.** The master is in `exports/landscape/`, so
+   `final_frame_check.py <reel>` fails with *"No mp4 to inspect; cannot
+   report clean"*. Pass `--mp4 <reel>/exports/landscape/<slug>.mp4`. It also
+   **overwrites `_qc/REPORT.md`** — human readings go in
+   `_qc/HUMAN-REPORT.md`.
+2. **`remotion_scenes.py` skips a beat whose media file exists**, whatever
+   the beat sheet now says. To re-render a changed beat, delete its
+   `media/B##.mp4` first (or pass `--force --only B##`, one id per run).
+
+---
+
+## Run 24 — the two films · 2026-12-20
+
+*看完了没问题，做第二部 GDD 片子* … *我都完整试玩过了，没有问题.*
+
+Both Assignment 10 films are built. The walkthrough shipped in `888c4af`;
+this entry covers it and the GDD film together, because they are one
+session and the second is cut from the first's footage.
+
+### What exists now
+
+| | walkthrough | gdd |
+|---|---|---|
+| Reel | `youtube/claude-liam-walker-the-lost-walkthrough/` | `youtube/claude-liam-walker-the-lost-gdd/` |
+| Master | 451.07 s, 3840×2160 @ 30, 166,433,071 bytes | 839.70 s, same format |
+| Beats | 30, 25 played | 28, 10 played |
+| Ledger | `coverage.json`, 25 implemented + 3 planned | `gdd-evidence.json`, 11 sections, 9 excerpts, 16 evidence files |
+| Checker | `./art godot-waikthrough --check` → PASS | `./art godot-gdd --check --gdd GDD.md` → PASS |
+
+**The GDD film rendered no footage.** Its takes are hardlinks to the other
+reel's. Re-run `BUILD-PROMPT.md` section 0 after a fresh clone or the
+ledger's hashes have nothing to hash.
+
+### Rerun these before changing anything
+
+```bash
+python tools/check_reel_tracked.py                       # OK
+python tools/check_claude_refs.py                        # 64 assertions, 0 problems
+PYTHONUTF8=1 ../brutalist.art-main/art godot-waikthrough --check \
+    youtube/claude-liam-walker-the-lost-walkthrough      # PASS, 25 implemented
+PYTHONUTF8=1 ../brutalist.art-main/art godot-gdd --check \
+    youtube/claude-liam-walker-the-lost-gdd --gdd GDD.md # PASS, 11 sections
+python -X utf8 scripts/build_gdd_beat_sheet.py --count   # 108 rows, BUILT 85, two derivations agree
+git diff --stat godot/shaders/ scripts/run-test.sh       # must print nothing
+```
+
+**No game code was touched this run.** `godot/` is unchanged except that
+nothing in it was opened; the whole run is films, documents and two
+scripts.
+
+### Four faults this run found in its own work
+
+**1. The built count, twice, in opposite directions.** The first draft of
+the GDD film said *85 built*, which is right. A mid-build "correction"
+raised it to **87** by counting `CORRECTED` (the renderer row — a fix to the
+document) and `OVERRULED` (the scope cut the author rejected) as delivered
+features. It was caught by reading the walkthrough reel's own
+`FACTCHECK.md`, which had already derived 85 and said how. The tally is now
+`scripts/build_gdd_beat_sheet.py --count`: it prints **two independent
+derivations** — rows minus PROPOSED/CORRECTED/OVERRULED, and the union of
+the four built labels less the one row carrying two of them — and **exits
+nonzero if they disagree**. The walkthrough reel's first cut said *80 of
+122*. That is three wrong counts of one table across two films; the command
+is there so there is not a fourth.
+
+**2. `.gitignore` let 131 MB of 4K master through, by a new door.** Line
+247 re-excludes the walkthrough reel's takes **at that reel's path**. The
+GDD reel is a different path, so Assignments 6, 7 and 9's per-filename
+globs (`!youtube/*/capture/take-c.mp4` and friends) un-excluded takes c, d
+and k under it. `git add -An` listed them; nothing else would have. A
+per-reel line is still the right shape — a blanket
+`youtube/*/capture/*.mp4` would silently un-track A5's `take-w.mp4` and
+A7's `take-s`/`take-m`, which are small and **are** hashed evidence.
+**Any reel added after this one needs its own line.**
+
+**3. More frozen frame than moving picture.** The first cut of the GDD
+film's ten windows gave **169.4 s of held final frame against 118.5 s of
+action**, because each window was authored to its subject and not to the
+length of the sentence over it. Widened against each take's own length:
+**166.9 s action, 121.0 s hold**. `take-b` (10.67 s) and `take-n` (9.70 s)
+could not be widened, so B04 and B11 still hold for 18 and 21 s — and the
+card says so on screen.
+
+**4. An excerpt that would have rendered as boxes.** B14 quoted `GDD.md`
+line 503 — the hazard column's own table row, which carries the floor's
+Chinese name. The board's typeface has no CJK glyphs, and one row of a
+table without its header does not read as a quotation anyway. Moved to
+lines 512–515, the challenge curve, which makes the same claim in the
+document's own prose.
+
+### Two scripts, one renamed
+
+`scripts/frame_walkthrough_footage.py` → **`scripts/frame_gameplay_footage.py`**,
+with `--reel`. A name that describes one caller is a name that gets copied
+the second time somebody needs it — §9.0.21, when `EmpWave` became
+`EnemyBolt` for this exact reason. **The rebuild still reproduces the
+walkthrough's cards byte for byte**: its new `show`-list branch only fires
+when a beat has no coverage feature, and every walkthrough footage beat has
+one (checked, not assumed).
+
+`scripts/build_gdd_beat_sheet.py` is new and writes **both**
+`beat_sheet.json` and `gdd-evidence.json`. `verify_gdd.py` compares three
+copies of every quotation byte for byte; two scripts would be three copies
+kept in step by hand, which is §9.0.16's recurring fault. Only the **line
+range** is authored — the text is read out of `GDD.md` at build time.
+
+### The HUMAN CHECK is closed and the file says whose words closed it
+
+The author played the finished game launch to ending on 2026-12-20 and
+reported it himself. `TEST-REPORT.md` quotes that sentence **verbatim and
+adds nothing to it**; `CLAUDE.md` is explicit that a verdict is the human's
+own words. `README.md`'s *Known limitations* lost the entry that said
+nobody had played it, and gained the two that are still true: **no floor
+has ever been timed** against `GDD.md` §3's fifteen to twenty-five minutes,
+and **no screen reader has been tried and there is no gamepad**.
+
+`CHANGE-BRIEF.md` §9.0.27's two open items are closed by the same message,
+with no code change.
+
+### What is left
+
+- **A hosting URL for the two masters.** 159 MB and 12 minutes of 4K;
+  `SUBMISSION.md` carries each film's filename, length and SHA-256 and says
+  the URL is the author's choice.
+- **The `a10` tag, the Canvas ZIP, and the push.** Local is ahead of
+  `origin/main`.
+
+---
 ## Run 23 — a second model redrew the art · 2026-12-19
 
 *如果我让gpt帮我在咱们得作业上优化一下建模和画面，会影响你写报告吗* … *改完了，你看看行不行.*

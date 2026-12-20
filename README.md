@@ -310,6 +310,38 @@ continue here, and `a5` is this repository's first.
 passed straight through and `mix()` extrapolated, so pixel B went pure
 `255, 0, 0` where a clamp would have given `214, 60, 47`.
 
+## Install
+
+Three steps on a clean machine. There is nothing to `pip install` and no
+package manager: this is a Godot project and the engine binary is the
+toolchain.
+
+```bash
+# 1. the source
+git clone --branch a10 https://github.com/TiantongZhang1/walker-the-lost-TiantongZhang
+cd walker-the-lost-TiantongZhang
+
+# 2. the engine - Godot 4.7.2.stable, standard build (NOT .NET/Mono).
+#    https://godotengine.org/download/archive/4.7.2-stable/
+#    Put the extracted binary beside this repository, so that
+#    ../Godot_v4.7.2-stable_win64.exe/ sits next to it. run-game.bat and
+#    scripts/run-test.sh both resolve it by that relative path; set
+#    GODOT=/path/to/godot to override.
+
+# 3. import the three Godot projects once each
+godot --headless --path godot            --import
+godot --headless --path teach/solution   --import
+godot --headless --path teach/starter    --import
+```
+
+After step 3, `git status --short` is **empty**: every file an import
+generates is committed. If it is not, something is wrong with the clone.
+
+**Versions matter.** The engine must be **4.7.2.stable**; a different 4.x
+re-serialises `.tres` and `.tscn` files on import and `git status` stops
+being empty. Export templates are **not** needed to run or test the game -
+see [the state claimed](#the-state-claimed-and-the-evidence-for-it).
+
 ## Run it
 
 Double-click **`run-game.bat`**, or:
@@ -446,7 +478,7 @@ not hit anybody and the arithmetic that proved it.
 The 3D scene is `godot/scenes/asset_showcase.tscn` (two slimes, two materials)
 and the hint experiment is `godot/scenes/hint_experiment.tscn`.
 
-## Run the checks
+## Run the checks (the tests)
 
 ```bash
 godot --headless --path godot --import            # once after cloning
@@ -564,23 +596,41 @@ and the captures are in `captures/a5/`.
 
 ## The two Assignment 10 films
 
-**Not built as of this commit, and this section says so rather than linking
-something that is not there.**
+**Both are built.** They are 4K masters and `.gitignore` keeps masters out
+of GitHub, so each reel directory holds its beat sheet, its evidence ledger,
+its fact-check and the build chain that reproduces the film; the files
+themselves go to Canvas with their SHA-256 in
+[`SUBMISSION.md`](SUBMISSION.md).
 
-A10 asks for two Brutalist explainers with the `walker` modifier:
-`godot-walkthrough` (what the finished game does, from real play) and
-`godot-gdd` (why it is specified that way, walking the GDD and the pitch
-ledger, with the five Supervisory Capacities each given a cited moment).
+| | `godot-waikthrough` | `godot-gdd` |
+|---|---|---|
+| Reel | `youtube/claude-liam-walker-the-lost-walkthrough/` | `youtube/claude-liam-walker-the-lost-gdd/` |
+| Title | **TheLostPlayed_TiantongZhang** | **TheLostDesign_TiantongZhang** |
+| Length | **7:31** (451.07 s) | **13:59.7** (839.70 s) |
+| Beats | 30, of which 25 are played capture | 28, of which 10 are played capture |
+| What it is | 25 of the 85 built features, played. **Not a complete walkthrough**, and it says so on screen | all **11** sections of `GDD.md` against the build, with **9 passages quoted exactly**; then the pitch ledger (B22), the technique, save rules and export state (B23), and a Verdict beat naming **the five Supervisory Capacities** with a commit each (B25) |
+| Its ledger | `coverage.json` — one feature, its evidence interval, its take | `gdd-evidence.json` — every heading, every excerpt's line range, every file hashed |
+| Its checker | `./art godot-waikthrough --check` | `./art godot-gdd --check --gdd GDD.md` |
 
-| | |
-|---|---|
-| What they are worth | **26 of the 150 implementation points** |
-| What exists already | three earlier films in `youtube/`, their build chains, their evidence ledgers and their checkers — A5's, A7's and A9's, every one of them rebuilt from this repository by its own `BUILD-PROMPT.md` |
-| What the material would be | `GDD.md` §0's 108-row status table is the `godot-gdd` film's spine; the pitch ledger above is its second act; `FRICTIONAL.md` holds the five capacities with their commits |
-| Why they are not here | the two course workflows were not available in the session that wrote the rest of this, and both films turn on the author's own verdict — what the game feels like to play — which is not an agent's to narrate |
+**The GDD film's last three additions are the assignment's questions, not the
+document's.** The brief asks Film 2 for four things and the first cut answered
+one of them well; B22, B23 and B25 were written and rendered afterwards, which
+took the film from 25 beats to 28. `FRICTIONAL.md`'s 2026-12-20 entry and the
+reel's own `PROMPTS.md` §5a are the record of that, including what it cost.
 
-The three films that **do** exist are below, each with its link, its length
-and its SHA-256 in [`SUBMISSION.md`](SUBMISSION.md).
+**The GDD film rendered no footage.** Its ten gameplay beats are windows
+into the walkthrough reel's fourteen 4K takes, hardlinked so that a reviewer
+comparing the two reels is comparing two readings of **one run** rather than
+two runs.
+
+`GDD.md` §0's 108-row status table is the second film's spine. The count is
+not remembered anywhere: `python -X utf8 scripts/build_gdd_beat_sheet.py
+--count` reads §0.5, prints every label, prints **two independent
+derivations** of the built total and exits nonzero if they disagree. Both
+films say **85 built of 108**.
+
+The three earlier films are below, each with its link, its length and its
+SHA-256 in [`SUBMISSION.md`](SUBMISSION.md).
 
 ---
 
@@ -765,10 +815,13 @@ None of them is claimed at partial credit.
 whole economic half of §7.5's "the real gamble" has no stake in it, because
 the merchant sells nothing. He reforges instead, free.
 
-**Nobody has played the finished game end to end in one sitting.** The author
-play-tested every run as it shipped and their verdicts are in `TUNING.md`, but
-a single launch-to-ending session is a HUMAN CHECK and `TEST-REPORT.md` lists
-it as one.
+**No floor has ever been timed.** `GDD.md` §3 says a floor should take fifteen
+to twenty-five minutes and nobody has measured one. The only duration this
+game saves is `best_guard_clear_s`, which times a boss fight, not a floor.
+
+**No screen reader has ever been tried, and there is no gamepad.** Every
+input in `godot/project.godot` is a key or a mouse button; no joypad event is
+bound to any action.
 
 **`test_keyboard.gd` prints no check count** and has not since before this
 assignment: it preloads `res://game/session.gd`, a `walker-ninja` file that
@@ -899,3 +952,30 @@ bound to any action.
    It was four until B03A and B11A were written on 2026-10-28, each of
    which added one; the list is the authority and the film's own verdict
    panel was corrected to match it, not the other way round.
+
+
+## License
+
+**MIT**, for my own contributions - the full text is in
+[`LICENSE`](LICENSE).
+
+**One file is not mine and not MIT.** `godot/assets/music-loop.ogg` was
+generated on Suno's free tier; Suno retains ownership and it is **personal
+and non-commercial use only**, recorded in [`ATTRIBUTION.md`](ATTRIBUTION.md)
+section 1.7. Deleting it breaks only the music. Every upstream licence the
+project inherited is kept and named in [`SOURCES.md`](SOURCES.md).
+
+## AI use
+
+Three generative models were used and they are scored apart:
+**Claude Code (Opus 5)** wrote the GDScript, the tests, the tooling and the
+documentation prose across twenty-five specified runs; **Suno v6-mini** made
+the music bed; **GPT-6** made eight character poses in Assignment 7, and on
+2026-12-19 **OpenAI Codex (GPT-6)** redrew the game's sprites by writing
+Python generators rather than images.
+
+The full disclosure - what each model did, what I specified, what I accepted,
+modified or rejected, and the five Supervisory Capacities - is in
+[`SOURCES.md`](SOURCES.md) and [`FRICTIONAL.md`](FRICTIONAL.md). The short
+version is in [`SUBMISSION.md`](SUBMISSION.md): **I specified and judged; the
+models built.**

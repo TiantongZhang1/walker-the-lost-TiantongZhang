@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
-"""Put each of the walkthrough's twenty-five gameplay beats inside a card.
+"""Put every gameplay beat of a reel inside a card.
 
-    python -X utf8 scripts/frame_walkthrough_footage.py
+    python -X utf8 scripts/frame_gameplay_footage.py [--reel DIR]
+
+**It was `frame_walkthrough_footage.py` and it served one reel.** The GDD
+film's ten footage beats hit the same Gate V wall for the same measured
+reason, and a second copy of this file is the fault CHANGE-BRIEF.md section
+9.0.16 keeps recording. A name that describes one caller is a name that gets
+copied the second time somebody needs it - section 9.0.21, when `EmpWave`
+became `EnemyBolt` for this exact reason.
 
 Run AFTER scripts/build_media_clips.py, which cuts each beat's window out of
 its 4K take. This step does not cut, crop, brighten, retime, composite or
@@ -40,6 +47,7 @@ written later by `build_media_clips.py` is recognised as new and picked up.
 """
 from __future__ import annotations
 
+import argparse
 import io
 import json
 import pathlib
@@ -51,7 +59,8 @@ import time
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-REEL = ROOT / "youtube/claude-liam-walker-the-lost-walkthrough"
+DEFAULT_REEL = ROOT / "youtube/claude-liam-walker-the-lost-walkthrough"
+REEL = DEFAULT_REEL          # set by main(); the module keeps one reel open
 MEDIA = REEL / "media"
 CAPTURE = REEL / "capture"
 
@@ -120,7 +129,13 @@ def presses_in(take: str, start: float, stop: float) -> list[tuple[str, int]]:
 def title_of(beat: dict) -> tuple[str, str]:
     """The eyebrow and the title, taken off the beat's own role note."""
     note = beat.get("role_note", "")
+    # Two houses write this note two ways, and neither is wrong:
+    #   walkthrough  "SHOW 7/20. take d. The chest opens and ejects."
+    #   gdd          "GDD 7.2. The chest, and the half that is not built."
     m = re.match(r"^(SHOW\s+\d+/\d+)\.\s*take\s+[a-z]\.\s*(.*)$", note)
+    if not m:
+        m = re.match(r"^(GDD\s+[\d.]+(?:\s+and\s+\d+)?|not in the GDD)\.\s+(.*)$",
+                     note)
     if not m:
         return ("", note[:72])
     eyebrow = m.group(1).replace("/", " of ")
@@ -146,6 +161,21 @@ def wrap(d, text, f, width):
     if line:
         out.append(line)
     return out
+
+
+def _fold(text: str, width: int) -> list[str]:
+    """Fold a phrase to the monospaced column, by words."""
+    out, line = [], ""
+    for word in text.split():
+        trial = (line + " " + word).strip()
+        if len(trial) > width and line:
+            out.append(line)
+            line = word
+        else:
+            line = trial
+    if line:
+        out.append(line)
+    return out[:3]
 
 
 def card(eyebrow: str, title: str, lines: list[str], footer: str) -> Image.Image:
@@ -216,6 +246,22 @@ def frame_beat(beat: dict, coverage: dict) -> None:
         lines += ["", "evidence for:"]
         for fid in feats[:2]:
             lines += ["  " + s for s in (fid[:22], fid[22:]) if s]
+    elif shot.get("show"):
+        # A reel with no coverage.json - the GDD film - prints what the beat
+        # itself says to watch for.
+        #
+        # **No times are printed beside these, deliberately.** The beat
+        # sheet's `at` is a fraction of the window, authored when the window
+        # was chosen, and a widened window rescales it without anybody
+        # re-watching the footage. Printing it as a second would be a
+        # measurement this reel has not taken - the fault CHANGE-BRIEF.md
+        # section 9.0.16 names, where a field is filled in and believed. The
+        # ORDER is authored and is what the card claims.
+        lines += ["", "what to watch, in order:"]
+        for n, ev in enumerate(shot["show"][:3], 1):
+            for i, row in enumerate(_fold(str(ev["event"]), 21)):
+                lines.append(("  %d. %s" % (n, row)) if i == 0
+                             else ("     " + row))
 
     eyebrow, title = title_of(beat)
     footer = ("capture/%s.mp4, the window %.2f to %.2f s, inset at its own "
@@ -246,8 +292,22 @@ def frame_beat(beat: dict, coverage: dict) -> None:
 
 
 def main() -> int:
+    global REEL, MEDIA, CAPTURE
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--reel", default=str(DEFAULT_REEL),
+                    help="the reel directory (default: the walkthrough)")
+    a = ap.parse_args()
+    REEL = pathlib.Path(a.reel).resolve()
+    MEDIA, CAPTURE = REEL / "media", REEL / "capture"
+    print("framing %s" % REEL.name)
+
     sheet = json.loads(io.open(REEL / "beat_sheet.json", encoding="utf-8").read())
-    coverage = json.loads(io.open(REEL / "coverage.json", encoding="utf-8").read())
+    # `coverage.json` is the walkthrough's feature ledger. The GDD reel has a
+    # section ledger instead, so the column falls back to the beat's own
+    # `show` list rather than this script inventing a coverage file.
+    cov_path = REEL / "coverage.json"
+    coverage = (json.loads(io.open(cov_path, encoding="utf-8").read())
+                if cov_path.is_file() else {})
     n = 0
     for beat in sheet["beats"]:
         if (beat.get("shot") or {}).get("capture"):

@@ -52,6 +52,17 @@ EXEMPT = {
         {"capture/take-%s.mp4" % letter for letter in "abcdefghijklmn"},
         "4K master, 0.7-52 MB; re-render with BUILD-PROMPT.md section 2",
     ),
+    # The GDD reel renders NOTHING. Its takes are hardlinks to the eight of
+    # the walkthrough reel's that its ten footage beats use, so the bytes
+    # are already waived one directory over and waiving them here waives the
+    # same bytes, not a second copy. `gdd-evidence.json` hashes them where
+    # they sit because `verify_gdd.py` requires every evidence path to be
+    # inside the reel.
+    "claude-liam-walker-the-lost-gdd": (
+        {"capture/take-%s.mp4" % letter for letter in "bdehjkmn"},
+        "4K master, hardlinked from the walkthrough reel and waived there "
+        "too; restore with BUILD-PROMPT.md section 0",
+    ),
 }
 
 

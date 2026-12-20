@@ -245,3 +245,24 @@ godot/override.cfg
 # driver asserts its own outcome, and CAPTURE.md says so where a reviewer
 # will look first.
 youtube/claude-liam-walker-the-lost-walkthrough/capture/*.mp4
+
+# --- Assignment 10's second film, claude-liam-walker-the-lost-gdd ---
+#
+# The SAME accident, by a new door, one film later. This reel renders no
+# footage: its fourteen takes are HARDLINKS to the walkthrough reel's, and
+# the line above re-excludes them only at THAT reel's path. Under this one,
+# takes c, d and k were still un-excluded by Assignments 6, 7 and 9's
+# per-filename globs -- 131 MB of 4K master that `git add -A` would have
+# taken without a word.
+#
+# It was caught by running `git add -An` and reading the list before
+# committing, which is the only thing that has ever caught it: the rule at
+# line 247 was written for this exact failure and did not generalise,
+# because it names a path and the next reel has a different one.
+#
+# A per-reel line is still the right shape -- a blanket
+# `youtube/*/capture/*.mp4` would silently un-track A5's take-w.mp4 and A7's
+# take-s/take-m, which are small and ARE evidence the ledgers hash. Any
+# reel added after this one needs its own line, and `tools/check_reel_tracked.py`
+# is what says so out loud.
+youtube/claude-liam-walker-the-lost-gdd/capture/*.mp4

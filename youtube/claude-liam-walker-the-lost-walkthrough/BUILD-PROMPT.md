@@ -124,7 +124,7 @@ cd "$ART"
 python3 runtime/scripts/generate_audio_kokoro.py "$REEL"
 python3 runtime/scripts/remotion_scenes.py --help      # read it; the flags move
 cd "$REPO" && python -X utf8 scripts/build_media_clips.py "$REEL" --fps 30
-python -X utf8 scripts/frame_walkthrough_footage.py
+python -X utf8 scripts/frame_gameplay_footage.py --reel "$REEL"
 cd "$ART"
 ./art final "$REEL" --height 2160 --fps 30 --out "$REEL/exports/landscape"
 ./art godot-waikthrough --check "$REEL"
@@ -147,7 +147,7 @@ is given**, because the script reproduces `compile.py`'s own rounding —
 on a 30 fps one. It also writes `hold_s` and `clip_s` back, so it runs AFTER
 the beat-sheet builder and never before it.
 
-**`frame_walkthrough_footage.py` is the step after that one, and it is not
+**`frame_gameplay_footage.py` is the step after that one, and it is not
 decoration.** Gate V counts a pixel as content only when it differs from the
 background by more than 28 in some channel; this game's darkest floor is
 #16242B against a #17141B sky, a largest channel difference of **16**, so the

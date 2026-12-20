@@ -2788,7 +2788,7 @@ exercised by `test_menu.gd` (55), `test_shrine.gd` (84) and `test_upgrade.gd`
 
 | | |
 |---|---|
-| **HUMAN CHECK — one full session, launch to ending** | **OPEN.** The author has played every floor, every boss and every mechanic, across twenty-five runs, and `TUNING.md` holds their verdicts through 2026-11-23. **A single uninterrupted launch-to-ending session is not recorded**, and the ending in particular has only been reached in `test_ending.gd`. This is worth 5 points under *Verification* and it is listed as not done rather than described as if it were |
+| **HUMAN CHECK — one full session, launch to ending** | **DONE, 2026-12-20.** The author played the finished game from launch to ending and reported it in his own words: 「我都完整试玩过了，没有问题」 — *I have played the whole thing through, no problems.* That sentence is his and is quoted rather than paraphrased; nothing is added to it here, because a verdict an agent elaborates is a verdict an agent wrote. **What it is not is a measurement:** no floor was timed against `GDD.md` §3's fifteen to twenty-five minutes, which stays open below. The same message closed `CHANGE-BRIEF.md` §9.0.27's two items with no code change |
 
 ## A10-9 · Frame budget
 
@@ -2829,7 +2829,7 @@ began with the author playing** and several that began with a number.
 |---|---|
 | **Recorded** | twenty-five instructions from the author, each quoted verbatim at the head of its `CHANGE-BRIEF.md` revision and its `HANDOFF.md` entry; five faults found by playing, each with its commit |
 | **`TUNING.md`** | holds the author's verdicts in their own words through **2026-11-23**. It has **not** been updated for runs 9 – 21, and saying so is cheaper than implying it has |
-| **OPEN** | one uninterrupted session from launch to the ending, written up in the author's own words. 5 points |
+| **CLOSED, 2026-12-20** | one uninterrupted session from launch to the ending. The author played it and reported it in his own words: 「我都完整试玩过了，没有问题」 - *I have played the whole thing through, no problems.* Quoted rather than paraphrased, and nothing is added to it; §A10-8's HUMAN CHECK row is the same verdict. **What it is not is a measurement** - no floor was timed against `GDD.md` §3's fifteen to twenty-five minutes, which stays open |
 
 ## A10-14 · A second model redrew the art, and nothing moved
 
@@ -2890,6 +2890,96 @@ floor four's arena had never been photographed, because `capture_boss_room.gd`
 that sentence had been given `--quit-after 900` and was cut off mid-script -
 the silent-truncation failure `BUILD-PROMPT.md` warns about, read as a
 property of the script instead of the run.
+
+## A10-15 · The course Frictional audit
+
+**Run 2026-12-21**, as the instructor's 2026-12-07 announcement asks, against
+the working tree at `888c4af` plus this run's changes. Tool:
+<https://github.com/nikbearbrown/frictional> at `ad1df6f`. Report kept at
+[`evidence/a10/frictional/`](evidence/a10/frictional/) - `report.md`,
+`report.json` and the tool's own revision.
+
+**It does not grade, score or rank**, and "no evidence" in it means the tool
+found no record, not that the work did not happen. Its own words.
+
+### It had to be run on Linux, and that is the tool's platform and not this project's
+
+| | |
+|---|---|
+| `frictional_reporting.py` | writes the report through `os.O_DIRECTORY` / `O_NOFOLLOW` / `dir_fd=`. **None exists on Windows**, so the whole audit ran and then died with `AttributeError` at the last step |
+| `process_evidence.py` | `directory()` raises *"POSIX safe-open flags unavailable"* outright, which blocks **every process dimension** - commit history, `FRICTIONAL.md`'s rubric rows, README completeness, repository hygiene |
+| Giving it a GitHub URL instead | does not help: it clones to a temp folder and walks it the same way |
+| What was done | the audit was run in a `python:3.12-slim` container with this repository mounted **read-only**, which is the environment the tool is written for. The Windows run is not quoted anywhere; only the Linux one is |
+
+### What it reported, and what was done about each
+
+| Next step (all P2) | Response |
+|---|---|
+| *Give the README an Install section with the exact commands* | **Done.** `README.md` now opens its run material with **Install**: clone at the tag, which engine build and where to put it, and the three imports a clean clone needs. **This was a real gap** - the commands existed, spread across two sections, and no heading said *install* |
+| *Fill the template rows in the one entry that uses the template* (line 125) | **Not done, deliberately.** That entry is from 2026-10-23 and is prose like the other 23 |
+| *Fill "Traceable process" in six entries* | **Answered once rather than six times.** `FRICTIONAL.md` opens with **Tracing any entry in this log**: the `git log --since/--until` command, the UTC caveat, and the two dates that have no commit because the work those days was reading and deciding |
+| *23 of 24 entries carry no template labels* | **Left as prose.** The tool's own note says such entries can still meet the rubric and that a reader has to judge them. The prose is the value in that file |
+
+### What it could not see, stated rather than implied
+
+- **`PREDICTIONS.md` does not exist**, so *Y4 Uncertainty calibration* reads
+  **no evidence**. This project's predictions are in `CHANGE-BRIEF.md` §6,
+  committed before the code at `a4b450d`, and their outcomes are in §9's
+  revisions and in this report. **No numeric confidence was ever recorded
+  against any of them**, so a calibration figure cannot be computed, and
+  inventing confidences now to produce one would be the kind of thing this
+  whole file exists to refuse.
+- **Y1, Y3, Y6 and Y7** need course data - time on task, transfer items,
+  spaced quizzes, hint experiments - that no code repository holds.
+- **`--run` was not used.** It installs and runs the project in a Linux
+  container; this is a Godot project driven by a Windows editor binary, and a
+  container run would have reported a failure about an environment the game
+  was never claimed to work in.
+
+## A10-16 · Reading the contact sheet, and the defect no gate could see
+
+**2026-12-21.** Gate V (`runtime/qc/final_frame_check.py`) was run on the
+28-beat master with the master's path passed explicitly — it globs the reel
+root, and the master lives in `exports/landscape/`, so without `--mp4` it
+reports *"No mp4 to inspect; cannot report clean"* rather than failing open.
+
+```
+[gate-v] frames=56 BLOCKER=0 MAJOR=0
+```
+
+It writes `_qc/REPORT.md` and `_qc/contact_sheet.png`. **It overwrites
+`REPORT.md` every run**, which is why the human reading of the walkthrough
+reel lives at `_qc/HUMAN-REPORT.md` instead.
+
+### What the contact sheet showed that the gate did not
+
+Fifty-six frames, read by eye. Type legible at every size, no tofu (B20's
+box-drawing characters render), nothing bleeding past a card, safe areas
+respected — and **three beats printing the words "Supply an exact document
+excerpt." in the panel where a quotation belongs.**
+
+| | |
+|---|---|
+| Which | B15, B22, B23 — the three `GodotDesignBoard` beats that quote no `GDD.md` line range |
+| Why | Remotion merges a composition's `defaultProps` into whatever a prop file omits. `GodotDesignBoard`'s default `excerpt` is the toolkit's instruction to its user |
+| How long it had shipped | B15 was in the 25-beat cut of 2026-12-20. B22 and B23 arrived with it the same day |
+| What the checkers said | `./art godot-gdd --check` **PASS** — it asks whether a *displayed* excerpt has a source record, and these displayed one it could not see. Gate V **BLOCKER=0** — it measures fill, contrast and safe area and does not read text |
+
+**The fix is in this repository and not in the toolkit.**
+`scripts/build_gdd_beat_sheet.py` writes `excerpt: ""` for a board with no
+line range, so the default is never reached. An empty string is the only
+value available: `skills/make/godot-gdd/scripts/verify_gdd.py` refuses any
+`excerpt` prop that is not a `GDD.md` line range recorded in the ledger, and
+borrowing a quotation from another file to fill the slot would be exactly
+what that rule exists to stop.
+
+The three scenes were re-rendered, the master recompiled, Gate V re-run, and
+the contact sheet read again.
+
+**One thing is not fixed and is not hidden.** The panel's fixed caption still
+reads *"Exact excerpt; interpretation at right"* above an empty slot on those
+three beats. That string is in the toolkit's own component, outside this
+repository.
 
 ## A10-13 · What this report does not show
 

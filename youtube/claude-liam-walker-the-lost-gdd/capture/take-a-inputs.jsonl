@@ -1,0 +1,9 @@
+{"down":true,"key":"Down","t":1.2}
+{"down":false,"key":"Down","t":1.217}
+{"down":true,"key":"Down","t":2.133}
+{"down":false,"key":"Down","t":2.15}
+{"down":true,"key":"Up","t":3.067}
+{"down":false,"key":"Up","t":3.083}
+{"down":true,"key":"Enter","t":4.0}
+{"down":false,"key":"Enter","t":4.017}
+{"action":"ui_cancel","down":true,"t":5.65}

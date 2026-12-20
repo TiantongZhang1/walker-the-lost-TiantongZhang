@@ -11,6 +11,37 @@ Written the same day, not reconstructed at the end.
 > blended. Claude writes code, prompts and plans and organises these notes; it
 > does not generate images or audio, and it does not write my judgement for me.
 
+## Tracing any entry in this log
+
+**Every entry is dated and names the files it is about.** The commits for a
+given entry are one command away, which is why the entries carry prose rather
+than a `commit:` field that could go stale:
+
+```bash
+git log --since="2026-12-14 00:00" --until="2026-12-14 23:59" --format='%h %s'
+```
+
+Where an entry turns on one specific commit, the SHA is in the entry itself -
+`52912ff`, `8c48c9c`, `a4b450d`, `366e0df`, `454533d` and the rest.
+
+**Two honest caveats about dates.** Git stores commit dates in UTC here, so an
+entry written late in the evening can sit one day off its commits; widen the
+window by a day. And **not every entry has a commit at all** - 2026-10-28 and
+2026-11-18 are both days where the work was reading, measuring and deciding,
+and the thing that came out of them was the entry. A day with no commit is not
+a day with no work, and padding the history to make it look otherwise would be
+the opposite of what this file is for.
+
+**This section exists because of an audit.** On 2026-12-21 the course's
+Frictional tool was run against this repository and reported *Traceable
+process 18/24* - six entries where its heuristic found no pointer. Five of the
+six name their files in prose and one is the capacities entry, which cites
+five commits. Rather than bolt a label onto each, the convention is stated
+once, here, where a reader meets it first. The audit also reported *23 of 24
+entries without template labels*; its own note says such entries can still
+meet the rubric and that a reader has to judge them. **The prose is the
+value in this file and it was not converted into a form.**
+
 **This log continues from `walker-ninja-TiantongZhang/FRICTIONAL.md`**, which
 covers Assignments 1–3 and stops at the `a3` tag. Nothing in that repository
 has been edited since; the first entry below explains why the game changed and
@@ -2192,3 +2223,105 @@ counted in the HUD, zeroed on death and written to the save — and buys
 nothing, because the merchant's shop was never built. That is half a loop,
 shipped saying so since `4c5061f`, and it is the clearest thing in this
 project that is *present at every layer and finished at none of them*.
+
+
+---
+
+## 2026-12-20 — a finished film that answered one of its brief's four questions
+
+**The GDD film was built, narrated, rendered and compiled — 25 beats, 12:04,
+every slot filled, every checker green — before anybody read the assignment
+against it.**
+
+I had read the assignment. I had built the film from a plan written off that
+reading. What I had not done is re-read the brief *with the finished film in
+front of me*, which is a different act, and the standing rule in this project
+is to do exactly that before calling a deliverable done.
+
+The brief asks Film 2 for four things. The film did one of them well:
+
+| Asked | In the 25-beat cut |
+|---|---|
+| Walk the GDD with game evidence, status labels kept apart | **yes** — eleven of eleven sections, nine exact quotations |
+| Walk the pitch ledger | **no** |
+| The technique, the save rules, the export state, with evidence | **no** |
+| **The Verdict names the five Supervisory Capacities, each with a cited moment** | **no** |
+
+The third row is the one that stings. **`FRICTIONAL.md` already had all five
+capacities, each with its commit, written the day before** — the entry
+directly above this one. The material the film needed was finished, in this
+repository, and the film did not use it. The gap was not research. It was
+never having asked the film what the assignment asked of it.
+
+**What it cost and what it bought.** Three beats added (B22 the pitch ledger,
+B23 the technique and the save rules and the export state, B25 the five
+capacities), the three bookends renumbered to B24, B26 and B27, five
+narration tracks regenerated, six scenes re-rendered, and the master rebuilt
+from 25 beats and 12:04 to 28 beats and about 14 minutes. About two hours.
+
+**Nothing in B25 is new writing**, and that is deliberate. It quotes the
+capacities entry above and adds nothing to it. A film beat that re-argued
+those five moments in its own words would be the film writing my record for
+me, which is the same line this project has held every time a verdict was
+mine to give.
+
+**The lesson is not "re-read the assignment".** I did read it. It is that
+*a plan checked against a brief and a deliverable checked against a brief
+are two different checks*, and only the second one can see what the plan
+left out. It is the same shape as the five faults in this project that were
+found by playing: a suite that asks what a room **is** will pass on a room
+nobody can cross, and a plan that asks what a film **covers** will pass on a
+film that never answered the question.
+
+
+## 2026-12-21 — a template's own placeholder, on screen, in three beats
+
+**Three beats of the finished GDD film printed the words "Supply an exact
+document excerpt." on screen**, in the panel where a quotation belongs, for
+their whole duration. B15 had shipped that way in the 25-beat cut the day
+before. B22 and B23 were added yesterday and arrived with the same fault.
+
+It is not a typo. `GodotDesignBoard` is a two-column layout: a document
+excerpt on the left, the design reading on the right. Remotion merges a
+composition's `defaultProps` into whatever a prop file leaves out, and that
+composition's default `excerpt` is the instruction to the person using it.
+**A beat that passed no excerpt did not get an empty panel. It got the
+instruction, set in the quotation's own type.**
+
+These three beats have no excerpt on purpose. B15 is the jump rule the
+document never asked for; B22 is Assignment 8's pitch ledger; B23 is the
+technique, the save rules and the export state. None of them is a reading of
+`GDD.md`, and `verify_gdd.py` refuses any `excerpt` prop that is not a line
+range recorded in the ledger — which is the right rule, and is why the
+honest value is an empty string rather than a borrowed quotation from some
+other file.
+
+### What found it, and what could not
+
+**Nothing automatic found it, and two things that look like they should have
+did not.**
+
+| | |
+|---|---|
+| `./art godot-gdd --check` | PASS. It asks whether every *displayed* excerpt has a source record. A beat with no excerpt prop displays no excerpt as far as it can see |
+| Gate V (`final_frame_check.py`) | `frames=56 BLOCKER=0 MAJOR=0`. It measures fill, contrast and safe area. **It does not read text** |
+| The contact sheet | **this.** Fifty-six frames in one image, looked at by eye, which is the step that is not a command |
+
+**The gate was green on a frame that said "supply an excerpt".** That is the
+same shape as the five faults in this project that were found by playing
+rather than by the suite: a check that asks whether the picture is *legible*
+will pass a picture that is legible and wrong.
+
+### The fix, and the one thing it does not fix
+
+`scripts/build_gdd_beat_sheet.py` now writes `excerpt: ""` for a board with
+no line range, so the default can never be reached; the three scenes were
+re-rendered and the master recompiled. The left panel on those three now
+carries its heading, the beat's own "not in the GDD" line, and nothing
+else — an empty slot, which is the truth.
+
+**The panel's fixed caption still reads "Exact excerpt; interpretation at
+right" under an empty slot.** That string lives in the toolkit's component,
+not in this repository, and editing a dependency to improve three frames of
+one film would be a change nobody downstream asked for and nobody here
+recorded. It is left as it is, and written down here instead.

@@ -113,7 +113,7 @@ low-contrast however it is framed. **The low contrast is a requirement and not
 an accident**: `CHANGE-BRIEF.md` §6 puts the armed trap at 1.12:1 against the
 floor so that a trap is not visible from across the room. A5 and A6 met the
 same wall. The two honest options were to brighten the capture, which would
-misreport what the engine drew, or to frame it; `scripts/frame_walkthrough_footage.py`
+misreport what the engine drew, or to frame it; `scripts/frame_gameplay_footage.py`
 frames it. Nothing is cropped, where A5 and A6 cropped three beats each —
 their subject was a 24 px burst, and this film's subject is the room.
 
