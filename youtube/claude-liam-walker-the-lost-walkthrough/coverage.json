@@ -331,6 +331,51 @@
       ]
     },
     {
+      "id": "a-floor-is-its-own-place",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-i",
+          "beat_id": "B16B",
+          "start_s": 2.2,
+          "action_s": 7.567,
+          "end_s": 16.9,
+          "observation": "Floor two is lit from below over basalt seams, where floor one is lit from above; its small monsters are mechanical crawlers at 0.9 bulk, smaller than floor one's slimes, and its chest is at a different place on a different layout.",
+          "riff": "One scene and four resources, not four scenes. `main.tscn` is a room plus the run, the save, the overlay, the HUD, three particle drivers and the hit stop -- copied four times, every one of those becomes four places to fix and three places to forget. The price is that a floor can only differ in what the resource is allowed to carry, which is why floor two's sinking ground is still not built."
+        }
+      ]
+    },
+    {
+      "id": "verticality-and-sightlines",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-j",
+          "beat_id": "B17B",
+          "start_s": 2.2,
+          "action_s": 6.067,
+          "end_s": 16.9,
+          "observation": "Seven ledges, the highest at y 104, raking light drawn behind the arches, and a boss whose sight is 280 px -- most of the 640 px the camera shows.",
+          "riff": "Being noticed early is the hazard, and he pays 40 px/s and a 1.10 s cooldown for it. A floor that is only crossable at the right moment is a floor that 82 passing checks will call fine: this one was uncrossable when it shipped, and the check that walks a player across it exists because the author was stuck in thirty seconds."
+        }
+      ]
+    },
+    {
+      "id": "it-looks-safe-and-is-not",
+      "status": "implemented",
+      "evidence": [
+        {
+          "capture": "take-k",
+          "beat_id": "B18B",
+          "start_s": 2.2,
+          "action_s": 11.167,
+          "end_s": 15.9,
+          "observation": "Floor four is an even gold wash with drawn pillars, no torches and an unbroken lit lip -- the only floor whose lip does not break at its traps. Its pilgrims are the first small monsters in this game that fire anything.",
+          "riff": "Everything about the fourth floor reads ordinary except the numbers: the bishop reaches 28 px against floor one's 16, so the distance that was safe on three floors is not on his. The bound on that is the player's own 40 px blade, asserted, so he never outranges you -- a boss who did would be a difficulty dial rather than a character."
+        }
+      ]
+    },
+    {
       "id": "the-second-verb-a-ranged-volley",
       "status": "implemented",
       "evidence": [

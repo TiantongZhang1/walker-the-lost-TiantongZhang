@@ -1,4 +1,4 @@
-# CAPTURE.md — how the twelve takes were recorded
+# CAPTURE.md — how the fourteen takes were recorded
 
 **Engine.** Godot **4.7.2.stable.official** `ed1daf0bf`, Forward+, Vulkan
 1.4.357, on an RTX 5080 Laptop under Windows 11. The banner every run prints
@@ -9,7 +9,7 @@ frame rate** and the film does not claim it is.
 
 ```bash
 export GODOT="../Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64.exe"
-python -I scripts/render_takes.py a b c d e f g h i j k l \
+python -I scripts/render_takes.py a b c d e f g h i j k l m n \
     --out "D:/Graduate/2026Fall/7270/lost-walkthrough-frames" \
     --driver res://tests/capture_walkthrough.gd
 python -I scripts/encode_captures.py \
@@ -44,7 +44,7 @@ own save, through those same two public calls. Take e spent an afternoon
 fighting floor two's robot while its note said floor one.
 
 **`method` is `scripted-input` in `coverage.json`, and that is not a human
-playtest.** Six of the twelve takes wait on a world condition rather than on a
+playtest.** Six of the fourteen takes wait on a world condition rather than on a
 clock — a fight ends when a boss reaches zero health, not after N frames — so
 their length moves between runs. The author plays this game himself; what he
 has not done, and what this film does not claim he has done, is play it from
@@ -69,6 +69,7 @@ arena dead. What it does now, and why:
 | bounds that wait at 1.2 s | `DetectArea.body_entered` fires on a **crossing**, so a plate that returns to ARMED while the player is still inside its detector never warns again |
 | **jumps** a barrage rather than rolling it | §9.0.22 derived floor four's bound as airtime — and a jump keeps horizontal control, where a roll stops dead for 0.300 s and cannot be steered |
 | walks out of a fire pillar | it starts where the **player** is, so distance is not an answer and moving is |
+| **rolls only in take n, on purpose** | the roll is a 0.300 s commitment that cannot be steered, so a driver that rolls in a fight stops swinging; take n is the one place the key is pressed, and it is timed against the trap's own `warning_remaining()` rather than a hold |
 | jumps when it stops advancing | a ledge is a wall to anyone who does not jump; floor four's step at x 1120 pinned one take against its west face for a whole 45 s bound |
 
 ## The twelve takes
@@ -94,8 +95,8 @@ because the action was slowed.
 
 ## What this film does NOT claim
 
-The GDD's §0.5 table has 122 rows and **80 of them are built**. This film
-shows twenty-two. **It is a guided tour, not a complete walkthrough**, and
+The GDD's §0.5 table has 108 rows and **85 of them are built**. This film
+shows twenty-five. **It is a guided tour, not a complete walkthrough**, and
 the words "complete walkthrough" appear nowhere in it. The author asked for
 that scope in those terms after being told the coverage size, which is the
 order the skill asks for: report the size before reducing "every feature" to
@@ -104,6 +105,22 @@ a highlights reel.
 What is built and not shown is listed in `_qc/REPORT.md` and summarised in
 the Verdict beat. Nothing built has been relabelled `planned` to make a
 checker pass.
+
+## The masters are not in the repository
+
+The fourteen capture MP4s are native 4K and 290 MB in all. This project keeps
+MP4s and anything over 25 MB out of GitHub, and `verify_walkthrough.py`
+requires the capture it hashes to be **at least 2160p**, so there is no
+smaller file that would satisfy both. The decision is recorded rather than
+silent: `.gitignore` re-excludes all fourteen (four of them had been
+un-excluded by Assignments 6, 7 and 9, whose `!` lines are per-filename globs
+across every reel), and `tools/check_reel_tracked.py` carries them on an
+EXEMPT list that it **prints on every run** instead of passing over them.
+
+**What a clone has:** every input log, `coverage.json` with each master's
+SHA-256, `beat_sheet.json`, and `BUILD-PROMPT.md` section 2, which is the
+command that reproduces the masters. What it does not have is the 290 MB, and
+`./art godot-waikthrough --check` cannot run there until they are re-rendered.
 
 ## Audio
 

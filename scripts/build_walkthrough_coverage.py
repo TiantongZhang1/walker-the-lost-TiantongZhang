@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Author coverage.json for the A10 walkthrough reel.
 
-Twenty of the twenty-two `action_s` below are NOT typed in: each is a key
+Twenty-three of the twenty-five `action_s` below are NOT typed in: each is a key
 press in a take's own input log, named by key and occurrence and resolved at
 build time against `capture/take-<letter>-inputs.jsonl`. If a take is re-cut
 and a press moves, this moves with it or fails loudly. Two are typed, because
@@ -210,6 +210,39 @@ FEATURES = [
             "end": T(48.60, "the floor is cleared and the hall is next"),
             "observation": "The key is thrown rather than placed, the player walks onto it, and the floor is not cleared until E at 46.07 s takes it through the door at the far end.",
             "riff": "Falling is not winning. The guard reaching zero clears a floor only when that floor has no door in it, and the game asks the scene that question rather than trusting a flag -- which is what lets every hand-built test world stay a one-room world.",
+        }],
+    },
+    {
+        "id": "a-floor-is-its-own-place", "status": "implemented",
+        "evidence": [{
+            "capture": "take-i",
+            "start": T(2.20, "floor two, from its own spawn"),
+            "action": K("J", 1),
+            "end": T(16.90, "the approach is behind the player"),
+            "observation": "Floor two is lit from below over basalt seams, where floor one is lit from above; its small monsters are mechanical crawlers at 0.9 bulk, smaller than floor one's slimes, and its chest is at a different place on a different layout.",
+            "riff": "One scene and four resources, not four scenes. `main.tscn` is a room plus the run, the save, the overlay, the HUD, three particle drivers and the hit stop -- copied four times, every one of those becomes four places to fix and three places to forget. The price is that a floor can only differ in what the resource is allowed to carry, which is why floor two's sinking ground is still not built.",
+        }],
+    },
+    {
+        "id": "verticality-and-sightlines", "status": "implemented",
+        "evidence": [{
+            "capture": "take-j",
+            "start": T(2.20, "floor three's first climb"),
+            "action": K("J", 1),
+            "end": T(16.90, "the top of the ledge field"),
+            "observation": "Seven ledges, the highest at y 104, raking light drawn behind the arches, and a boss whose sight is 280 px -- most of the 640 px the camera shows.",
+            "riff": "Being noticed early is the hazard, and he pays 40 px/s and a 1.10 s cooldown for it. A floor that is only crossable at the right moment is a floor that 82 passing checks will call fine: this one was uncrossable when it shipped, and the check that walks a player across it exists because the author was stuck in thirty seconds.",
+        }],
+    },
+    {
+        "id": "it-looks-safe-and-is-not", "status": "implemented",
+        "evidence": [{
+            "capture": "take-k",
+            "start": T(2.20, "the temple floor"),
+            "action": K("J", 1),
+            "end": T(15.90, "the approach is clear"),
+            "observation": "Floor four is an even gold wash with drawn pillars, no torches and an unbroken lit lip -- the only floor whose lip does not break at its traps. Its pilgrims are the first small monsters in this game that fire anything.",
+            "riff": "Everything about the fourth floor reads ordinary except the numbers: the bishop reaches 28 px against floor one's 16, so the distance that was safe on three floors is not on his. The bound on that is the player's own 40 px blade, asserted, so he never outranges you -- a boss who did would be a difficulty dial rather than a character.",
         }],
     },
     {

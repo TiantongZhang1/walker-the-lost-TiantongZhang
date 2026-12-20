@@ -97,7 +97,7 @@ of its take**. It prints the film's length, the footage total, and every
 labelled final-frame hold with the take's own length beside it; a hold longer
 than the footage under it is flagged `TRIM THE WORDS`.
 
-`build_walkthrough_coverage.py` resolves twenty of the twenty-two `action_s`
+`build_walkthrough_coverage.py` resolves twenty-three of the twenty-five `action_s`
 from the takes' own input logs by key and occurrence, and files each interval
 under whichever beat's window contains it. Re-cut the body and the evidence
 re-files itself rather than pointing at a beat that has moved.

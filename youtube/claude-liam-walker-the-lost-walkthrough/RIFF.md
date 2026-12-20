@@ -16,7 +16,7 @@ In this film they are separated by what is on screen while they are said:
 
 Every gameplay beat is the third kind sitting on top of the first two, and
 the rule for the third is that it must name a **cost**. A riff that only
-restates the observation beside it has been cut; there are twenty-two of
+restates the observation beside it has been cut; there are twenty-five of
 them, one per implemented feature, and each one says what the decision gave
 up.
 
@@ -46,7 +46,7 @@ the shape:
   The author plays it; that specific session has not been recorded, and the
   Verdict beat says so rather than leaving the viewer to assume otherwise.
 - **No "complete walkthrough".** The phrase appears nowhere. The film opens
-  by saying it is a tour of twenty-two features and closes by naming what is
+  by saying it is a tour of twenty-five features and closes by naming what is
   built and not shown, and what is not built at all.
 
 ## The one place the register is deliberately blurred, and why it is labelled

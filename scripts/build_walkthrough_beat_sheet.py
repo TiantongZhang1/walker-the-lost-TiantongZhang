@@ -95,9 +95,12 @@ WINDOWS: dict[str, tuple[str, list[float]]] = {
     "B14": ("n", [0.30, 9.60]),    # walked in 0.7 s, rolled across it 5.08 s
     "B15": ("e", [24.00, 38.50]),  # the fight to zero, and the purification
     "B16": ("e", [38.50, 48.70]),  # the key walked onto, then the door
-    "B17": ("i", [2.00, 36.50]),   # floor two, chest at 16.0 s, boss from 27.9
-    "B18": ("j", [2.00, 38.70]),   # floor three, the pillar and the bolt
-    "B19": ("k", [2.00, 34.60]),   # floor four, the chain and the barrage
+    "B16B": ("i", [2.00, 17.00]),  # floor two, its crawlers, chest at 15.98 s
+    "B17": ("i", [17.00, 36.50]),  # the volley, and the jumps at 27.9 .. 31.4
+    "B17B": ("j", [2.00, 17.00]),  # floor three, the climb, chest at 9.80 s
+    "B18": ("j", [17.00, 38.70]),  # the pillar and the bolt
+    "B18B": ("k", [2.00, 16.00]),  # floor four, the temple, chest at 7.13 s
+    "B19": ("k", [16.00, 34.60]),  # the chain and the barrage
     "B20": ("m", [0.30, 12.00]),    # ESC 3.7 s, ESC 6.0 s -- paused, resumed
     "B21": ("m", [21.00, 39.65]),  # the death, and the LOST card at 35.5 s
     "B22": ("l", [0.30, 11.00]),   # four home, the stair sealed
@@ -119,7 +122,7 @@ VERDICT_LINES = [
     "                weapons / upgrade / arena / roll / purification / key /",
     "                three deeper bosses / pause / losing / the ending",
     "WORKS, HEADLESS 4,605 assertions across 33 suites, 0 failures",
-    "SHOWN           22 features. The design table has 122 rows, 80 built.",
+    "SHOWN           25 features. The design table has 108 rows, 85 built.",
     "NOT SHOWN       58 built features - MP, the SFX cue list, the per-floor",
     "                key art, the save written on every Shrine entry, and more",
     "NOT A COMPLETE WALKTHROUGH. That claim is not made anywhere in this film.",
@@ -149,7 +152,7 @@ BEATS: list[dict] = [
                 "side-view dungeon crawler in Godot four, four floors, four "
                 "bosses you cure rather than kill, and a hall that fills up "
                 "with the people you bring back. This is a guided tour of "
-                "twenty-two features. It is not the complete walkthrough, and "
+                "twenty-five features. It is not the complete walkthrough, and "
                 "I will tell you what is missing before the end.",
         "shot": ("graphic", "ClaudeComposerAsk", "type-on", [
             ("0.03", "composer card fades in"),
@@ -164,8 +167,8 @@ BEATS: list[dict] = [
                 "slice's limits rather than the document's promises.",
         "text": "Here is what exists. One room scene and four floor "
                 "resources, so a floor is an argument rather than a copy of "
-                "the room. Eighty of the design document's hundred and "
-                "twenty-two features are built; this film shows twenty-two "
+                "the room. Eighty-five of the design document's hundred "
+                "and eight features are built; this film shows twenty-five "
                 "of them. The limits "
                 "are real and I will name them now rather than at the end: "
                 "floor two's sinking ground was never built, the music is one "
@@ -179,7 +182,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B02", "act": "SHOW", "take": "a",
-        "note": "SHOW 1/22. take a. The title screen, by keyboard alone.",
+        "note": "SHOW 1/25. take a. The title screen, by keyboard alone.",
         "text": "The title screen takes a keyboard and nothing else. The "
                 "focus ring is visible, and the best clear under it - "
                 "fourteen point nine three seconds - came off disk, from a "
@@ -190,7 +193,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B03", "act": "SHOW", "take": "a",
-        "note": "SHOW 2/22. take a. The destructive button asks first, and "
+        "note": "SHOW 2/25. take a. The destructive button asks first, and "
                 "the A3 Blender asset turns behind it.",
         "text": "NEW GAME asks before it erases: the button becomes the "
                 "question, and arrowing away backs out of it. Behind the "
@@ -202,7 +205,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B04", "act": "SHOW", "take": "b",
-        "note": "SHOW 3/22. take b. The hall IS the progress bar - GDD 2, "
+        "note": "SHOW 3/25. take b. The hall IS the progress bar - GDD 2, "
                 "[decided] twice.",
         "text": "This is the hall, and it is the progress bar. One coloured "
                 "figure, three grey outlines. Nothing in this room prints a "
@@ -213,7 +216,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B05", "act": "SHOW", "take": "b",
-        "note": "SHOW 4/22. take b. One key, three meanings, and the room "
+        "note": "SHOW 4/25. take b. One key, three meanings, and the room "
                 "decides the order.",
         "text": "E talks, and an open box swallows that same key to advance "
                 "the line. A line may notice who is home. No line is "
@@ -224,7 +227,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B06", "act": "SHOW", "take": "c",
-        "note": "SHOW 5/22. take c. Movement, measured rather than derived.",
+        "note": "SHOW 5/25. take c. Movement, measured rather than derived.",
         "text": "Floor one. The jump lands on thirty-nine pixels of step - "
                 "measured by driving the real player, not derived. The "
                 "formula says thirty-seven and a half, and that pixel and a "
@@ -234,7 +237,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B07", "act": "SHOW", "take": "c",
-        "note": "SHOW 6/22. take c. The swing is a commitment.",
+        "note": "SHOW 6/25. take c. The swing is a commitment.",
         "text": "The swing is eighteen frames and it cannot be cancelled, "
                 "restarted or turned. That commitment is the whole combat "
                 "system.",
@@ -243,7 +246,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B08", "act": "SHOW", "take": "c",
-        "note": "SHOW 7/22. take c. The hazard announces itself - the pitch's "
+        "note": "SHOW 7/25. take c. The hazard announces itself - the pitch's "
                 "own promise.",
         "text": "The plate warns for four tenths of a second before it "
                 "strikes, and it arms off the player's own collision layer. "
@@ -254,7 +257,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B09", "act": "SHOW", "take": "d",
-        "note": "SHOW 8/22. take d. The absence of an inventory IS the "
+        "note": "SHOW 8/25. take d. The absence of an inventory IS the "
                 "feature - GDD 7.2, [decided].",
         "text": "Chests open on interact and spit their contents into the "
                 "room as physical objects. There is no inventory screen, and "
@@ -266,7 +269,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B10", "act": "SHOW", "take": "f",
-        "note": "SHOW 9/22. take f. A weapon changes what a swing DOES.",
+        "note": "SHOW 9/25. take f. A weapon changes what a swing DOES.",
         "text": "The blacksmith hands over a staff. Notice the order - "
                 "the player is already holding it on the frame the box "
                 "opens, so the line confirms a change rather than promising "
@@ -277,7 +280,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B11", "act": "SHOW", "take": "g",
-        "note": "SHOW 10/22. take g. Neither weapon is the upgrade.",
+        "note": "SHOW 10/25. take g. Neither weapon is the upgrade.",
         "text": "The staff reaches two hundred and sixteen pixels against "
                 "the sword's forty, on the same clip. The bolt masks the "
                 "world as well as the enemy - so a floor with ledges in it "
@@ -287,7 +290,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B12", "act": "SHOW", "take": "h",
-        "note": "SHOW 11/22. take h. Earning and collecting are two "
+        "note": "SHOW 11/25. take h. Earning and collecting are two "
                 "questions.",
         "text": "The mark over the merchant's head means a sword upgrade "
                 "is owed. What the roster has earned and what he has handed "
@@ -299,7 +302,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B13", "act": "SHOW", "take": "e",
-        "note": "SHOW 12/22. take e. The approach and the arena.",
+        "note": "SHOW 12/25. take e. The approach and the arena.",
         "text": "Past the arch the room changes. No wall moved - the "
                 "arena is carved out of the nineteen hundred and twenty "
                 "pixels the room "
@@ -311,7 +314,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B14", "act": "SHOW", "take": "n",
-        "note": "SHOW 13/22. take n. One property on one node.",
+        "note": "SHOW 13/25. take n. One property on one node.",
         "text": "The roll is three tenths of a second and it cannot be "
                 "steered. The same plate, crossed twice. Walked into: it "
                 "warns, fires, and takes a health. Rolled across: the "
@@ -322,7 +325,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B15", "act": "SHOW", "take": "e",
-        "note": "SHOW 14/22. take e. The premise, paid off.",
+        "note": "SHOW 14/25. take e. The premise, paid off.",
         "text": "At zero health the boss does not die. The monster "
                 "becomes the person, he turns to face you, and the music "
                 "stops on the frame the hit lands - not a fade, not a "
@@ -333,7 +336,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B16", "act": "SHOW", "take": "e",
-        "note": "SHOW 15/22. take e. Falling is not winning.",
+        "note": "SHOW 15/25. take e. Falling is not winning.",
         "text": "The key is thrown rather than placed, and the floor is "
                 "not cleared until it goes through the door at the far end. "
                 "Falling is not winning - the game asks the scene whether "
@@ -343,8 +346,21 @@ BEATS: list[dict] = [
                   ("0.85", "the door takes it")],
     },
     {
+        "id": "B16B", "act": "SHOW", "take": "i",
+        "note": "SHOW 16/25. take i. A floor is its own place, not a recolour.",
+        "text": "Each floor is one scene and a different resource: its own "
+                "palette, its own light direction, its own small monsters. "
+                "Floor two is lit from below over basalt seams and its "
+                "crawlers are smaller than floor one's slimes - smaller "
+                "hurtbox, same walker, because scaling a monster must not "
+                "change the box the jump numbers were measured against.",
+        "marks": [("0.15", "lit from below, which no other floor is"),
+                  ("0.55", "the crawlers, and a chest on the way"),
+                  ("0.85", "the arch into a second arena")],
+    },
+    {
         "id": "B17", "act": "SHOW", "take": "i",
-        "note": "SHOW 16/22. take i. One tree, a second verb.",
+        "note": "SHOW 17/25. take i. One tree, a second verb.",
         "text": "Floor two is the same behaviour tree with one more "
                 "branch. The robot swings and it fires, and three bounds "
                 "make the wave a phase rather than a wall: it cannot shoot "
@@ -356,8 +372,20 @@ BEATS: list[dict] = [
                   ("0.85", "the robot becomes Vashti")],
     },
     {
+        "id": "B17B", "act": "SHOW", "take": "j",
+        "note": "SHOW 18/25. take j. Verticality and sightlines.",
+        "text": "Floor three is the one with height in it: seven ledges, "
+                "raking light, and a boss who sees you from two hundred and "
+                "eighty pixels - most of a screen. Being noticed early is "
+                "the hazard here, and he pays for it with the slowest walk "
+                "in the game.",
+        "marks": [("0.20", "the climb, and the light across it"),
+                  ("0.60", "the skeletons on the approach"),
+                  ("0.90", "he has seen you from the far end")],
+    },
+    {
         "id": "B18", "act": "SHOW", "take": "j",
-        "note": "SHOW 17/22. take j. An attack that is not aimed at a "
+        "note": "SHOW 19/25. take j. An attack that is not aimed at a "
                 "distance.",
         "text": "Floor three has the first attack in this game that is not "
                 "aimed at a distance. A blade reaches and a bolt flies, and "
@@ -370,8 +398,20 @@ BEATS: list[dict] = [
                   ("0.70", "the fire comes up on empty ground")],
     },
     {
+        "id": "B18B", "act": "SHOW", "take": "k",
+        "note": "SHOW 20/25. take k. It looks safe, and it is not.",
+        "text": "Floor four is a clean white temple with an even gold wash, "
+                "no torches and no broken lip - the friendliest-looking room "
+                "in the game. Its pilgrims are the first small monsters in "
+                "this game that shoot back, and that is the joke the design "
+                "document asked for.",
+        "marks": [("0.20", "the temple, and nothing menacing in it"),
+                  ("0.55", "a pilgrim opens its book"),
+                  ("0.88", "the bishop, twice the reach of floor one")],
+    },
+    {
         "id": "B19", "act": "SHOW", "take": "k",
-        "note": "SHOW 18/22. take k. A commitment the tree cannot walk out "
+        "note": "SHOW 21/25. take k. A commitment the tree cannot walk out "
                 "of.",
         "text": "The bishop swings twice and fires three times, and both "
                 "commitments are finished by the clock rather than by the "
@@ -385,7 +425,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B20", "act": "SHOW", "take": "m",
-        "note": "SHOW 19/22. take m. Nothing in this project had ever paused.",
+        "note": "SHOW 22/25. take m. Nothing in this project had ever paused.",
         "text": "Nothing in this project had ever paused before this "
                 "assignment. The guard decides on a frame counter rather "
                 "than on accumulated time, so a pause that stops physics is "
@@ -395,7 +435,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B21", "act": "SHOW", "take": "m",
-        "note": "SHOW 20/22. take m. Losing, and three things the game "
+        "note": "SHOW 23/25. take m. Losing, and three things the game "
                 "refuses to do about it.",
         "text": "And this is losing, with the sword down on purpose. "
                 "There is no game-over screen - the card sits over the room "
@@ -407,7 +447,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B22", "act": "SHOW", "take": "l",
-        "note": "SHOW 21/22. take l. Four of four, and the room still prints "
+        "note": "SHOW 24/25. take l. Four of four, and the room still prints "
                 "no number.",
         "text": "Four of four. The stair seals - the builder would otherwise "
                 "send you back down to floor four - and the hall still prints "
@@ -418,7 +458,7 @@ BEATS: list[dict] = [
     },
     {
         "id": "B23", "act": "SHOW", "take": "l",
-        "note": "SHOW 22/22. take l. The ending.",
+        "note": "SHOW 25/25. take l. The ending.",
         "text": "Everybody except the goddess goes up. She does not come down "
                 "and she does not fight; her protection is the in-fiction "
                 "reason you respawn, which is why the character who explains "
@@ -435,7 +475,7 @@ BEATS: list[dict] = [
                 "real input map - nothing was teleported, no health was "
                 "written, no collision layer was switched off. Four thousand "
                 "six hundred and five headless assertions pass across "
-                "thirty-three suites. Twenty-two features shown of eighty "
+                "thirty-three suites. Twenty-five features shown of eighty-five "
                 "built, which is why the words complete walkthrough appear "
                 "nowhere in it. One defect is shipped knowingly: after the "
                 "character was redrawn, two arm keys sit a pixel or two off "
@@ -534,7 +574,19 @@ def main() -> int:
     for spec in BEATS:
         bid = spec["id"]
         text = spec["text"]
-        estimate = seconds_for(text) if text else 5.0
+        # **The hold is sized against the MEASURED narration once there is
+        # one.** `seconds_for()` is a words-per-minute guess and it is only
+        # right by luck; the first version of this loop sized every hold
+        # against the guess even on a second pass, so a beat whose real
+        # narration came in four seconds short held four seconds too long
+        # and the beat sheet said nothing. Kokoro's number is ground truth
+        # and it is used the moment it exists for THIS text.
+        was_now = old.get(bid)
+        measured_s = None
+        if was_now and was_now.get("narration_text") == text:
+            measured_s = was_now.get("actual_duration_s")
+        estimate = float(measured_s) if measured_s else (
+            seconds_for(text) if text else 5.0)
 
         if "take" in spec:
             take, window = WINDOWS[bid]
@@ -587,20 +639,20 @@ def main() -> int:
                 props.update({
                     "text": text,
                     "triggerWords": ["eighty"],
-                    "replacementWords": ["eighty of one hundred and twenty-two"],
+                    "replacementWords": ["eighty-five of one hundred and eight"],
                     "charMs": 18,
                     "face": "thinking",
                     "contextTitle": "The slice",
                     "contextItems": [
                         "4 floors, 1 room scene",
-                        "80 built, 22 filmed",
+                        "85 built, 25 filmed",
                     ],
                     "brandLabel": "@NikBearBrown",
                 })
             elif pattern == "ClaudeVerdictArtifact":
                 props.update({
                     "artifactTitle": "Verdict",
-                    "artifactHeading": "The Lost - twenty-two features, played",
+                    "artifactHeading": "The Lost - twenty-five features, played",
                     "brandLabel": "@NikBearBrown",
                     "artifactLines": VERDICT_LINES,
                 })
@@ -662,7 +714,7 @@ def main() -> int:
             "mode": "walker",
             "game": "godot",
             "coverage_claim": "GUIDED TOUR, NOT A COMPLETE WALKTHROUGH. 22 of "
-                              "80 built features are shown; the author agreed "
+                              "85 built features are shown; the author agreed "
                               "to that scope after being told the size.",
             "structure": "Ask -> what was built -> 22 played features -> "
                          "Verdict -> Your Turn -> regular outro",
